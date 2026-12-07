@@ -195,6 +195,9 @@ class Bom(BaseModel):
     alternatives: list[Alternative] = []
     power_plan: str = ""
     missing_from_catalog: list[str] = []
+    connectivity: list[Literal["wifi", "ble", "lora", "lte"]] = Field(
+        default_factory=list, description="Wireless links the design uses (not in spec §5.2, see PLAN.md)."
+    )
 
 
 class PinRef(BaseModel):

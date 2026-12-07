@@ -13,8 +13,8 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `tests/test_catalog.py`
 
 ## Phase 2 — BOM validator
-- [ ] `app/validator.py` — 12 rules from spec §6
-- [ ] `tests/test_validator.py` — positive + negative test per rule
+- [x] `app/validator.py` — 12 rules from spec §6
+- [x] `tests/test_validator.py` — positive + negative test per rule
 
 ## Phase 3 — Wiring validator & pin allocator
 - [ ] `app/wiring_validator.py` — 20 rules from spec §7
@@ -59,6 +59,11 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - Two-element voltage lists are ranges `[min, max]`; one element is a fixed voltage.
 - Extra parts beyond spec §4.3: `dc_motor_tt`, `led_5mm`, `push_button`, `potentiometer_10k`
   (robot car eval scenario and Wokwi export need them). Catalog: 56 parts, 8 boards.
+- `Bom.connectivity` (`wifi`/`ble`/`lora`/`lte`) added to the `submit_bom` output so validators know
+  whether WiFi is in use (ADC2 rules); `constraints.wireless` is the fallback.
+- BOM validator details: I2C conflicts use bipartite matching over each part's address pool (catches
+  overlapping pools like INA219 + SHT31); "external supply" = a part providing `external_5v_supply`,
+  `battery` or `regulator_adjustable`; battery runtime assumes 80% usable capacity, no sleep.
 - ESP32-DevKitC pinout uses the real V4 positions (GPIO22 at right 3, GPIO21 at right 6);
   the spec §4.2 snippet was illustrative only.
 
