@@ -193,6 +193,11 @@ class OpenAICompatProvider:
         if r.status_code == 429:
             raise LLMError("The LLM provider's rate limit was reached (free tiers allow only a few requests "
                            "per minute). Wait a minute and try again.")
+        if r.status_code in (401, 403):
+            raise LLMError(f"The LLM provider rejected the API key (HTTP {r.status_code}). Check LLM_API_KEY.")
+        if r.status_code == 402:
+            raise LLMError("The LLM provider says the account has no credits (HTTP 402). For a free Gemini key, "
+                           "create the key in a project without billing at https://aistudio.google.com/apikey.")
         if r.status_code >= 400:
             raise LLMError(f"LLM provider returned HTTP {r.status_code}: {r.text[:400]}")
         return r.json()

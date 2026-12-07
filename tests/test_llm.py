@@ -290,6 +290,13 @@ def test_openai_compat_retries_rate_limit_then_reports_it():
     assert len(calls) == 3
 
 
+@pytest.mark.parametrize("status, text", [(401, "API key"), (402, "no credits"), (500, "HTTP 500")])
+def test_openai_compat_explains_http_errors(status, text):
+    provider = openai_provider(lambda request: httpx.Response(status, json={"error": "x"}))
+    with pytest.raises(LLMError, match=text):
+        provider.session("s", "u", prompts.SUBMIT_BOM).ask()
+
+
 def test_openai_compat_needs_model_and_key():
     with pytest.raises(LLMError, match="LLM_MODEL"):
         OpenAICompatProvider("", "https://x.test", "key")
