@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -19,7 +20,7 @@ load_dotenv()
 
 from app import pipeline  # noqa: E402  (after load_dotenv so settings see .env)
 from app.catalog import get_catalog  # noqa: E402
-from app.exporters import to_json, to_markdown  # noqa: E402
+from app.exporters import to_json, to_markdown, to_wokwi  # noqa: E402
 from app.models import (  # noqa: E402
     Bom, Component, Constraints, RecommendRequest, RecommendResponse, ValidationResult, Wiring,
 )
@@ -27,6 +28,17 @@ from app.validator import validate_bom  # noqa: E402
 from app.wiring_validator import validate_wiring  # noqa: E402
 
 log = logging.getLogger("wirewise")
+if not logging.getLogger().handlers:
+    logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+def _log_result(kind: str, resp: RecommendResponse, chars: int = 0) -> None:
+    """One line per plan: sizes, rounds, tokens, cost. Never the user's text."""
+    steps = " ".join(f"{name}[{m.model} rounds={m.repair_rounds} in={m.input_tokens} out={m.output_tokens} "
+                     f"cache={m.cache_read_tokens} {m.latency_ms}ms]" for name, m in resp.meta.steps.items())
+    errors = sum(len(r.errors) for r in resp.validation.values())
+    log.info("%s chars=%d parts=%d wires=%d errors=%d cost=$%.4f %s", kind, chars, len(resp.bom.components),
+             len(resp.wiring.connections), errors, resp.meta.est_cost_usd, steps)
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 app = FastAPI(title="Wirewise", version="0.1.0",
@@ -117,22 +129,26 @@ def recommend(req: RecommendRequest, request: Request):
     if board == "auto":
         req.constraints.board = None
     try:
-        return pipeline.recommend(req.description, req.constraints)
+        resp = pipeline.recommend(req.description, req.constraints)
     except HTTPException:
         raise
     except Exception as e:  # keep the UI informative instead of a bare 500
         log.exception("recommend failed")
         raise HTTPException(502, f"Generation failed: {e}") from e
+    _log_result("recommend", resp, len(req.description))
+    return resp
 
 
 @app.post("/api/wiring", response_model=RecommendResponse)
 def wiring(req: WiringRequest, request: Request):
     limiter.check(_client(request))
     try:
-        return pipeline.replan_wiring(req.bom, req.constraints)
+        resp = pipeline.replan_wiring(req.bom, req.constraints)
     except Exception as e:
         log.exception("wiring failed")
         raise HTTPException(502, f"Wiring failed: {e}") from e
+    _log_result("wiring", resp)
+    return resp
 
 
 @app.post("/api/validate", response_model=dict[str, ValidationResult])
@@ -157,4 +173,9 @@ def export(fmt: Literal["markdown", "json", "wokwi"], resp: RecommendResponse):
     if fmt == "json":
         return PlainTextResponse(to_json(resp), media_type="application/json",
                                  headers={"Content-Disposition": 'attachment; filename="wirewise.json"'})
-    raise HTTPException(501, "Wokwi export arrives in Phase 8.")
+    out = to_wokwi(resp)
+    return PlainTextResponse(json.dumps(out.diagram, indent=2), media_type="application/json", headers={
+        "Content-Disposition": 'attachment; filename="diagram.json"',
+        "X-Wokwi-Skipped": ",".join(out.skipped_parts),
+        "X-Wokwi-Dropped": str(out.skipped_connections),
+    })

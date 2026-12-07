@@ -163,7 +163,10 @@ def test_export_json_roundtrip(client):
     assert json.loads(out.text)["bom"] == data["bom"]
 
 
-def test_export_wokwi_not_yet(client):
+def test_export_wokwi(client):
     data = recommend(client).json()
-    assert client.post("/api/export/wokwi", json=data).status_code == 501
+    out = client.post("/api/export/wokwi", json=data)
+    assert out.status_code == 200 and out.headers["content-type"].startswith("application/json")
+    assert json.loads(out.text)["parts"][0]["id"] == "board"
+    assert "X-Wokwi-Skipped" in out.headers
     assert client.post("/api/export/pdf", json=data).status_code == 422

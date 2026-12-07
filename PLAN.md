@@ -44,12 +44,12 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `evals/run_evals.py` — `--mode llm|mock|hybrid|all`, summary table, results to `evals/results/`
 - [x] (a) mock baseline: 19/20 (the keyword BOM misses DS18B20 for "soil temperature" over LoRa)
 - [ ] (b)–(e) need a real key: repair off/on, Haiku vs Sonnet (or two free models), LLM vs hybrid wiring
-- [ ] Results table in README
+- [x] Results table in README (mock baseline + a 4-case gemini-2.5-flash smoke run; full runs pending)
 
 ## Phase 8 — Wokwi export & polish
-- [ ] `app/exporters.py` — Wokwi `diagram.json` (Markdown + JSON done in Phase 4); `tests/test_exporters.py`
-- [ ] README: setup in < 5 steps, architecture diagram, diagram screenshot, eval table, safety disclaimer
-- [ ] Error handling, logging
+- [x] `app/exporters.py` — Wokwi `diagram.json` (Markdown + JSON done in Phase 4); `tests/test_exporters.py`
+- [x] README: setup in < 5 steps, architecture diagram, diagram screenshot, eval table, safety disclaimer
+- [x] Error handling, logging (one INFO line per plan: sizes, rounds, tokens, cost; never the user's text)
 
 ## Decisions log
 - 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
@@ -120,6 +120,11 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   can never make the suite call a real API.
 - Swapping a part in the Parts tab renames its instance id after the new type (e.g. `sht311`); the board
   keeps `board`. Mock alternatives: BME280 → SHT31 and ESP32-DevKitC → Pico W.
+- Wokwi export: board and part pin names come from Wokwi's own sources (wokwi-boards `board.json`,
+  wokwi-elements `pinInfo`). Unsupported parts/boards are left out and listed in the `X-Wokwi-Skipped`
+  header, which the page shows. UNO R4 WiFi is exported as an Uno (same header). ESP32 flash pins
+  GPIO6-11 are not mapped. Board GND wires are spread over the GND pins. A resistor named only as
+  `via` (never wired itself) is put in series on that wire.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

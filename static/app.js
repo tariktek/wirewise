@@ -40,7 +40,7 @@
       meta: m => `${m.model} · ${m.time} · ${m.tokens} tokens · ~$${m.cost}`,
       disclaimer: 'Generated wiring is a planning aid, not a verified schematic. Always check part datasheets and pinouts before powering a circuit. Never work on mains voltage (e.g. relay-switched 230V loads) without proper knowledge and protection. Handle Li-ion cells with a protected charger.',
       modeMock: 'Mock mode', modeLive: m => `Live · ${m}`,
-      wokwiSoon: 'Wokwi export arrives in a later version.', mdCopied: 'Markdown copied to the clipboard',
+      wokwiSkipped: n => `diagram.json saved. Not in Wokwi, left out: ${n}`, wokwiSaved: 'diagram.json saved: open wokwi.com, start a project and paste it into diagram.json.', mdCopied: 'Markdown copied to the clipboard',
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
       colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
       legend: { red: '+ supply', black: 'GND', blue: 'I2C / SPI data', yellow: 'clock', green: 'digital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -101,7 +101,7 @@
       meta: m => `${m.model} · ${m.time} · ${m.tokens} token · ~$${m.cost}`,
       disclaimer: 'Üretilen bağlantılar bir planlama yardımcısıdır, doğrulanmış bir şema değildir. Devreye enerji vermeden önce parça veri sayfalarını ve pin dizilimlerini mutlaka kontrol et. Yeterli bilgi ve koruma olmadan şebeke gerilimiyle (ör. röleyle anahtarlanan 230V yükler) çalışma. Li-ion hücreleri korumalı bir şarj devresiyle kullan.',
       modeMock: 'Deneme modu', modeLive: m => `Canlı · ${m}`,
-      wokwiSoon: 'Wokwi aktarımı sonraki bir sürümde gelecek.', mdCopied: 'Markdown panoya kopyalandı',
+      wokwiSkipped: n => `diagram.json kaydedildi. Wokwi'de olmadığı için çıkarılanlar: ${n}`, wokwiSaved: "diagram.json kaydedildi: wokwi.com'da bir proje açıp diagram.json içine yapıştırın.", mdCopied: 'Markdown panoya kopyalandı',
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
       colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
       legend: { red: '+ besleme', black: 'GND', blue: 'I2C / SPI veri', yellow: 'saat', green: 'dijital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -167,7 +167,7 @@
     const el = document.createElement('div');
     el.className = 'toast'; el.textContent = text; el.setAttribute('role', 'status');
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
+    setTimeout(() => el.remove(), Math.min(8000, 1800 + text.length * 40));
   }
 
   function download(name, blob) {
@@ -665,8 +665,10 @@
     $('#wokwi').addEventListener('click', async () => {
       try {
         const r = await api('/api/export/wokwi', state.resp);
+        const skipped = r.headers.get('X-Wokwi-Skipped');
         download('diagram.json', await r.blob());
-      } catch (e) { toast(e.status === 501 ? t('wokwiSoon') : e.message); }
+        toast(skipped ? T().wokwiSkipped(skipped.split(',').join(', ')) : t('wokwiSaved'));
+      } catch (e) { toast(e.message); }
     });
     $('#dl-svg').addEventListener('click', () => state.diagram && download('wirewise-wiring.svg', new Blob([state.diagram.svgText()], { type: 'image/svg+xml' })));
     $('#dl-png').addEventListener('click', async () => { if (state.diagram) download('wirewise-wiring.png', await state.diagram.png(2)); });

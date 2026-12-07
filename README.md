@@ -1,0 +1,147 @@
+# Wirewise
+
+Describe an embedded project in plain English or Turkish. Wirewise returns a checked **bill of
+materials** and a **pin-by-pin wiring plan** with an interactive wiring diagram.
+
+Claude picks the parts and wires them. Plain Python code then checks every answer against a parts
+catalog of real pinouts and sends any errors back to the model to fix.
+
+![Wiring diagram for a door alarm on an ESP32](docs/screenshot.png)
+
+## Quick start
+
+Requires Python 3.11+.
+
+```bash
+git clone https://github.com/tariktek/wirewise.git && cd wirewise
+python -m venv .venv && source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
+pip install -r requirements.txt
+cp .env.example .env                                    # optional: add an API key (see below)
+uvicorn app.main:app --reload                           # open http://127.0.0.1:8000
+```
+
+With no key in `.env`, the app runs in **mock mode**. A keyword-based parts picker and a
+deterministic pin allocator stand in for the model, so you can try everything offline and for free.
+
+### Choosing a model
+
+| Setting in `.env` | Uses |
+|---|---|
+| `ANTHROPIC_API_KEY=...` | Claude (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`; `claude-haiku-5-5` is the cheap option) |
+| `LLM_PROVIDER=openai` + `LLM_API_KEY=...` + `LLM_MODEL=...` | Any OpenAI-compatible endpoint. With `LLM_BASE_URL` left empty, this is Google Gemini, which has a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Groq and OpenRouter work too. |
+| `MOCK_LLM=1` | Mock mode, even when a key is set |
+
+`python -m app.llm models` lists the models your key can use. `LLM_EFFORT` (low / medium / high)
+sets the reasoning effort.
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[Project description<br>+ constraints] --> S1[Step 1: Claude picks parts<br>tool submit_bom]
+  S1 --> V1{BOM validator<br>12 rules}
+  V1 -- errors --> S1
+  V1 -- ok --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
+  S2 --> V2{Wiring validator<br>20 rules}
+  V2 -- errors --> S2
+  V2 -- ok --> R[BOM + wiring + issues]
+  R --> UI[Web page: diagram, tables,<br>power budget, exports]
+  C[(catalog/<br>57 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
+```
+
+- **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
+  `catalog/`. Board pinouts follow the official header layouts.
+- **Repair loop.** Validator errors go back to the model as tool errors, for up to
+  `MAX_REPAIR_ROUNDS` (default 2) rounds per step.
+- **Validators** check, among other things: missing power or ground, 5V signals on 3.3V pins,
+  input-only pins used as outputs, boot-strapping pins, I2C address clashes, shared buses, rail
+  current budgets, and missing flyback diodes, pull-ups or level shifters.
+- **Prompt caching** keeps the catalog system block cheap on repeated calls.
+- **User text is data.** The description is wrapped in tags and the prompt says never to follow
+  instructions inside it. One eval case tests this.
+
+Code map: `app/pipeline.py` (the two steps), `app/llm.py` (providers and repair loop),
+`app/prompts.py` (prompts and tool schemas), `app/validator.py` and `app/wiring_validator.py`
+(rules), `app/pin_allocator.py` (deterministic wiring), `app/exporters.py`, and `static/` (one page
+with a hand-written SVG diagram, no frameworks). [PROJECT_SPEC.md](PROJECT_SPEC.md) has the full
+specification.
+
+## The web page
+
+- **Diagram tab:** board with its real header layout, colour-coded wires, zoom and pan, and
+  click-to-trace for each part. Export to SVG, PNG or print.
+- **Overview, parts, connections and power tabs:** assumptions and open questions; part swaps that
+  re-plan the wiring; a step-by-step assembly checklist; a firmware pin map (Arduino, MicroPython,
+  Raspberry Pi Python); and rail current bars.
+- **Exports:** JSON, Markdown, and a Wokwi `diagram.json`.
+- English and Turkish UI. Deep links work, e.g. `/?q=weather%20station&board=pico_w&lang=en`.
+
+### Wokwi export
+
+The Wokwi export only uses parts and pin names that Wokwi itself defines. Anything Wokwi cannot
+simulate is left out, and the page lists what was left out.
+
+| Catalog | Wokwi |
+|---|---|
+| ESP32-DevKitC, ESP32-S3-DevKitC-1, Pico W, Arduino Nano | same board |
+| Arduino UNO R4 WiFi | Arduino Uno (same header) |
+| LED, push button, resistors, potentiometer, DHT22, DS18B20, HC-SR04, PIR, SG90 servo, SSD1306, relay, MPU6050, WS2812B strip | matching Wokwi part |
+
+Not exported: ESP32-CAM, Raspberry Pi 5, Nucleo, and parts with no Wokwi model (for example BME280,
+power modules and motors). A resistor that the plan only names as `via` on a wire is placed in
+series on that wire.
+
+## API
+
+| Method | Path | |
+|---|---|---|
+| GET | `/api/health` | Mode (mock or live) and model |
+| GET | `/api/catalog?category=` | Catalog parts |
+| GET | `/api/pinout/{board_id}` | Board pinout |
+| POST | `/api/recommend` | `{description, constraints}` → BOM, wiring, validation, meta |
+| POST | `/api/wiring` | Re-plan the wiring for an edited BOM |
+| POST | `/api/validate` | Validate your own BOM and/or wiring |
+| POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response |
+
+Interactive docs: `/docs`.
+
+## Evals
+
+The suite has 20 scenarios: 7 in Turkish, two vague requests that should produce questions, one
+prompt injection, and one board constraint. Each case checks the board, the required and forbidden
+parts, the validator errors, key wires (for example "the DHT22 data pin reaches a GPIO"), the
+answer language and the safety warnings.
+
+```bash
+python evals/run_evals.py --mode mock                     # baseline, no API calls
+python evals/run_evals.py --mode llm                      # model from .env
+python evals/run_evals.py --mode llm --no-repair          # repair loop off
+python evals/run_evals.py --mode all --delay 5            # mock + llm + hybrid; --delay for free tiers
+```
+
+Results are saved to `evals/results/`.
+
+| Run | Cases | Pass | First try | Wiring valid | Avg repair rounds | Avg latency |
+|---|---|---|---|---|---|---|
+| Mock (keyword BOM + allocator) | 20 | 19 / 20 | 95% | 100% | 0 | 2 ms |
+| gemini-2.5-flash, repair on (smoke run) | 4 | 4 / 4 | 75% | 100% | 0.25 | 6.2 s |
+
+The one mock failure is a keyword miss ("soil temperature" over LoRa does not pull in a DS18B20).
+The Gemini smoke run shows the repair loop working: in the LoRa case the first wiring used an
+unknown instance id, and one repair round fixed it. Full runs comparing Claude models, repair on
+and off, and LLM against allocator wiring are still to come.
+
+## Tests
+
+```bash
+pytest
+```
+
+The tests never call a real API: they use mock mode and fake clients, and need no key. Every
+validator rule has a positive and a negative test.
+
+## Safety
+
+Generated wiring is a planning aid, not a verified schematic. Always check part datasheets and
+pinouts before powering a circuit. Never work on mains voltage without the right knowledge and
+protection. Charge Li-ion cells only with a protected charger.
