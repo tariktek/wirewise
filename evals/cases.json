@@ -263,5 +263,30 @@
       "min_questions": 1,
       "max_bom_errors": 0
     }
+  },
+  {
+    "id": "joystick_tr",
+    "description": "Bir joystick yapmak istiyorum",
+    "lang": "tr",
+    "checks": {
+      "must_include_any": [["joystick_ky023"], ["push_button"]],
+      "min_questions": 1,
+      "max_bom_errors": 0,
+      "max_wiring_errors": 0,
+      "wiring_must_have": [
+        { "component": "joystick_ky023", "pin": "VRx", "board_cap": ["adc1", "adc"] }
+      ]
+    }
+  },
+  {
+    "id": "usb_gamepad",
+    "description": "A USB gamepad for my PC with a thumb stick and four buttons",
+    "lang": "en",
+    "checks": {
+      "board_one_of": ["esp32_s3_devkitc", "pico_w", "arduino_uno_r4_wifi"],
+      "must_include_any": [["joystick_ky023"], ["push_button"]],
+      "max_bom_errors": 0,
+      "max_wiring_errors": 0
+    }
   }
 ]

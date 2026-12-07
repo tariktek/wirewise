@@ -50,10 +50,10 @@
     "logic_v": 3.3,
     "typ_current_ma": 45,
     "peak_current_ma": 150,
-    "provides": ["wifi", "ble", "usb"],
+    "provides": ["wifi", "ble", "usb", "native_usb"],
     "price_tier": "low",
     "pins": [],
-    "notes": "Cheap, well documented, MicroPython friendly. Only 3 ADC inputs. I2S via PIO."
+    "notes": "Cheap, well documented, MicroPython friendly. Only 3 ADC inputs. I2S via PIO. RP2040 native USB can act as a keyboard/mouse/gamepad (TinyUSB HID)."
   },
   {
     "id": "arduino_uno_r4_wifi",
@@ -65,7 +65,7 @@
     "five_v_tolerant": true,
     "typ_current_ma": 90,
     "peak_current_ma": 250,
-    "provides": ["wifi", "ble", "usb", "led_matrix"],
+    "provides": ["wifi", "ble", "usb", "native_usb", "led_matrix"],
     "price_tier": "medium",
     "pins": [],
     "notes": "5V logic, Uno shield compatible, beginner friendly. Pins drive only ~8 mA."

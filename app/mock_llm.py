@@ -82,7 +82,7 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
     (("an led", "led light", "status led", "indicator", "led yan", "uyari led", "isikli uyari"),
      [("led_5mm", "gpio"), ("resistor_330r", "power")], "Visual indicator", "Görsel uyarı"),
     (("joystick", "kumanda kolu", "gamepad", "oyun kolu"),
-     [("joystick_ky023", "adc")], "Two-axis stick input", "İki eksenli kol girişi"),
+     [("joystick_ky023", "adc"), ("push_button", "gpio")], "Game controller input", "Oyun kolu girişi"),
     (("button", "buton", "dugme"),
      [("push_button", "gpio")], "User input", "Kullanıcı girişi"),
     (("lora", "long range", "uzun menzil", "kilometre", " km", "remote field", "uzak tarla"),
@@ -115,6 +115,7 @@ WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildiri
 BLE_WORDS = ("bluetooth", "ble")
 BATTERY_WORDS = ("battery", "pil", "batarya", "portable", "tasinabilir", "wireless", "kablosuz", "solar", "gunes")
 SOLAR_WORDS = ("solar", "gunes")
+HID_WORDS = ("gamepad", "joystick", "keyboard", "klavye", "mouse", "fare", "oyun kolu", "kumanda", "controller")
 
 TEXT = {
     "en": {
@@ -127,6 +128,7 @@ TEXT = {
         "q_what": "What should the device measure or control?",
         "q_where": "Where will it run, and how will it be powered (USB, adapter, battery)?",
         "q_notify": "How do you want to see the results (display, phone, nothing)?",
+        "q_link": "Should it connect to the computer by USB cable or wirelessly over Bluetooth (with a battery)?",
         "assume_usb": "Powered from USB unless loads need more.",
         "assume_wifi": "WiFi is available where the device runs.",
         "power_usb": "USB 5V powers the board.", "power_ext": "A 5V 2A adapter powers the loads; grounds are shared.",
@@ -142,6 +144,7 @@ TEXT = {
         "q_what": "Cihaz neyi ölçmeli ya da neyi kontrol etmeli?",
         "q_where": "Nerede çalışacak ve nasıl beslenecek (USB, adaptör, pil)?",
         "q_notify": "Sonuçları nasıl görmek istersin (ekran, telefon, hiçbiri)?",
+        "q_link": "Bilgisayara USB kabloyla mı, yoksa Bluetooth ile kablosuz (pilli) mi bağlansın?",
         "assume_usb": "Yükler daha fazlasını gerektirmedikçe USB ile beslenir.",
         "assume_wifi": "Cihazın çalıştığı yerde WiFi var.",
         "power_usb": "Kart USB 5V ile beslenir.", "power_ext": "Yükleri 5V 2A adaptör besler; topraklar ortaktır.",
@@ -167,6 +170,8 @@ def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: 
         return "pico_w"
     if {"inmp441", "max98357a"} & set(part_ids):
         return "esp32_s3_devkitc"
+    if _has(t, ("usb", "hid")) and _has(t, HID_WORDS):
+        return "esp32_s3_devkitc"  # native USB: can be a keyboard/mouse/gamepad
     return "esp32_devkitc"
 
 
@@ -256,6 +261,8 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
     questions: list[str] = []
     if not picked:
         questions = [tx["q_what"], tx["q_where"], tx["q_notify"]]
+    elif _has(t, HID_WORDS) and not _has(t, ("usb", "bluetooth", "ble", "kablosuz", "wireless")):
+        questions = [tx["q_link"]]
     alternatives = []
     if any(p[0] == "bme280" for p in picked):
         alternatives.append(Alternative(replace_id="bme280", with_id="sht31",

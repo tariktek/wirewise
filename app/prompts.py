@@ -115,10 +115,23 @@ Rules:
 - Plan a separate supply for high-current loads (motors, pumps, servos, LED strips, LTE): an external
   5V adapter or a battery chain (cell + charger + regulator). Grounds are shared.
 - Watch I2C address conflicts: two parts with the same fixed address need a multiplexer.
-- Prefer the simplest working solution; put advanced or cheaper options in `alternatives`
-  (catalog ids only).
+- Design the complete device the user means, not only the part they named. Most users are beginners
+  and will not list what a working device needs, so think it through for them:
+  - how it is used and what kind of product it is (e.g. "a joystick" is usually a game controller:
+    the stick plus several push buttons);
+  - how it talks to the outside world: a USB keyboard/mouse/gamepad (HID) needs a board that
+    `provides` native_usb; classic ESP32 boards can only do this over Bluetooth (BLE HID);
+  - how it is powered: USB cable, wall adapter, or battery (cell + charger, plus a boost converter
+    when the board needs 5V) if it is handheld, portable or wireless;
+  - what feedback the user gets (LED, display, buzzer) when the device needs it.
+  Add those parts from the catalog. Record every such decision in `assumptions` (e.g. "Assumed a
+  handheld Bluetooth gamepad, so a battery and charger were added") so the user can remove what they
+  do not want, and ask about the most important open choice in `clarifying_questions`.
+- Within that, prefer the simplest working solution; put advanced or cheaper options in
+  `alternatives` (catalog ids only).
 - Set `connectivity` to the wireless links the design uses.
-- If the description is too vague to pick parts, return just the board and up to 3 clarifying questions.
+- If the description is too vague to guess what the device does at all, return just the board and up
+  to 3 clarifying questions. If you can guess, build the likely device and ask in addition.
 - {_LANGUAGE_RULE}
 - {_DATA_RULE}
 

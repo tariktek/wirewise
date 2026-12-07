@@ -134,6 +134,9 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   rounds, tokens, timing, check counts, missing parts and errors; built from the response `meta`, so
   no server logs are exposed. A notice above the tabs says when parts are not in the catalog or the
   plan has no wires.
+- BOM prompt: design the complete device a beginner means (use, USB/BLE link, power, feedback), record
+  each such addition in `assumptions` and ask about the main open choice. `native_usb` added to Pico W
+  and UNO R4 WiFi (both can be USB HID). Eval cases `joystick_tr` and `usb_gamepad` cover it.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.
