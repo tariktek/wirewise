@@ -22,9 +22,9 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `tests/test_wiring_validator.py`, `tests/test_pin_allocator.py`
 
 ## Phase 4 — Mock pipeline & API
-- [ ] `app/mock_llm.py` (EN + TR keywords), `app/pipeline.py`
-- [ ] `app/main.py` — all endpoints from spec §10, input limits, rate limit
-- [ ] `tests/test_api.py`
+- [x] `app/mock_llm.py` (EN + TR keywords), `app/pipeline.py`
+- [x] `app/main.py` — all endpoints from spec §10, input limits, rate limit
+- [x] `tests/test_api.py`
 
 ## Phase 5 — Frontend & wiring diagram
 - [ ] `static/index.html`, `static/styles.css` — form, constraints, progress, 5 result tabs, EN/TR
@@ -42,7 +42,7 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [ ] Experiments (a)–(e), results table in README
 
 ## Phase 8 — Wokwi export & polish
-- [ ] `app/exporters.py` — Markdown, JSON, Wokwi `diagram.json`; `tests/test_exporters.py`
+- [ ] `app/exporters.py` — Wokwi `diagram.json` (Markdown + JSON done in Phase 4); `tests/test_exporters.py`
 - [ ] README: setup in < 5 steps, architecture diagram, diagram screenshot, eval table, safety disclaimer
 - [ ] Error handling, logging
 
@@ -75,6 +75,12 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   Same-direction UART pairs are reported as `UART_NOT_CROSSED`, not `SIGNAL_TYPE_MISMATCH`.
 - `RAIL_OVERCURRENT` sums *peak* currents, includes loads behind relays and motor drivers, and skips
   rails that an external supply feeds.
+- Mock mode is used when `MOCK_LLM=1` **or** no `ANTHROPIC_API_KEY` is set, so the app always runs.
+  Generators share one interface (`bom()`, `wiring()`): mock, Claude, and hybrid (Claude BOM +
+  allocator wiring) for the eval experiment.
+- API details not fixed by the spec: `/api/wiring` body is `{bom, constraints}`; `constraints.board`
+  accepts `"auto"`; `/api/export/{fmt}` takes a full recommend response; Wokwi export returns 501 until
+  Phase 8; rate limit is configurable via `RATE_LIMIT_PER_MIN` (default 10).
 - ESP32-DevKitC pinout uses the real V4 positions (GPIO22 at right 3, GPIO21 at right 6);
   the spec §4.2 snippet was illustrative only.
 

@@ -1,0 +1,162 @@
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main
+from app.catalog import get_catalog
+
+GREENHOUSE_EN = ("A system that measures soil moisture in my greenhouse, runs a pump when the soil is dry "
+                 "and sends notifications to my phone over WiFi")
+GREENHOUSE_TR = "Seramdaki toprak nemini ölçen, toprak kuruyunca pompayı çalıştıran ve telefonuma bildirim gönderen sistem"
+
+
+@pytest.fixture(autouse=True)
+def mock_mode(monkeypatch):
+    monkeypatch.setenv("MOCK_LLM", "1")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    main.limiter.reset()
+    main.limiter.per_minute = 1000
+    yield
+    main.limiter.per_minute = 10
+
+
+@pytest.fixture
+def client():
+    return TestClient(main.app)
+
+
+def recommend(client, description=GREENHOUSE_EN, **constraints):
+    return client.post("/api/recommend", json={"description": description, "constraints": constraints})
+
+
+# --- read-only endpoints ------------------------------------------------------------------------
+
+def test_health(client):
+    assert client.get("/api/health").json() == {"status": "ok", "mock": True, "model": "mock"}
+
+
+def test_index_without_frontend(client):
+    r = client.get("/")
+    assert r.status_code == 200
+
+
+def test_catalog(client):
+    items = client.get("/api/catalog").json()
+    assert len(items) == len(get_catalog().components)
+    sensors = client.get("/api/catalog", params={"category": "sensor"}).json()
+    assert sensors and all(c["category"] == "sensor" for c in sensors)
+    assert client.get("/api/catalog", params={"category": "spaceship"}).status_code == 404
+
+
+def test_pinout(client):
+    po = client.get("/api/pinout/esp32_devkitc").json()
+    assert po["board_id"] == "esp32_devkitc" and len(po["pins"]) == 38
+    assert client.get("/api/pinout/esp8266").status_code == 404
+
+
+# --- recommend ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("description", [GREENHOUSE_EN, GREENHOUSE_TR])
+def test_recommend_greenhouse(client, description):
+    r = recommend(client, description)
+    assert r.status_code == 200
+    data = r.json()
+    ids = {c["id"] for c in data["bom"]["components"]}
+    assert {"esp32_devkitc", "soil_moisture_cap", "relay_1ch", "water_pump_5v"} <= ids
+    assert data["validation"]["bom"]["errors"] == []
+    assert data["validation"]["wiring"]["errors"] == []
+    assert all(c["name"] and c["category"] for c in data["bom"]["components"])
+    assert set(data["meta"]["steps"]) == {"bom", "wiring"} and data["meta"]["est_cost_usd"] == 0
+    conn = data["wiring"]["connections"][0]
+    assert {"from", "to", "signal", "wire_color"} <= set(conn)
+
+
+def test_recommend_turkish_roles(client):
+    roles = [c["role"] for c in recommend(client, GREENHOUSE_TR).json()["bom"]["components"]]
+    assert "Toprak nemini ölçer" in roles
+
+
+def test_board_constraint(client):
+    data = recommend(client, board="pico_w").json()
+    assert data["bom"]["components"][0]["id"] == "pico_w"
+    assert recommend(client, board="auto").status_code == 200
+    assert recommend(client, board="esp8266").status_code == 422
+
+
+def test_ambiguous_input_asks_questions(client):
+    data = recommend(client, "I want to build something smart").json()
+    assert len(data["bom"]["clarifying_questions"]) >= 1
+
+
+@pytest.mark.parametrize("description", ["too short", "x" * 3001])
+def test_input_limits(client, description):
+    assert recommend(client, description).status_code == 422
+
+
+def test_rate_limit(client):
+    main.limiter.per_minute = 3
+    codes = [recommend(client).status_code for _ in range(4)]
+    assert codes == [200, 200, 200, 429]
+
+
+# --- wiring / validate ----------------------------------------------------------------------------
+
+def test_replan_wiring_after_bom_edit(client):
+    data = recommend(client).json()
+    bom = data["bom"]
+    bom["components"] = [c for c in bom["components"] if c["id"] != "soil_moisture_cap"]
+    r = client.post("/api/wiring", json={"bom": bom})
+    assert r.status_code == 200
+    out = r.json()
+    assert set(out["meta"]["steps"]) == {"wiring"}
+    assert out["validation"]["wiring"]["errors"] == []
+    assert not any(c["from"]["instance_id"].startswith("soil") for c in out["wiring"]["connections"])
+
+
+def test_validate_bom_only(client):
+    bom = {"components": [{"instance_id": "board", "id": "esp32_devkitc"}, {"instance_id": "u1", "id": "hc_sr04"}]}
+    out = client.post("/api/validate", json={"bom": bom}).json()
+    assert [w["code"] for w in out["bom"]["warnings"]] == ["LOGIC_LEVEL_MISMATCH"]
+    assert "wiring" not in out
+
+
+def test_validate_catches_unsafe_wiring(client):
+    bom = {"components": [{"instance_id": "board", "id": "esp32_devkitc"}, {"instance_id": "u1", "id": "hc_sr04"}]}
+    wiring = {"connections": [
+        {"from": {"instance_id": "u1", "pin": "VCC"}, "to": {"instance_id": "board", "pin": "5V"}},
+        {"from": {"instance_id": "u1", "pin": "GND"}, "to": {"instance_id": "board", "pin": "GND"}},
+        {"from": {"instance_id": "u1", "pin": "TRIG"}, "to": {"instance_id": "board", "pin": "GPIO26"}},
+        {"from": {"instance_id": "u1", "pin": "ECHO"}, "to": {"instance_id": "board", "pin": "GPIO27"}},
+    ]}
+    out = client.post("/api/validate", json={"bom": bom, "wiring": wiring}).json()
+    assert [e["code"] for e in out["wiring"]["errors"]] == ["UNSAFE_LOGIC_LEVEL"]
+
+
+def test_validate_needs_input(client):
+    assert client.post("/api/validate", json={}).status_code == 422
+    assert client.post("/api/validate", json={"wiring": {"connections": []}}).status_code == 422
+
+
+# --- export ---------------------------------------------------------------------------------------
+
+def test_export_markdown_has_every_connection(client):
+    data = recommend(client).json()
+    md = client.post("/api/export/markdown", json=data)
+    assert md.status_code == 200 and md.headers["content-type"].startswith("text/markdown")
+    text = md.text
+    for c in data["wiring"]["connections"]:
+        assert f"`{c['from']['instance_id']}.{c['from']['pin']}`" in text
+    assert "planning aid" in text
+
+
+def test_export_json_roundtrip(client):
+    data = recommend(client).json()
+    out = client.post("/api/export/json", json=data)
+    assert json.loads(out.text)["bom"] == data["bom"]
+
+
+def test_export_wokwi_not_yet(client):
+    data = recommend(client).json()
+    assert client.post("/api/export/wokwi", json=data).status_code == 501
+    assert client.post("/api/export/pdf", json=data).status_code == 422

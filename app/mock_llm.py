@@ -1,0 +1,274 @@
+"""Keyword-based fake BOM (spec §5.6): offline development, API tests and the eval baseline.
+
+Deliberately simple: it maps English/Turkish keywords to catalog parts, then adds the supply and
+helper parts those parts need (dividers for 5V outputs, pull-ups, external supply, battery chain).
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+from app.catalog import Catalog, get_catalog
+from app.models import Alternative, Bom, BomComponent, Constraints
+
+TR_CHARS = set("çğıöşü")
+TR_WORDS = {"ve", "bir", "için", "istiyorum", "olan", "ile", "bu", "gibi", "eden", "zaman", "yapmak", "sistem"}
+
+
+def detect_lang(text: str) -> str:
+    low = text.lower()
+    if TR_CHARS & set(low) or len(TR_WORDS & set(re.findall(r"\w+", low))) >= 2:
+        return "tr"
+    return "en"
+
+
+def _norm(text: str) -> str:
+    """Lowercase and fold Turkish letters so 'Sıcaklık' matches 'sicaklik'."""
+    text = text.lower().replace("ı", "i")
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+
+def _has(text: str, words: tuple[str, ...]) -> bool:
+    return any(re.search(r"(?<![a-z])" + re.escape(_norm(w)), text) for w in words)
+
+
+# (keywords, [(part id, interface)], role en, role tr)
+RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
+    (("soil", "toprak", "plant", "bitki", "greenhouse", "sera", "irrigat", "sulama", "sulasin"),
+     [("soil_moisture_cap", "adc")], "Measures soil moisture", "Toprak nemini ölçer"),
+    (("water temp", "su sicakli", "aquarium", "akvaryum", "liquid", "sivi", "pool", "havuz", "waterproof"),
+     [("ds18b20_waterproof", "onewire")], "Measures water temperature", "Su sıcaklığını ölçer"),
+    (("weather", "hava durumu", "meteoroloji", "pressure", "basinc", "temperature", "sicaklik", "humidity", "nem"),
+     [("bme280", "i2c")], "Measures temperature, humidity and pressure", "Sıcaklık, nem ve basıncı ölçer"),
+    (("light level", "light sensor", "ambient light", "lux", "isik seviye", "isik sensor", "aydinlik", "parlaklik"),
+     [("bh1750", "i2c")], "Measures ambient light", "Ortam ışığını ölçer"),
+    (("distance", "mesafe", "ultrasonic", "ultrasonik", "obstacle", "engel", "parking", "park ", "level of water",
+      "su seviye"),
+     [("hc_sr04", "gpio")], "Measures distance", "Mesafeyi ölçer"),
+    (("motion", "hareket", "pir", "intruder", "hirsiz", "presence", "door", "kapi", "bird", "kus"),
+     [("hc_sr501", "gpio")], "Detects motion", "Hareketi algılar"),
+    (("gas", "gaz", "smoke", "duman", "lpg", "fire", "yangin"),
+     [("mq2", "adc")], "Detects gas and smoke", "Gaz ve dumanı algılar"),
+    (("vibration", "titresim", "accelerometer", "ivme", "tilt", "egim", "shake", "sarsinti", "deprem", "earthquake"),
+     [("adxl345", "i2c")], "Measures vibration and tilt", "Titreşim ve eğimi ölçer"),
+    (("gps", "konum", "location", "tracker", "takip", "navigat"),
+     [("neo6m_gps", "uart")], "Gets the position", "Konumu belirler"),
+    (("heart", "kalp", "nabiz", "pulse", "spo2", "oksijen", "oxygen"),
+     [("max30102", "i2c")], "Measures heart rate and SpO2", "Nabız ve SpO2 ölçer"),
+    (("energy", "enerji", "current", "akim", "power consumption", "tuketim", "watt", "solar panel output"),
+     [("ina219", "i2c")], "Measures current, voltage and power", "Akım, voltaj ve gücü ölçer"),
+    (("voice", "microphone", "mikrofon", "listen", "dinle", "sesli", "speech", "konusma"),
+     [("inmp441", "i2s")], "Captures audio", "Sesi kaydeder"),
+    (("speaker", "hoparlor", "music", "muzik", "speak", "konus", "assistant", "asistan", "play sound", "ses cal"),
+     [("max98357a", "i2s"), ("speaker_4ohm_3w", "power")], "Plays audio", "Ses çalar"),
+    (("e-paper", "epaper", "e-ink", "eink", "e-kagit", "calendar", "takvim"),
+     [("epaper_29", "spi")], "Low-power display", "Düşük güçlü ekran"),
+    (("display", "ekran", "screen", "oled", "show the", "goster"),
+     [("ssd1306_oled", "i2c")], "Shows readings", "Değerleri gösterir"),
+    (("pump", "pompa", "water the", "irrigat", "sulama", "sulasin", "watering"),
+     [("relay_1ch", "gpio"), ("water_pump_5v", "power"), ("diode_1n4007", "power")],
+     "Switches the water pump", "Su pompasını çalıştırır"),
+    (("relay", "role", "heater", "isitici", "lamp", "lamba", "fan", "socket", "priz"),
+     [("relay_1ch", "gpio")], "Switches an external load", "Harici bir yükü açıp kapatır"),
+    (("servo", "lock", "kilit", "feeder", "besleyici", "barrier", "bariyer", "valve", "vana"),
+     [("sg90_servo", "pwm")], "Moves a mechanism", "Bir mekanizmayı hareket ettirir"),
+    (("robot", "rc car", "toy car", "araba", "wheel", "tekerlek", "dc motor"),
+     [("tb6612fng", "gpio"), ("dc_motor_tt", "power"), ("dc_motor_tt", "power")],
+     "Drives the wheels", "Tekerlekleri sürer"),
+    (("led strip", "ws2812", "neopixel", "rgb", "led serit", "light effect", "isik efekt", "ambilight", "lighting"),
+     [("ws2812b_strip", "gpio"), ("resistor_330r", "power"), ("capacitor_1000uf", "power")],
+     "Addressable LED lighting", "Adreslenebilir LED aydınlatma"),
+    (("lora", "long range", "uzun menzil", "kilometre", " km", "remote field", "uzak tarla"),
+     [("rfm95w_lora", "spi")], "Long-range radio link", "Uzun menzilli telsiz bağlantı"),
+    (("lte", "4g", "gsm", "sms", "cellular", "hucresel", "sim card", "sim kart"),
+     [("sim7600_lte", "uart")], "Mobile network link", "Mobil şebeke bağlantısı"),
+]
+
+MISSING = {
+    ("rfid", "nfc"): "RFID/NFC reader", ("fingerprint", "parmak izi"): "fingerprint sensor",
+    ("load cell", "weight", "agirlik", "tarti", "scale"): "load cell + HX711", ("co2", "karbondioksit"): "CO2 sensor",
+    ("keypad", "tus takimi"): "keypad", ("buzzer", "siren"): "buzzer", ("reed", "magnetic switch"): "reed switch",
+    ("joystick",): "joystick", ("rain", "yagmur"): "rain sensor", ("uv",): "UV sensor",
+}
+
+INSTANCE_NAMES = {
+    "water_pump_5v": "pump", "hc_sr04": "ultrasonic", "hc_sr501": "pir", "dc_motor_tt": "motor",
+    "voltage_divider": "div", "resistor_4k7_pullup": "r_pullup", "resistor_330r": "r_series",
+    "capacitor_1000uf": "cap", "diode_1n4007": "diode", "adapter_5v_2a": "psu", "battery_18650": "bat",
+    "tp4056_charger": "charger", "mt3608_boost": "boost", "solar_panel_6v": "solar", "pi_camera_v3": "cam",
+    "ov2640": "cam", "soil_moisture_cap": "soil", "ds18b20_waterproof": "temp", "relay_1ch": "relay",
+    "ws2812b_strip": "strip", "max98357a": "amp", "speaker_4ohm_3w": "speaker", "inmp441": "mic",
+    "ssd1306_oled": "oled", "epaper_29": "epaper", "rfm95w_lora": "lora", "sim7600_lte": "lte",
+    "neo6m_gps": "gps", "tb6612fng": "driver", "sg90_servo": "servo",
+}
+
+WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildirim", "app", "uygulama", "cloud",
+              "bulut", "online", "web", "stream", "yayin", "remote", "uzaktan", "home assistant", "mqtt", "telegram")
+BLE_WORDS = ("bluetooth", "ble")
+BATTERY_WORDS = ("battery", "pil", "batarya", "portable", "tasinabilir", "wireless", "kablosuz", "solar", "gunes")
+SOLAR_WORDS = ("solar", "gunes")
+
+TEXT = {
+    "en": {
+        "summary": "{n}-part design built around {board}.",
+        "board_role": "Main controller", "board_why": "Has the interfaces and wireless this project needs.",
+        "why": "Common, well-supported part from the catalog.",
+        "helper_div": "Drops a 5V output to 3.3V", "helper_pull": "Pull-up for the 1-Wire data line",
+        "psu": "External 5V supply for the loads", "bat": "Battery", "chg": "Charges and protects the battery",
+        "boost": "Steps the battery up to 5V", "solar": "Charges the battery",
+        "q_what": "What should the device measure or control?",
+        "q_where": "Where will it run, and how will it be powered (USB, adapter, battery)?",
+        "q_notify": "How do you want to see the results (display, phone, nothing)?",
+        "assume_usb": "Powered from USB unless loads need more.",
+        "assume_wifi": "WiFi is available where the device runs.",
+        "power_usb": "USB 5V powers the board.", "power_ext": "A 5V 2A adapter powers the loads; grounds are shared.",
+        "power_bat": "An 18650 cell charged by a TP4056 powers the system.",
+        "alt_soil": "Cheaper resistive probes corrode quickly; capacitive lasts longer.",
+    },
+    "tr": {
+        "summary": "{board} etrafında kurulmuş {n} parçalı bir tasarım.",
+        "board_role": "Ana kontrol kartı", "board_why": "Projenin ihtiyaç duyduğu arayüzlere ve kablosuz bağlantıya sahip.",
+        "why": "Katalogdaki yaygın ve iyi desteklenen bir parça.",
+        "helper_div": "5V çıkışı 3.3V'a düşürür", "helper_pull": "1-Wire veri hattı için pull-up",
+        "psu": "Yükler için harici 5V besleme", "bat": "Pil", "chg": "Pili şarj eder ve korur",
+        "boost": "Pil voltajını 5V'a yükseltir", "solar": "Pili şarj eder",
+        "q_what": "Cihaz neyi ölçmeli ya da neyi kontrol etmeli?",
+        "q_where": "Nerede çalışacak ve nasıl beslenecek (USB, adaptör, pil)?",
+        "q_notify": "Sonuçları nasıl görmek istersin (ekran, telefon, hiçbiri)?",
+        "assume_usb": "Yükler daha fazlasını gerektirmedikçe USB ile beslenir.",
+        "assume_wifi": "Cihazın çalıştığı yerde WiFi var.",
+        "power_usb": "Kart USB 5V ile beslenir.", "power_ext": "Yükleri 5V 2A adaptör besler; topraklar ortaktır.",
+        "power_bat": "TP4056 ile şarj edilen bir 18650 pil sistemi besler.",
+        "alt_soil": "Ucuz dirençli problar çabuk paslanır; kapasitif sensör daha uzun ömürlü.",
+    },
+}
+
+
+def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: Catalog) -> str:
+    if constraints.board and constraints.board in catalog.pinouts:
+        return constraints.board
+    if _has(t, ("raspberry", "face recogn", "yuz tanima", "computer vision", "goruntu isleme", "object detect")):
+        return "raspberry_pi_5"
+    if _has(t, ("camera", "kamera", "photo", "fotograf", "video")):
+        return "esp32_cam"
+    if _has(t, ("stm32", "nucleo")):
+        return "nucleo_f401re"
+    if _has(t, ("arduino nano", "nano")):
+        return "arduino_nano"
+    if _has(t, ("arduino", "uno")):
+        return "arduino_uno_r4_wifi"
+    if _has(t, ("pico", "micropython")):
+        return "pico_w"
+    if {"inmp441", "max98357a"} & set(part_ids):
+        return "esp32_s3_devkitc"
+    return "esp32_devkitc"
+
+
+def mock_bom(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None) -> Bom:
+    catalog = catalog or get_catalog()
+    constraints = constraints or Constraints()
+    lang = detect_lang(description)
+    tx = TEXT[lang]
+    t = _norm(description)
+
+    picked: list[tuple[str, str, str]] = []  # (id, interface, role)
+    for words, parts, role_en, role_tr in RULES:
+        if _has(t, words):
+            for pid, iface in parts:
+                if pid == "relay_1ch" and any(p[0] == "relay_1ch" for p in picked):
+                    continue
+                if pid != "dc_motor_tt" and any(p[0] == pid for p in picked):
+                    continue
+                picked.append((pid, iface, role_en if lang == "en" else role_tr))
+    # Temperature words also match "water temperature": keep one sensor for one need.
+    ids = [p[0] for p in picked]
+    if "ds18b20_waterproof" in ids and "bme280" in ids and not _has(t, ("humidity", "nem", "weather", "hava",
+                                                                       "pressure", "basinc")):
+        picked = [p for p in picked if p[0] != "bme280"]
+    # "toprak nemi" (soil moisture) is not air humidity.
+    if "soil_moisture_cap" in ids and "bme280" in ids and not _has(
+            t, ("weather", "hava", "pressure", "basinc", "temperature", "sicaklik", "air humid", "hava nem")):
+        picked = [p for p in picked if p[0] != "bme280"]
+
+    board = _pick_board(t, [p[0] for p in picked], constraints, catalog)
+    if board == "esp32_cam":
+        picked.insert(0, ("ov2640", "camera", "Takes pictures" if lang == "en" else "Fotoğraf çeker"))
+    if board == "raspberry_pi_5" and _has(t, ("camera", "kamera", "vision", "goruntu", "face", "yuz", "object")):
+        picked.insert(0, ("pi_camera_v3", "csi", "Captures images" if lang == "en" else "Görüntü yakalar"))
+    board_c = catalog.get(board)
+    po = catalog.pinout(board)
+
+    connectivity: list[str] = []
+    wants_wifi = constraints.wireless == "wifi" or _has(t, WIFI_WORDS) or board == "esp32_cam"
+    if wants_wifi and "wifi" in board_c.provides:
+        connectivity.append("wifi")
+    if (constraints.wireless == "ble" or _has(t, BLE_WORDS)) and "ble" in board_c.provides:
+        connectivity.append("ble")
+    if any(p[0] == "rfm95w_lora" for p in picked):
+        connectivity.append("lora")
+    if any(p[0] == "sim7600_lte" for p in picked):
+        connectivity.append("lte")
+
+    # Helpers ---------------------------------------------------------------------------------
+    three_v3 = po.logic_v < 4.5 and not po.five_v_tolerant
+    extras: list[tuple[str, str, str]] = []
+    for pid, _, _ in picked:
+        comp = catalog.get(pid)
+        if three_v3 and any((p.output_v or 0) >= 4.5 for p in comp.pins):
+            extras.append(("voltage_divider", "power", tx["helper_div"]))
+        if any(p.type == "onewire" for p in comp.pins) and not any(e[0] == "resistor_4k7_pullup" for e in extras):
+            extras.append(("resistor_4k7_pullup", "power", tx["helper_pull"]))
+
+    battery = constraints.battery_powered or _has(t, BATTERY_WORDS) or any(p[0] == "dc_motor_tt" for p in picked)
+    if constraints.battery_powered is False:
+        battery = False
+    heavy = any(catalog.get(p[0]).peak_current_ma > 300 or "external_5v_supply" in catalog.get(p[0]).needs
+                for p in picked)
+    power_plan = [tx["power_usb"]]
+    if battery:
+        extras += [("battery_18650", "power", tx["bat"]), ("tp4056_charger", "power", tx["chg"])]
+        has_vsys = any(r.voltage is None and r.accepts and r.accepts[0] <= 3.0 for r in po.power_rails)
+        if not has_vsys or heavy:
+            extras.append(("mt3608_boost", "power", tx["boost"]))
+        if _has(t, SOLAR_WORDS):
+            extras.append(("solar_panel_6v", "power", tx["solar"]))
+        power_plan = [tx["power_bat"]]
+    elif heavy:
+        extras.append(("adapter_5v_2a", "power", tx["psu"]))
+        power_plan.append(tx["power_ext"])
+
+    # BOM ---------------------------------------------------------------------------------------
+    comps = [BomComponent(instance_id="board", id=board, quantity=1, role=tx["board_role"],
+                          interface="power", why=tx["board_why"])]
+    counts: dict[str, int] = {}
+    for pid, iface, role in picked + extras:
+        counts[pid] = counts.get(pid, 0) + 1
+        base = INSTANCE_NAMES.get(pid, re.sub(r"_.*", "", pid))
+        comps.append(BomComponent(instance_id=f"{base}{counts[pid]}", id=pid, quantity=1, role=role,
+                                  interface=iface, why=tx["why"]))
+
+    questions: list[str] = []
+    if not picked:
+        questions = [tx["q_what"], tx["q_where"], tx["q_notify"]]
+    alternatives = []
+    if any(p[0] == "soil_moisture_cap" for p in picked):
+        alternatives.append(Alternative(replace_id="soil_moisture_cap", with_id="soil_moisture_cap",
+                                        tradeoff=tx["alt_soil"]))
+    if board == "esp32_devkitc":
+        alternatives.append(Alternative(replace_id="esp32_devkitc", with_id="pico_w",
+                                        tradeoff="Cheaper, MicroPython friendly, only 3 ADC inputs." if lang == "en"
+                                        else "Daha ucuz, MicroPython dostu, yalnızca 3 ADC girişi."))
+    missing = [name for words, name in MISSING.items() if _has(t, words)]
+
+    return Bom(
+        project_summary=tx["summary"].format(n=len(comps), board=board_c.name),
+        assumptions=[tx["assume_usb"] if not battery else tx["power_bat"]]
+        + ([tx["assume_wifi"]] if "wifi" in connectivity else []),
+        clarifying_questions=questions,
+        components=comps,
+        alternatives=alternatives,
+        power_plan=" ".join(power_plan),
+        missing_from_catalog=missing,
+        connectivity=connectivity,
+    )

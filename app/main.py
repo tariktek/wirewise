@@ -1,0 +1,160 @@
+"""FastAPI app (spec §10)."""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+from typing import Literal
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+load_dotenv()
+
+from app import pipeline  # noqa: E402  (after load_dotenv so settings see .env)
+from app.catalog import get_catalog  # noqa: E402
+from app.exporters import to_json, to_markdown  # noqa: E402
+from app.models import (  # noqa: E402
+    Bom, Component, Constraints, RecommendRequest, RecommendResponse, ValidationResult, Wiring,
+)
+from app.validator import validate_bom  # noqa: E402
+from app.wiring_validator import validate_wiring  # noqa: E402
+
+log = logging.getLogger("wirewise")
+STATIC = Path(__file__).resolve().parent.parent / "static"
+
+app = FastAPI(title="Wirewise", version="0.1.0",
+              description="Describe an embedded project, get a validated BOM and wiring plan.")
+if STATIC.is_dir():
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+# --- rate limit (simple in-memory, per client IP) ------------------------------------------------
+
+class RateLimiter:
+    def __init__(self, per_minute: int):
+        self.per_minute = per_minute
+        self.hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def check(self, key: str) -> None:
+        now = time.monotonic()
+        q = self.hits[key]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= self.per_minute:
+            raise HTTPException(429, "Too many requests: try again in a minute.")
+        q.append(now)
+
+    def reset(self) -> None:
+        self.hits.clear()
+
+
+limiter = RateLimiter(int(os.getenv("RATE_LIMIT_PER_MIN", "10")))
+
+
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+# --- request bodies --------------------------------------------------------------------------------
+
+class WiringRequest(BaseModel):
+    bom: Bom
+    constraints: Constraints = Constraints()
+
+
+class ValidateRequest(BaseModel):
+    bom: Bom | None = None
+    wiring: Wiring | None = None
+    constraints: Constraints = Constraints()
+
+
+# --- endpoints -------------------------------------------------------------------------------------
+
+@app.get("/", include_in_schema=False)
+def index():
+    page = STATIC / "index.html"
+    if page.exists():
+        return FileResponse(page)
+    return JSONResponse({"name": "Wirewise", "docs": "/docs", "note": "Frontend arrives in Phase 5."})
+
+
+@app.get("/api/health")
+def health():
+    s = pipeline.Settings.from_env()
+    return {"status": "ok", "mock": s.effective_mock, "model": "mock" if s.effective_mock else s.model}
+
+
+@app.get("/api/catalog", response_model=list[Component])
+def catalog(category: str | None = None):
+    cat = get_catalog()
+    items = cat.by_category(category) if category else list(cat.components.values())
+    if category and not items:
+        raise HTTPException(404, f"No parts in category '{category}'.")
+    return items
+
+
+@app.get("/api/pinout/{board_id}")
+def pinout(board_id: str):
+    po = get_catalog().pinout(board_id)
+    if not po:
+        raise HTTPException(404, f"No pinout for board '{board_id}'.")
+    return po
+
+
+@app.post("/api/recommend", response_model=RecommendResponse)
+def recommend(req: RecommendRequest, request: Request):
+    limiter.check(_client(request))
+    board = req.constraints.board
+    if board and board != "auto" and board not in get_catalog().pinouts:
+        raise HTTPException(422, f"Unknown board '{board}'.")
+    if board == "auto":
+        req.constraints.board = None
+    try:
+        return pipeline.recommend(req.description, req.constraints)
+    except HTTPException:
+        raise
+    except Exception as e:  # keep the UI informative instead of a bare 500
+        log.exception("recommend failed")
+        raise HTTPException(502, f"Generation failed: {e}") from e
+
+
+@app.post("/api/wiring", response_model=RecommendResponse)
+def wiring(req: WiringRequest, request: Request):
+    limiter.check(_client(request))
+    try:
+        return pipeline.replan_wiring(req.bom, req.constraints)
+    except Exception as e:
+        log.exception("wiring failed")
+        raise HTTPException(502, f"Wiring failed: {e}") from e
+
+
+@app.post("/api/validate", response_model=dict[str, ValidationResult])
+def validate(req: ValidateRequest):
+    if not req.bom and not req.wiring:
+        raise HTTPException(422, "Send a bom, a wiring, or both.")
+    out = {}
+    if req.bom:
+        out["bom"] = validate_bom(req.bom, constraints=req.constraints)
+    if req.wiring:
+        if not req.bom:
+            raise HTTPException(422, "Wiring validation needs the BOM it refers to.")
+        out["wiring"] = validate_wiring(req.bom, req.wiring, constraints=req.constraints)
+    return out
+
+
+@app.post("/api/export/{fmt}")
+def export(fmt: Literal["markdown", "json", "wokwi"], resp: RecommendResponse):
+    if fmt == "markdown":
+        return PlainTextResponse(to_markdown(resp), media_type="text/markdown; charset=utf-8",
+                                 headers={"Content-Disposition": 'attachment; filename="wirewise.md"'})
+    if fmt == "json":
+        return PlainTextResponse(to_json(resp), media_type="application/json",
+                                 headers={"Content-Disposition": 'attachment; filename="wirewise.json"'})
+    raise HTTPException(501, "Wokwi export arrives in Phase 8.")
