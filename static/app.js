@@ -1,0 +1,708 @@
+/* Wirewise page controller: form, i18n, result tabs, tables, exports. The diagram lives in diagram.js. */
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------------------------------
+  // i18n
+  // ------------------------------------------------------------------------------------------
+  const I18N = {
+    en: {
+      tagline: 'Describe your embedded project. Get a checked parts list and a pin-by-pin wiring plan.',
+      describe: 'What do you want to build?', placeholder: 'e.g. Measure soil moisture in my greenhouse, run a pump when it is dry and notify my phone over WiFi',
+      examples: 'Examples', wireless: 'Wireless', battery: 'Battery powered', budget: 'Budget', board: 'Board',
+      any: 'Any', none: 'None', yes: 'Yes', no: 'No', low: 'Low', medium: 'Medium', high: 'High', auto: 'Auto',
+      generate: 'Generate plan', working: 'Working…',
+      stepParts: 'Selecting parts…', stepWiring: 'Planning wiring…', stepValidate: 'Validating…',
+      emptyState: 'Describe a project or pick an example to see its parts and wiring.',
+      downloadJson: 'Download JSON', copyMd: 'Copy as Markdown', wokwi: 'Export to Wokwi',
+      tabDiagram: 'Wiring diagram', tabOverview: 'Overview', tabParts: 'Parts (BOM)', tabConnections: 'Connections', tabPower: 'Power & safety',
+      dlSvg: 'Download SVG', dlPng: 'Download PNG', print: 'Print', fit: 'Fit', connTable: 'Connection table',
+      hint: 'Scroll to zoom · drag to pan · click a part to trace its wires',
+      diagramAria: 'Wiring diagram of the board and all connected parts',
+      errors: n => `${n} error${n === 1 ? '' : 's'}`, warnings: n => `${n} warning${n === 1 ? '' : 's'}`, infos: n => `${n} note${n === 1 ? '' : 's'}`,
+      allClear: 'No validation errors',
+      summary: 'Summary', assumptions: 'Assumptions', questions: 'Questions before you build', validation: 'Validation',
+      bomCheck: 'Parts check', wiringCheck: 'Wiring check', nothing: 'Nothing to report.',
+      part: 'Part', qty: 'Qty', role: 'Role', iface: 'Interface', why: 'Why', actions: '',
+      remove: 'Remove', restore: 'Restore', swapTo: name => `Swap for ${name}`, swapped: 'swapped for',
+      replan: 'Re-plan wiring', resetEdits: 'Undo changes', editNote: 'Remove or swap parts, then re-plan the wiring for the new list.',
+      alternatives: 'Alternatives', missing: 'Not in the catalog', instead: 'instead of',
+      num: '#', from: 'From', to: 'To', signal: 'Signal', wire: 'Wire', via: 'Via', note: 'Note',
+      checklist: 'Assembly checklist', pinMap: 'Firmware pin map', copy: 'Copy', copied: 'Copied',
+      ckFixFirst: 'Fix the validation errors listed in Overview before you build this.',
+      ckPowerOff: 'Unplug USB and disconnect every battery or adapter.',
+      ckGround: 'Ground wires first', ckPower: 'Then the power wires', ckSignals: part => `Signals: ${part}`,
+      ckFinal: 'Compare every wire with the table, check that no supply is shorted to GND, then power on.',
+      connect: (a, b, c) => `${a} → ${b} (${c})`,
+      noPinMap: 'The plan has no firmware pin map.', piNote: 'BCM numbering (gpiozero / lgpio)',
+      powerPlan: 'Power plan', rails: 'Board rail usage (peak)', safety: 'Safety warnings', wiringNotes: 'Wiring notes', boardNotes: 'Board notes',
+      external: 'fed by an external supply', railOver: 'over the rail limit', noRails: 'No board rail is used.',
+      meta: m => `${m.model} · ${m.time} · ${m.tokens} tokens · ~$${m.cost}`,
+      disclaimer: 'Generated wiring is a planning aid, not a verified schematic. Always check part datasheets and pinouts before powering a circuit. Never work on mains voltage (e.g. relay-switched 230V loads) without proper knowledge and protection. Handle Li-ion cells with a protected charger.',
+      modeMock: 'Mock mode', modeLive: m => `Claude · ${m}`,
+      wokwiSoon: 'Wokwi export arrives in a later version.', mdCopied: 'Markdown copied to the clipboard',
+      replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
+      colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
+      legend: { red: '+ supply', black: 'GND', blue: 'I2C / SPI data', yellow: 'clock', green: 'digital', orange: 'PWM', purple: 'analog', white: 'UART' },
+      signals: { power: 'power', ground: 'ground', digital: 'digital', analog: 'analog', pwm: 'PWM', onewire: '1-Wire' },
+      codes: {
+        UNKNOWN_COMPONENT: 'Part not in the catalog', DUPLICATE_INSTANCE_ID: 'Duplicate instance id', NO_BOARD: 'No board',
+        MULTIPLE_BOARDS: 'More than one board', LOGIC_LEVEL_MISMATCH: 'Logic level mismatch', I2C_ADDRESS_CONFLICT: 'I2C address conflict',
+        INSUFFICIENT_ADC: 'Not enough analog inputs', MISSING_INTERFACE: 'Board lacks an interface', UART_SHORTAGE: 'Not enough UARTs',
+        HIGH_CURRENT_LOAD: 'High-current load', POWER_BUDGET: 'Power budget', BATTERY_RUNTIME: 'Battery runtime',
+        UNKNOWN_INSTANCE: 'Unknown part in wiring', UNKNOWN_PIN: 'Unknown pin', FORBIDDEN_PIN: 'Forbidden pin', PIN_CONFLICT: 'Pin used twice',
+        INPUT_ONLY_AS_OUTPUT: 'Input-only pin used as output', CAPABILITY_MISMATCH: 'Pin cannot do this', ADC2_WITH_WIFI: 'ADC2 pin with WiFi',
+        STRAPPING_PIN_USED: 'Boot strapping pin', NON_DEFAULT_BUS_PIN: 'Bus on non-default pins', BUS_SPLIT: 'Bus split',
+        SIGNAL_TYPE_MISMATCH: 'Signal type mismatch', UART_NOT_CROSSED: 'UART not crossed', VOLTAGE_MISMATCH: 'Voltage mismatch',
+        UNSAFE_LOGIC_LEVEL: 'Unsafe logic level', MISSING_POWER: 'Power pin not connected', MISSING_GROUND: 'Ground not connected',
+        UNCONNECTED_REQUIRED_PIN: 'Required pin not connected', FLOATING_GROUND: 'Floating ground', RAIL_OVERCURRENT: 'Rail overloaded',
+        MISSING_PULLUP: 'Missing pull-up',
+      },
+      ex: [
+        ['Greenhouse', 'A system that measures soil moisture in my greenhouse, runs a pump when the soil is dry and sends notifications to my phone over WiFi'],
+        ['Weather station', 'Battery-powered weather station with solar charging that logs temperature, humidity, pressure and light over WiFi'],
+        ['Parking sensor', 'Measure the distance to the wall with an ultrasonic sensor and show it on a small OLED display'],
+        ['Voice assistant', 'A small voice assistant with a microphone and a speaker, connected over WiFi'],
+        ['Robot car', 'A two-wheel robot car with DC motors that avoids obstacles, running on an 18650 battery'],
+        ['LED effects', 'Addressable LED strip light effects with a button to change the pattern'],
+      ],
+    },
+    tr: {
+      tagline: 'Gömülü projeni anlat. Kontrol edilmiş bir parça listesi ve pin pin bağlantı planı al.',
+      describe: 'Ne yapmak istiyorsun?', placeholder: 'örn. Seradaki toprak nemini ölç, toprak kuruyunca pompayı çalıştır ve telefonuma WiFi ile bildirim gönder',
+      examples: 'Örnekler', wireless: 'Kablosuz', battery: 'Pille çalışma', budget: 'Bütçe', board: 'Kart',
+      any: 'Fark etmez', none: 'Yok', yes: 'Evet', no: 'Hayır', low: 'Düşük', medium: 'Orta', high: 'Yüksek', auto: 'Otomatik',
+      generate: 'Plan oluştur', working: 'Çalışıyor…',
+      stepParts: 'Parçalar seçiliyor…', stepWiring: 'Bağlantılar planlanıyor…', stepValidate: 'Doğrulanıyor…',
+      emptyState: 'Parçaları ve bağlantıları görmek için bir proje anlat ya da bir örnek seç.',
+      downloadJson: 'JSON indir', copyMd: 'Markdown olarak kopyala', wokwi: "Wokwi'ye aktar",
+      tabDiagram: 'Bağlantı şeması', tabOverview: 'Genel bakış', tabParts: 'Parçalar (BOM)', tabConnections: 'Bağlantılar', tabPower: 'Güç ve güvenlik',
+      dlSvg: 'SVG indir', dlPng: 'PNG indir', print: 'Yazdır', fit: 'Sığdır', connTable: 'Bağlantı tablosu',
+      hint: 'Yakınlaştırmak için kaydır · kaydırmak için sürükle · kablolarını görmek için bir parçaya tıkla',
+      diagramAria: 'Kartın ve bağlı tüm parçaların bağlantı şeması',
+      errors: n => `${n} hata`, warnings: n => `${n} uyarı`, infos: n => `${n} not`,
+      allClear: 'Doğrulama hatası yok',
+      summary: 'Özet', assumptions: 'Varsayımlar', questions: 'Başlamadan önce sorular', validation: 'Doğrulama',
+      bomCheck: 'Parça kontrolü', wiringCheck: 'Bağlantı kontrolü', nothing: 'Bildirilecek bir şey yok.',
+      part: 'Parça', qty: 'Adet', role: 'Görev', iface: 'Arayüz', why: 'Neden', actions: '',
+      remove: 'Çıkar', restore: 'Geri al', swapTo: name => `${name} ile değiştir`, swapped: 'yerine',
+      replan: 'Bağlantıları yeniden planla', resetEdits: 'Değişiklikleri geri al', editNote: 'Parça çıkar ya da değiştir, sonra yeni liste için bağlantıları yeniden planla.',
+      alternatives: 'Alternatifler', missing: 'Katalogda yok', instead: 'yerine',
+      num: '#', from: 'Nereden', to: 'Nereye', signal: 'Sinyal', wire: 'Kablo', via: 'Üzerinden', note: 'Not',
+      checklist: 'Montaj kontrol listesi', pinMap: 'Yazılım pin haritası', copy: 'Kopyala', copied: 'Kopyalandı',
+      ckFixFirst: 'Kurmadan önce Genel bakış sekmesindeki doğrulama hatalarını düzelt.',
+      ckPowerOff: 'USB kablosunu çıkar, tüm pil ve adaptörlerin bağlantısını kes.',
+      ckGround: 'Önce GND kabloları', ckPower: 'Sonra güç kabloları', ckSignals: part => `Sinyaller: ${part}`,
+      ckFinal: 'Her kabloyu tabloyla karşılaştır, hiçbir beslemenin GND’ye kısa devre olmadığını kontrol et, sonra enerji ver.',
+      connect: (a, b, c) => `${a} → ${b} (${c})`,
+      noPinMap: 'Planda yazılım pin haritası yok.', piNote: 'BCM numaralandırma (gpiozero / lgpio)',
+      powerPlan: 'Güç planı', rails: 'Kart besleme hattı kullanımı (tepe)', safety: 'Güvenlik uyarıları', wiringNotes: 'Bağlantı notları', boardNotes: 'Kart notları',
+      external: 'harici kaynaktan besleniyor', railOver: 'hat sınırının üstünde', noRails: 'Kartın besleme hatları kullanılmıyor.',
+      meta: m => `${m.model} · ${m.time} · ${m.tokens} token · ~$${m.cost}`,
+      disclaimer: 'Üretilen bağlantılar bir planlama yardımcısıdır, doğrulanmış bir şema değildir. Devreye enerji vermeden önce parça veri sayfalarını ve pin dizilimlerini mutlaka kontrol et. Yeterli bilgi ve koruma olmadan şebeke gerilimiyle (ör. röleyle anahtarlanan 230V yükler) çalışma. Li-ion hücreleri korumalı bir şarj devresiyle kullan.',
+      modeMock: 'Deneme modu', modeLive: m => `Claude · ${m}`,
+      wokwiSoon: 'Wokwi aktarımı sonraki bir sürümde gelecek.', mdCopied: 'Markdown panoya kopyalandı',
+      replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
+      colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
+      legend: { red: '+ besleme', black: 'GND', blue: 'I2C / SPI veri', yellow: 'saat', green: 'dijital', orange: 'PWM', purple: 'analog', white: 'UART' },
+      signals: { power: 'güç', ground: 'toprak', digital: 'dijital', analog: 'analog', pwm: 'PWM', onewire: '1-Wire' },
+      codes: {
+        UNKNOWN_COMPONENT: 'Parça katalogda yok', DUPLICATE_INSTANCE_ID: 'Tekrarlanan örnek kimliği', NO_BOARD: 'Kart yok',
+        MULTIPLE_BOARDS: 'Birden fazla kart', LOGIC_LEVEL_MISMATCH: 'Mantık seviyesi uyuşmazlığı', I2C_ADDRESS_CONFLICT: 'I2C adres çakışması',
+        INSUFFICIENT_ADC: 'Yetersiz analog giriş', MISSING_INTERFACE: 'Kartta arayüz eksik', UART_SHORTAGE: 'Yetersiz UART',
+        HIGH_CURRENT_LOAD: 'Yüksek akımlı yük', POWER_BUDGET: 'Güç bütçesi', BATTERY_RUNTIME: 'Pil ömrü',
+        UNKNOWN_INSTANCE: 'Bağlantıda bilinmeyen parça', UNKNOWN_PIN: 'Bilinmeyen pin', FORBIDDEN_PIN: 'Yasak pin', PIN_CONFLICT: 'Pin iki kez kullanılmış',
+        INPUT_ONLY_AS_OUTPUT: 'Yalnız giriş pini çıkış olarak kullanılmış', CAPABILITY_MISMATCH: 'Pin bunu yapamaz', ADC2_WITH_WIFI: 'WiFi ile ADC2 pini',
+        STRAPPING_PIN_USED: 'Açılış (strapping) pini', NON_DEFAULT_BUS_PIN: 'Veri yolu varsayılan pinlerde değil', BUS_SPLIT: 'Bölünmüş veri yolu',
+        SIGNAL_TYPE_MISMATCH: 'Sinyal türü uyuşmazlığı', UART_NOT_CROSSED: 'UART çaprazlanmamış', VOLTAGE_MISMATCH: 'Gerilim uyuşmazlığı',
+        UNSAFE_LOGIC_LEVEL: 'Güvensiz mantık seviyesi', MISSING_POWER: 'Güç pini bağlı değil', MISSING_GROUND: 'GND bağlı değil',
+        UNCONNECTED_REQUIRED_PIN: 'Gerekli pin bağlı değil', FLOATING_GROUND: 'Ortak olmayan GND', RAIL_OVERCURRENT: 'Besleme hattı aşırı yüklü',
+        MISSING_PULLUP: 'Pull-up direnci eksik',
+      },
+      ex: [
+        ['Sera', 'Seramdaki toprak nemini ölçen, toprak kuruyunca pompayı çalıştıran ve telefonuma WiFi ile bildirim gönderen sistem'],
+        ['Hava istasyonu', 'Güneş paneliyle şarj olan, pille çalışan, sıcaklık, nem, basınç ve ışığı WiFi ile kaydeden hava istasyonu'],
+        ['Park sensörü', 'Ultrasonik sensörle duvara olan mesafeyi ölçüp küçük bir OLED ekranda gösteren devre'],
+        ['Sesli asistan', 'Mikrofon ve hoparlörü olan, WiFi ile bağlanan küçük bir sesli asistan'],
+        ['Robot araba', 'Engellerden kaçan, DC motorlu, 18650 pille çalışan iki tekerlekli robot araba'],
+        ['LED efektleri', 'Desen değiştirmek için butonu olan adreslenebilir LED şerit ışık efektleri'],
+      ],
+    },
+  };
+
+  // ------------------------------------------------------------------------------------------
+  // State and helpers
+  // ------------------------------------------------------------------------------------------
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const D = window.WirewiseDiagram;
+
+  const state = {
+    lang: localStorage.getItem('ww-lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'),
+    health: null, catalog: {}, pinouts: {}, resp: null, constraints: {}, diagram: null,
+    removed: new Set(), swaps: {}, tab: 'diagram',
+  };
+  const T = () => I18N[state.lang];
+  const t = key => { const v = T()[key]; return v === undefined ? I18N.en[key] ?? key : v; };
+
+  async function api(path, body) {
+    let r;
+    try {
+      r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    } catch (e) { throw new Error(t('networkError')); }
+    if (!r.ok) {
+      let msg = `${t('failed')} (${r.status})`;
+      try {
+        const j = await r.json();
+        if (typeof j.detail === 'string') msg += ': ' + j.detail;
+        else if (Array.isArray(j.detail)) msg += ': ' + j.detail.map(d => `${(d.loc || []).slice(1).join('.')} ${d.msg}`).join('; ');
+      } catch (e) { /* not JSON */ }
+      const err = new Error(msg); err.status = r.status; throw err;
+    }
+    return r;
+  }
+
+  function toast(text) {
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = text; el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function download(name, blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    }
+  }
+
+  const boardOf = resp => resp.bom.components.find(c => (state.catalog[c.id] || {}).category === 'board');
+  const partName = (resp, iid) => { const bc = resp.bom.components.find(c => c.instance_id === iid); return bc ? (bc.name || (state.catalog[bc.id] || {}).name || bc.id) : iid; };
+  const colorName = c => T().colors[c] || c;
+
+  function signalLabel(sig) {
+    if (!sig) return '';
+    if (T().signals[sig]) return T().signals[sig];
+    return sig.replace(/^(i2c|spi|uart|i2s)_/, (m, p) => p.toUpperCase() + ' ').replace(/_/g, ' ').replace(/\b(sda|scl|mosi|miso|sck|cs|tx|rx|ws|bclk)\b/g, s => s.toUpperCase());
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Connections: one flat list shared by the diagram, the table and the checklist
+  // ------------------------------------------------------------------------------------------
+  function edgesOf(resp) {
+    const typeOf = (ref) => {
+      const bc = resp.bom.components.find(c => c.instance_id === ref.instance_id);
+      const comp = bc && state.catalog[bc.id];
+      const pin = comp && comp.pins.find(p => p.name === ref.pin);
+      if (pin) return pin.type;
+      const po = bc && state.pinouts[bc.id];
+      const bp = po && po.pins.find(p => p.name === ref.pin);
+      return bp && bp.caps.includes('ground') ? 'ground' : null;
+    };
+    const list = [];
+    const push = (c, id, power) => {
+      let signal = power ? 'power' : (c.signal || '');
+      const ground = typeOf(c.from) === 'ground' || typeOf(c.to) === 'ground';
+      if ((signal === 'power' || !signal) && ground) signal = 'ground';
+      const color = c.wire_color && D.WIRE_HEX[c.wire_color] ? c.wire_color : (D.SIGNAL_COLOR[signal] || 'green');
+      list.push({ id, from: c.from, to: c.to, signal, color, via: (c.via || []).map(v => v.instance_id), note: c.note || '' });
+    };
+    (resp.wiring.connections || []).forEach((c, k) => push(c, 'c' + k, false));
+    (resp.wiring.power_connections || []).forEach((c, k) => push(c, 'p' + k, true));
+
+    // Sort by component (BOM order, board last), then power → ground → signals.
+    const board = boardOf(resp), biid = board ? board.instance_id : 'board';
+    const order = Object.fromEntries(resp.bom.components.map((c, k) => [c.instance_id, k]));
+    const owner = e => (e.from.instance_id !== biid ? e.from.instance_id : e.to.instance_id);
+    const rank = e => (e.signal === 'power' ? 0 : e.signal === 'ground' ? 1 : 2);
+    list.forEach(e => { e.owner = owner(e); });
+    return list.map((e, k) => [e, k]).sort(([a, i], [b, j]) =>
+      (order[a.owner] ?? 999) - (order[b.owner] ?? 999) || rank(a) - rank(b) || i - j).map(([e]) => e);
+  }
+
+  const refText = r => `${r.instance_id}.${r.pin}`;
+  function describeWire(e) {
+    if (!e) return '';
+    const via = e.via && e.via.length ? ` via ${e.via.join(', ')}` : '';
+    return `${e.a.i}.${e.a.p} → ${e.b.i}.${e.b.p} (${signalLabel(e.signal)}, ${colorName(e.color)})${via}${e.note ? '\n' + e.note : ''}`;
+  }
+
+  function connTable(resp) {
+    const L = T();
+    const rows = edgesOf(resp).map((e, k) => `<tr data-id="${e.id}" data-owner="${esc(e.owner)}">` +
+      `<td data-l="${L.num}">${k + 1}</td>` +
+      `<td data-l="${esc(L.from)}"><code>${esc(refText(e.from))}</code></td>` +
+      `<td data-l="${esc(L.to)}"><code>${esc(refText(e.to))}</code></td>` +
+      `<td data-l="${esc(L.signal)}">${esc(signalLabel(e.signal))}</td>` +
+      `<td data-l="${esc(L.wire)}"><span class="sw" style="background:${D.WIRE_HEX[e.color]}"></span>${esc(colorName(e.color))}</td>` +
+      `<td data-l="${esc(L.via)}">${e.via.map(v => `<code>${esc(v)}</code>`).join(', ')}</td>` +
+      `<td data-l="${esc(L.note)}" class="muted">${esc(e.note)}</td></tr>`).join('');
+    return `<div class="scroll"><table class="stack"><thead><tr><th>${L.num}</th><th>${esc(L.from)}</th><th>${esc(L.to)}</th><th>${esc(L.signal)}</th>` +
+      `<th>${esc(L.wire)}</th><th>${esc(L.via)}</th><th>${esc(L.note)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Validation helpers
+  // ------------------------------------------------------------------------------------------
+  function counts(resp) {
+    const v = resp.validation || {}, n = { error: 0, warning: 0, info: 0 };
+    Object.values(v).forEach(r => { n.error += (r.errors || []).length; n.warning += (r.warnings || []).length; n.info += (r.info || []).length; });
+    return n;
+  }
+
+  function issueList(result) {
+    const all = [...(result.errors || []), ...(result.warnings || []), ...(result.info || [])];
+    if (!all.length) return `<p class="muted">${esc(t('nothing'))}</p>`;
+    return all.map(i => `<div class="issue ${i.level}"><span class="dot"></span><div><b>${esc(T().codes[i.code] || i.code)}</b> ` +
+      `<code class="muted">${esc(i.code)}</code></div><div class="msg">${esc(i.message)}</div></div>`).join('');
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Firmware pin map
+  // ------------------------------------------------------------------------------------------
+  function pinMapCode(resp) {
+    const map = resp.wiring.firmware_pin_map || {};
+    const board = boardOf(resp), id = board ? board.id : '';
+    const name = board ? partName(resp, board.instance_id) : '';
+    const entries = Object.entries(map).map(([k, v]) => [k.toUpperCase().replace(/[^A-Z0-9_]/g, '_'), String(v).replace(/^board\./, '')]);
+    if (!entries.length) return [];
+    const num = v => { const m = /^(?:GPIO|GP|D)(\d+)$/.exec(v); return m ? m[1] : null; };
+    const stm = v => /^P[A-H]\d{1,2}$/.test(v);
+    const out = [];
+    const w = Math.max(...entries.map(([k]) => k.length));
+    if (id === 'raspberry_pi_5') {
+      out.push(['Python (Raspberry Pi)', `# ${name} — ${t('piNote')}\n` + entries.map(([k, v]) =>
+        num(v) ? `${k.padEnd(w)} = ${num(v)}` : `# ${k}: ${v}`).join('\n')]);
+      return out;
+    }
+    out.push(['Arduino', `// ${name}\n` + entries.map(([k, v]) => {
+      const val = num(v) || (/^A\d+$/.test(v) || stm(v) ? v : null);
+      return val ? `#define ${k.padEnd(w)} ${val}` : `// ${k}: ${v}`;
+    }).join('\n')]);
+    if (!['arduino_nano', 'arduino_uno_r4_wifi'].includes(id)) {
+      out.push(['MicroPython', `# ${name}\nfrom machine import Pin\n` + entries.map(([k, v]) => {
+        if (num(v)) return `${k.padEnd(w)} = ${num(v)}`;
+        if (stm(v)) return `${k.padEnd(w)} = '${v}'`;
+        return `# ${k}: ${v}`;
+      }).join('\n')]);
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Rail usage (mirrors RAIL_OVERCURRENT in wiring_validator.py)
+  // ------------------------------------------------------------------------------------------
+  function railUsage(resp, pinout) {
+    const board = boardOf(resp);
+    if (!board || !pinout) return [];
+    const parts = {};
+    resp.bom.components.forEach(bc => { if (bc.instance_id !== board.instance_id && state.catalog[bc.id]) parts[bc.instance_id] = { c: state.catalog[bc.id], q: bc.quantity || 1 }; });
+    const parent = {};
+    const find = k => { while (parent[k] !== undefined && parent[k] !== k) k = parent[k]; return k; };
+    const union = (a, b) => { parent[a] = parent[a] ?? a; parent[b] = parent[b] ?? b; const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; };
+    const copper = {};
+    const edges = [...(resp.wiring.connections || []), ...(resp.wiring.power_connections || [])];
+    const connected = new Set();
+    edges.forEach(e => { const a = refText(e.from), b = refText(e.to); connected.add(a); connected.add(b); union(a, b); });
+    Object.keys(parent).forEach(k => { copper[k] = find(k); });
+    const copperNet = k => copper[k] ?? k;
+    Object.entries(parts).forEach(([iid, { c }]) => {
+      const loads = c.pins.filter(p => p.type === 'load_plus' || p.type === 'load_minus');
+      const supplies = c.pins.filter(p => p.type === 'power_in' && p.voltage);
+      if (loads.length && supplies.length) {
+        const vm = supplies.reduce((a, b) => (Math.max(...b.voltage) > Math.max(...a.voltage) ? b : a));
+        loads.forEach(p => union(`${iid}.${p.name}`, `${iid}.${vm.name}`));
+      } else if (loads.length && loads.every(p => p.type === 'load_plus')) {
+        loads.slice(1).forEach(p => union(`${iid}.${loads[0].name}`, `${iid}.${p.name}`));
+      }
+    });
+    return (pinout.power_rails || []).filter(r => r.max_current_ma && r.voltage).map(rail => {
+      const node = `${board.instance_id}.${rail.pin}`;
+      if (!connected.has(node)) return null;
+      const net = copperNet(node);
+      const external = Object.entries(parts).some(([iid, { c }]) => c.pins.some(p => p.type === 'power_out' && copperNet(`${iid}.${p.name}`) === net && connected.has(`${iid}.${p.name}`)));
+      let peak = 0, typ = 0;
+      const root = find(node);
+      Object.entries(parts).forEach(([iid, { c, q }]) => {
+        const feeds = c.pins.filter(p => p.type === 'power_in').length ? c.pins.filter(p => p.type === 'power_in') : c.pins.filter(p => p.type === 'load_plus');
+        if (feeds.some(p => connected.has(`${iid}.${p.name}`) && find(`${iid}.${p.name}`) === root)) {
+          peak += (c.peak_current_ma || 0) * q; typ += (c.typ_current_ma || 0) * q;
+        }
+      });
+      return { rail, peak, typ, external };
+    }).filter(Boolean);
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Rendering
+  // ------------------------------------------------------------------------------------------
+  function applyStatic() {
+    document.documentElement.lang = state.lang;
+    $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+    $('#desc').placeholder = t('placeholder');
+    $('#lang-en').setAttribute('aria-pressed', state.lang === 'en');
+    $('#lang-tr').setAttribute('aria-pressed', state.lang === 'tr');
+    $('#examples').innerHTML = T().ex.map(([label], k) => `<button type="button" class="chip" data-ex="${k}">${esc(label)}</button>`).join('');
+    if (state.health) $('#mode').textContent = state.health.mock ? t('modeMock') : T().modeLive(state.health.model);
+    $('.hint') && ($('.hint').textContent = t('hint'));
+  }
+
+  function renderBadges(resp) {
+    const n = counts(resp), L = T();
+    const b = [];
+    if (n.error) b.push(`<span class="badge error">${L.errors(n.error)}</span>`);
+    else b.push(`<span class="badge ok">${esc(L.allClear)}</span>`);
+    if (n.warning) b.push(`<span class="badge warning">${L.warnings(n.warning)}</span>`);
+    if (n.info) b.push(`<span class="badge info">${L.infos(n.info)}</span>`);
+    $('#badges').innerHTML = b.join('');
+  }
+
+  function renderOverview(resp) {
+    const bom = resp.bom, L = T(), v = resp.validation || {};
+    const list = items => `<ul class="plain">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    let h = `<h3>${esc(L.summary)}</h3><p>${esc(bom.project_summary)}</p>`;
+    if (bom.clarifying_questions.length) h += `<h3>${esc(L.questions)}</h3>${list(bom.clarifying_questions)}`;
+    if (bom.assumptions.length) h += `<h3>${esc(L.assumptions)}</h3>${list(bom.assumptions)}`;
+    h += `<h3>${esc(L.validation)}</h3><div class="cols">` +
+      `<div><div class="lbl">${esc(L.bomCheck)}</div>${issueList(v.bom || {})}</div>` +
+      `<div><div class="lbl">${esc(L.wiringCheck)}</div>${issueList(v.wiring || {})}</div></div>`;
+    $('#tab-overview').innerHTML = h;
+  }
+
+  function renderParts(resp) {
+    const bom = resp.bom, L = T();
+    const board = boardOf(resp);
+    const edited = state.removed.size || Object.keys(state.swaps).length;
+    const rows = bom.components.map(c => {
+      const alts = bom.alternatives.filter(a => a.replace_id === c.id && state.catalog[a.with_id]);
+      const removed = state.removed.has(c.instance_id), sw = state.swaps[c.instance_id];
+      const name = c.name || (state.catalog[c.id] || {}).name || c.id;
+      const nameCell = sw ? `<b>${esc(state.catalog[sw].name)}</b><br><span class="muted">${esc(L.swapped)}: ${esc(name)}</span>`
+        : `<b>${esc(name)}</b><br><code class="muted">${esc(c.instance_id)} · ${esc(c.id)}</code>`;
+      const acts = [];
+      if (removed || sw) acts.push(`<button class="btn" type="button" data-restore="${esc(c.instance_id)}">${esc(L.restore)}</button>`);
+      else {
+        if (!board || c.instance_id !== board.instance_id) acts.push(`<button class="btn" type="button" data-remove="${esc(c.instance_id)}">${esc(L.remove)}</button>`);
+        alts.forEach(a => acts.push(`<button class="btn" type="button" data-swap="${esc(c.instance_id)}" data-to="${esc(a.with_id)}" title="${esc(a.tradeoff)}">${esc(L.swapTo(state.catalog[a.with_id].name.replace(/\s*\(.*\)/, '')))}</button>`));
+      }
+      return `<tr class="${removed ? 'removed' : ''}"><td data-l="${esc(L.part)}">${nameCell}</td><td data-l="${esc(L.qty)}">${c.quantity}</td>` +
+        `<td data-l="${esc(L.role)}">${esc(c.role)}</td><td data-l="${esc(L.iface)}">${esc(c.interface)}</td>` +
+        `<td data-l="${esc(L.why)}" class="muted">${esc(c.why)}</td><td><div class="row-actions">${acts.join('')}</div></td></tr>`;
+    }).join('');
+    let h = `<p class="edit-note">${esc(L.editNote)}</p>` +
+      `<div class="scroll"><table class="stack"><thead><tr><th>${esc(L.part)}</th><th>${esc(L.qty)}</th><th>${esc(L.role)}</th>` +
+      `<th>${esc(L.iface)}</th><th>${esc(L.why)}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` +
+      `<div class="fig-actions"><button class="btn primary" style="width:auto" type="button" id="replan" ${edited ? '' : 'disabled'}>${esc(L.replan)}</button>` +
+      (edited ? `<button class="btn" type="button" id="reset-edits">${esc(L.resetEdits)}</button>` : '') + `</div>`;
+    if (bom.alternatives.length) {
+      h += `<h3>${esc(L.alternatives)}</h3><ul class="plain">` + bom.alternatives.map(a =>
+        `<li><b>${esc((state.catalog[a.with_id] || {}).name || a.with_id)}</b> ${esc(L.instead)} ${esc((state.catalog[a.replace_id] || {}).name || a.replace_id)}` +
+        (a.tradeoff ? ` — <span class="muted">${esc(a.tradeoff)}</span>` : '') + `</li>`).join('') + `</ul>`;
+    }
+    if (bom.missing_from_catalog.length) h += `<h3>${esc(L.missing)}</h3><ul class="plain">${bom.missing_from_catalog.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    $('#tab-parts').innerHTML = h;
+  }
+
+  function renderConnections(resp) {
+    const L = T(), edges = edgesOf(resp), n = counts(resp);
+    const item = e => `<li><input type="checkbox"><span>${esc(L.connect(refText(e.from), refText(e.to), colorName(e.color)))}` +
+      (e.via.length ? ` <span class="muted">· ${esc(L.via)}: ${esc(e.via.join(', '))}</span>` : '') + `</span></li>`;
+    const steps = [];
+    if (n.error) steps.push(`<li class="step" style="color:var(--err)">${esc(L.ckFixFirst)}</li>`);
+    steps.push(`<li><input type="checkbox"><span>${esc(L.ckPowerOff)}</span></li>`);
+    const gnd = edges.filter(e => e.signal === 'ground'), pwr = edges.filter(e => e.signal === 'power'), sig = edges.filter(e => e.signal !== 'ground' && e.signal !== 'power');
+    if (gnd.length) steps.push(`<li class="step">${esc(L.ckGround)}</li>`, ...gnd.map(item));
+    if (pwr.length) steps.push(`<li class="step">${esc(L.ckPower)}</li>`, ...pwr.map(item));
+    const owners = [...new Set(sig.map(e => e.owner))];
+    owners.forEach(o => steps.push(`<li class="step">${esc(L.ckSignals(`${o} (${partName(resp, o)})`))}</li>`, ...sig.filter(e => e.owner === o).map(item)));
+    steps.push(`<li><input type="checkbox"><span>${esc(L.ckFinal)}</span></li>`);
+
+    const codes = pinMapCode(resp);
+    const code = codes.length ? codes.map(([title, src], k) => `<div style="margin-bottom:14px"><div class="code-head"><span class="lbl" style="margin:0">${esc(title)}</span>` +
+      `<button class="btn" type="button" data-copy="${k}">${esc(L.copy)}</button></div><pre><code>${esc(src)}</code></pre></div>`).join('')
+      : `<p class="muted">${esc(L.noPinMap)}</p>`;
+    $('#tab-connections').innerHTML = `<h3>${esc(L.connTable)}</h3>${connTable(resp)}` +
+      `<div class="cols" style="margin-top:8px"><div><h3>${esc(L.checklist)}</h3><ul class="check">${steps.join('')}</ul></div>` +
+      `<div><h3>${esc(L.pinMap)}</h3>${code}</div></div>`;
+    $('#tab-connections').querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+      if (await copyText(codes[+b.dataset.copy][1])) toast(L.copied);
+    }));
+  }
+
+  function renderPower(resp, pinout) {
+    const L = T(), w = resp.wiring;
+    const list = items => `<ul class="plain">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    let h = `<h3>${esc(L.powerPlan)}</h3><p>${esc(resp.bom.power_plan || '—')}</p>`;
+    const rails = railUsage(resp, pinout);
+    h += `<h3>${esc(L.rails)}</h3>`;
+    h += rails.length ? rails.map(({ rail, peak, typ, external }) => {
+      const pct = Math.min(100, (peak / rail.max_current_ma) * 100), over = !external && peak > rail.max_current_ma;
+      const right = external ? `<span class="muted">${esc(L.external)}</span>` :
+        `<span class="mono">${Math.round(typ)} / ${Math.round(peak)} / ${rail.max_current_ma} mA</span>${over ? ` <b style="color:var(--err)">${esc(L.railOver)}</b>` : ''}`;
+      return `<div class="rail"><div class="rail-top"><b class="mono">${esc(rail.pin)} (${rail.voltage} V)</b><span>${right}</span></div>` +
+        `<div class="bar${over ? ' over' : ''}"><i style="width:${external ? 0 : pct}%"></i></div></div>`;
+    }).join('') + `<p class="muted" style="font-size:13px">typ / peak / max</p>` : `<p class="muted">${esc(L.noRails)}</p>`;
+    if (w.safety_warnings.length) h += `<h3>${esc(L.safety)}</h3>${list(w.safety_warnings)}`;
+    if (w.wiring_notes.length) h += `<h3>${esc(L.wiringNotes)}</h3>${list(w.wiring_notes)}`;
+    if (pinout && pinout.notes && pinout.notes.length) h += `<h3>${esc(L.boardNotes)}</h3>${list(pinout.notes)}`;
+    $('#tab-power').innerHTML = h;
+  }
+
+  function renderLegend() {
+    const L = T();
+    $('#legend').innerHTML = Object.keys(D.WIRE_HEX).map(c => `<span><i style="background:${D.WIRE_HEX[c]}"></i>${esc(L.legend[c])}</span>`).join('');
+  }
+
+  function renderMeta(resp) {
+    const m = resp.meta || {}, steps = Object.values(m.steps || {});
+    const models = [...new Set(steps.map(s => s.model).filter(Boolean))].join(' + ') || '—';
+    const tokens = steps.reduce((a, s) => a + (s.input_tokens || 0) + (s.output_tokens || 0), 0);
+    const ms = m.total_latency_ms || 0;
+    $('#meta').textContent = T().meta({ model: models, time: ms >= 1000 ? (ms / 1000).toFixed(1) + ' s' : ms + ' ms',
+      tokens: tokens.toLocaleString(state.lang), cost: (m.est_cost_usd || 0).toFixed(4) });
+  }
+
+  async function renderDiagram(resp) {
+    const board = boardOf(resp), host = $('#fig');
+    if (!board) { host.innerHTML = ''; state.diagram = null; return null; }
+    const pinout = await getPinout(board.id);
+    state.diagram = D.render(host, { resp, pinout, catalog: state.catalog, t, describeWire, onSelect: selectOwner });
+    fitFigure();
+    host.insertAdjacentHTML('beforeend', `<div class="fig-tools"><button class="btn" type="button" id="fit">${esc(t('fit'))}</button></div><div class="hint">${esc(t('hint'))}</div>`);
+    $('#fit').addEventListener('click', () => state.diagram && state.diagram.fit());
+    return pinout;
+  }
+
+  // Size the figure to the drawing's aspect ratio so wide plans do not float in empty space.
+  function fitFigure() {
+    const host = $('#fig'), svg = host.querySelector('svg');
+    if (!svg || !host.clientWidth) return;
+    const vb = svg.viewBox.baseVal;
+    host.style.height = Math.round(Math.min(760, Math.max(380, host.clientWidth * vb.height / vb.width + 48))) + 'px';
+  }
+
+  async function getPinout(id) {
+    if (!state.pinouts[id]) state.pinouts[id] = await (await api(`/api/pinout/${encodeURIComponent(id)}`)).json();
+    return state.pinouts[id];
+  }
+
+  async function renderAll() {
+    const resp = state.resp;
+    if (!resp) return;
+    $('#empty').hidden = true; $('#out').hidden = false;
+    const board = boardOf(resp);
+    const pinout = board ? await getPinout(board.id) : null;
+    $('#summary').textContent = resp.bom.project_summary || '—';
+    renderBadges(resp);
+    renderLegend();
+    $('#conn-table-1').innerHTML = connTable(resp);
+    renderOverview(resp);
+    renderParts(resp);
+    renderConnections(resp);
+    renderPower(resp, pinout);
+    renderMeta(resp);
+    await renderDiagram(resp);
+    showTab(state.tab);
+  }
+
+  function showTab(name) {
+    state.tab = name;
+    $$('.tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+    $$('.tabpanel').forEach(p => { p.hidden = p.id !== 'tab-' + name; });
+    if (name === 'diagram') fitFigure();
+  }
+
+  function selectOwner(iid) {
+    // A part's rows: wires it owns plus wires that reach it through a helper.
+    $$('tr[data-owner]').forEach(r => r.classList.toggle('sel', !!iid &&
+      [...r.querySelectorAll('td:nth-child(2) code, td:nth-child(3) code')].some(c => c.textContent.startsWith(iid + '.'))));
+    const first = $('#conn-table-1 tr.sel');
+    if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Requests
+  // ------------------------------------------------------------------------------------------
+  function readConstraints() {
+    const c = {};
+    const w = $('#c-wireless').value, b = $('#c-battery').value, g = $('#c-budget').value, bd = $('#c-board').value;
+    if (w) c.wireless = w;
+    if (b) c.battery_powered = b === 'yes';
+    if (g) c.budget = g;
+    if (bd && bd !== 'auto') c.board = bd;
+    return c;
+  }
+
+  let timers = [];
+  function progress(on, steps) {
+    const el = $('#progress');
+    timers.forEach(clearTimeout); timers = [];
+    if (!on) { el.querySelectorAll('li').forEach(li => { li.className = 'done'; }); setTimeout(() => { el.hidden = true; }, 600); return; }
+    el.hidden = false;
+    el.innerHTML = steps.map(s => `<li>${esc(t(s))}</li>`).join('');
+    const lis = [...el.children];
+    const at = k => { lis.forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; }); };
+    at(0);
+    steps.slice(1).forEach((_, k) => timers.push(setTimeout(() => at(k + 1), (state.health && state.health.mock ? 250 : 6000) * (k + 1))));
+  }
+
+  async function run(path, body, steps) {
+    const go = $('#go');
+    go.disabled = true; go.textContent = t('working');
+    $('#error').hidden = true;
+    progress(true, steps);
+    try {
+      state.resp = await (await api(path, body)).json();
+      state.removed = new Set(); state.swaps = {};
+      progress(false);
+      await renderAll();
+      return true;
+    } catch (e) {
+      progress(false);
+      $('#progress').hidden = true;
+      $('#error').textContent = e.message; $('#error').hidden = false;
+      return false;
+    } finally {
+      go.disabled = false; go.textContent = t('generate');
+    }
+  }
+
+  function submit(ev, tab = 'diagram') {
+    ev && ev.preventDefault();
+    const description = $('#desc').value.trim();
+    if (description.length < 10) { $('#desc').reportValidity(); $('#desc').focus(); return; }
+    state.constraints = readConstraints();
+    state.tab = tab;
+    run('/api/recommend', { description, constraints: state.constraints }, ['stepParts', 'stepWiring', 'stepValidate']);
+  }
+
+  async function replan() {
+    const bom = JSON.parse(JSON.stringify(state.resp.bom));
+    const board = boardOf(state.resp);
+    const taken = new Set(bom.components.map(c => c.instance_id));
+    // A swapped part gets an instance id that matches its new type (the board keeps "board").
+    const freshId = to => {
+      const base = to.split('_')[0];
+      let k = 1;
+      while (taken.has(base + k)) k++;
+      taken.add(base + k);
+      return base + k;
+    };
+    bom.components = bom.components.filter(c => !state.removed.has(c.instance_id)).map(c => {
+      const to = state.swaps[c.instance_id];
+      if (!to) return c;
+      const iid = board && c.instance_id === board.instance_id ? c.instance_id : freshId(to);
+      return { ...c, instance_id: iid, id: to, name: null, category: null };
+    });
+    const swappedFrom = new Set(Object.keys(state.swaps).map(iid => (state.resp.bom.components.find(c => c.instance_id === iid) || {}).id));
+    bom.alternatives = bom.alternatives.filter(a => !swappedFrom.has(a.replace_id));
+    if (await run('/api/wiring', { bom, constraints: state.constraints }, ['stepWiring', 'stepValidate'])) toast(t('replanned'));
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Wiring up the page
+  // ------------------------------------------------------------------------------------------
+  function bind() {
+    $('#form').addEventListener('submit', submit);
+    $('#desc').addEventListener('input', () => { $('#count').textContent = $('#desc').value.length; });
+    $('#desc').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) submit(ev); });
+    $('#desc').minLength = 10;
+    $('#examples').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-ex]');
+      if (!b) return;
+      $('#desc').value = T().ex[+b.dataset.ex][1];
+      $('#count').textContent = $('#desc').value.length;
+      $('#desc').focus();
+    });
+    const setLang = l => { state.lang = l; localStorage.setItem('ww-lang', l); applyStatic(); renderAll(); };
+    $('#lang-en').addEventListener('click', () => setLang('en'));
+    $('#lang-tr').addEventListener('click', () => setLang('tr'));
+    $('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+    $('.tabs').addEventListener('keydown', ev => {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      const tabs = $$('.tabs [role=tab]'), k = tabs.findIndex(b => b.dataset.tab === state.tab);
+      const n = tabs[(k + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      showTab(n.dataset.tab); n.focus();
+    });
+
+    // Table rows highlight their wire in the diagram.
+    document.addEventListener('click', ev => {
+      const row = ev.target.closest('tr[data-id]');
+      if (!row || !state.diagram) return;
+      $$('tr[data-id]').forEach(r => r.classList.toggle('sel', r.dataset.id === row.dataset.id));
+      state.diagram.selectWire(row.dataset.id);
+    });
+
+    // BOM edits
+    $('#tab-parts').addEventListener('click', ev => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.remove) state.removed.add(b.dataset.remove);
+      else if (b.dataset.swap) state.swaps[b.dataset.swap] = b.dataset.to;
+      else if (b.dataset.restore) { state.removed.delete(b.dataset.restore); delete state.swaps[b.dataset.restore]; }
+      else if (b.id === 'reset-edits') { state.removed.clear(); state.swaps = {}; }
+      else if (b.id === 'replan') { replan(); return; }
+      else return;
+      renderParts(state.resp);
+    });
+
+    // Exports
+    $('#dl-json').addEventListener('click', () => download('wirewise.json', new Blob([JSON.stringify(state.resp, null, 2)], { type: 'application/json' })));
+    $('#copy-md').addEventListener('click', async () => {
+      try {
+        const md = await (await api('/api/export/markdown', state.resp)).text();
+        if (await copyText(md)) toast(t('mdCopied'));
+      } catch (e) { toast(e.message); }
+    });
+    $('#wokwi').addEventListener('click', async () => {
+      try {
+        const r = await api('/api/export/wokwi', state.resp);
+        download('diagram.json', await r.blob());
+      } catch (e) { toast(e.status === 501 ? t('wokwiSoon') : e.message); }
+    });
+    $('#dl-svg').addEventListener('click', () => state.diagram && download('wirewise-wiring.svg', new Blob([state.diagram.svgText()], { type: 'image/svg+xml' })));
+    $('#dl-png').addEventListener('click', async () => { if (state.diagram) download('wirewise-wiring.png', await state.diagram.png(2)); });
+    $('#print').addEventListener('click', () => window.print());
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitFigure, 150); });
+  }
+
+  async function init() {
+    bind();
+    applyStatic();
+    try {
+      const [health, catalog] = await Promise.all([api('/api/health').then(r => r.json()), api('/api/catalog').then(r => r.json())]);
+      state.health = health;
+      catalog.forEach(c => { state.catalog[c.id] = c; });
+      const sel = $('#c-board');
+      catalog.filter(c => c.category === 'board').forEach(c => sel.insertAdjacentHTML('beforeend', `<option value="${esc(c.id)}">${esc(c.name)}</option>`));
+      // Deep link: ?q=<description>&board=<id>&tab=<tab>&lang=en|tr
+      const qs = new URLSearchParams(location.search);
+      if (I18N[qs.get('lang')]) state.lang = qs.get('lang');
+      if (qs.get('board')) sel.value = qs.get('board');
+      if (qs.get('tab') && $(`#tab-${qs.get('tab')}`)) state.tab = qs.get('tab');
+      applyStatic();
+      if (qs.get('q')) {
+        $('#desc').value = qs.get('q');
+        $('#count').textContent = $('#desc').value.length;
+        submit(null, state.tab);
+      } else if (health.mock) {
+        $('#desc').value = T().ex[0][1];
+        $('#count').textContent = $('#desc').value.length;
+        submit();
+      }
+    } catch (e) {
+      $('#error').textContent = e.message; $('#error').hidden = false;
+    }
+  }
+
+  init();
+})();

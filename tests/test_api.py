@@ -41,6 +41,13 @@ def test_index_without_frontend(client):
     assert r.status_code == 200
 
 
+def test_frontend_files_served(client):
+    html = client.get("/").text
+    for path in ("/static/diagram.js", "/static/app.js", "/static/styles.css"):
+        assert path in html
+        assert client.get(path).status_code == 200
+
+
 def test_catalog(client):
     items = client.get("/api/catalog").json()
     assert len(items) == len(get_catalog().components)

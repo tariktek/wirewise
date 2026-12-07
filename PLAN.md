@@ -27,10 +27,11 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `tests/test_api.py`
 
 ## Phase 5 — Frontend & wiring diagram
-- [ ] `static/index.html`, `static/styles.css` — form, constraints, progress, 5 result tabs, EN/TR
-- [ ] `static/diagram.js` — board with real header layout, components, helpers, Manhattan wires,
+- [x] `static/index.html`, `static/styles.css` — form, constraints, progress, 5 result tabs, EN/TR
+- [x] `static/diagram.js` — board with real header layout, components, helpers, Manhattan wires,
       hover/click, zoom/pan, legend, SVG/PNG/print export
-- [ ] Connection table, assembly checklist, firmware pin map (Arduino + MicroPython)
+- [x] Connection table, assembly checklist, firmware pin map (Arduino + MicroPython; Python for the Pi)
+- [x] `static/app.js` — page logic, BOM edit + re-plan, rail usage bars, exports
 
 ## Phase 6 — Claude integration
 - [ ] `app/prompts.py` — BOM and wiring system prompts (spec §5.4)
@@ -83,6 +84,17 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   Phase 8; rate limit is configurable via `RATE_LIMIT_PER_MIN` (default 10).
 - ESP32-DevKitC pinout uses the real V4 positions (GPIO22 at right 3, GPIO21 at right 6);
   the spec §4.2 snippet was illustrative only.
+- Frontend: page logic lives in `static/app.js` next to `diagram.js` (spec §3 lists only index.html,
+  styles.css and diagram.js; one inline script would be ~700 lines). Deep links `?q=&board=&tab=&lang=`
+  fill and submit the form. In mock mode the first example runs on load.
+- Diagram: wires go straight to the board's real power pins instead of drawing breadboard-style
+  supply rails (spec §8): it matches what the user physically wires. Two-row headers
+  (Pi 2x20, Arduino top/bottom) are drawn rotated as left/right rows; camera connectors sit under the
+  right row. The figure height follows the drawing's aspect ratio.
+- Rail usage bars are computed in the browser with the same rule as `RAIL_OVERCURRENT` (peak sum,
+  loads behind relays/drivers, skip externally fed rails); typical current is shown too.
+- Swapping a part in the Parts tab renames its instance id after the new type (e.g. `sht311`); the board
+  keeps `board`. Mock alternatives: BME280 → SHT31 and ESP32-DevKitC → Pico W.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

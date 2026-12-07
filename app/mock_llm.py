@@ -124,7 +124,6 @@ TEXT = {
         "assume_wifi": "WiFi is available where the device runs.",
         "power_usb": "USB 5V powers the board.", "power_ext": "A 5V 2A adapter powers the loads; grounds are shared.",
         "power_bat": "An 18650 cell charged by a TP4056 powers the system.",
-        "alt_soil": "Cheaper resistive probes corrode quickly; capacitive lasts longer.",
     },
     "tr": {
         "summary": "{board} etrafında kurulmuş {n} parçalı bir tasarım.",
@@ -140,7 +139,6 @@ TEXT = {
         "assume_wifi": "Cihazın çalıştığı yerde WiFi var.",
         "power_usb": "Kart USB 5V ile beslenir.", "power_ext": "Yükleri 5V 2A adaptör besler; topraklar ortaktır.",
         "power_bat": "TP4056 ile şarj edilen bir 18650 pil sistemi besler.",
-        "alt_soil": "Ucuz dirençli problar çabuk paslanır; kapasitif sensör daha uzun ömürlü.",
     },
 }
 
@@ -252,9 +250,10 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
     if not picked:
         questions = [tx["q_what"], tx["q_where"], tx["q_notify"]]
     alternatives = []
-    if any(p[0] == "soil_moisture_cap" for p in picked):
-        alternatives.append(Alternative(replace_id="soil_moisture_cap", with_id="soil_moisture_cap",
-                                        tradeoff=tx["alt_soil"]))
+    if any(p[0] == "bme280" for p in picked):
+        alternatives.append(Alternative(replace_id="bme280", with_id="sht31",
+                                        tradeoff="More accurate humidity, no pressure." if lang == "en"
+                                        else "Daha hassas nem ölçümü, basınç yok."))
     if board == "esp32_devkitc":
         alternatives.append(Alternative(replace_id="esp32_devkitc", with_id="pico_w",
                                         tradeoff="Cheaper, MicroPython friendly, only 3 ADC inputs." if lang == "en"

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wirewise</title>
+<meta name="description" content="Describe an embedded project and get a validated parts list, a pin-by-pin wiring plan and an interactive wiring diagram.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e4430'/%3E%3Cpath d='M7 16h6l2-5 3 10 2-5h5' fill='none' stroke='%23d6a92e' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="22" height="22" rx="3" fill="none" stroke="#d6a92e" stroke-width="2.4"/><path d="M0 11h5M0 21h5M27 11h5M27 21h5M11 0v5M21 0v5M11 27v5M21 27v5" stroke="#d6a92e" stroke-width="2.4"/><path d="M10 16h5l2-4 3 8 2-4" fill="none" stroke="#eef5f1" stroke-width="2" stroke-linejoin="round"/></svg>Wirewise</h1>
+    <p class="tag" data-i18n="tagline">Describe your embedded project. Get a checked parts list and a pin-by-pin wiring plan.</p>
+    <div class="hdr-right">
+      <span id="mode" class="pill"></span>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="lang-en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-tr" aria-pressed="false">TR</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <aside class="panel">
+    <form id="form">
+      <label for="desc" data-i18n="describe">What do you want to build?</label>
+      <textarea id="desc" maxlength="3000" required></textarea>
+      <div class="count"><span id="count">0</span> / 3000</div>
+      <div class="lbl" data-i18n="examples">Examples</div>
+      <div class="examples" id="examples"></div>
+      <div class="cons">
+        <div><label for="c-wireless" data-i18n="wireless">Wireless</label>
+          <select id="c-wireless"><option value="" data-i18n="any">Any</option><option value="none" data-i18n="none">None</option><option value="wifi">WiFi</option><option value="ble">BLE</option><option value="lora">LoRa</option><option value="lte">LTE</option></select></div>
+        <div><label for="c-battery" data-i18n="battery">Battery powered</label>
+          <select id="c-battery"><option value="" data-i18n="any">Any</option><option value="yes" data-i18n="yes">Yes</option><option value="no" data-i18n="no">No</option></select></div>
+        <div><label for="c-budget" data-i18n="budget">Budget</label>
+          <select id="c-budget"><option value="" data-i18n="any">Any</option><option value="low" data-i18n="low">Low</option><option value="medium" data-i18n="medium">Medium</option><option value="high" data-i18n="high">High</option></select></div>
+        <div><label for="c-board" data-i18n="board">Board</label>
+          <select id="c-board"><option value="auto" data-i18n="auto">Auto</option></select></div>
+      </div>
+      <button class="btn primary" id="go" type="submit" data-i18n="generate">Generate plan</button>
+      <ol class="progress" id="progress" hidden></ol>
+      <div class="err-box" id="error" hidden></div>
+    </form>
+  </aside>
+
+  <section id="result" aria-live="polite">
+    <div class="empty" id="empty" data-i18n="emptyState">Describe a project or pick an example to see its parts and wiring.</div>
+    <div id="out" hidden>
+      <div class="res-head">
+        <h2 id="summary"></h2>
+        <div class="badges" id="badges"></div>
+        <div class="actions">
+          <button class="btn" type="button" id="dl-json" data-i18n="downloadJson">Download JSON</button>
+          <button class="btn" type="button" id="copy-md" data-i18n="copyMd">Copy as Markdown</button>
+          <button class="btn" type="button" id="wokwi" data-i18n="wokwi">Export to Wokwi</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button role="tab" type="button" data-tab="diagram" aria-selected="true" data-i18n="tabDiagram">Wiring diagram</button>
+        <button role="tab" type="button" data-tab="overview" aria-selected="false" data-i18n="tabOverview">Overview</button>
+        <button role="tab" type="button" data-tab="parts" aria-selected="false" data-i18n="tabParts">Parts (BOM)</button>
+        <button role="tab" type="button" data-tab="connections" aria-selected="false" data-i18n="tabConnections">Connections</button>
+        <button role="tab" type="button" data-tab="power" aria-selected="false" data-i18n="tabPower">Power &amp; safety</button>
+      </nav>
+
+      <div class="tabpanel" id="tab-diagram" role="tabpanel">
+        <div class="fig" id="fig"></div>
+        <div class="legend" id="legend"></div>
+        <div class="fig-actions">
+          <button class="btn" type="button" id="dl-svg" data-i18n="dlSvg">Download SVG</button>
+          <button class="btn" type="button" id="dl-png" data-i18n="dlPng">Download PNG</button>
+          <button class="btn" type="button" id="print" data-i18n="print">Print</button>
+        </div>
+        <h3 data-i18n="connTable">Connection table</h3>
+        <div id="conn-table-1"></div>
+      </div>
+      <div class="tabpanel" id="tab-overview" role="tabpanel" hidden></div>
+      <div class="tabpanel" id="tab-parts" role="tabpanel" hidden></div>
+      <div class="tabpanel" id="tab-connections" role="tabpanel" hidden></div>
+      <div class="tabpanel" id="tab-power" role="tabpanel" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="meta" id="meta"></p>
+    <p data-i18n="disclaimer">Generated wiring is a planning aid, not a verified schematic. Always check part datasheets and pinouts before powering a circuit. Never work on mains voltage (e.g. relay-switched 230V loads) without proper knowledge and protection. Handle Li-ion cells with a protected charger.</p>
+  </div>
+</footer>
+<script src="/static/diagram.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
