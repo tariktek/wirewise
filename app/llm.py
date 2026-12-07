@@ -159,7 +159,8 @@ class OpenAICompatProvider:
     RETRY_STATUS = {429, 500, 502, 503, 504}
 
     def __init__(self, model: str, base_url: str, api_key: str, client: httpx.Client | None = None,
-                 timeout: float = 180.0, sleep: Callable[[float], None] = time.sleep):
+                 timeout: float = 180.0, sleep: Callable[[float], None] = time.sleep, effort: str = ""):
+        self.effort = effort  # sent as `reasoning_effort` (e.g. low) to cut thinking time; empty = default
         if not model:
             raise LLMError("LLM_MODEL is not set. Run `python -m app.llm models` to list the models your key can use.")
         if not api_key:
@@ -186,6 +187,8 @@ class OpenAICompatProvider:
 
     def chat(self, payload: dict) -> dict:
         payload = {"model": self.model, **payload, "tool_choice": self.tool_choice}
+        if self.effort:
+            payload["reasoning_effort"] = self.effort
         r = self._post("/chat/completions", payload)
         if r.status_code == 400 and self.tool_choice == "required":
             self.tool_choice = "auto"
@@ -259,7 +262,7 @@ def make_provider(settings: Settings) -> Provider:
         return AnthropicProvider(settings.model, settings.effort)
     if settings.provider == "openai":
         return OpenAICompatProvider(settings.model, settings.base_url or GEMINI_BASE_URL,
-                                    os.getenv("LLM_API_KEY", "").strip())
+                                    os.getenv("LLM_API_KEY", "").strip(), effort=settings.effort)
     raise LLMError(f"Unknown LLM_PROVIDER '{settings.provider}' (use 'anthropic' or 'openai').")
 
 

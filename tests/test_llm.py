@@ -290,6 +290,18 @@ def test_openai_compat_retries_rate_limit_then_reports_it():
     assert len(calls) == 3
 
 
+def test_openai_compat_sends_reasoning_effort_only_when_set():
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=openai_reply(GOOD_BOM))
+
+    openai_provider(handler, effort="low").session("s", "u", prompts.SUBMIT_BOM).ask()
+    openai_provider(handler).session("s", "u", prompts.SUBMIT_BOM).ask()
+    assert bodies[0]["reasoning_effort"] == "low" and "reasoning_effort" not in bodies[1]
+
+
 @pytest.mark.parametrize("status, text", [(401, "API key"), (402, "no credits"), (500, "HTTP 500")])
 def test_openai_compat_explains_http_errors(status, text):
     provider = openai_provider(lambda request: httpx.Response(status, json={"error": "x"}))
