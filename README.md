@@ -42,11 +42,11 @@ flowchart LR
   S1 --> V1{BOM validator<br>12 rules}
   V1 -- errors --> S1
   V1 -- ok --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
-  S2 --> V2{Wiring validator<br>20 rules}
+  S2 --> V2{Wiring validator<br>21 rules}
   V2 -- errors --> S2
   V2 -- ok --> R[BOM + wiring + issues]
   R --> UI[Web page: diagram, tables,<br>power budget, exports]
-  C[(catalog/<br>57 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
+  C[(catalog/<br>58 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
 ```
 
 - **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
@@ -54,7 +54,7 @@ flowchart LR
 - **Repair loop.** Validator errors go back to the model as tool errors, for up to
   `MAX_REPAIR_ROUNDS` (default 2) rounds per step.
 - **Validators** check, among other things: missing power or ground, 5V signals on 3.3V pins,
-  input-only pins used as outputs, boot-strapping pins, I2C address clashes, shared buses, rail
+  input-only pins used as outputs or for buttons that need a pull-up, boot-strapping pins, I2C address clashes, shared buses, rail
   current budgets, and missing flyback diodes, pull-ups or level shifters.
 - **Prompt caching** keeps the catalog system block cheap on repeated calls.
 - **User text is data.** The description is wrapped in tags and the prompt says never to follow
@@ -74,6 +74,8 @@ specification.
   re-plan the wiring; a step-by-step assembly checklist; a firmware pin map (Arduino, MicroPython,
   Raspberry Pi Python); and rail current bars.
 - **Exports:** JSON, Markdown, and a Wokwi `diagram.json`.
+- **Log panel** under the form: each request with its model, repair rounds, tokens, timing, check
+  results, parts missing from the catalog and errors. You can copy or clear it.
 - English and Turkish UI. Deep links work, e.g. `/?q=weather%20station&board=pico_w&lang=en`.
 
 ### Wokwi export
@@ -85,7 +87,7 @@ simulate is left out, and the page lists what was left out.
 |---|---|
 | ESP32-DevKitC, ESP32-S3-DevKitC-1, Pico W, Arduino Nano | same board |
 | Arduino UNO R4 WiFi | Arduino Uno (same header) |
-| LED, push button, resistors, potentiometer, DHT22, DS18B20, HC-SR04, PIR, SG90 servo, SSD1306, relay, MPU6050, WS2812B strip | matching Wokwi part |
+| LED, push button, resistors, potentiometer, joystick, DHT22, DS18B20, HC-SR04, PIR, SG90 servo, SSD1306, relay, MPU6050, WS2812B strip | matching Wokwi part |
 
 Not exported: ESP32-CAM, Raspberry Pi 5, Nucleo, and parts with no Wokwi model (for example BME280,
 power modules and motors). A resistor that the plan only names as `via` on a wire is placed in

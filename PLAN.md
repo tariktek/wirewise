@@ -125,6 +125,15 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   header, which the page shows. UNO R4 WiFi is exported as an Uno (same header). ESP32 flash pins
   GPIO6-11 are not mapped. Board GND wires are spread over the GND pins. A resistor named only as
   `via` (never wired itself) is put in series on that wire.
+- Joystick (KY-023) added to the catalog. Parts with several analog outputs count one ADC channel per
+  required `analog_out` pin in `INSUFFICIENT_ADC`.
+- Pin field `needs_pullup` (push button, joystick SW): the allocator keeps those pins off input-only
+  pins (ESP32 GPIO34-39 have no internal pull-up), and the new wiring rule `INPUT_ONLY_NO_PULLUP`
+  (warning) flags it when no pull-up part is on the net.
+- Frontend log panel under the form (open on wide screens): one entry per request with model, repair
+  rounds, tokens, timing, check counts, missing parts and errors; built from the response `meta`, so
+  no server logs are exposed. A notice above the tabs says when parts are not in the catalog or the
+  plan has no wires.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

@@ -41,6 +41,18 @@
       disclaimer: 'Generated wiring is a planning aid, not a verified schematic. Always check part datasheets and pinouts before powering a circuit. Never work on mains voltage (e.g. relay-switched 230V loads) without proper knowledge and protection. Handle Li-ion cells with a protected charger.',
       modeMock: 'Mock mode', modeLive: m => `Live · ${m}`,
       wokwiSkipped: n => `diagram.json saved. Not in Wokwi, left out: ${n}`, wokwiSaved: 'diagram.json saved: open wokwi.com, start a project and paste it into diagram.json.', mdCopied: 'Markdown copied to the clipboard',
+      log: 'Log', logCopy: 'Copy', logClear: 'Clear', logCopied: 'Log copied',
+      logEmpty: 'Nothing yet. Requests, results and errors show up here.',
+      logServer: (mock, model) => mock ? 'Connected · mock mode, no API calls' : `Connected · live model ${model}`,
+      logPlan: 'Plan', logReplan: 'Re-plan', logReady: (what, s) => `${what} ready in ${s} s`,
+      logFailed: (what, msg) => `${what} failed: ${msg}`, logStepBom: 'Parts', logStepWiring: 'Wiring',
+      logRounds: n => `${n} repair round${n === 1 ? '' : 's'}`, logTokens: (i, o) => `${i} in / ${o} out tokens`,
+      logFirst: codes => `first answer had: ${codes}`, logCounts: (p, w) => `${p} parts, ${w} wires`,
+      logChecks: (e, w) => `checks: ${e} error${e === 1 ? '' : 's'}, ${w} warning${w === 1 ? '' : 's'}`,
+      logMissing: x => `not in the catalog: ${x}`, logQuestions: n => `${n} open question${n === 1 ? '' : 's'} in Overview`,
+      logNoWires: 'no wires: only the board was planned', logWokwi: 'Wokwi export', logLeftOut: x => `left out: ${x}`,
+      noticeMissing: x => `Not in the catalog, so not in this plan: ${x}.`,
+      noticeNoWires: 'Only the board was planned. Answer the open questions in Overview, or name the parts you want.',
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
       colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
       legend: { red: '+ supply', black: 'GND', blue: 'I2C / SPI data', yellow: 'clock', green: 'digital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -102,6 +114,18 @@
       disclaimer: 'Üretilen bağlantılar bir planlama yardımcısıdır, doğrulanmış bir şema değildir. Devreye enerji vermeden önce parça veri sayfalarını ve pin dizilimlerini mutlaka kontrol et. Yeterli bilgi ve koruma olmadan şebeke gerilimiyle (ör. röleyle anahtarlanan 230V yükler) çalışma. Li-ion hücreleri korumalı bir şarj devresiyle kullan.',
       modeMock: 'Deneme modu', modeLive: m => `Canlı · ${m}`,
       wokwiSkipped: n => `diagram.json kaydedildi. Wokwi'de olmadığı için çıkarılanlar: ${n}`, wokwiSaved: "diagram.json kaydedildi: wokwi.com'da bir proje açıp diagram.json içine yapıştırın.", mdCopied: 'Markdown panoya kopyalandı',
+      log: 'Kayıt', logCopy: 'Kopyala', logClear: 'Temizle', logCopied: 'Kayıt kopyalandı',
+      logEmpty: 'Henüz bir şey yok. İstekler, sonuçlar ve hatalar burada görünür.',
+      logServer: (mock, model) => mock ? 'Bağlandı · deneme modu, API çağrısı yok' : `Bağlandı · canlı model ${model}`,
+      logPlan: 'Plan', logReplan: 'Yeniden plan', logReady: (what, s) => `${what} ${s} sn'de hazır`,
+      logFailed: (what, msg) => `${what} başarısız: ${msg}`, logStepBom: 'Parçalar', logStepWiring: 'Bağlantı',
+      logRounds: n => `${n} düzeltme turu`, logTokens: (i, o) => `${i} giriş / ${o} çıkış token`,
+      logFirst: codes => `ilk cevaptaki hatalar: ${codes}`, logCounts: (p, w) => `${p} parça, ${w} kablo`,
+      logChecks: (e, w) => `kontroller: ${e} hata, ${w} uyarı`,
+      logMissing: x => `katalogda yok: ${x}`, logQuestions: n => `Genel bakışta ${n} açık soru`,
+      logNoWires: 'kablo yok: yalnızca kart planlandı', logWokwi: 'Wokwi aktarımı', logLeftOut: x => `çıkarılanlar: ${x}`,
+      noticeMissing: x => `Katalogda olmadığı için bu planda yok: ${x}.`,
+      noticeNoWires: 'Yalnızca kart planlandı. Genel bakıştaki açık soruları yanıtla ya da istediğin parçaları yaz.',
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
       colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
       legend: { red: '+ besleme', black: 'GND', blue: 'I2C / SPI veri', yellow: 'saat', green: 'dijital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -344,6 +368,68 @@
   // ------------------------------------------------------------------------------------------
   // Rendering
   // ------------------------------------------------------------------------------------------
+  // Activity log: entries keep their data and are rendered in the current language.
+  const logEntries = [];
+  function logAdd(level, title, lines = []) {
+    logEntries.unshift({ at: new Date(), level, title, lines });
+    if (logEntries.length > 100) logEntries.pop();
+    renderLog();
+  }
+  function logText(e, L) {
+    const v = typeof e.title === 'function' ? e.title(L) : e.title;
+    return { title: v, lines: e.lines.map(([lvl, f]) => [lvl, typeof f === 'function' ? f(L) : f]) };
+  }
+  const hhmmss = d => d.toLocaleTimeString(state.lang === 'tr' ? 'tr-TR' : 'en-GB', { hour12: false });
+  function renderLog() {
+    const L = T();
+    $('#log-list').innerHTML = logEntries.length ? logEntries.map(e => {
+      const x = logText(e, L);
+      const lines = x.lines.length ? `<ul class="lines">${x.lines.map(([lvl, v]) => `<li class="${lvl}">${esc(v)}</li>`).join('')}</ul>` : '';
+      return `<li class="${e.level}"><span class="when">${hhmmss(e.at)}</span><span class="what">${esc(x.title)}</span>${lines}</li>`;
+    }).join('') : `<li class="log-empty">${esc(L.logEmpty)}</li>`;
+    const cnt = $('#log-count'), last = logEntries[0];
+    cnt.textContent = logEntries.length ? `(${logEntries.length})` : '';
+    cnt.className = 'log-count ' + (last && ['warning', 'error'].includes(last.level) ? last.level : '');
+  }
+  function logCopy() {
+    const L = T();
+    return logEntries.slice().reverse().map(e => {
+      const x = logText(e, L);
+      return [`${hhmmss(e.at)} [${e.level}] ${x.title}`, ...x.lines.map(([, v]) => '    ' + v)].join('\n');
+    }).join('\n');
+  }
+  function logResult(what, resp, ms) {
+    const steps = resp.meta && resp.meta.steps || {};
+    const v = resp.validation || {};
+    const errs = Object.values(v).flatMap(r => r.errors || []);
+    const warns = Object.values(v).flatMap(r => r.warnings || []);
+    const lines = [];
+    [['bom', 'logStepBom'], ['wiring', 'logStepWiring']].forEach(([k, label]) => {
+      const m = steps[k];
+      if (!m) return;
+      lines.push(['', L => `${L[label]}: ${m.model} · ${L.logRounds(m.repair_rounds)} · ${L.logTokens(m.input_tokens, m.output_tokens)} · ${(m.latency_ms / 1000).toFixed(1)} s`]);
+      if ((m.initial_error_codes || []).length) lines.push(['warning', L => `  ${L.logFirst(m.initial_error_codes.join(', '))}`]);
+    });
+    lines.push(['', L => L.logCounts(resp.bom.components.length, resp.wiring.connections.length + resp.wiring.power_connections.length)]);
+    const codes = [...new Set([...errs, ...warns].map(i => i.code))].join(', ');
+    lines.push([errs.length ? 'error' : warns.length ? 'warning' : '', L => L.logChecks(errs.length, warns.length) + (codes ? ` (${codes})` : '')]);
+    if (resp.bom.missing_from_catalog.length) lines.push(['warning', L => L.logMissing(resp.bom.missing_from_catalog.join(', '))]);
+    const noWires = !resp.wiring.connections.length && !resp.wiring.power_connections.length;
+    if (noWires) lines.push(['warning', L => L.logNoWires]);
+    if (resp.bom.clarifying_questions.length) lines.push(['', L => L.logQuestions(resp.bom.clarifying_questions.length)]);
+    const level = errs.length ? 'error' : (warns.length || noWires || resp.bom.missing_from_catalog.length) ? 'warning' : 'ok';
+    const cost = resp.meta && resp.meta.est_cost_usd ? ` · ~$${resp.meta.est_cost_usd.toFixed(4)}` : '';
+    logAdd(level, L => L.logReady(L[what], (ms / 1000).toFixed(1)) + cost, lines);
+  }
+
+  function renderNotice(resp) {
+    const L = T(), bom = resp.bom, parts = [];
+    if (bom.missing_from_catalog.length) parts.push(L.noticeMissing(bom.missing_from_catalog.join(', ')));
+    if (!resp.wiring.connections.length && !resp.wiring.power_connections.length) parts.push(L.noticeNoWires);
+    $('#notice').textContent = parts.join(' ');
+    $('#notice').hidden = !parts.length;
+  }
+
   function applyStatic() {
     document.documentElement.lang = state.lang;
     $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
@@ -353,6 +439,7 @@
     $('#examples').innerHTML = T().ex.map(([label], k) => `<button type="button" class="chip" data-ex="${k}">${esc(label)}</button>`).join('');
     if (state.health) $('#mode').textContent = state.health.mock ? t('modeMock') : T().modeLive(state.health.model);
     $('.hint') && ($('.hint').textContent = t('hint'));
+    renderLog();
   }
 
   function renderBadges(resp) {
@@ -502,6 +589,7 @@
     const pinout = board ? await getPinout(board.id) : null;
     $('#summary').textContent = resp.bom.project_summary || '—';
     renderBadges(resp);
+    renderNotice(resp);
     renderLegend();
     $('#conn-table-1').innerHTML = connTable(resp);
     renderOverview(resp);
@@ -559,16 +647,21 @@
     go.disabled = true; go.textContent = t('working');
     $('#error').hidden = true;
     progress(true, steps);
+    const what = path === '/api/wiring' ? 'logReplan' : 'logPlan';
+    const t0 = performance.now();
     try {
       state.resp = await (await api(path, body)).json();
       state.removed = new Set(); state.swaps = {};
       progress(false);
+      logResult(what, state.resp, performance.now() - t0);
       await renderAll();
       return true;
     } catch (e) {
       progress(false);
       $('#progress').hidden = true;
       $('#error').textContent = e.message; $('#error').hidden = false;
+      const msg = e.message;
+      logAdd('error', L => L.logFailed(L[what], msg));
       return false;
     } finally {
       go.disabled = false; go.textContent = t('generate');
@@ -668,21 +761,27 @@
         const skipped = r.headers.get('X-Wokwi-Skipped');
         download('diagram.json', await r.blob());
         toast(skipped ? T().wokwiSkipped(skipped.split(',').join(', ')) : t('wokwiSaved'));
-      } catch (e) { toast(e.message); }
+        logAdd(skipped ? 'warning' : 'ok', L => L.logWokwi, skipped ? [['warning', L => L.logLeftOut(skipped.split(',').join(', '))]] : []);
+      } catch (e) { toast(e.message); const msg = e.message; logAdd('error', L => L.logFailed(L.logWokwi, msg)); }
     });
     $('#dl-svg').addEventListener('click', () => state.diagram && download('wirewise-wiring.svg', new Blob([state.diagram.svgText()], { type: 'image/svg+xml' })));
     $('#dl-png').addEventListener('click', async () => { if (state.diagram) download('wirewise-wiring.png', await state.diagram.png(2)); });
     $('#print').addEventListener('click', () => window.print());
+    $('#log-clear').addEventListener('click', () => { logEntries.length = 0; renderLog(); });
+    $('#log-copy').addEventListener('click', async () => { if (await copyText(logCopy())) toast(t('logCopied')); });
     let rt;
     window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitFigure, 150); });
   }
 
   async function init() {
     bind();
+    // On wide screens the log fills the free space under the form; on phones it starts folded.
+    if (matchMedia('(min-width:1001px)').matches) $('#log').open = true;
     applyStatic();
     try {
       const [health, catalog] = await Promise.all([api('/api/health').then(r => r.json()), api('/api/catalog').then(r => r.json())]);
       state.health = health;
+      logAdd('info', L => L.logServer(health.mock, health.model));
       catalog.forEach(c => { state.catalog[c.id] = c; });
       const sel = $('#c-board');
       catalog.filter(c => c.category === 'board').forEach(c => sel.insertAdjacentHTML('beforeend', `<option value="${esc(c.id)}">${esc(c.name)}</option>`));
@@ -703,6 +802,8 @@
       }
     } catch (e) {
       $('#error').textContent = e.message; $('#error').hidden = false;
+      const msg = e.message;
+      logAdd('error', () => msg);
     }
   }
 

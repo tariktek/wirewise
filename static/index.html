@@ -48,6 +48,14 @@
       <ol class="progress" id="progress" hidden></ol>
       <div class="err-box" id="error" hidden></div>
     </form>
+    <details class="log" id="log">
+      <summary><span data-i18n="log">Log</span> <span class="log-count" id="log-count"></span></summary>
+      <div class="log-tools">
+        <button class="btn" type="button" id="log-copy" data-i18n="logCopy">Copy</button>
+        <button class="btn" type="button" id="log-clear" data-i18n="logClear">Clear</button>
+      </div>
+      <ol class="log-list" id="log-list"></ol>
+    </details>
   </aside>
 
   <section id="result" aria-live="polite">
@@ -56,6 +64,7 @@
       <div class="res-head">
         <h2 id="summary"></h2>
         <div class="badges" id="badges"></div>
+        <div class="notice" id="notice" hidden></div>
         <div class="actions">
           <button class="btn" type="button" id="dl-json" data-i18n="downloadJson">Download JSON</button>
           <button class="btn" type="button" id="copy-md" data-i18n="copyMd">Copy as Markdown</button>

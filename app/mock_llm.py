@@ -81,6 +81,8 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
      "Addressable LED lighting", "Adreslenebilir LED aydınlatma"),
     (("an led", "led light", "status led", "indicator", "led yan", "uyari led", "isikli uyari"),
      [("led_5mm", "gpio"), ("resistor_330r", "power")], "Visual indicator", "Görsel uyarı"),
+    (("joystick", "kumanda kolu", "gamepad", "oyun kolu"),
+     [("joystick_ky023", "adc")], "Two-axis stick input", "İki eksenli kol girişi"),
     (("button", "buton", "dugme"),
      [("push_button", "gpio")], "User input", "Kullanıcı girişi"),
     (("lora", "long range", "uzun menzil", "kilometre", " km", "remote field", "uzak tarla"),
@@ -93,7 +95,7 @@ MISSING = {
     ("rfid", "nfc"): "RFID/NFC reader", ("fingerprint", "parmak izi"): "fingerprint sensor",
     ("load cell", "weight", "agirlik", "tarti", "scale"): "load cell + HX711", ("co2", "karbondioksit"): "CO2 sensor",
     ("keypad", "tus takimi"): "keypad", ("buzzer", "siren"): "buzzer", ("reed", "magnetic switch"): "reed switch",
-    ("joystick",): "joystick", ("rain", "yagmur"): "rain sensor", ("uv",): "UV sensor",
+    ("rain", "yagmur"): "rain sensor", ("uv",): "UV sensor",
 }
 
 INSTANCE_NAMES = {
@@ -105,6 +107,7 @@ INSTANCE_NAMES = {
     "ws2812b_strip": "strip", "max98357a": "amp", "speaker_4ohm_3w": "speaker", "inmp441": "mic",
     "ssd1306_oled": "oled", "epaper_29": "epaper", "rfm95w_lora": "lora", "sim7600_lte": "lte",
     "neo6m_gps": "gps", "tb6612fng": "driver", "sg90_servo": "servo", "led_5mm": "led", "push_button": "button",
+    "joystick_ky023": "joystick",
 }
 
 WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildirim", "app", "uygulama", "cloud",

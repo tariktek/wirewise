@@ -112,6 +112,8 @@ WOKWI_PARTS: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
     "ssd1306_oled": ("board-ssd1306", {p: p for p in ("VCC", "GND", "SCL", "SDA")}, {"i2cAddress": "0x3c"}),
     "relay_1ch": ("wokwi-relay-module", {p: p for p in ("VCC", "GND", "IN", "COM", "NO", "NC")}, {}),
     "mpu6050": ("wokwi-mpu6050", {p: p for p in ("VCC", "GND", "SCL", "SDA", "AD0", "INT")}, {}),
+    "joystick_ky023": ("wokwi-analog-joystick", {"+5V": "VCC", "VRx": "HORZ", "VRy": "VERT", "SW": "SEL", "GND": "GND"},
+                       {}),
     "ws2812b_strip": ("wokwi-led-strip", {"5V": "VDD", "DIN": "DIN", "GND": "VSS"}, {"pixels": "8"}),
 }
 

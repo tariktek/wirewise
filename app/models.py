@@ -65,6 +65,9 @@ class ComponentPin(BaseModel):
     output_v: float | None = Field(default=None, description="Logic level this pin actually drives.")
     max_current_ma: float | None = None
     required: bool = True
+    needs_pullup: bool = Field(
+        default=False, description="Switch to GND that relies on a pull-up (internal or external) to read high."
+    )
     tie_to: Literal["GND", "VCC"] | None = Field(
         default=None, description="Configuration pin that is strapped to a rail instead of a GPIO."
     )

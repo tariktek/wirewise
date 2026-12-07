@@ -162,6 +162,12 @@ def test_enough_adc_passes():
     assert "INSUFFICIENT_ADC" not in codes(validate_bom(bom("pico_w", ("soil_moisture_cap", 3))))
 
 
+def test_two_axis_joystick_needs_two_channels():
+    # Pico W has 3 ADC inputs: one joystick (2) + one soil sensor fits, two joysticks (4) do not.
+    assert "INSUFFICIENT_ADC" not in codes(validate_bom(bom("pico_w", "joystick_ky023", "soil_moisture_cap")))
+    assert "INSUFFICIENT_ADC" in codes(validate_bom(bom("pico_w", ("joystick_ky023", 2))))
+
+
 # --- MISSING_INTERFACE --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("board,part", [

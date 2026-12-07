@@ -140,3 +140,13 @@ def test_wokwi_board_pin_names(board_id, pin, expected):
 def test_wokwi_uno_r4_is_drawn_as_uno_with_note():
     out = to_wokwi(_resp([("board", "arduino_uno_r4_wifi")], []))
     assert out.diagram["parts"][0]["type"] == "wokwi-arduino-uno" and out.notes
+
+
+def test_wokwi_joystick():
+    resp = _resp([("board", "arduino_nano"), ("joy", "joystick_ky023")], [
+        _conn("joy.VRx", "board.A0"), _conn("joy.VRy", "board.A1"), _conn("joy.SW", "board.D2"),
+    ])
+    d = to_wokwi(resp).diagram
+    assert d["parts"][1]["type"] == "wokwi-analog-joystick"
+    assert [c[:2] for c in d["connections"]] == [["joy:HORZ", "board:A0"], ["joy:VERT", "board:A1"],
+                                                 ["joy:SEL", "board:2"]]

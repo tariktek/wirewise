@@ -291,6 +291,15 @@ def _input_only(ctx: _Ctx):
                 ctx.issues.append(_issue("error", "INPUT_ONLY_AS_OUTPUT",
                                          f"board.{b[1]} is input-only but {_fmt(n)} ({t}) must be driven by the board.",
                                          [b, n]))
+        # A switch to GND needs a pull-up; input-only pins (ESP32 GPIO34-39) have no internal one.
+        switches = [n for n in sorted(ctx.lnet(b)) if (p := ctx.comp_pin(n)) and p.needs_pullup]
+        net = ctx.net(b)
+        pulled = any("pullup" in ctx.parts[m[0]].provides for m in net if not ctx.is_board(m))             or any("pullup" in ctx.parts[v].provides for v in ctx.net_vias(net))
+        if switches and not pulled:
+            ctx.issues.append(_issue("warning", "INPUT_ONLY_NO_PULLUP",
+                                     f"{_fmt(switches[0])} is a switch to GND on board.{b[1]}, which is input-only "
+                                     "and has no internal pull-up: add a 10k pull-up to 3V3 or use another GPIO.",
+                                     [b, switches[0]]))
 
 
 def _capability(ctx: _Ctx):

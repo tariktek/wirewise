@@ -332,7 +332,7 @@ class _Allocator:
                 self.wire(node, self.board(bp), "csi")
             return
         if t == "digital_out":
-            bp = self.take(output=False)
+            bp = self.take(output=pin.needs_pullup)  # input-only pins (ESP32 34-39) have no internal pull-up
             if bp:
                 self.signal_into_board(node, pin, bp, t)
                 self.map_pin(iid, pin.name, bp)
@@ -359,7 +359,7 @@ class _Allocator:
                 if pin.name == "2":
                     self.wire(node, self.board("GND"), "ground")
                 else:
-                    bp = self.take(output=False)
+                    bp = self.take()  # needs an internal pull-up, so not an input-only pin
                     if bp:
                         self.wire(node, self.board(bp), "digital_out", note="Enable the internal pull-up")
                         self.map_pin(iid, "BUTTON", bp)

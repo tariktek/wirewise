@@ -138,7 +138,9 @@ def _adc(ctx: _Ctx) -> list[ValidationIssue]:
     if not ctx.board or ctx.board.bc.id not in ctx.catalog.pinouts:
         return []
     needers = [p for p in ctx.others if "adc" in p.comp.needs or p.bc.interface == "adc"]
-    needed = sum(p.bc.quantity for p in needers)
+    # A part with several analog outputs (e.g. a 2-axis joystick) needs one channel per output.
+    needed = sum(p.bc.quantity * max(1, sum(pin.type == "analog_out" and pin.required for pin in p.comp.pins))
+                 for p in needers)
     if not needed:
         return []
     facts = ctx.catalog.board_facts(ctx.board.bc.id)
@@ -175,7 +177,9 @@ def _uart(ctx: _Ctx) -> list[ValidationIssue]:
     if not ctx.board or ctx.board.bc.id not in ctx.catalog.pinouts:
         return []
     needers = [p for p in ctx.others if "uart" in p.comp.needs or p.bc.interface == "uart"]
-    needed = sum(p.bc.quantity for p in needers)
+    # A part with several analog outputs (e.g. a 2-axis joystick) needs one channel per output.
+    needed = sum(p.bc.quantity * max(1, sum(pin.type == "analog_out" and pin.required for pin in p.comp.pins))
+                 for p in needers)
     available = ctx.catalog.pinout(ctx.board.bc.id).uart_count
     if needed <= available:
         return []

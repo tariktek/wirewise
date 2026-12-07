@@ -648,8 +648,8 @@
     "interfaces": ["gpio"],
     "price_tier": "low",
     "pins": [
-      {"name": "1", "type": "passive"},
-      {"name": "2", "type": "passive"}
+      {"name": "1", "type": "passive", "needs_pullup": true},
+      {"name": "2", "type": "passive", "needs_pullup": true}
     ],
     "notes": "Wire between a GPIO and GND and enable the internal pull-up. Debounce in software."
   },
@@ -666,6 +666,26 @@
       {"name": "GND", "type": "ground"}
     ],
     "notes": "Power from the board's ADC reference rail (3V3 on 3.3V boards) so the wiper never exceeds it."
+  },
+  {
+    "id": "joystick_ky023",
+    "name": "KY-023 Analog Joystick Module (2 axes + push button)",
+    "category": "sensor",
+    "measures": ["position"],
+    "interfaces": ["adc", "gpio"],
+    "needs": ["adc"],
+    "supply_v": [3.3, 5.0],
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "price_tier": "low",
+    "pins": [
+      {"name": "GND", "type": "ground"},
+      {"name": "+5V", "type": "power_in", "voltage": [3.3, 5.0], "note": "Two 10k pots: works at 3.3V or 5V"},
+      {"name": "VRx", "type": "analog_out", "note": "X axis, about mid-scale at rest"},
+      {"name": "VRy", "type": "analog_out", "note": "Y axis, about mid-scale at rest"},
+      {"name": "SW", "type": "digital_out", "needs_pullup": true, "note": "Push button to GND when the stick is pressed; enable the internal pull-up"}
+    ],
+    "notes": "Two potentiometers plus a push button. Power it from the board's ADC reference rail (3V3 on 3.3V boards, despite the +5V label) so VRx/VRy never exceed the ADC range. Needs two analog inputs (on ESP32 use ADC1 pins when WiFi is on). SW has no pull-up on most modules. The rest position is not exactly mid-scale: calibrate a dead zone in firmware."
   },
   {
     "id": "ssd1306_oled",

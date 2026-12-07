@@ -105,6 +105,29 @@ def test_input_only_pin_reading_sensor():
     assert codes(check("esp32_devkitc", {"pir1": "hc_sr501"}, edges)) == []
 
 
+# --- INPUT_ONLY_NO_PULLUP -----------------------------------------------------------------------
+
+JOY = {"joy1": "joystick_ky023"}
+
+
+def joystick(sw_pin, *extra):
+    return powered("joy1", vcc="+5V") + [edge("joy1.VRx", "board.GPIO32"), edge("joy1.VRy", "board.GPIO33"),
+                                         edge("joy1.SW", f"board.{sw_pin}", *extra)]
+
+
+def test_switch_on_input_only_pin_without_pullup():
+    assert "INPUT_ONLY_NO_PULLUP" in codes(check("esp32_devkitc", JOY, joystick("GPIO34")), "warning")
+    edges = [edge("btn1.1", "board.GPIO35"), edge("btn1.2", "board.GND")]
+    assert "INPUT_ONLY_NO_PULLUP" in codes(check("esp32_devkitc", {"btn1": "push_button"}, edges), "warning")
+
+
+def test_switch_on_gpio_or_with_external_pullup():
+    assert codes(check("esp32_devkitc", JOY, joystick("GPIO25"))) == []
+    parts = JOY | {"pu1": "resistor_10k_pullup"}
+    edges = joystick("GPIO34") + [edge("pu1.1", "board.GPIO34"), edge("pu1.2", "board.3V3")]
+    assert "INPUT_ONLY_NO_PULLUP" not in codes(check("esp32_devkitc", parts, edges))
+
+
 # --- CAPABILITY_MISMATCH ------------------------------------------------------------------------
 
 @pytest.mark.parametrize("board,parts,extra", [

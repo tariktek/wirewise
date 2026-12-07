@@ -37,6 +37,7 @@ DESIGNS = {
                      "battery_18650", "tp4056_charger", "mt3608_boost"),
     "led_effects": bom("esp32_devkitc", "ws2812b_strip", "resistor_330r", "capacitor_1000uf", "adapter_5v_2a",
                        "push_button"),
+    "joystick_remote": bom("esp32_devkitc", "joystick_ky023", "push_button", connectivity=["wifi"]),
     "gps_tracker": bom("esp32_devkitc", "neo6m_gps", "sim7600_lte", "adapter_5v_2a", "capacitor_1000uf"),
     "lora_node": bom("pico_w", "rfm95w_lora", "sht31", "battery_18650", "tp4056_charger"),
     "gas_alarm_nano": bom("arduino_nano", "mq2", "hc_sr501", "led_5mm", "resistor_330r"),
@@ -146,3 +147,13 @@ def test_eval_mock_boms_allocate_cleanly():
             continue
         r = validate_wiring(b, allocate_wiring(b))
         assert r.errors == [], (case["id"], [i.code for i in r.errors])
+
+
+def test_switches_avoid_input_only_pins():
+    b = DESIGNS["joystick_remote"]
+    w = allocate_wiring(b)
+    po = get_catalog().pinout("esp32_devkitc")
+    pins = {(c.from_.instance_id, c.from_.pin): c.to.pin for c in w.connections}
+    for key in (("joystick_ky0231", "SW"), ("push_button1", "1")):
+        assert "input_only" not in po.pin(pins[key]).caps
+    assert {"adc1"} <= set(po.pin(pins[("joystick_ky0231", "VRx")]).caps)  # ADC1 while WiFi is on
