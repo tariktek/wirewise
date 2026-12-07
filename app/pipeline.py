@@ -15,25 +15,41 @@ from app.validator import validate_bom
 from app.wiring_validator import validate_wiring
 
 
+def _env(name: str, default: str = "") -> str:
+    """Read an env var, dropping an inline `# comment` (python-dotenv keeps them for unquoted values)."""
+    return os.getenv(name, default).split(" #")[0].split("\t#")[0].strip()
+
+
 @dataclass(frozen=True)
 class Settings:
     mock: bool
     model: str
     max_repair_rounds: int
     has_api_key: bool
+    provider: str = "anthropic"  # "anthropic" (Claude) or "openai" (any OpenAI-compatible endpoint)
+    base_url: str = ""           # OpenAI-compatible base URL; empty = Gemini (AI Studio)
+    effort: str = ""             # Claude output_config.effort; empty = model default
 
     @classmethod
     def from_env(cls) -> Settings:
+        provider = _env("LLM_PROVIDER", "anthropic").lower() or "anthropic"
+        if provider == "anthropic":
+            model, key = _env("ANTHROPIC_MODEL", "claude-sonnet-5-5"), _env("ANTHROPIC_API_KEY")
+        else:
+            model, key = _env("LLM_MODEL"), _env("LLM_API_KEY")
         return cls(
-            mock=os.getenv("MOCK_LLM", "0").strip() == "1",
-            model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5").split("#")[0].strip(),
-            max_repair_rounds=int(os.getenv("MAX_REPAIR_ROUNDS", "2")),
-            has_api_key=bool(os.getenv("ANTHROPIC_API_KEY", "").strip()),
+            mock=_env("MOCK_LLM", "0") == "1",
+            model=model,
+            max_repair_rounds=int(_env("MAX_REPAIR_ROUNDS", "2") or 2),
+            has_api_key=bool(key),
+            provider=provider,
+            base_url=_env("LLM_BASE_URL"),
+            effort=_env("LLM_EFFORT"),
         )
 
     @property
     def effective_mock(self) -> bool:
-        """Mock mode is used when asked for, or when there is no API key to call Claude with."""
+        """Mock mode is used when asked for, or when there is no API key for the chosen provider."""
         return self.mock or not self.has_api_key
 
 
@@ -85,9 +101,9 @@ def get_generator(mode: str | None = None, settings: Settings | None = None,
     mode = mode or ("mock" if settings.effective_mock else "llm")
     if mode == "mock":
         return MockGenerator(catalog)
-    from app.llm import ClaudeGenerator  # imported lazily: mock mode never needs the SDK
+    from app.llm import LLMGenerator  # imported lazily: mock mode never needs the SDK
 
-    llm = ClaudeGenerator(settings=settings, catalog=catalog)
+    llm = LLMGenerator(settings=settings, catalog=catalog)
     return HybridGenerator(llm, catalog) if mode == "hybrid" else llm
 
 

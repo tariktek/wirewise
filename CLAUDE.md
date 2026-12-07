@@ -47,6 +47,8 @@ draws the wiring as hand-made SVG from the wiring JSON and board pinout.
 - Keep modules to the responsibilities listed in PROJECT_SPEC.md §3; do not add frameworks
   (no React, no diagram libraries, no database).
 - Default model: `claude-sonnet-5-5`; cheap experiments: `claude-haiku-5-5`. Read from `ANTHROPIC_MODEL`.
+  `LLM_PROVIDER=openai` switches to an OpenAI-compatible endpoint (free Gemini key during development);
+  see `.env.example`. Do not use forced `tool_choice` with Claude 5.5 models (400).
 - Use prompt caching (`cache_control`) on the catalog system block.
 - Wire colors: red = +supply, black = GND, blue = I2C/SPI data, yellow = clock, green = digital,
   orange = PWM/servo, purple = analog, white = UART.

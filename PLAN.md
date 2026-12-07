@@ -34,8 +34,10 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `static/app.js` — page logic, BOM edit + re-plan, rail usage bars, exports
 
 ## Phase 6 — Claude integration
-- [ ] `app/prompts.py` — BOM and wiring system prompts (spec §5.4)
-- [ ] `app/llm.py` — forced tools, prompt caching, both repair loops, token/latency/cost meta
+- [x] `app/prompts.py` — BOM and wiring system prompts (spec §5.4), strict-ready tool schemas
+- [x] `app/llm.py` — tool calls, prompt caching, both repair loops, token/latency/cost meta;
+      Anthropic + OpenAI-compatible providers; `tests/test_llm.py` with fakes
+- [ ] Live run with a real key (free Gemini key first, Claude later) and prompt tuning from the results
 
 ## Phase 7 — Evals
 - [ ] `evals/cases.json` — 15+ scenarios, 5+ in Turkish, one ambiguous
@@ -93,6 +95,19 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   right row. The figure height follows the drawing's aspect ratio.
 - Rail usage bars are computed in the browser with the same rule as `RAIL_OVERCURRENT` (peak sum,
   loads behind relays/drivers, skip externally fed rails); typical current is shown too.
+- LLM providers: `LLM_PROVIDER=anthropic` (Claude, default) or `openai` (any OpenAI-compatible
+  endpoint; Gemini AI Studio by default, also Groq/OpenRouter) so development can use a free key.
+  The model name for free providers comes only from `.env` (`python -m app.llm models` lists them).
+- No forced `tool_choice`: Claude Sonnet/Opus 5.5 reject `tool`/`any` with a 400 (spec §5.1 asked for
+  it). Every provider gets `auto` (Claude) or `required`→`auto` fallback (OpenAI-compatible) plus a
+  strict schema and an explicit instruction; a turn without the tool call is re-asked and counts as a
+  repair round. Claude Sonnet/Opus 5.5 requests carry the server-side refusal fallback (beta, "default").
+- Tool schemas are strict-mode friendly: every field required, objects closed, no numeric limits.
+  `firmware_pin_map` is sent as `[{name, pin}]` and buses as `pins: [{role, pin}]`; `app/llm.py`
+  converts them back to the spec's shapes. `submit_bom` also carries `connectivity`.
+- Both system blocks get `cache_control`; the BOM one (rules + catalog, ~22k chars) is the one that
+  pays off. `StepMeta.cache_write_tokens` added for the cost estimate. Prices live in `app/llm.py`;
+  unknown (free-tier) models cost 0.
 - Swapping a part in the Parts tab renames its instance id after the new type (e.g. `sht311`); the board
   keeps `board`. Mock alternatives: BME280 → SHT31 and ESP32-DevKitC → Pico W.
 
