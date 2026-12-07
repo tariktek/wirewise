@@ -296,6 +296,9 @@ class StepMeta(BaseModel):
     cache_read_tokens: int = 0
     cache_write_tokens: int = 0
     latency_ms: int = 0
+    # Error codes of the model's first answer, before any repair (NO_TOOL_CALL / SCHEMA for unusable
+    # calls). Empty when the first answer passed. Used by the evals' first-try statistics.
+    initial_error_codes: list[str] = []
 
 
 class Meta(BaseModel):

@@ -79,6 +79,10 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
     (("led strip", "ws2812", "neopixel", "rgb", "led serit", "light effect", "isik efekt", "ambilight", "lighting"),
      [("ws2812b_strip", "gpio"), ("resistor_330r", "power"), ("capacitor_1000uf", "power")],
      "Addressable LED lighting", "Adreslenebilir LED aydınlatma"),
+    (("an led", "led light", "status led", "indicator", "led yan", "uyari led", "isikli uyari"),
+     [("led_5mm", "gpio"), ("resistor_330r", "power")], "Visual indicator", "Görsel uyarı"),
+    (("button", "buton", "dugme"),
+     [("push_button", "gpio")], "User input", "Kullanıcı girişi"),
     (("lora", "long range", "uzun menzil", "kilometre", " km", "remote field", "uzak tarla"),
      [("rfm95w_lora", "spi")], "Long-range radio link", "Uzun menzilli telsiz bağlantı"),
     (("lte", "4g", "gsm", "sms", "cellular", "hucresel", "sim card", "sim kart"),
@@ -100,7 +104,7 @@ INSTANCE_NAMES = {
     "ov2640": "cam", "soil_moisture_cap": "soil", "ds18b20_waterproof": "temp", "relay_1ch": "relay",
     "ws2812b_strip": "strip", "max98357a": "amp", "speaker_4ohm_3w": "speaker", "inmp441": "mic",
     "ssd1306_oled": "oled", "epaper_29": "epaper", "rfm95w_lora": "lora", "sim7600_lte": "lte",
-    "neo6m_gps": "gps", "tb6612fng": "driver", "sg90_servo": "servo",
+    "neo6m_gps": "gps", "tb6612fng": "driver", "sg90_servo": "servo", "led_5mm": "led", "push_button": "button",
 }
 
 WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildirim", "app", "uygulama", "cloud",

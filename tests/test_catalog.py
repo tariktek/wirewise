@@ -161,4 +161,6 @@ def test_eval_wiring_checks_reference_real_pins(catalog):
         for check in case["checks"].get("wiring_must_have", []):
             comp = catalog.get(check["component"])
             assert comp is not None, f"{case['id']}: unknown component {check['component']}"
-            assert comp.pin(check["pin"]) is not None, f"{case['id']}: {comp.id} has no pin {check['pin']}"
+            pins = [check["pin"]] if isinstance(check["pin"], str) else check["pin"]
+            for pin in pins:
+                assert comp.pin(pin) is not None, f"{case['id']}: {comp.id} has no pin {pin}"

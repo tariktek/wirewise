@@ -89,6 +89,14 @@ def test_bom_repaired_after_validator_error():
     assert meta.repair_rounds == 1 and meta.input_tokens == 200
     assert "UNKNOWN_COMPONENT" in g.provider.sessions[0].feedback[0]
     assert bom.components[1].id == "bme280"
+    assert meta.initial_error_codes == ["UNKNOWN_COMPONENT"]
+
+
+def test_first_try_pass_has_no_initial_errors_and_missing_call_is_coded():
+    _, meta = gen([ok(GOOD_BOM)]).bom("Weather station", Constraints())
+    assert meta.initial_error_codes == []
+    _, meta = gen([Reply(), ok(GOOD_BOM)]).bom("Weather station", Constraints())
+    assert meta.initial_error_codes == ["NO_TOOL_CALL"]
 
 
 def test_missing_call_bad_json_and_schema_errors_are_fed_back():

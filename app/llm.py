@@ -344,21 +344,28 @@ class LLMGenerator:
             meta.output_tokens += reply.output_tokens
             meta.cache_read_tokens += reply.cache_read_tokens
             meta.cache_write_tokens += reply.cache_write_tokens
+            codes: list[str] = []
             if reply.args is None:
+                codes = ["SCHEMA" if reply.error else "NO_TOOL_CALL"]
                 feedback = (prompts.schema_error_message(reply.error, tool) if reply.error
                             else prompts.missing_tool_message(tool))
             else:
                 try:
                     best = parse(reply.args)
                 except ValidationError as e:
+                    codes = ["SCHEMA"]
                     feedback = prompts.schema_error_message(_schema_error(e), tool)
                 except (TypeError, AttributeError, ValueError) as e:  # wrong shapes, e.g. a string for an object
+                    codes = ["SCHEMA"]
                     feedback = prompts.schema_error_message(str(e), tool)
                 else:
                     errors = errors_of(best)
+                    codes = [i.code for i in errors]
                     if not errors:
                         break
                     feedback = prompts.repair_message(errors, tool)
+            if round_no == 0:
+                meta.initial_error_codes = codes
             if round_no == max_rounds:
                 break
             meta.repair_rounds += 1

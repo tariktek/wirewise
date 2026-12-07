@@ -18,7 +18,8 @@ python evals/run_evals.py --mode mock    # evals (Phase 7+)
 
 ## Architecture in one paragraph
 
-`pipeline.py` runs two steps. Step 1: Claude picks parts from the catalog via the forced `submit_bom` tool,
+`pipeline.py` runs two steps (the LLM calls live in `llm.py`, prompts and tool schemas in `prompts.py`).
+Step 1: Claude picks parts from the catalog via the `submit_bom` tool (asked for, not forced),
 `validator.py` checks the BOM, errors go back as `tool_result(is_error=true)` for up to `MAX_REPAIR_ROUNDS`.
 Step 2: Claude receives the final BOM plus only the chosen parts' pinouts, answers with `submit_wiring`,
 `wiring_validator.py` checks it, same repair loop. `MOCK_LLM=1` swaps Claude for `mock_llm.py`

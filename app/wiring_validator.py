@@ -603,3 +603,11 @@ def validate_wiring(bom: Bom, wiring: Wiring, catalog: Catalog | None = None,
         for rule in RULES:
             rule(ctx)
     return ValidationResult.from_issues(ctx.issues)
+
+
+def board_caps_reached(bom: Bom, wiring: Wiring, instance_id: str, pin: str,
+                       catalog: Catalog | None = None) -> set[str]:
+    """Capabilities of the board pins a part pin reaches, also through dividers, level shifters and
+    series resistors (used by the eval `wiring_must_have` check)."""
+    ctx = _Ctx(bom, wiring, catalog or get_catalog(), None)
+    return {cap for n in ctx.lnet((instance_id, pin)) if ctx.is_board(n) for cap in ctx.board_caps(n)}

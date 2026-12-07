@@ -40,9 +40,11 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [ ] Live run with a real key (free Gemini key first, Claude later) and prompt tuning from the results
 
 ## Phase 7 — Evals
-- [ ] `evals/cases.json` — 15+ scenarios, 5+ in Turkish, one ambiguous
-- [ ] `evals/run_evals.py` — `--mode llm|mock|hybrid|all`, summary table, results to `evals/results/`
-- [ ] Experiments (a)–(e), results table in README
+- [x] `evals/cases.json` — 20 scenarios, 7 in Turkish, two ambiguous, one prompt-injection
+- [x] `evals/run_evals.py` — `--mode llm|mock|hybrid|all`, summary table, results to `evals/results/`
+- [x] (a) mock baseline: 19/20 (the keyword BOM misses DS18B20 for "soil temperature" over LoRa)
+- [ ] (b)–(e) need a real key: repair off/on, Haiku vs Sonnet (or two free models), LLM vs hybrid wiring
+- [ ] Results table in README
 
 ## Phase 8 — Wokwi export & polish
 - [ ] `app/exporters.py` — Wokwi `diagram.json` (Markdown + JSON done in Phase 4); `tests/test_exporters.py`
@@ -108,6 +110,14 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - Both system blocks get `cache_control`; the BOM one (rules + catalog, ~22k chars) is the one that
   pays off. `StepMeta.cache_write_tokens` added for the cost estimate. Prices live in `app/llm.py`;
   unknown (free-tier) models cost 0.
+- Eval checks beyond spec §12: `board_cap` and `pin` may be lists (any of), `min_questions`,
+  `safety_warning`, summary language vs case `lang`, optional per-case `constraints`.
+  `wiring_must_have` follows logical nets (through dividers/shifters) and is skipped when the part is
+  absent (inclusion is `must_include_any`'s job). Input-only ESP32 pins count for digital inputs.
+- "First try" = the case passes and no step's first answer had validator errors
+  (`StepMeta.initial_error_codes`, which also feeds the "most frequent error codes" table).
+- `tests/conftest.py` forces `MOCK_LLM=1` and removes API keys for every test, so a developer's `.env`
+  can never make the suite call a real API.
 - Swapping a part in the Parts tab renames its instance id after the new type (e.g. `sht311`); the board
   keeps `board`. Mock alternatives: BME280 → SHT31 and ESP32-DevKitC → Pico W.
 
