@@ -1,0 +1,39 @@
+{
+  "board_id": "esp32_cam",
+  "logic_v": 3.3,
+  "five_v_tolerant": false,
+  "pin_matrix": true,
+  "uart_count": 1,
+  "layout": {"type": "dual_row", "rows": ["left", "right", "connector"], "pins_per_row": {"left": 8, "right": 8, "connector": 1}},
+  "power_rails": [
+    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "Main supply input; use a 5V 2A source"},
+    {"pin": "3V3", "voltage": 3.3, "max_current_ma": 200, "note": "Onboard LDO shared with camera and WiFi; prefer powering via 5V"},
+    {"pin": "GND", "voltage": 0}
+  ],
+  "pins": [
+    {"name": "5V", "side": "left", "index": 1, "caps": ["power"]},
+    {"name": "GND", "side": "left", "index": 2, "caps": ["ground"]},
+    {"name": "GPIO12", "side": "left", "index": 3, "caps": ["gpio", "pwm", "adc2", "touch", "strapping"], "note": "microSD DATA2; strapping: must be LOW at boot"},
+    {"name": "GPIO13", "side": "left", "index": 4, "caps": ["gpio", "pwm", "adc2", "touch"], "note": "microSD DATA3"},
+    {"name": "GPIO15", "side": "left", "index": 5, "caps": ["gpio", "pwm", "adc2", "touch", "strapping", "i2c_scl_default"], "note": "microSD CMD; common I2C SCL choice when microSD is unused"},
+    {"name": "GPIO14", "side": "left", "index": 6, "caps": ["gpio", "pwm", "adc2", "touch", "i2c_sda_default"], "note": "microSD CLK; common I2C SDA choice when microSD is unused"},
+    {"name": "GPIO2", "side": "left", "index": 7, "caps": ["gpio", "pwm", "adc2", "touch", "strapping"], "note": "microSD DATA0"},
+    {"name": "GPIO4", "side": "left", "index": 8, "caps": ["gpio", "pwm", "adc2", "touch"], "note": "Bright onboard flash LED + microSD DATA1"},
+    {"name": "3V3", "side": "right", "index": 1, "caps": ["power"]},
+    {"name": "GPIO16", "side": "right", "index": 2, "caps": ["gpio"], "note": "PSRAM chip select: do not use"},
+    {"name": "GPIO0", "side": "right", "index": 3, "caps": ["gpio", "strapping"], "note": "Pull to GND to flash; also camera XCLK: keep free"},
+    {"name": "GND", "side": "right", "index": 4, "caps": ["ground"]},
+    {"name": "VCC", "side": "right", "index": 5, "caps": ["power"], "note": "Power output, 3.3V or 5V depending on the onboard jumper"},
+    {"name": "GPIO3", "side": "right", "index": 6, "caps": ["gpio", "uart_rx", "boot_sensitive"], "note": "U0RXD: programming via USB-TTL adapter"},
+    {"name": "GPIO1", "side": "right", "index": 7, "caps": ["gpio", "uart_tx", "boot_sensitive"], "note": "U0TXD: programming via USB-TTL adapter"},
+    {"name": "GND", "side": "right", "index": 8, "caps": ["ground"]},
+    {"name": "CAM", "side": "connector", "index": 1, "caps": ["csi", "camera"], "note": "Onboard 24-pin camera connector (OV2640)"}
+  ],
+  "forbidden_pins": ["GPIO16"],
+  "notes": [
+    "No USB port: program with a USB-TTL adapter (TX->U0RXD, RX->U0TXD, GPIO0 to GND while resetting).",
+    "Very few free GPIOs: all exposed GPIOs are shared with the microSD slot (1-bit SD mode frees GPIO4, 12, 13).",
+    "All free GPIOs are ADC2, so analog inputs do not work while WiFi is on.",
+    "Brownouts are common with weak supplies: use a stable 5V 2A source."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "board_id": "arduino_uno_r4_wifi",
+  "logic_v": 5.0,
+  "five_v_tolerant": true,
+  "pin_matrix": false,
+  "uart_count": 1,
+  "layout": {"type": "arduino", "rows": ["top", "bottom"], "pins_per_row": {"top": 18, "bottom": 14}},
+  "power_rails": [
+    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "From USB or the onboard regulator (VIN)"},
+    {"pin": "3V3", "voltage": 3.3, "max_current_ma": 100, "note": "Approximate; shared with the ESP32-S3 module"},
+    {"pin": "GND", "voltage": 0}
+  ],
+  "pins": [
+    {"name": "SCL", "side": "top", "index": 1, "caps": ["gpio", "i2c_scl_default"], "note": "Same I2C bus as A5"},
+    {"name": "SDA", "side": "top", "index": 2, "caps": ["gpio", "i2c_sda_default"], "note": "Same I2C bus as A4"},
+    {"name": "AREF", "side": "top", "index": 3, "caps": ["control"]},
+    {"name": "GND", "side": "top", "index": 4, "caps": ["ground"]},
+    {"name": "D13", "side": "top", "index": 5, "caps": ["gpio", "spi_sck_default"], "note": "Onboard LED (L)"},
+    {"name": "D12", "side": "top", "index": 6, "caps": ["gpio", "spi_miso_default"]},
+    {"name": "D11", "side": "top", "index": 7, "caps": ["gpio", "pwm", "spi_mosi_default"]},
+    {"name": "D10", "side": "top", "index": 8, "caps": ["gpio", "pwm", "spi_cs_default"]},
+    {"name": "D9", "side": "top", "index": 9, "caps": ["gpio", "pwm"]},
+    {"name": "D8", "side": "top", "index": 10, "caps": ["gpio"]},
+    {"name": "D7", "side": "top", "index": 11, "caps": ["gpio"]},
+    {"name": "D6", "side": "top", "index": 12, "caps": ["gpio", "pwm"]},
+    {"name": "D5", "side": "top", "index": 13, "caps": ["gpio", "pwm"]},
+    {"name": "D4", "side": "top", "index": 14, "caps": ["gpio"]},
+    {"name": "D3", "side": "top", "index": 15, "caps": ["gpio", "pwm"]},
+    {"name": "D2", "side": "top", "index": 16, "caps": ["gpio"]},
+    {"name": "D1", "side": "top", "index": 17, "caps": ["gpio", "uart_tx"], "note": "Serial1 TX (USB serial is separate)"},
+    {"name": "D0", "side": "top", "index": 18, "caps": ["gpio", "uart_rx"], "note": "Serial1 RX"},
+    {"name": "BOOT", "side": "bottom", "index": 1, "caps": ["control"], "note": "Mode selection"},
+    {"name": "IOREF", "side": "bottom", "index": 2, "caps": ["control"], "note": "Logic reference, connected to 5V"},
+    {"name": "RESET", "side": "bottom", "index": 3, "caps": ["control"]},
+    {"name": "3V3", "side": "bottom", "index": 4, "caps": ["power"]},
+    {"name": "5V", "side": "bottom", "index": 5, "caps": ["power"]},
+    {"name": "GND", "side": "bottom", "index": 6, "caps": ["ground"]},
+    {"name": "GND", "side": "bottom", "index": 7, "caps": ["ground"]},
+    {"name": "VIN", "side": "bottom", "index": 8, "caps": ["power"], "note": "6-24V input"},
+    {"name": "A0", "side": "bottom", "index": 9, "caps": ["gpio", "adc", "dac"]},
+    {"name": "A1", "side": "bottom", "index": 10, "caps": ["gpio", "adc"]},
+    {"name": "A2", "side": "bottom", "index": 11, "caps": ["gpio", "adc"]},
+    {"name": "A3", "side": "bottom", "index": 12, "caps": ["gpio", "adc"]},
+    {"name": "A4", "side": "bottom", "index": 13, "caps": ["gpio", "adc"], "note": "Shared with I2C SDA: do not use as analog while I2C is in use"},
+    {"name": "A5", "side": "bottom", "index": 14, "caps": ["gpio", "adc"], "note": "Shared with I2C SCL: do not use as analog while I2C is in use"}
+  ],
+  "forbidden_pins": [],
+  "notes": [
+    "5V logic. RA4M1 pins source/sink only ~8 mA: drive LEDs gently and loads through drivers.",
+    "WiFi/BLE come from an ESP32-S3 co-processor; the Qwiic connector (3.3V, Wire1) is not modeled.",
+    "A0 has a 12-bit DAC."
+  ]
+}

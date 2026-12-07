@@ -1,0 +1,79 @@
+# PLAN.md — Wirewise build plan
+
+Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; each phase ends with
+`pytest` green. Notes record decisions that are not in the spec.
+
+## Phase 1 — Skeleton & catalog
+- [x] Folder structure, `requirements.txt`, `.gitignore`, `.env.example`
+- [x] `app/models.py` — catalog models (Component, Pin, BoardPinout) + BOM / wiring / response models
+- [x] `catalog/components.json` — every part from spec §4.3, with pins and pitfalls in `notes`
+- [x] `catalog/pinouts/*.json` — 8 boards: ESP32-DevKitC, ESP32-S3-DevKitC-1, ESP32-CAM, Pico W,
+      Uno R4 WiFi, Nano, Raspberry Pi 5, Nucleo-F401RE (Arduino headers)
+- [x] `app/catalog.py` — load, look up, catalog summary for the prompt
+- [x] `tests/test_catalog.py`
+
+## Phase 2 — BOM validator
+- [ ] `app/validator.py` — 12 rules from spec §6
+- [ ] `tests/test_validator.py` — positive + negative test per rule
+
+## Phase 3 — Wiring validator & pin allocator
+- [ ] `app/wiring_validator.py` — 20 rules from spec §7
+- [ ] `app/pin_allocator.py` — deterministic pin assignment
+- [ ] `tests/test_wiring_validator.py`, `tests/test_pin_allocator.py`
+
+## Phase 4 — Mock pipeline & API
+- [ ] `app/mock_llm.py` (EN + TR keywords), `app/pipeline.py`
+- [ ] `app/main.py` — all endpoints from spec §10, input limits, rate limit
+- [ ] `tests/test_api.py`
+
+## Phase 5 — Frontend & wiring diagram
+- [ ] `static/index.html`, `static/styles.css` — form, constraints, progress, 5 result tabs, EN/TR
+- [ ] `static/diagram.js` — board with real header layout, components, helpers, Manhattan wires,
+      hover/click, zoom/pan, legend, SVG/PNG/print export
+- [ ] Connection table, assembly checklist, firmware pin map (Arduino + MicroPython)
+
+## Phase 6 — Claude integration
+- [ ] `app/prompts.py` — BOM and wiring system prompts (spec §5.4)
+- [ ] `app/llm.py` — forced tools, prompt caching, both repair loops, token/latency/cost meta
+
+## Phase 7 — Evals
+- [ ] `evals/cases.json` — 15+ scenarios, 5+ in Turkish, one ambiguous
+- [ ] `evals/run_evals.py` — `--mode llm|mock|hybrid|all`, summary table, results to `evals/results/`
+- [ ] Experiments (a)–(e), results table in README
+
+## Phase 8 — Wokwi export & polish
+- [ ] `app/exporters.py` — Markdown, JSON, Wokwi `diagram.json`; `tests/test_exporters.py`
+- [ ] README: setup in < 5 steps, architecture diagram, diagram screenshot, eval table, safety disclaimer
+- [ ] Error handling, logging
+
+## Decisions log
+- 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
+- Pin type `passive` added (resistors, diodes, capacitors, buttons, LEDs) — spec §4.1 has no type for them.
+- Board caps `power`, `ground`, `control`, `nc`, `camera` added so every header pin can be drawn.
+  GND/3V3/5V/RST may repeat on a header; signal pin names are unique.
+- Component fields added: `provides` (wifi, level_shift, i2c_mux, external_5v_supply, ...),
+  `onboard_pullups`, `capacity_mah`, `value`; pin fields `max_current_ma`, `tie_to`.
+- Pinout fields added: `pin_matrix`, `uart_count` (peripheral UARTs, console excluded), pin `alias`
+  (MCU port name, e.g. Nucleo D13 = PA5). `layout.pins_per_row` is per row, plus a `connector` row
+  for camera connectors (ESP32-CAM, Pi 5 CAM0/CAM1).
+- Two-element voltage lists are ranges `[min, max]`; one element is a fixed voltage.
+- Extra parts beyond spec §4.3: `dc_motor_tt`, `led_5mm`, `push_button`, `potentiometer_10k`
+  (robot car eval scenario and Wokwi export need them). Catalog: 56 parts, 8 boards.
+- ESP32-DevKitC pinout uses the real V4 positions (GPIO22 at right 3, GPIO21 at right 6);
+  the spec §4.2 snippet was illustrative only.
+
+## Pinout verification (2026-12-07)
+Header order of every board was checked against an official source; fixes are already applied.
+
+| Board | Source | Result |
+|---|---|---|
+| ESP32-DevKitC V4 | Espressif esp-dev-kits user guide (J2/J3 tables) | All 38 match |
+| ESP32-S3-DevKitC-1 | Espressif user guide v1.1 (J1/J3 tables) | All 44 match; RGB LED GPIO38 (v1.1) / GPIO48 (v1.0); GPIO35-37 unavailable on octal flash/PSRAM modules |
+| ESP32-CAM (AI-Thinker) | RandomNerdTutorials pinout diagram (no official AI-Thinker doc) | All 16 match; GPIO0 = camera MCLK |
+| Raspberry Pi Pico W | raspberrypi.com Pico docs | Power/control pins (30, 33, 35-40) match; GP pin order is the standard Pico layout, datasheet PDF too large to fetch |
+| Arduino Uno R4 WiFi | ABX00087 datasheet §12 | **Fixed:** power header pin 1 is `BOOT`, not `NC`. Confirmed: SDA/SCL = A4/A5, PWM on D3/5/6/9/10/11, DAC on A0, 8 mA per pin, VIN 6-24V |
+| Arduino Nano | A000005 full pinout PDF | All 30 match; 3V3 max 50 mA, 20 mA per I/O, VIN 7-12V, A6/A7 analog only |
+| Raspberry Pi 5 | raspberrypi.com GPIO docs + pinout.xyz | All 40 match. Added: 16 mA per pin, 50 mA total; 27W (5.1V 5A) PSU |
+| Nucleo-F401RE | ST UM1724 Rev 17, Fig. 17 and §7.5/§7.10 | All Arduino pins match. **Fixed:** CN5 pin 8 is `AVDD` (no AREF). Confirmed: D0/D1 disconnected by default, USB 300 mA, VIN 7-12V |
+
+Still approximate (no official figure): 3V3 rail limits on ESP32 boards, Pico W, Uno R4 WiFi and Pi 5.

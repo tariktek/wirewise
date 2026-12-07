@@ -1,0 +1,314 @@
+"""Pydantic models: catalog data, LLM tool outputs, validation results and API responses."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+# ---------------------------------------------------------------------------
+# Enumerations
+# ---------------------------------------------------------------------------
+
+Category = Literal[
+    "board", "sensor", "actuator", "display", "communication", "power", "passive_helper"
+]
+
+PinType = Literal[
+    "power_in", "power_out", "ground",
+    "digital_in", "digital_out", "digital_io",
+    "analog_out", "pwm_in",
+    "i2c_sda", "i2c_scl",
+    "spi_mosi", "spi_miso", "spi_sck", "spi_cs",
+    "uart_tx", "uart_rx",
+    "onewire",
+    "i2s_bclk", "i2s_ws", "i2s_data_in", "i2s_data_out",
+    "csi",
+    "load_plus", "load_minus",
+    "passive",  # resistors, diodes, capacitors, buttons: no direction (not in spec §4.1, see PLAN.md)
+    "not_connected",
+]
+
+BoardCap = Literal[
+    "gpio", "input_only", "adc", "adc1", "adc2", "dac", "pwm", "touch",
+    "i2c_sda_default", "i2c_scl_default",
+    "spi_mosi_default", "spi_miso_default", "spi_sck_default", "spi_cs_default",
+    "uart_tx", "uart_rx", "i2s_capable", "strapping", "boot_sensitive", "usb", "csi",
+    # Header pins that are not GPIOs (needed so the diagram can draw the whole header):
+    "power", "ground", "control", "nc",
+    # Onboard camera connector (ESP32-CAM):
+    "camera",
+]
+
+PriceTier = Literal["low", "medium", "high"]
+Level = Literal["error", "warning", "info"]
+
+PIN_TYPES: tuple[str, ...] = PinType.__args__  # type: ignore[attr-defined]
+BOARD_CAPS: tuple[str, ...] = BoardCap.__args__  # type: ignore[attr-defined]
+CATEGORIES: tuple[str, ...] = Category.__args__  # type: ignore[attr-defined]
+
+_STRICT = ConfigDict(extra="forbid")
+
+
+# ---------------------------------------------------------------------------
+# Catalog
+# ---------------------------------------------------------------------------
+
+class ComponentPin(BaseModel):
+    model_config = _STRICT
+
+    name: str
+    type: PinType
+    voltage: list[float] | None = Field(
+        default=None, description="Accepted (power_in) or supplied (power_out) voltage: [v] or [min, max]."
+    )
+    output_v: float | None = Field(default=None, description="Logic level this pin actually drives.")
+    max_current_ma: float | None = None
+    required: bool = True
+    tie_to: Literal["GND", "VCC"] | None = Field(
+        default=None, description="Configuration pin that is strapped to a rail instead of a GPIO."
+    )
+    note: str | None = None
+
+
+class Component(BaseModel):
+    model_config = _STRICT
+
+    id: str
+    name: str
+    category: Category
+    measures: list[str] = []
+    interfaces: list[str] = []
+    i2c_addresses: list[str] = []
+    supply_v: list[float] = Field(default_factory=list, description="[v] or [min, max]")
+    logic_v: float | None = None
+    five_v_tolerant: bool = False
+    typ_current_ma: float = 0
+    peak_current_ma: float = 0
+    needs: list[str] = []
+    provides: list[str] = Field(
+        default_factory=list,
+        description="Features this part brings: wifi, ble, camera, csi, level_shift, voltage_divider, "
+        "i2c_mux, pullup, flyback_diode, external_5v_supply, battery, ...",
+    )
+    onboard_pullups: bool = False
+    capacity_mah: float | None = None
+    value: str | None = None
+    price_tier: PriceTier
+    pins: list[ComponentPin] = []
+    notes: str = ""
+
+    def pin(self, name: str) -> ComponentPin | None:
+        return next((p for p in self.pins if p.name == name), None)
+
+
+class PowerRail(BaseModel):
+    model_config = _STRICT
+
+    pin: str
+    voltage: float
+    max_current_ma: float | None = None
+    note: str | None = None
+
+
+class BoardPin(BaseModel):
+    model_config = _STRICT
+
+    name: str
+    side: str
+    index: int = Field(ge=1)
+    caps: list[BoardCap]
+    alias: str | None = Field(default=None, description="MCU port name, e.g. PA5 for Nucleo D13.")
+    note: str | None = None
+
+
+class BoardLayout(BaseModel):
+    model_config = _STRICT
+
+    type: Literal["dual_row", "header_2x20", "arduino"]
+    rows: list[str]
+    pins_per_row: dict[str, int]
+
+    @model_validator(mode="after")
+    def _rows_match(self) -> BoardLayout:
+        if set(self.rows) != set(self.pins_per_row):
+            raise ValueError("pins_per_row keys must equal rows")
+        return self
+
+
+class BoardPinout(BaseModel):
+    model_config = _STRICT
+
+    board_id: str
+    logic_v: float
+    five_v_tolerant: bool
+    pin_matrix: bool = Field(
+        description="True if I2C/SPI/UART/I2S can be routed to most GPIOs (ESP32, RP2040)."
+    )
+    uart_count: int = Field(description="Hardware UARTs usable for peripherals (console excluded).")
+    layout: BoardLayout
+    power_rails: list[PowerRail]
+    pins: list[BoardPin]
+    forbidden_pins: list[str] = []
+    notes: list[str] = []
+
+    def pins_named(self, name: str) -> list[BoardPin]:
+        return [p for p in self.pins if p.name == name]
+
+    def pin(self, name: str) -> BoardPin | None:
+        return next((p for p in self.pins if p.name == name), None)
+
+    def rail(self, name: str) -> PowerRail | None:
+        return next((r for r in self.power_rails if r.pin == name), None)
+
+    def pins_with(self, cap: str) -> list[BoardPin]:
+        return [p for p in self.pins if cap in p.caps]
+
+
+# ---------------------------------------------------------------------------
+# LLM tool outputs (spec §5.2, §5.3)
+# ---------------------------------------------------------------------------
+
+class BomComponent(BaseModel):
+    instance_id: str
+    id: str
+    quantity: int = Field(default=1, ge=1)
+    role: str = ""
+    interface: str = ""
+    why: str = ""
+    # Filled in from the catalog by the pipeline, not by the model:
+    name: str | None = None
+    category: Category | None = None
+
+
+class Alternative(BaseModel):
+    replace_id: str
+    with_id: str
+    tradeoff: str = ""
+
+
+class Bom(BaseModel):
+    project_summary: str = ""
+    assumptions: list[str] = []
+    clarifying_questions: list[str] = Field(default_factory=list, max_length=3)
+    components: list[BomComponent]
+    alternatives: list[Alternative] = []
+    power_plan: str = ""
+    missing_from_catalog: list[str] = []
+
+
+class PinRef(BaseModel):
+    instance_id: str
+    pin: str
+
+    def __str__(self) -> str:
+        return f"{self.instance_id}.{self.pin}"
+
+
+class Via(BaseModel):
+    instance_id: str
+    note: str = ""
+
+
+class Connection(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_: PinRef = Field(alias="from")
+    to: PinRef
+    signal: str = ""
+    via: list[Via] = []
+    wire_color: str | None = None
+    note: str | None = None
+
+
+class Bus(BaseModel):
+    type: str
+    name: str = ""
+    sda: str | None = None
+    scl: str | None = None
+    mosi: str | None = None
+    miso: str | None = None
+    sck: str | None = None
+    members: list[str] = []
+    pullups: str | None = None
+
+
+class PowerConnection(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    from_: PinRef = Field(alias="from")
+    to: PinRef
+    note: str | None = None
+
+
+class Wiring(BaseModel):
+    connections: list[Connection] = []
+    buses: list[Bus] = []
+    power_connections: list[PowerConnection] = []
+    firmware_pin_map: dict[str, str] = {}
+    wiring_notes: list[str] = []
+    safety_warnings: list[str] = []
+
+
+# ---------------------------------------------------------------------------
+# Validation & API responses
+# ---------------------------------------------------------------------------
+
+class ValidationIssue(BaseModel):
+    level: Level
+    code: str
+    message: str
+    instance_ids: list[str] = []
+    pins: list[str] = Field(default_factory=list, description="'instance.pin' refs, for highlighting.")
+
+
+class ValidationResult(BaseModel):
+    errors: list[ValidationIssue] = []
+    warnings: list[ValidationIssue] = []
+    info: list[ValidationIssue] = []
+
+    @classmethod
+    def from_issues(cls, issues: list[ValidationIssue]) -> ValidationResult:
+        return cls(
+            errors=[i for i in issues if i.level == "error"],
+            warnings=[i for i in issues if i.level == "warning"],
+            info=[i for i in issues if i.level == "info"],
+        )
+
+    @property
+    def ok(self) -> bool:
+        return not self.errors
+
+
+class StepMeta(BaseModel):
+    model: str = ""
+    repair_rounds: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    cache_read_tokens: int = 0
+    latency_ms: int = 0
+
+
+class Meta(BaseModel):
+    steps: dict[str, StepMeta] = {}
+    total_latency_ms: int = 0
+    est_cost_usd: float = 0.0
+
+
+class Constraints(BaseModel):
+    wireless: Literal["none", "wifi", "ble", "lora", "lte"] | None = None
+    battery_powered: bool | None = None
+    budget: PriceTier | None = None
+    board: str | None = None
+
+
+class RecommendRequest(BaseModel):
+    description: str = Field(min_length=10, max_length=3000)
+    constraints: Constraints = Constraints()
+
+
+class RecommendResponse(BaseModel):
+    bom: Bom
+    wiring: Wiring
+    validation: dict[str, ValidationResult]
+    meta: Meta

@@ -1,0 +1,51 @@
+{
+  "board_id": "arduino_nano",
+  "logic_v": 5.0,
+  "five_v_tolerant": true,
+  "pin_matrix": false,
+  "uart_count": 0,
+  "layout": {"type": "dual_row", "rows": ["left", "right"], "pins_per_row": {"left": 15, "right": 15}},
+  "power_rails": [
+    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "USB (500 mA fuse) or the onboard regulator"},
+    {"pin": "3V3", "voltage": 3.3, "max_current_ma": 50, "note": "From the USB-serial chip: very weak"},
+    {"pin": "GND", "voltage": 0}
+  ],
+  "pins": [
+    {"name": "D13", "side": "left", "index": 1, "caps": ["gpio", "spi_sck_default"], "note": "Onboard LED (L)"},
+    {"name": "3V3", "side": "left", "index": 2, "caps": ["power"]},
+    {"name": "AREF", "side": "left", "index": 3, "caps": ["control"]},
+    {"name": "A0", "side": "left", "index": 4, "caps": ["gpio", "adc"]},
+    {"name": "A1", "side": "left", "index": 5, "caps": ["gpio", "adc"]},
+    {"name": "A2", "side": "left", "index": 6, "caps": ["gpio", "adc"]},
+    {"name": "A3", "side": "left", "index": 7, "caps": ["gpio", "adc"]},
+    {"name": "A4", "side": "left", "index": 8, "caps": ["gpio", "adc", "i2c_sda_default"]},
+    {"name": "A5", "side": "left", "index": 9, "caps": ["gpio", "adc", "i2c_scl_default"]},
+    {"name": "A6", "side": "left", "index": 10, "caps": ["input_only", "adc"], "note": "Analog input only"},
+    {"name": "A7", "side": "left", "index": 11, "caps": ["input_only", "adc"], "note": "Analog input only"},
+    {"name": "5V", "side": "left", "index": 12, "caps": ["power"]},
+    {"name": "RST", "side": "left", "index": 13, "caps": ["control"]},
+    {"name": "GND", "side": "left", "index": 14, "caps": ["ground"]},
+    {"name": "VIN", "side": "left", "index": 15, "caps": ["power"], "note": "7-12V input"},
+    {"name": "D12", "side": "right", "index": 1, "caps": ["gpio", "spi_miso_default"]},
+    {"name": "D11", "side": "right", "index": 2, "caps": ["gpio", "pwm", "spi_mosi_default"]},
+    {"name": "D10", "side": "right", "index": 3, "caps": ["gpio", "pwm", "spi_cs_default"]},
+    {"name": "D9", "side": "right", "index": 4, "caps": ["gpio", "pwm"]},
+    {"name": "D8", "side": "right", "index": 5, "caps": ["gpio"]},
+    {"name": "D7", "side": "right", "index": 6, "caps": ["gpio"]},
+    {"name": "D6", "side": "right", "index": 7, "caps": ["gpio", "pwm"]},
+    {"name": "D5", "side": "right", "index": 8, "caps": ["gpio", "pwm"]},
+    {"name": "D4", "side": "right", "index": 9, "caps": ["gpio"]},
+    {"name": "D3", "side": "right", "index": 10, "caps": ["gpio", "pwm"]},
+    {"name": "D2", "side": "right", "index": 11, "caps": ["gpio"]},
+    {"name": "GND", "side": "right", "index": 12, "caps": ["ground"]},
+    {"name": "RST", "side": "right", "index": 13, "caps": ["control"]},
+    {"name": "D0", "side": "right", "index": 14, "caps": ["gpio", "uart_rx", "boot_sensitive"], "note": "RX0: shared with USB serial"},
+    {"name": "D1", "side": "right", "index": 15, "caps": ["gpio", "uart_tx", "boot_sensitive"], "note": "TX0: shared with USB serial"}
+  ],
+  "forbidden_pins": [],
+  "notes": [
+    "The only hardware UART (D0/D1) is shared with USB: use SoftwareSerial for GPS/modems.",
+    "2 KB RAM: large displays (e-paper frame buffers) and many libraries do not fit.",
+    "No WiFi/BLE."
+  ]
+}

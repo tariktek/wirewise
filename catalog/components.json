@@ -1,0 +1,991 @@
+[
+  {
+    "id": "esp32_devkitc",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "i2s", "adc", "dac", "pwm"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 80,
+    "peak_current_ma": 250,
+    "provides": ["wifi", "ble", "usb"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "General-purpose WiFi/BLE board with many free pins. Use ADC1 pins for analog when WiFi is on."
+  },
+  {
+    "id": "esp32_s3_devkitc",
+    "name": "ESP32-S3-DevKitC-1",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "i2s", "adc", "pwm", "usb"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 80,
+    "peak_current_ma": 350,
+    "provides": ["wifi", "ble", "usb", "native_usb"],
+    "price_tier": "medium",
+    "pins": [],
+    "notes": "More RAM and AI instructions than ESP32; good for audio/voice and larger displays. No DAC."
+  },
+  {
+    "id": "esp32_cam",
+    "name": "ESP32-CAM (AI-Thinker) with OV2640",
+    "category": "board",
+    "interfaces": ["i2c", "uart", "camera"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 180,
+    "peak_current_ma": 400,
+    "provides": ["wifi", "ble", "camera", "sd_card"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "Camera + microSD on board, very few free GPIOs, no USB (needs a USB-TTL adapter to program). Free GPIOs are ADC2 only: no analog while WiFi is on."
+  },
+  {
+    "id": "pico_w",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "pwm", "i2s"],
+    "supply_v": [1.8, 5.5],
+    "logic_v": 3.3,
+    "typ_current_ma": 45,
+    "peak_current_ma": 150,
+    "provides": ["wifi", "ble", "usb"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "Cheap, well documented, MicroPython friendly. Only 3 ADC inputs. I2S via PIO."
+  },
+  {
+    "id": "arduino_uno_r4_wifi",
+    "name": "Arduino Uno R4 WiFi",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "dac", "pwm"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "five_v_tolerant": true,
+    "typ_current_ma": 90,
+    "peak_current_ma": 250,
+    "provides": ["wifi", "ble", "usb", "led_matrix"],
+    "price_tier": "medium",
+    "pins": [],
+    "notes": "5V logic, Uno shield compatible, beginner friendly. Pins drive only ~8 mA."
+  },
+  {
+    "id": "arduino_nano",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "pwm"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "five_v_tolerant": true,
+    "typ_current_ma": 20,
+    "peak_current_ma": 50,
+    "provides": ["usb"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "Small 5V board, 8 analog inputs, no wireless, 2 KB RAM. Single UART shared with USB."
+  },
+  {
+    "id": "raspberry_pi_5",
+    "name": "Raspberry Pi 5 (40-pin header)",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "i2s", "pwm", "csi", "usb"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 600,
+    "peak_current_ma": 3000,
+    "needs": ["external_5v_supply"],
+    "provides": ["wifi", "ble", "usb", "csi", "linux", "ethernet"],
+    "price_tier": "high",
+    "pins": [],
+    "notes": "Linux computer: cameras, computer vision, local web servers. No ADC, not real-time, needs a 5V 5A USB-C supply."
+  },
+  {
+    "id": "nucleo_f401re",
+    "name": "STM32 Nucleo-F401RE",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "pwm"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 50,
+    "peak_current_ma": 100,
+    "provides": ["usb"],
+    "price_tier": "medium",
+    "pins": [],
+    "notes": "STM32 Cortex-M4 with onboard ST-LINK debugger; Arduino headers. No wireless."
+  },
+  {
+    "id": "dht22",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "measures": ["temperature", "humidity"],
+    "interfaces": ["gpio"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1.5,
+    "peak_current_ma": 2.5,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "DATA", "type": "digital_io", "note": "Single-wire protocol (not Dallas 1-Wire)"},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "Data level follows VCC: power it from 3.3V on 3.3V boards. Max one reading every 2 s. The bare 4-pin sensor needs a 10k pull-up; 3-pin modules include it."
+  },
+  {
+    "id": "bme280",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "measures": ["temperature", "humidity", "pressure"],
+    "interfaces": ["i2c", "spi"],
+    "i2c_addresses": ["0x76", "0x77"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"}
+    ],
+    "notes": "Most breakouts include a regulator. Do not confuse with BMP280 (no humidity). Some 6-pin purple boards are 3.3V only."
+  },
+  {
+    "id": "sht31",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "measures": ["temperature", "humidity"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x44", "0x45"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 0.8,
+    "peak_current_ma": 1.5,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"}
+    ],
+    "notes": "More accurate humidity than DHT22, fast I2C reads. Has a built-in heater for condensation."
+  },
+  {
+    "id": "ds18b20_waterproof",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "measures": ["temperature"],
+    "interfaces": ["onewire"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1,
+    "peak_current_ma": 1.5,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VDD", "type": "power_in", "voltage": [3.3, 5.0], "note": "Red wire"},
+      {"name": "GND", "type": "ground", "note": "Black wire"},
+      {"name": "DATA", "type": "onewire", "note": "Yellow wire"}
+    ],
+    "notes": "Needs a 4.7k pull-up from DATA to VDD (the bare probe has none). Several probes can share one data pin (unique 64-bit IDs). Good for liquids, -55..125 C."
+  },
+  {
+    "id": "bh1750",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "measures": ["light"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x23", "0x5C"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 0.2,
+    "peak_current_ma": 0.2,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "ADDR", "type": "digital_in", "required": false, "note": "LOW/floating = 0x23, HIGH = 0x5C"}
+    ],
+    "notes": "Outputs lux directly."
+  },
+  {
+    "id": "hc_sr04",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "measures": ["distance"],
+    "interfaces": ["gpio"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "typ_current_ma": 15,
+    "peak_current_ma": 15,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [5.0]},
+      {"name": "TRIG", "type": "digital_in", "note": "3.3V trigger pulse works"},
+      {"name": "ECHO", "type": "digital_out", "output_v": 5.0},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "ECHO output is 5V: a 3.3V board needs a voltage divider or level shifter. Range ~2-400 cm. The HC-SR04P / RCWL-1601 variants run at 3.3V."
+  },
+  {
+    "id": "vl53l0x",
+    "name": "VL53L0X Time-of-Flight Distance Sensor (breakout)",
+    "category": "sensor",
+    "measures": ["distance"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x29"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 19,
+    "peak_current_ma": 40,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "XSHUT", "type": "digital_in", "required": false, "note": "Shutdown; used to re-address multiple units"},
+      {"name": "GPIO1", "type": "digital_out", "required": false, "note": "Interrupt output"}
+    ],
+    "notes": "Fixed default address 0x29: multiple units need XSHUT re-addressing at boot or a TCA9548A. Range up to ~2 m, narrow beam."
+  },
+  {
+    "id": "mpu6050",
+    "name": "MPU6050 6-Axis Accelerometer/Gyroscope (GY-521)",
+    "category": "sensor",
+    "measures": ["acceleration", "rotation"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x68", "0x69"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 4,
+    "peak_current_ma": 4,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "AD0", "type": "digital_in", "required": false, "note": "LOW = 0x68, HIGH = 0x69"},
+      {"name": "INT", "type": "digital_out", "required": false, "note": "Interrupt output"}
+    ],
+    "notes": "End-of-life part with many clones; fine for hobby tilt/vibration sensing."
+  },
+  {
+    "id": "adxl345",
+    "name": "ADXL345 3-Axis Accelerometer (GY-291)",
+    "category": "sensor",
+    "measures": ["acceleration", "vibration"],
+    "interfaces": ["i2c", "spi"],
+    "i2c_addresses": ["0x53", "0x1D"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 0.2,
+    "peak_current_ma": 0.2,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "CS", "type": "digital_in", "required": false, "tie_to": "VCC", "note": "Tie HIGH for I2C mode"},
+      {"name": "SDO", "type": "digital_in", "required": false, "note": "LOW = 0x53, HIGH = 0x1D"},
+      {"name": "INT1", "type": "digital_out", "required": false}
+    ],
+    "notes": "Low power, up to 3200 Hz sample rate: good for vibration monitoring."
+  },
+  {
+    "id": "hc_sr501",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "measures": ["motion"],
+    "interfaces": ["gpio"],
+    "supply_v": [5.0, 12.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 0.1,
+    "peak_current_ma": 0.1,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [5.0, 12.0]},
+      {"name": "OUT", "type": "digital_out", "output_v": 3.3},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "Needs 5V+ supply but its output is 3.3V, safe for any board. Has sensitivity and hold-time potentiometers; ~1 minute warm-up after power-on."
+  },
+  {
+    "id": "mq2",
+    "name": "MQ-2 Gas/Smoke Sensor (module)",
+    "category": "sensor",
+    "measures": ["gas", "smoke"],
+    "interfaces": ["adc", "gpio"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "typ_current_ma": 150,
+    "peak_current_ma": 180,
+    "needs": ["adc"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "AOUT", "type": "analog_out", "output_v": 5.0},
+      {"name": "DOUT", "type": "digital_out", "output_v": 5.0, "required": false, "note": "Threshold output (onboard pot)"}
+    ],
+    "notes": "Heater draws ~150 mA. Analog output can reach 5V: use a voltage divider on 3.3V boards. Needs 24-48 h burn-in; gives relative readings, not calibrated ppm."
+  },
+  {
+    "id": "soil_moisture_cap",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "measures": ["soil_moisture"],
+    "interfaces": ["adc"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 5,
+    "peak_current_ma": 5,
+    "needs": ["adc"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "AOUT", "type": "analog_out", "output_v": 3.0}
+    ],
+    "notes": "Output ~1.2-2.5V (wetter = lower). Calibrate dry/wet values. Seal the top electronics against water. Some clones lack the regulator and only work at 5V."
+  },
+  {
+    "id": "ina219",
+    "name": "INA219 Current/Voltage/Power Sensor (breakout)",
+    "category": "sensor",
+    "measures": ["current", "voltage", "power"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x40", "0x41", "0x44", "0x45"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "VIN+", "type": "load_plus", "required": false, "note": "High-side: from supply +"},
+      {"name": "VIN-", "type": "load_minus", "required": false, "note": "High-side: to load +"}
+    ],
+    "notes": "Measures DC loads up to 26V, ~3.2A with the 0.1 ohm shunt. Not for mains."
+  },
+  {
+    "id": "neo6m_gps",
+    "name": "NEO-6M GPS Module (GY-NEO6MV2)",
+    "category": "sensor",
+    "measures": ["location"],
+    "interfaces": ["uart"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 45,
+    "peak_current_ma": 67,
+    "needs": ["uart"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "TX", "type": "uart_tx", "output_v": 3.3},
+      {"name": "RX", "type": "uart_rx"}
+    ],
+    "notes": "9600 baud NMEA by default. Needs sky view; cold start can take minutes. Module RX is 3.3V: use a divider from a 5V board's TX."
+  },
+  {
+    "id": "inmp441",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "measures": ["sound"],
+    "interfaces": ["i2s"],
+    "supply_v": [3.3],
+    "logic_v": 3.3,
+    "typ_current_ma": 1.4,
+    "peak_current_ma": 1.4,
+    "needs": ["i2s"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VDD", "type": "power_in", "voltage": [3.3]},
+      {"name": "GND", "type": "ground"},
+      {"name": "L/R", "type": "digital_in", "tie_to": "GND", "note": "GND = left channel, VDD = right channel"},
+      {"name": "WS", "type": "i2s_ws"},
+      {"name": "SCK", "type": "i2s_bclk"},
+      {"name": "SD", "type": "i2s_data_out"}
+    ],
+    "notes": "Digital mic, 3.3V only. Needs a board with I2S (ESP32 family, Pico via PIO, Raspberry Pi)."
+  },
+  {
+    "id": "max30102",
+    "name": "MAX30102 Heart-Rate & SpO2 Sensor (breakout)",
+    "category": "sensor",
+    "measures": ["heart_rate", "spo2"],
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x57"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1,
+    "peak_current_ma": 50,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "INT", "type": "digital_out", "required": false}
+    ],
+    "notes": "Hobby-grade, not a medical device. Some cheap modules pull I2C up to 1.8V; readings need a still finger and good filtering."
+  },
+  {
+    "id": "ov2640",
+    "name": "OV2640 2MP Camera (built into ESP32-CAM)",
+    "category": "sensor",
+    "measures": ["image"],
+    "interfaces": ["camera"],
+    "needs": ["camera"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "FPC", "type": "csi", "note": "Plugs into the ESP32-CAM camera connector"}
+    ],
+    "notes": "Only usable with the esp32_cam board. Up to UXGA stills; streaming is usually VGA/SVGA."
+  },
+  {
+    "id": "pi_camera_v3",
+    "name": "Raspberry Pi Camera Module 3",
+    "category": "sensor",
+    "measures": ["image"],
+    "interfaces": ["csi"],
+    "typ_current_ma": 200,
+    "peak_current_ma": 250,
+    "needs": ["csi"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "CSI", "type": "csi", "note": "15-pin ribbon; Raspberry Pi 5 needs a 22-to-15-pin cable"}
+    ],
+    "notes": "12MP with autofocus; needs a Raspberry Pi. Powered through the ribbon cable."
+  },
+  {
+    "id": "relay_1ch",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "interfaces": ["gpio"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "typ_current_ma": 70,
+    "peak_current_ma": 80,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "IN", "type": "digital_in", "note": "Usually active LOW"},
+      {"name": "COM", "type": "load_plus", "note": "Switch common"},
+      {"name": "NO", "type": "load_plus", "note": "Normally open contact"},
+      {"name": "NC", "type": "load_plus", "required": false, "note": "Normally closed contact"}
+    ],
+    "notes": "Most modules are active LOW. With 3.3V boards check the module switches off reliably (3.3V-trigger modules exist). Contacts are rated for mains but mains wiring is dangerous: prefer low-voltage loads."
+  },
+  {
+    "id": "sg90_servo",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "interfaces": ["pwm"],
+    "supply_v": [4.8, 6.0],
+    "typ_current_ma": 10,
+    "peak_current_ma": 650,
+    "price_tier": "low",
+    "pins": [
+      {"name": "GND", "type": "ground", "note": "Brown wire"},
+      {"name": "VCC", "type": "power_in", "voltage": [4.8, 6.0], "note": "Red wire"},
+      {"name": "PWM", "type": "pwm_in", "note": "Orange wire, 50 Hz, 3.3V signal works"}
+    ],
+    "notes": "Stall current ~650 mA: power from a separate 5V supply, not the board's 3V3 pin. Share GND."
+  },
+  {
+    "id": "tb6612fng",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "interfaces": ["gpio", "pwm"],
+    "supply_v": [2.7, 5.5],
+    "logic_v": 3.3,
+    "typ_current_ma": 2,
+    "peak_current_ma": 2,
+    "provides": ["motor_driver", "flyback_diode"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VM", "type": "power_in", "voltage": [4.5, 13.5], "note": "Motor supply"},
+      {"name": "VCC", "type": "power_in", "voltage": [2.7, 5.5], "note": "Logic supply"},
+      {"name": "GND", "type": "ground"},
+      {"name": "STBY", "type": "digital_in", "note": "HIGH = enabled"},
+      {"name": "AIN1", "type": "digital_in"},
+      {"name": "AIN2", "type": "digital_in"},
+      {"name": "PWMA", "type": "pwm_in"},
+      {"name": "AO1", "type": "load_plus"},
+      {"name": "AO2", "type": "load_minus"},
+      {"name": "BIN1", "type": "digital_in", "required": false},
+      {"name": "BIN2", "type": "digital_in", "required": false},
+      {"name": "PWMB", "type": "pwm_in", "required": false},
+      {"name": "BO1", "type": "load_plus", "required": false},
+      {"name": "BO2", "type": "load_minus", "required": false}
+    ],
+    "notes": "1.2A continuous / 3.2A peak per channel, built-in flyback diodes. Much more efficient than the L298N. Motor supply on VM, separate from logic."
+  },
+  {
+    "id": "water_pump_5v",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [3.0, 6.0],
+    "typ_current_ma": 180,
+    "peak_current_ma": 400,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "M+", "type": "load_plus", "voltage": [3.0, 6.0]},
+      {"name": "M-", "type": "load_minus"}
+    ],
+    "notes": "Never drive from a GPIO: use a relay module, MOSFET or motor driver, and an external supply. Add a flyback diode if switched by a bare transistor. Must not run dry."
+  },
+  {
+    "id": "dc_motor_tt",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [3.0, 6.0],
+    "typ_current_ma": 150,
+    "peak_current_ma": 800,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "M+", "type": "load_plus", "voltage": [3.0, 6.0]},
+      {"name": "M-", "type": "load_minus"}
+    ],
+    "notes": "Needs a motor driver (TB6612FNG) and a separate supply. Stall current can approach 1A."
+  },
+  {
+    "id": "ws2812b_strip",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "interfaces": ["gpio"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "typ_current_ma": 60,
+    "peak_current_ma": 3600,
+    "needs": ["external_5v_supply"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "5V", "type": "power_in", "voltage": [5.0]},
+      {"name": "DIN", "type": "digital_in", "note": "Data in (arrow direction)"},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "Up to ~60 mA per LED at full white: external 5V supply, 1000 uF capacitor across the strip supply and a 330 ohm resistor in the data line. 3.3V data is marginal: a level shifter helps."
+  },
+  {
+    "id": "max98357a",
+    "name": "MAX98357A I2S Class-D Amplifier (breakout)",
+    "category": "actuator",
+    "interfaces": ["i2s"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 3,
+    "peak_current_ma": 650,
+    "needs": ["i2s"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "LRC", "type": "i2s_ws"},
+      {"name": "BCLK", "type": "i2s_bclk"},
+      {"name": "DIN", "type": "i2s_data_in"},
+      {"name": "GAIN", "type": "digital_in", "required": false, "note": "Floating = 9 dB"},
+      {"name": "SD", "type": "digital_in", "required": false, "note": "Floating = mono (L+R)/2"},
+      {"name": "SPK+", "type": "load_plus"},
+      {"name": "SPK-", "type": "load_minus"}
+    ],
+    "notes": "Up to 3W into 4 ohm at 5V. Speaker outputs are bridged: never connect SPK- to GND."
+  },
+  {
+    "id": "speaker_4ohm_3w",
+    "name": "Speaker 4 ohm 3W",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "SPK+", "type": "load_plus"},
+      {"name": "SPK-", "type": "load_minus"}
+    ],
+    "notes": "Pair with an amplifier such as MAX98357A; never drive from a GPIO."
+  },
+  {
+    "id": "led_5mm",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "interfaces": ["gpio"],
+    "typ_current_ma": 10,
+    "peak_current_ma": 20,
+    "price_tier": "low",
+    "pins": [
+      {"name": "A", "type": "passive", "note": "Anode (long leg)"},
+      {"name": "K", "type": "passive", "note": "Cathode (short leg, flat side)"}
+    ],
+    "notes": "Always needs a series resistor (220-330 ohm)."
+  },
+  {
+    "id": "push_button",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "interfaces": ["gpio"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Wire between a GPIO and GND and enable the internal pull-up. Debounce in software."
+  },
+  {
+    "id": "potentiometer_10k",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "interfaces": ["adc"],
+    "needs": ["adc"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [0.0, 5.0]},
+      {"name": "W", "type": "analog_out", "note": "Wiper"},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "Power from the board's ADC reference rail (3V3 on 3.3V boards) so the wiper never exceeds it."
+  },
+  {
+    "id": "ssd1306_oled",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x3C", "0x3D"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 20,
+    "peak_current_ma": 30,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"}
+    ],
+    "notes": "Check the pin order printed on your module: some have VCC and GND swapped."
+  },
+  {
+    "id": "epaper_29",
+    "name": "2.9\" E-Paper Display Module (SPI, 296x128)",
+    "category": "display",
+    "interfaces": ["spi"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 8,
+    "peak_current_ma": 20,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "DIN", "type": "spi_mosi"},
+      {"name": "CLK", "type": "spi_sck"},
+      {"name": "CS", "type": "spi_cs"},
+      {"name": "DC", "type": "digital_in"},
+      {"name": "RST", "type": "digital_in"},
+      {"name": "BUSY", "type": "digital_out"}
+    ],
+    "notes": "Keeps the image without power: ideal for battery calendars/dashboards. Full refresh takes ~2 s and flickers. Frame buffer does not fit on an ATmega328P."
+  },
+  {
+    "id": "rfm95w_lora",
+    "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+    "category": "communication",
+    "interfaces": ["spi"],
+    "supply_v": [3.3],
+    "logic_v": 3.3,
+    "typ_current_ma": 12,
+    "peak_current_ma": 120,
+    "provides": ["lora"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "3.3V", "type": "power_in", "voltage": [3.3]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCK", "type": "spi_sck"},
+      {"name": "MISO", "type": "spi_miso"},
+      {"name": "MOSI", "type": "spi_mosi"},
+      {"name": "NSS", "type": "spi_cs"},
+      {"name": "RESET", "type": "digital_in"},
+      {"name": "DIO0", "type": "digital_out", "note": "TX/RX done interrupt"},
+      {"name": "DIO1", "type": "digital_out", "required": false}
+    ],
+    "notes": "3.3V only, not 5V tolerant. Pick 868 MHz (EU/TR) or 915 MHz (US). Never transmit without an antenna. Range: km line-of-sight, very low data rate."
+  },
+  {
+    "id": "sim7600_lte",
+    "name": "SIM7600-class 4G LTE Module (breakout)",
+    "category": "communication",
+    "interfaces": ["uart"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 100,
+    "peak_current_ma": 2000,
+    "needs": ["uart", "external_5v_supply"],
+    "provides": ["lte", "gnss"],
+    "price_tier": "high",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "TXD", "type": "uart_tx", "output_v": 3.3},
+      {"name": "RXD", "type": "uart_rx"},
+      {"name": "PWRKEY", "type": "digital_in", "required": false, "note": "Pulse to power on if not auto-start"}
+    ],
+    "notes": "Bursts up to 2A: needs a strong supply and bulk capacitance. Needs a SIM with data plan and LTE antenna. Most variants include GNSS. Check UART level (3.3V vs 1.8V) of your breakout."
+  },
+  {
+    "id": "tp4056_charger",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "supply_v": [4.5, 5.5],
+    "provides": ["battery_charger", "battery_protection"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "IN+", "type": "power_in", "voltage": [4.5, 5.5]},
+      {"name": "IN-", "type": "ground"},
+      {"name": "B+", "type": "power_in", "voltage": [3.0, 4.2], "note": "To the cell +"},
+      {"name": "B-", "type": "ground", "note": "To the cell -"},
+      {"name": "OUT+", "type": "power_out", "voltage": [3.0, 4.2], "max_current_ma": 3000},
+      {"name": "OUT-", "type": "ground"}
+    ],
+    "notes": "Charges one cell at 1A (set by resistor). Input 4.5-5.5V: a 6V solar panel can exceed it in full sun; use a regulator or a solar-specific charger. Output is the raw cell voltage."
+  },
+  {
+    "id": "battery_18650",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "supply_v": [3.0, 4.2],
+    "capacity_mah": 2600,
+    "provides": ["battery"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "BAT+", "type": "power_out", "voltage": [3.0, 4.2], "max_current_ma": 5000},
+      {"name": "BAT-", "type": "ground"}
+    ],
+    "notes": "Use a protected charger (TP4056 with protection). Never short, puncture or solder directly. 3.0-4.2V: needs a regulator for 3.3V or a boost converter for 5V."
+  },
+  {
+    "id": "ams1117_33",
+    "name": "AMS1117-3.3 LDO Regulator Module",
+    "category": "power",
+    "supply_v": [4.5, 12.0],
+    "typ_current_ma": 5,
+    "peak_current_ma": 5,
+    "provides": ["regulator_3v3"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [4.5, 12.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "VOUT", "type": "power_out", "voltage": [3.3], "max_current_ma": 800}
+    ],
+    "notes": "Needs ~1.2V headroom: it cannot make 3.3V from a Li-ion cell (3.0-4.2V). 5 mA quiescent current wastes battery; gets hot at high input voltage."
+  },
+  {
+    "id": "mp1584_buck",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "supply_v": [4.5, 28.0],
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "provides": ["regulator_adjustable"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "IN+", "type": "power_in", "voltage": [4.5, 28.0]},
+      {"name": "IN-", "type": "ground"},
+      {"name": "OUT+", "type": "power_out", "voltage": [5.0], "max_current_ma": 2000, "note": "Adjustable; assumed set to 5.0V"},
+      {"name": "OUT-", "type": "ground"}
+    ],
+    "notes": "Set the output with the trimmer and a multimeter BEFORE connecting anything. ~2A continuous."
+  },
+  {
+    "id": "adapter_5v_2a",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "provides": ["external_5v_supply"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+5V", "type": "power_out", "voltage": [5.0], "max_current_ma": 2000},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "Use a barrel-jack-to-screw-terminal adapter. Tie its GND to the board GND."
+  },
+  {
+    "id": "solar_panel_6v",
+    "name": "Small 6V Solar Panel (~1-2W)",
+    "category": "power",
+    "provides": ["solar"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "V+", "type": "power_out", "voltage": [6.0], "max_current_ma": 330},
+      {"name": "V-", "type": "ground"}
+    ],
+    "notes": "Open-circuit voltage can reach ~7V. Output varies with light: always charge a battery, never power the board directly."
+  },
+  {
+    "id": "level_shifter_bss138",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "provides": ["level_shift"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "HV", "type": "power_in", "voltage": [3.3, 5.0], "note": "High-voltage side supply (e.g. 5V)"},
+      {"name": "LV", "type": "power_in", "voltage": [1.8, 3.3], "note": "Low-voltage side supply (e.g. 3.3V)"},
+      {"name": "GND", "type": "ground"},
+      {"name": "HV1", "type": "digital_io", "required": false},
+      {"name": "HV2", "type": "digital_io", "required": false},
+      {"name": "HV3", "type": "digital_io", "required": false},
+      {"name": "HV4", "type": "digital_io", "required": false},
+      {"name": "LV1", "type": "digital_io", "required": false},
+      {"name": "LV2", "type": "digital_io", "required": false},
+      {"name": "LV3", "type": "digital_io", "required": false},
+      {"name": "LV4", "type": "digital_io", "required": false}
+    ],
+    "notes": "Bidirectional, fine for I2C and slow signals. Slow edges make it marginal above ~1 MHz (WS2812B data often works, a 74AHCT125 is better)."
+  },
+  {
+    "id": "tca9548a",
+    "name": "TCA9548A 8-Channel I2C Multiplexer",
+    "category": "passive_helper",
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x70", "0x71", "0x72", "0x73", "0x74", "0x75", "0x76", "0x77"],
+    "supply_v": [3.3, 5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "onboard_pullups": true,
+    "provides": ["i2c_mux"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN", "type": "power_in", "voltage": [3.3, 5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "RST", "type": "digital_in", "required": false},
+      {"name": "SD0", "type": "i2c_sda", "required": false},
+      {"name": "SD1", "type": "i2c_sda", "required": false},
+      {"name": "SD2", "type": "i2c_sda", "required": false},
+      {"name": "SD3", "type": "i2c_sda", "required": false},
+      {"name": "SD4", "type": "i2c_sda", "required": false},
+      {"name": "SD5", "type": "i2c_sda", "required": false},
+      {"name": "SD6", "type": "i2c_sda", "required": false},
+      {"name": "SD7", "type": "i2c_sda", "required": false},
+      {"name": "SC0", "type": "i2c_scl", "required": false},
+      {"name": "SC1", "type": "i2c_scl", "required": false},
+      {"name": "SC2", "type": "i2c_scl", "required": false},
+      {"name": "SC3", "type": "i2c_scl", "required": false},
+      {"name": "SC4", "type": "i2c_scl", "required": false},
+      {"name": "SC5", "type": "i2c_scl", "required": false},
+      {"name": "SC6", "type": "i2c_scl", "required": false},
+      {"name": "SC7", "type": "i2c_scl", "required": false}
+    ],
+    "notes": "Lets several sensors with the same I2C address (e.g. VL53L0X) share one bus."
+  },
+  {
+    "id": "resistor_10k_pullup",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "value": "10k",
+    "provides": ["pullup"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Pull-up for buttons, DHT data line, enable pins."
+  },
+  {
+    "id": "resistor_4k7_pullup",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "value": "4.7k",
+    "provides": ["pullup"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Pull-up for DS18B20 data and bare I2C lines."
+  },
+  {
+    "id": "voltage_divider",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "value": "1k/2k",
+    "provides": ["voltage_divider"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "IN", "type": "passive", "note": "5V signal"},
+      {"name": "OUT", "type": "passive", "note": "~3.3V to the board pin"},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "One direction only (5V output -> 3.3V input), e.g. HC-SR04 ECHO. For MQ-2 analog use higher values (10k/20k)."
+  },
+  {
+    "id": "resistor_330r",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "value": "330",
+    "provides": ["series_resistor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "LED current limiting and WS2812B data line protection."
+  },
+  {
+    "id": "diode_1n4007",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "provides": ["flyback_diode"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "A", "type": "passive", "note": "Anode"},
+      {"name": "K", "type": "passive", "note": "Cathode (stripe)"}
+    ],
+    "notes": "Across a motor/pump/relay coil, reverse biased: cathode to +. For PWM-driven motors a fast Schottky (1N5819) is better."
+  },
+  {
+    "id": "capacitor_1000uf",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "value": "1000uF",
+    "provides": ["bulk_capacitor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+", "type": "passive", "note": "Longer leg"},
+      {"name": "-", "type": "passive", "note": "Stripe side"}
+    ],
+    "notes": "Across the LED strip / modem supply, close to the load. Mind the polarity."
+  },
+  {
+    "id": "breadboard_kit",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "provides": ["breadboard"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "830-point breadboard with male-male and male-female jumpers. Not for high currents (>1A)."
+  }
+]

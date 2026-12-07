@@ -1,0 +1,53 @@
+{
+  "board_id": "nucleo_f401re",
+  "logic_v": 3.3,
+  "five_v_tolerant": false,
+  "pin_matrix": false,
+  "uart_count": 1,
+  "layout": {"type": "arduino", "rows": ["top", "bottom"], "pins_per_row": {"top": 18, "bottom": 14}},
+  "power_rails": [
+    {"pin": "3V3", "voltage": 3.3, "max_current_ma": 300, "note": "Onboard LDO shared with the MCU"},
+    {"pin": "5V", "voltage": 5.0, "max_current_ma": 300, "note": "From USB the whole board may draw max 300 mA; use VIN (7-12V) or E5V for more (regulator 500 mA)"},
+    {"pin": "GND", "voltage": 0}
+  ],
+  "pins": [
+    {"name": "D15", "side": "top", "index": 1, "caps": ["gpio", "i2c_scl_default"], "alias": "PB8", "note": "I2C1 SCL"},
+    {"name": "D14", "side": "top", "index": 2, "caps": ["gpio", "i2c_sda_default"], "alias": "PB9", "note": "I2C1 SDA"},
+    {"name": "AVDD", "side": "top", "index": 3, "caps": ["control"], "note": "Sits where the Uno has AREF; tied to the MCU analog supply"},
+    {"name": "GND", "side": "top", "index": 4, "caps": ["ground"]},
+    {"name": "D13", "side": "top", "index": 5, "caps": ["gpio", "spi_sck_default"], "alias": "PA5", "note": "Onboard LED LD2"},
+    {"name": "D12", "side": "top", "index": 6, "caps": ["gpio", "spi_miso_default"], "alias": "PA6"},
+    {"name": "D11", "side": "top", "index": 7, "caps": ["gpio", "pwm", "spi_mosi_default"], "alias": "PA7"},
+    {"name": "D10", "side": "top", "index": 8, "caps": ["gpio", "pwm", "spi_cs_default"], "alias": "PB6"},
+    {"name": "D9", "side": "top", "index": 9, "caps": ["gpio", "pwm"], "alias": "PC7"},
+    {"name": "D8", "side": "top", "index": 10, "caps": ["gpio", "uart_tx"], "alias": "PA9", "note": "USART1 TX"},
+    {"name": "D7", "side": "top", "index": 11, "caps": ["gpio"], "alias": "PA8"},
+    {"name": "D6", "side": "top", "index": 12, "caps": ["gpio", "pwm"], "alias": "PB10"},
+    {"name": "D5", "side": "top", "index": 13, "caps": ["gpio", "pwm"], "alias": "PB4"},
+    {"name": "D4", "side": "top", "index": 14, "caps": ["gpio"], "alias": "PB5"},
+    {"name": "D3", "side": "top", "index": 15, "caps": ["gpio", "pwm"], "alias": "PB3"},
+    {"name": "D2", "side": "top", "index": 16, "caps": ["gpio", "uart_rx"], "alias": "PA10", "note": "USART1 RX"},
+    {"name": "D1", "side": "top", "index": 17, "caps": ["gpio"], "alias": "PA2", "note": "Not connected by default: PA2 goes to the ST-LINK virtual COM port"},
+    {"name": "D0", "side": "top", "index": 18, "caps": ["gpio"], "alias": "PA3", "note": "Not connected by default: PA3 goes to the ST-LINK virtual COM port"},
+    {"name": "NC", "side": "bottom", "index": 1, "caps": ["nc"]},
+    {"name": "IOREF", "side": "bottom", "index": 2, "caps": ["control"]},
+    {"name": "RESET", "side": "bottom", "index": 3, "caps": ["control"]},
+    {"name": "3V3", "side": "bottom", "index": 4, "caps": ["power"]},
+    {"name": "5V", "side": "bottom", "index": 5, "caps": ["power"]},
+    {"name": "GND", "side": "bottom", "index": 6, "caps": ["ground"]},
+    {"name": "GND", "side": "bottom", "index": 7, "caps": ["ground"]},
+    {"name": "VIN", "side": "bottom", "index": 8, "caps": ["power"], "note": "7-12V input"},
+    {"name": "A0", "side": "bottom", "index": 9, "caps": ["gpio", "adc"], "alias": "PA0"},
+    {"name": "A1", "side": "bottom", "index": 10, "caps": ["gpio", "adc"], "alias": "PA1"},
+    {"name": "A2", "side": "bottom", "index": 11, "caps": ["gpio", "adc"], "alias": "PA4"},
+    {"name": "A3", "side": "bottom", "index": 12, "caps": ["gpio", "adc"], "alias": "PB0"},
+    {"name": "A4", "side": "bottom", "index": 13, "caps": ["gpio", "adc"], "alias": "PC1"},
+    {"name": "A5", "side": "bottom", "index": 14, "caps": ["gpio", "adc"], "alias": "PC0"}
+  ],
+  "forbidden_pins": ["D0", "D1"],
+  "notes": [
+    "Only the Arduino-compatible headers are modeled; ST morpho headers expose many more pins.",
+    "Unlike the Uno, A4/A5 are not I2C: use D14 (SDA) / D15 (SCL).",
+    "Many digital pins are 5V tolerant (FT) as inputs, but treat the board as 3.3V-only to be safe."
+  ]
+}
