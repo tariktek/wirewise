@@ -6,7 +6,8 @@
   "uart_count": 1,
   "layout": {"type": "arduino", "rows": ["top", "bottom"], "pins_per_row": {"top": 18, "bottom": 14}},
   "power_rails": [
-    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "From USB or the onboard regulator (VIN)"},
+    {"pin": "5V", "voltage": 5.0, "accepts": [4.75, 5.25], "max_current_ma": 500, "note": "From USB or the onboard regulator (VIN)"},
+    {"pin": "VIN", "accepts": [6.0, 24.0], "note": "External input to the onboard buck converter"},
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 100, "note": "Approximate; shared with the ESP32-S3 module"},
     {"pin": "GND", "voltage": 0}
   ],

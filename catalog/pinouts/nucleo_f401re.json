@@ -8,6 +8,7 @@
   "power_rails": [
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 300, "note": "Onboard LDO shared with the MCU"},
     {"pin": "5V", "voltage": 5.0, "max_current_ma": 300, "note": "From USB the whole board may draw max 300 mA; use VIN (7-12V) or E5V for more (regulator 500 mA)"},
+    {"pin": "VIN", "accepts": [7.0, 12.0], "note": "External input to the onboard regulator"},
     {"pin": "GND", "voltage": 0}
   ],
   "pins": [

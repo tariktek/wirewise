@@ -106,7 +106,12 @@ class PowerRail(BaseModel):
     model_config = _STRICT
 
     pin: str
-    voltage: float
+    voltage: float | None = Field(
+        default=None, description="Voltage this pin supplies; None for input-only pins such as VIN."
+    )
+    accepts: list[float] | None = Field(
+        default=None, description="[min, max] an external supply may feed into this pin."
+    )
     max_current_ma: float | None = None
     note: str | None = None
 

@@ -8,6 +8,7 @@
   "power_rails": [
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 300, "note": "3V3(OUT), onboard buck-boost; keep load under ~300 mA"},
     {"pin": "VBUS", "voltage": 5.0, "max_current_ma": 500, "note": "USB 5V, only present when powered from USB"},
+    {"pin": "VSYS", "accepts": [1.8, 5.5], "note": "Main system input: a Li-ion cell can feed it directly"},
     {"pin": "GND", "voltage": 0}
   ],
   "pins": [

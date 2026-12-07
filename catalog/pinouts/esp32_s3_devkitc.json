@@ -7,7 +7,7 @@
   "layout": {"type": "dual_row", "rows": ["left", "right"], "pins_per_row": {"left": 22, "right": 22}},
   "power_rails": [
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 500, "note": "Onboard LDO, shared with the ESP32-S3"},
-    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "USB 5V passthrough"},
+    {"pin": "5V", "voltage": 5.0, "accepts": [4.75, 5.25], "max_current_ma": 500, "note": "USB 5V passthrough"},
     {"pin": "GND", "voltage": 0}
   ],
   "pins": [

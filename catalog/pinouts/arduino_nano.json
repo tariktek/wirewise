@@ -6,7 +6,8 @@
   "uart_count": 0,
   "layout": {"type": "dual_row", "rows": ["left", "right"], "pins_per_row": {"left": 15, "right": 15}},
   "power_rails": [
-    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "USB (500 mA fuse) or the onboard regulator"},
+    {"pin": "5V", "voltage": 5.0, "accepts": [4.75, 5.25], "max_current_ma": 500, "note": "USB (500 mA fuse) or the onboard regulator"},
+    {"pin": "VIN", "accepts": [7.0, 12.0], "note": "External input to the onboard regulator"},
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 50, "note": "From the USB-serial chip: very weak"},
     {"pin": "GND", "voltage": 0}
   ],

@@ -6,7 +6,7 @@
   "uart_count": 1,
   "layout": {"type": "dual_row", "rows": ["left", "right", "connector"], "pins_per_row": {"left": 8, "right": 8, "connector": 1}},
   "power_rails": [
-    {"pin": "5V", "voltage": 5.0, "max_current_ma": 500, "note": "Main supply input; use a 5V 2A source"},
+    {"pin": "5V", "voltage": 5.0, "accepts": [4.75, 5.25], "max_current_ma": 500, "note": "Main supply input; use a 5V 2A source"},
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 200, "note": "Onboard LDO shared with camera and WiFi; prefer powering via 5V"},
     {"pin": "GND", "voltage": 0}
   ],

@@ -48,7 +48,7 @@ class Catalog:
             "uart_count": po.uart_count,
             "i2s": bool(po.pins_with("i2s_capable")),
             "csi": bool(po.pins_with("csi")),
-            "rails": {r.pin: r.voltage for r in po.power_rails if r.pin != "GND"},
+            "rails": {r.pin: r.voltage for r in po.power_rails if r.pin != "GND" and r.voltage is not None},
         }
 
     # --- prompt material -----------------------------------------------------------------------

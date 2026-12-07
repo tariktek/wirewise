@@ -7,7 +7,7 @@
   "layout": {"type": "header_2x20", "rows": ["odd", "even", "connector"], "pins_per_row": {"odd": 20, "even": 20, "connector": 2}},
   "power_rails": [
     {"pin": "3V3", "voltage": 3.3, "max_current_ma": 300, "note": "Approximate safe budget for the header"},
-    {"pin": "5V", "voltage": 5.0, "max_current_ma": 1000, "note": "Depends on the PSU; the official 27W PSU allows more"},
+    {"pin": "5V", "voltage": 5.0, "accepts": [4.75, 5.25], "max_current_ma": 1000, "note": "Depends on the PSU; the official 27W PSU allows more"},
     {"pin": "GND", "voltage": 0}
   ],
   "pins": [

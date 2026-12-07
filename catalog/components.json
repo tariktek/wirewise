@@ -490,8 +490,8 @@
       {"name": "VCC", "type": "power_in", "voltage": [5.0]},
       {"name": "GND", "type": "ground"},
       {"name": "IN", "type": "digital_in", "note": "Usually active LOW"},
-      {"name": "COM", "type": "load_plus", "note": "Switch common"},
-      {"name": "NO", "type": "load_plus", "note": "Normally open contact"},
+      {"name": "COM", "type": "load_plus", "required": false, "note": "Switch common; may switch a load outside the BOM"},
+      {"name": "NO", "type": "load_plus", "required": false, "note": "Normally open contact"},
       {"name": "NC", "type": "load_plus", "required": false, "note": "Normally closed contact"}
     ],
     "notes": "Most modules are active LOW. With 3.3V boards check the module switches off reliably (3.3V-trigger modules exist). Contacts are rated for mains but mains wiring is dangerous: prefer low-voltage loads."
@@ -762,8 +762,8 @@
     "provides": ["battery_charger", "battery_protection"],
     "price_tier": "low",
     "pins": [
-      {"name": "IN+", "type": "power_in", "voltage": [4.5, 5.5]},
-      {"name": "IN-", "type": "ground"},
+      {"name": "IN+", "type": "power_in", "voltage": [4.5, 5.5], "required": false, "note": "Optional: the module also has its own USB input"},
+      {"name": "IN-", "type": "ground", "required": false},
       {"name": "B+", "type": "power_in", "voltage": [3.0, 4.2], "note": "To the cell +"},
       {"name": "B-", "type": "ground", "note": "To the cell -"},
       {"name": "OUT+", "type": "power_out", "voltage": [3.0, 4.2], "max_current_ma": 3000},
@@ -817,6 +817,23 @@
       {"name": "OUT-", "type": "ground"}
     ],
     "notes": "Set the output with the trimmer and a multimeter BEFORE connecting anything. ~2A continuous."
+  },
+  {
+    "id": "mt3608_boost",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "supply_v": [2.0, 24.0],
+    "typ_current_ma": 1,
+    "peak_current_ma": 1,
+    "provides": ["regulator_boost"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VIN+", "type": "power_in", "voltage": [2.0, 24.0]},
+      {"name": "VIN-", "type": "ground"},
+      {"name": "VOUT+", "type": "power_out", "voltage": [5.0], "max_current_ma": 1000, "note": "Adjustable; assumed set to 5.0V"},
+      {"name": "VOUT-", "type": "ground"}
+    ],
+    "notes": "Steps a Li-ion cell (3.0-4.2V) up to 5V for the board's 5V pin. Set the output with the trimmer and a multimeter BEFORE connecting. ~1A usable at 5V from a single cell."
   },
   {
     "id": "adapter_5v_2a",

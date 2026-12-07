@@ -17,9 +17,9 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `tests/test_validator.py` — positive + negative test per rule
 
 ## Phase 3 — Wiring validator & pin allocator
-- [ ] `app/wiring_validator.py` — 20 rules from spec §7
-- [ ] `app/pin_allocator.py` — deterministic pin assignment
-- [ ] `tests/test_wiring_validator.py`, `tests/test_pin_allocator.py`
+- [x] `app/wiring_validator.py` — 20 rules from spec §7
+- [x] `app/pin_allocator.py` — deterministic pin assignment
+- [x] `tests/test_wiring_validator.py`, `tests/test_pin_allocator.py`
 
 ## Phase 4 — Mock pipeline & API
 - [ ] `app/mock_llm.py` (EN + TR keywords), `app/pipeline.py`
@@ -58,12 +58,23 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   for camera connectors (ESP32-CAM, Pi 5 CAM0/CAM1).
 - Two-element voltage lists are ranges `[min, max]`; one element is a fixed voltage.
 - Extra parts beyond spec §4.3: `dc_motor_tt`, `led_5mm`, `push_button`, `potentiometer_10k`
-  (robot car eval scenario and Wokwi export need them). Catalog: 56 parts, 8 boards.
+  (robot car eval scenario and Wokwi export need them), plus `mt3608_boost` (Li-ion -> 5V; nothing
+  else in the catalog could power a 5V board from one cell). Catalog: 57 parts, 8 boards.
 - `Bom.connectivity` (`wifi`/`ble`/`lora`/`lte`) added to the `submit_bom` output so validators know
   whether WiFi is in use (ADC2 rules); `constraints.wireless` is the fallback.
 - BOM validator details: I2C conflicts use bipartite matching over each part's address pool (catches
   overlapping pools like INA219 + SHT31); "external supply" = a part providing `external_5v_supply`,
   `battery` or `regulator_adjustable`; battery runtime assumes 80% usable capacity, no sleep.
+- Power rails: `voltage` is optional (input-only pins like VIN/VSYS) and `accepts: [min, max]` says what an
+  external supply may feed in. TP4056 IN+/IN- and relay COM/NO are optional pins (module USB input; the
+  relay may switch a load that is not in the catalog).
+- Wiring validator builds two net types: electrical (copper) for voltage/power/ground/pull-up rules and
+  logical (also through divider IN/OUT, level-shifter HVn/LVn, series resistor) for capability, conflict
+  and bus rules. A pass-through via annotation (`via: [div1]`) also counts as a level fix.
+- Inputs (`digital_in`) may be tied to a rail or GND (e.g. TB6612 STBY, INMP441 L/R): not a type mismatch.
+  Same-direction UART pairs are reported as `UART_NOT_CROSSED`, not `SIGNAL_TYPE_MISMATCH`.
+- `RAIL_OVERCURRENT` sums *peak* currents, includes loads behind relays and motor drivers, and skips
+  rails that an external supply feeds.
 - ESP32-DevKitC pinout uses the real V4 positions (GPIO22 at right 3, GPIO21 at right 6);
   the spec §4.2 snippet was illustrative only.
 
