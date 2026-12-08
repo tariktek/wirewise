@@ -1,6 +1,6 @@
 """System prompts, tool schemas and message builders for the two LLM steps (spec §5.2-5.5).
 
-Provider-neutral: app/llm.py turns TOOLS into Anthropic or OpenAI-compatible tool definitions.
+Provider-neutral: app/chat_models.py turns TOOLS into Anthropic or OpenAI-compatible tool definitions.
 The schemas follow the strict-mode subset (every object closed, every field required, no numeric
 constraints) so they can be sent with `strict: true`; Pydantic re-validates everything afterwards.
 """

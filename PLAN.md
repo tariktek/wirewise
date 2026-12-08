@@ -35,7 +35,7 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 
 ## Phase 6 — Claude integration
 - [x] `app/prompts.py` — BOM and wiring system prompts (spec §5.4), strict-ready tool schemas
-- [x] `app/llm.py` — tool calls, prompt caching, both repair loops, token/latency/cost meta;
+- [x] `app/llm.py` (replaced by `chat_models.py` + `graph.py` in Phase 9) — tool calls, prompt caching, both repair loops, token/latency/cost meta;
       Anthropic + OpenAI-compatible providers; `tests/test_llm.py` with fakes
 - [ ] Live run with a real key (free Gemini key first, Claude later) and prompt tuning from the results
 
@@ -50,6 +50,51 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] `app/exporters.py` — Wokwi `diagram.json` (Markdown + JSON done in Phase 4); `tests/test_exporters.py`
 - [x] README: setup in < 5 steps, architecture diagram, diagram screenshot, eval table, safety disclaimer
 - [x] Error handling, logging (one INFO line per plan: sizes, rounds, tokens, cost; never the user's text)
+
+## Agent workflow (LangGraph) — agreed 2026-12-08
+
+| # | Node | Kind | Output | On failure |
+|---|---|---|---|---|
+| 1 | `spec_writer` | LLM | product spec: type, use, link (USB/BLE/WiFi), power, I/O, assumptions, questions | – |
+| ⏸ | approval 1 | human (optional) | approved / edited spec | – |
+| 2 | `researcher` | LLM + Tavily | must-have / nice-to-have features with sources | skipped in fast mode |
+| 3 | `bom_designer` | LLM | BOM | – |
+| 3a | `bom_checks` | Python (12 rules) | issues | back to 3 (max 2 rounds) |
+| 4 | `bom_reviewer` | LLM | verdict vs request + spec + features | back to 3 (max 2); skipped in fast mode |
+| ⏸ | approval 2 | human (optional) | approved / edited BOM | – |
+| 5 | `wiring_designer` | LLM or pin allocator | wiring | – |
+| 5a | `wiring_checks` | Python (21 rules) | issues | back to 5 (max 2 rounds) |
+| 6 | `wiring_reviewer` | LLM | verdict | back to 5; skipped in fast mode |
+| 7 | diagram + layout checks | code (browser) | SVG + layout warnings | shown in log and badges |
+
+Python validators stay as hard gates in front of every LLM reviewer.
+
+## Phase 9 — LangGraph foundation
+- [x] `app/graph.py` — StateGraph with designer/checks nodes and repair loops; replan starts at `wiring_designer`
+- [x] `app/chat_models.py` — `ChatAnthropic` / `ChatOpenAI` behind `ChatTool` (strict tools, caching, effort,
+      refusal fallback, HTTP error messages); `app/llm.py` removed; `app/settings.py`
+- [x] `/api/recommend/stream` (SSE, one event per node) and live node lines in the log panel
+- [x] `tests/test_graph.py` (fake LangChain chat model), `tests/test_chat_models.py` (real classes, fake HTTP)
+- [ ] Live smoke run with the user's key (needs OK: about 2–6 requests)
+
+## Phase 10 — Spec writer + approval 1
+- [ ] `spec_writer` node, `ProductSpec` model, prompt; BOM designer reads the spec
+- [ ] Human-in-the-loop with `interrupt()` + in-memory checkpointer; `/api/plan` start/resume with `thread_id`
+- [ ] Frontend: "approve step by step" option and a spec review panel
+
+## Phase 11 — Researcher
+- [ ] `researcher` node with Tavily (`TAVILY_API_KEY`), feature list with sources, cache per product type
+- [ ] Web text treated as data (prompt-injection rule); fake search tool in tests
+
+## Phase 12 — Reviewers + approval 2
+- [ ] `bom_reviewer` (structured verdict, feature coverage) and approval 2
+- [ ] `wiring_reviewer`
+
+## Phase 13 — Layout checks
+- [ ] `diagram.js`: every connection drawn, no overlapping boxes, routes inside the frame, label collisions
+
+## Phase 14 — Modes, evals, docs
+- [ ] Fast vs detailed mode; evals per mode; README architecture + LangGraph section
 
 ## Decisions log
 - 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
@@ -137,6 +182,13 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - BOM prompt: design the complete device a beginner means (use, USB/BLE link, power, feedback), record
   each such addition in `assumptions` and ask about the main open choice. `native_usb` added to Pico W
   and UNO R4 WiFi (both can be USB HID). Eval cases `joystick_tr` and `usb_gamepad` cover it.
+
+- Phase 9 (LangGraph): the repair loop became graph edges (designer → checks → designer). Conversations
+  are stored in the state as LangChain messages so a checkpointer can pause/resume them. `Generator`
+  is now a small config (`bom_llm`, `wiring_llm`; None = offline). Anthropic `strict` is set on the tool
+  dict (LangChain drops `bind_tools(strict=True)` for Anthropic-format dicts). The anthropic SDK now ships
+  `httpx2`; tests inject `httpx2.MockTransport`. Gemini via `ChatOpenAI` does not echo thought signatures:
+  fine for gemini-2.5-flash, Gemini 3 models may need `langchain-google-genai` for repair rounds.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

@@ -111,10 +111,15 @@ def test_mock_run_summary():
 
 def test_exception_is_recorded_not_raised():
     class Broken:
-        def bom(self, description, constraints):
+        model = "broken"
+
+        def start(self, *args, **kwargs):
+            return []
+
+        def call(self, messages, tool):
             raise RuntimeError("boom")
 
-    rec = run_evals.run_case(CASES[0], Broken(), CAT)
+    rec = run_evals.run_case(CASES[0], pipeline.Generator(bom_llm=Broken()), CAT)
     assert rec["passed"] is False and rec["failed_checks"] == ["exception: RuntimeError: boom"]
 
 

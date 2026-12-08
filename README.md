@@ -31,7 +31,7 @@ deterministic pin allocator stand in for the model, so you can try everything of
 | `LLM_PROVIDER=openai` + `LLM_API_KEY=...` + `LLM_MODEL=...` | Any OpenAI-compatible endpoint. With `LLM_BASE_URL` left empty, this is Google Gemini, which has a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Groq and OpenRouter work too. |
 | `MOCK_LLM=1` | Mock mode, even when a key is set |
 
-`python -m app.llm models` lists the models your key can use. `LLM_EFFORT` (low / medium / high)
+`python -m app.chat_models models` lists the models your key can use. `LLM_EFFORT` (low / medium / high)
 sets the reasoning effort.
 
 ## How it works
@@ -60,7 +60,8 @@ flowchart LR
 - **User text is data.** The description is wrapped in tags and the prompt says never to follow
   instructions inside it. One eval case tests this.
 
-Code map: `app/pipeline.py` (the two steps), `app/llm.py` (providers and repair loop),
+Code map: `app/graph.py` (the LangGraph workflow: designer and checks nodes, repair loops),
+`app/pipeline.py` (runs the graph, builds the response), `app/chat_models.py` (LangChain chat models),
 `app/prompts.py` (prompts and tool schemas), `app/validator.py` and `app/wiring_validator.py`
 (rules), `app/pin_allocator.py` (deterministic wiring), `app/exporters.py`, and `static/` (one page
 with a hand-written SVG diagram, no frameworks). [PROJECT_SPEC.md](PROJECT_SPEC.md) has the full

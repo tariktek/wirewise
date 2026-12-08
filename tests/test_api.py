@@ -109,6 +109,27 @@ def test_rate_limit(client):
 
 # --- wiring / validate ----------------------------------------------------------------------------
 
+def test_recommend_stream_sends_progress_then_result(client):
+    r = client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN, "constraints": {}})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
+    events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
+    assert [e["node"] for e in events[:-1]] == ["bom_designer", "bom_checks", "wiring_designer", "wiring_checks"]
+    assert events[-1]["type"] == "result" and events[-1]["data"]["wiring"]["connections"]
+
+
+def test_recommend_stream_reports_errors_as_events(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("provider down")
+        yield  # pragma: no cover
+
+    monkeypatch.setattr(main.pipeline, "recommend_events", boom)
+    r = client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN, "constraints": {}})
+    last = json.loads(r.text.strip().splitlines()[-1][6:])
+    assert last == {"type": "error", "message": "Generation failed: provider down"}
+    assert client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN,
+                                                      "constraints": {"board": "esp8266"}}).status_code == 422
+
+
 def test_replan_wiring_after_bom_edit(client):
     data = recommend(client).json()
     bom = data["bom"]

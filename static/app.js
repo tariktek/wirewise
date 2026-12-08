@@ -53,6 +53,10 @@
       logNoWires: 'no wires: only the board was planned', logWokwi: 'Wokwi export', logLeftOut: x => `left out: ${x}`,
       noticeMissing: x => `Not in the catalog, so not in this plan: ${x}.`,
       noticeNoWires: 'Only the board was planned. Answer the open questions in Overview, or name the parts you want.',
+      logRunning: what => `${what} running…`,
+      nodes: { bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
+      logNodeModel: (m, s, i, o) => `${m}, ${s} s, ${i} in / ${o} out tokens so far`,
+      logCheckOk: 'passed', logCheckRetry: c => `found ${c}: sent back for repair`, logCheckLeft: c => `still ${c} after the last round`,
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
       colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
       legend: { red: '+ supply', black: 'GND', blue: 'I2C / SPI data', yellow: 'clock', green: 'digital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -126,6 +130,10 @@
       logNoWires: 'kablo yok: yalnızca kart planlandı', logWokwi: 'Wokwi aktarımı', logLeftOut: x => `çıkarılanlar: ${x}`,
       noticeMissing: x => `Katalogda olmadığı için bu planda yok: ${x}.`,
       noticeNoWires: 'Yalnızca kart planlandı. Genel bakıştaki açık soruları yanıtla ya da istediğin parçaları yaz.',
+      logRunning: what => `${what} çalışıyor…`,
+      nodes: { bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
+      logNodeModel: (m, s, i, o) => `${m}, ${s} sn, şimdiye kadar ${i} giriş / ${o} çıkış token`,
+      logCheckOk: 'geçti', logCheckRetry: c => `${c} bulundu: düzeltmeye geri gönderildi`, logCheckLeft: c => `son turdan sonra hâlâ ${c}`,
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
       colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
       legend: { red: '+ besleme', black: 'GND', blue: 'I2C / SPI veri', yellow: 'saat', green: 'dijital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -175,16 +183,60 @@
     try {
       r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     } catch (e) { throw new Error(t('networkError')); }
-    if (!r.ok) {
-      let msg = `${t('failed')} (${r.status})`;
-      try {
-        const j = await r.json();
-        if (typeof j.detail === 'string') msg += ': ' + j.detail;
-        else if (Array.isArray(j.detail)) msg += ': ' + j.detail.map(d => `${(d.loc || []).slice(1).join('.')} ${d.msg}`).join('; ');
-      } catch (e) { /* not JSON */ }
-      const err = new Error(msg); err.status = r.status; throw err;
-    }
+    if (!r.ok) throw await httpError(r);
     return r;
+  }
+
+  async function httpError(r) {
+    let msg = `${t('failed')} (${r.status})`;
+    try {
+      const j = await r.json();
+      if (typeof j.detail === 'string') msg += ': ' + j.detail;
+      else if (Array.isArray(j.detail)) msg += ': ' + j.detail.map(d => `${(d.loc || []).slice(1).join('.')} ${d.msg}`).join('; ');
+    } catch (e) { /* not JSON */ }
+    const err = new Error(msg); err.status = r.status;
+    return err;
+  }
+
+  // Server-Sent Events from /api/recommend/stream: one event per graph node, then the result.
+  async function streamPlan(body, onEvent) {
+    let r;
+    try {
+      r = await fetch('/api/recommend/stream', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    } catch (e) { throw new Error(t('networkError')); }
+    if (!r.ok) throw await httpError(r);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = '', result = null;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const line = buf.slice(0, i).split('\n').find(l => l.startsWith('data: '));
+        buf = buf.slice(i + 2);
+        if (!line) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === 'result') result = ev.data;
+        else if (ev.type === 'error') throw new Error(ev.message);
+        else onEvent(ev);
+      }
+    }
+    if (!result) throw new Error(t('networkError'));
+    return result;
+  }
+
+  // One live log line per graph node.
+  function nodeLine(ev) {
+    return [ev.codes && ev.codes.length ? (ev.retry ? 'warning' : 'error') : '', L => {
+      const name = (L.nodes && L.nodes[ev.node]) || ev.node;
+      if (ev.node.endsWith('_designer')) {
+        if (ev.model === 'mock' || ev.model === 'pin_allocator') return `${name}: ${ev.model}`;
+        return `${name}: ${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)}`;
+      }
+      const codes = (ev.codes || []).join(', ');
+      return `${name}: ${!codes ? L.logCheckOk : ev.retry ? L.logCheckRetry(codes) : L.logCheckLeft(codes)}`;
+    }];
   }
 
   function toast(text) {
@@ -375,6 +427,10 @@
     if (logEntries.length > 100) logEntries.pop();
     renderLog();
   }
+  function dropEntry(e) {
+    const i = logEntries.indexOf(e);
+    if (e && i >= 0) logEntries.splice(i, 1);
+  }
   function logText(e, L) {
     const v = typeof e.title === 'function' ? e.title(L) : e.title;
     return { title: v, lines: e.lines.map(([lvl, f]) => [lvl, typeof f === 'function' ? f(L) : f]) };
@@ -398,13 +454,13 @@
       return [`${hhmmss(e.at)} [${e.level}] ${x.title}`, ...x.lines.map(([, v]) => '    ' + v)].join('\n');
     }).join('\n');
   }
-  function logResult(what, resp, ms) {
+  function logResult(what, resp, ms, trace = []) {
     const steps = resp.meta && resp.meta.steps || {};
     const v = resp.validation || {};
     const errs = Object.values(v).flatMap(r => r.errors || []);
     const warns = Object.values(v).flatMap(r => r.warnings || []);
-    const lines = [];
-    [['bom', 'logStepBom'], ['wiring', 'logStepWiring']].forEach(([k, label]) => {
+    const lines = [...trace];
+    if (!trace.length) [['bom', 'logStepBom'], ['wiring', 'logStepWiring']].forEach(([k, label]) => {
       const m = steps[k];
       if (!m) return;
       lines.push(['', L => `${L[label]}: ${m.model} · ${L.logRounds(m.repair_rounds)} · ${L.logTokens(m.input_tokens, m.output_tokens)} · ${(m.latency_ms / 1000).toFixed(1)} s`]);
@@ -630,30 +686,44 @@
   }
 
   let timers = [];
-  function progress(on, steps) {
+  function progressAt(k) {
+    [...$('#progress').children].forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; });
+  }
+
+  // live = the server reports each step, so no timers are needed.
+  function progress(on, steps, live = false) {
     const el = $('#progress');
     timers.forEach(clearTimeout); timers = [];
     if (!on) { el.querySelectorAll('li').forEach(li => { li.className = 'done'; }); setTimeout(() => { el.hidden = true; }, 600); return; }
     el.hidden = false;
     el.innerHTML = steps.map(s => `<li>${esc(t(s))}</li>`).join('');
-    const lis = [...el.children];
-    const at = k => { lis.forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; }); };
-    at(0);
-    steps.slice(1).forEach((_, k) => timers.push(setTimeout(() => at(k + 1), (state.health && state.health.mock ? 250 : 6000) * (k + 1))));
+    progressAt(0);
+    if (live) return;
+    steps.slice(1).forEach((_, k) => timers.push(setTimeout(() => progressAt(k + 1), (state.health && state.health.mock ? 250 : 6000) * (k + 1))));
   }
+
+  const NODE_STEP = { bom_designer: 0, bom_checks: 0, wiring_designer: 1, wiring_checks: 2 };
 
   async function run(path, body, steps) {
     const go = $('#go');
     go.disabled = true; go.textContent = t('working');
     $('#error').hidden = true;
-    progress(true, steps);
+    const live = path === '/api/recommend';
+    progress(true, steps, live);
     const what = path === '/api/wiring' ? 'logReplan' : 'logPlan';
     const t0 = performance.now();
+    // While the graph runs, one log entry grows a line per node; it becomes the result entry at the end.
+    const trace = [];
+    if (live) logAdd('info', L => L.logRunning(L[what]), trace);
+    const runningEntry = logEntries[0];
     try {
-      state.resp = await (await api(path, body)).json();
+      state.resp = live
+        ? await streamPlan(body, ev => { trace.push(nodeLine(ev)); progressAt(NODE_STEP[ev.node] ?? 0); renderLog(); })
+        : await (await api(path, body)).json();
       state.removed = new Set(); state.swaps = {};
       progress(false);
-      logResult(what, state.resp, performance.now() - t0);
+      dropEntry(runningEntry);
+      logResult(what, state.resp, performance.now() - t0, trace);
       await renderAll();
       return true;
     } catch (e) {
@@ -661,7 +731,8 @@
       $('#progress').hidden = true;
       $('#error').textContent = e.message; $('#error').hidden = false;
       const msg = e.message;
-      logAdd('error', L => L.logFailed(L[what], msg));
+      dropEntry(runningEntry);
+      logAdd('error', L => L.logFailed(L[what], msg), trace);
       return false;
     } finally {
       go.disabled = false; go.textContent = t('generate');

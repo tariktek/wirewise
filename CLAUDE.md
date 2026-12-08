@@ -18,13 +18,16 @@ python evals/run_evals.py --mode mock    # evals (Phase 7+)
 
 ## Architecture in one paragraph
 
-`pipeline.py` runs two steps (the LLM calls live in `llm.py`, prompts and tool schemas in `prompts.py`).
-Step 1: Claude picks parts from the catalog via the `submit_bom` tool (asked for, not forced),
-`validator.py` checks the BOM, errors go back as `tool_result(is_error=true)` for up to `MAX_REPAIR_ROUNDS`.
-Step 2: Claude receives the final BOM plus only the chosen parts' pinouts, answers with `submit_wiring`,
-`wiring_validator.py` checks it, same repair loop. `MOCK_LLM=1` swaps Claude for `mock_llm.py`
-(keyword BOM) + `pin_allocator.py` (deterministic wiring). The frontend is one static page; `diagram.js`
-draws the wiring as hand-made SVG from the wiring JSON and board pinout.
+The workflow is a **LangGraph** state graph in `graph.py`; `pipeline.py` runs it and builds the response,
+`chat_models.py` wraps the LangChain chat models (`ChatAnthropic`, `ChatOpenAI` for OpenAI-compatible
+endpoints), prompts and tool schemas live in `prompts.py`. Each step is a *designer* node (one tool call:
+`submit_bom`, `submit_wiring`; asked for, not forced) followed by a *checks* node that runs the
+pure-Python validators (`validator.py`, `wiring_validator.py`); errors go back to the designer as a tool
+error, up to `MAX_REPAIR_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
+checkpointed. `MOCK_LLM=1` makes the designers work offline: `mock_llm.py` (keyword BOM) +
+`pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
+the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG.
+The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in PLAN.md.
 
 ## Rules that are easy to break
 
@@ -45,8 +48,9 @@ draws the wiring as hand-made SVG from the wiring JSON and board pinout.
 ## Conventions
 
 - Python 3.11+, Pydantic v2 models in `app/models.py`; type hints everywhere.
-- Keep modules to the responsibilities listed in PROJECT_SPEC.md §3; do not add frameworks
-  (no React, no diagram libraries, no database).
+- Keep modules to the responsibilities listed in PROJECT_SPEC.md §3. LangChain + LangGraph are the
+  only orchestration frameworks (chosen by the user to learn them); no React, no diagram libraries,
+  no database (checkpoints stay in memory).
 - Default model: `claude-sonnet-5-5`; cheap experiments: `claude-haiku-5-5`. Read from `ANTHROPIC_MODEL`.
   `LLM_PROVIDER=openai` switches to an OpenAI-compatible endpoint (free Gemini key during development);
   see `.env.example`. Do not use forced `tool_choice` with Claude 5.5 models (400).

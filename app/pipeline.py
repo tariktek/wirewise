@@ -1,110 +1,60 @@
-"""Orchestration (spec §5): BOM -> validate -> wiring -> validate, with mock, LLM and hybrid generators."""
+"""Orchestration (spec §5): runs the LangGraph workflow in `app/graph.py` and builds the API response.
+
+A `Generator` says which designer nodes use a model and which work offline:
+- mock:   keyword BOM + deterministic pin allocator, no API calls
+- llm:    the model picks the parts and plans the wiring
+- hybrid: the model picks the parts, the pin allocator wires them (eval experiment e)
+"""
 
 from __future__ import annotations
 
-import os
 import time
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
-from app.mock_llm import mock_bom
 from app.models import Bom, Constraints, Meta, RecommendResponse, StepMeta, Wiring
-from app.pin_allocator import allocate_wiring
+from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
 from app.validator import validate_bom
 from app.wiring_validator import validate_wiring
 
-
-def _env(name: str, default: str = "") -> str:
-    """Read an env var, dropping an inline `# comment` (python-dotenv keeps them for unquoted values)."""
-    return os.getenv(name, default).split(" #")[0].split("\t#")[0].strip()
+OFFLINE_MODELS = {"mock", "pin_allocator"}
 
 
-@dataclass(frozen=True)
-class Settings:
-    mock: bool
-    model: str
-    max_repair_rounds: int
-    has_api_key: bool
-    provider: str = "anthropic"  # "anthropic" (Claude) or "openai" (any OpenAI-compatible endpoint)
-    base_url: str = ""           # OpenAI-compatible base URL; empty = Gemini (AI Studio)
-    effort: str = ""             # Claude output_config.effort; empty = model default
-
-    @classmethod
-    def from_env(cls) -> Settings:
-        provider = _env("LLM_PROVIDER", "anthropic").lower() or "anthropic"
-        if provider == "anthropic":
-            model, key = _env("ANTHROPIC_MODEL", "claude-sonnet-5-5"), _env("ANTHROPIC_API_KEY")
-        else:
-            model, key = _env("LLM_MODEL"), _env("LLM_API_KEY")
-        return cls(
-            mock=_env("MOCK_LLM", "0") == "1",
-            model=model,
-            max_repair_rounds=int(_env("MAX_REPAIR_ROUNDS", "2") or 2),
-            has_api_key=bool(key),
-            provider=provider,
-            base_url=_env("LLM_BASE_URL"),
-            effort=_env("LLM_EFFORT"),
-        )
-
-    @property
-    def effective_mock(self) -> bool:
-        """Mock mode is used when asked for, or when there is no API key for the chosen provider."""
-        return self.mock or not self.has_api_key
+@dataclass
+class Generator:
+    bom_llm: Any = None      # ChatTool or None (keyword BOM)
+    wiring_llm: Any = None   # ChatTool or None (pin allocator)
+    max_repair_rounds: int = 2
 
 
-class Generator(Protocol):
-    def bom(self, description: str, constraints: Constraints) -> tuple[Bom, StepMeta]: ...
-    def wiring(self, bom: Bom, constraints: Constraints) -> tuple[Wiring, StepMeta]: ...
-
-
-class MockGenerator:
-    """No API calls: keyword BOM + deterministic pin allocator."""
-
-    def __init__(self, catalog: Catalog):
-        self.catalog = catalog
-
-    def bom(self, description: str, constraints: Constraints) -> tuple[Bom, StepMeta]:
-        t0 = time.perf_counter()
-        bom = mock_bom(description, constraints, self.catalog)
-        return bom, StepMeta(model="mock", latency_ms=_ms(t0))
-
-    def wiring(self, bom: Bom, constraints: Constraints) -> tuple[Wiring, StepMeta]:
-        t0 = time.perf_counter()
-        wiring = allocate_wiring(bom, self.catalog, constraints)
-        return wiring, StepMeta(model="pin_allocator", latency_ms=_ms(t0))
-
-
-class HybridGenerator:
-    """LLM picks the parts, the deterministic allocator does the wiring (eval experiment e)."""
-
-    def __init__(self, llm: Generator, catalog: Catalog):
-        self.llm = llm
-        self.allocator = MockGenerator(catalog)
-
-    def bom(self, description, constraints):
-        return self.llm.bom(description, constraints)
-
-    def wiring(self, bom, constraints):
-        return self.allocator.wiring(bom, constraints)
-
-
-def _ms(t0: float) -> int:
-    return int((time.perf_counter() - t0) * 1000)
+def MockGenerator(catalog: Catalog | None = None) -> Generator:  # noqa: N802  (kept as a factory name)
+    return Generator()
 
 
 def get_generator(mode: str | None = None, settings: Settings | None = None,
                   catalog: Catalog | None = None) -> Generator:
     """mode: 'mock', 'llm' or 'hybrid'; default follows MOCK_LLM / API key availability."""
     settings = settings or Settings.from_env()
-    catalog = catalog or get_catalog()
     mode = mode or ("mock" if settings.effective_mock else "llm")
     if mode == "mock":
-        return MockGenerator(catalog)
-    from app.llm import LLMGenerator  # imported lazily: mock mode never needs the SDK
+        return Generator(max_repair_rounds=settings.max_repair_rounds)
+    from app.chat_models import make_chat  # imported lazily: mock mode never needs the SDKs
 
-    llm = LLMGenerator(settings=settings, catalog=catalog)
-    return HybridGenerator(llm, catalog) if mode == "hybrid" else llm
+    chat = make_chat(settings)
+    return Generator(bom_llm=chat, wiring_llm=None if mode == "hybrid" else chat,
+                     max_repair_rounds=settings.max_repair_rounds)
+
+
+def _graph(generator: Generator, catalog: Catalog):
+    from app.graph import Deps, build_graph
+
+    return build_graph(Deps(catalog=catalog, bom_llm=generator.bom_llm, wiring_llm=generator.wiring_llm,
+                            max_repair_rounds=generator.max_repair_rounds))
+
+
+def _ms(t0: float) -> int:
+    return int((time.perf_counter() - t0) * 1000)
 
 
 def enrich(bom: Bom, catalog: Catalog) -> Bom:
@@ -116,15 +66,13 @@ def enrich(bom: Bom, catalog: Catalog) -> Bom:
     return bom
 
 
-OFFLINE_MODELS = {"mock", "pin_allocator"}
-
-
 def _cost(steps: dict[str, StepMeta]) -> float:
     if all(s.model in OFFLINE_MODELS for s in steps.values()):
         return 0.0
-    from app.llm import estimate_cost  # pricing lives with the LLM code (Phase 6)
+    from app.chat_models import Usage, estimate_cost
 
-    return round(sum(estimate_cost(s) for s in steps.values()), 6)
+    return round(sum(estimate_cost(s.model, Usage(s.input_tokens, s.output_tokens, s.cache_read_tokens,
+                                                  s.cache_write_tokens)) for s in steps.values()), 6)
 
 
 def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constraints: Constraints,
@@ -141,23 +89,72 @@ def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constra
     )
 
 
+def _initial(description: str, constraints: Constraints, bom: Bom | None = None) -> dict:
+    state: dict = {"description": description, "constraints": constraints.model_dump(exclude_none=True)}
+    if bom is not None:
+        state["bom"] = bom.model_dump(mode="json")
+    return state
+
+
+def _response(state: dict, constraints: Constraints, catalog: Catalog, started: float,
+              with_bom_step: bool = True) -> RecommendResponse:
+    steps = {}
+    if with_bom_step:
+        steps["bom"] = StepMeta.model_validate(state.get("bom_meta") or {})
+    steps["wiring"] = StepMeta.model_validate(state.get("wiring_meta") or {})
+    return build_response(Bom.model_validate(state["bom"]), Wiring.model_validate(state.get("wiring") or {}),
+                          steps, constraints, catalog, started)
+
+
 def recommend(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
               catalog: Catalog | None = None) -> RecommendResponse:
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
-    bom, bom_meta = generator.bom(description, constraints)
-    wiring, wiring_meta = generator.wiring(bom, constraints)
-    return build_response(bom, wiring, {"bom": bom_meta, "wiring": wiring_meta}, constraints, catalog, started)
+    final = _graph(generator, catalog).invoke(_initial(description, constraints))
+    return _response(final, constraints, catalog, started)
 
 
 def replan_wiring(bom: Bom, constraints: Constraints | None = None, generator: Generator | None = None,
                   catalog: Catalog | None = None) -> RecommendResponse:
-    """Step 2 only: used when the user edits the BOM in the UI."""
+    """Wiring only: used when the user edits the BOM in the UI (the graph starts at wiring_designer)."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
-    wiring, wiring_meta = generator.wiring(bom, constraints)
-    return build_response(bom, wiring, {"wiring": wiring_meta}, constraints, catalog, started)
+    final = _graph(generator, catalog).invoke(_initial("", constraints, bom))
+    return _response(final, constraints, catalog, started, with_bom_step=False)
+
+
+def progress_event(node: str, update: dict) -> dict:
+    """A small, UI-friendly summary of one node's state update (no prompts, no user text)."""
+    step = node.split("_")[0]
+    ev: dict = {"type": "progress", "node": node, "step": step}
+    meta = update.get(f"{step}_meta")
+    if meta:
+        ev.update(model=meta.get("model"), input_tokens=meta.get("input_tokens", 0),
+                  output_tokens=meta.get("output_tokens", 0), latency_ms=meta.get("latency_ms", 0))
+    if node.endswith("_checks"):
+        ev["codes"] = update.get("last_codes") or []
+        ev["retry"] = bool(update.get(f"{step}_feedback"))
+        if f"{step}_round" in update:
+            ev["round"] = update[f"{step}_round"]
+    return ev
+
+
+def recommend_events(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
+                     catalog: Catalog | None = None, bom: Bom | None = None) -> Iterator[dict]:
+    """Run the graph and yield one progress event per node, then {"type": "result", "data": ...}."""
+    catalog = catalog or get_catalog()
+    constraints = constraints or Constraints()
+    generator = generator or get_generator(catalog=catalog)
+    started = time.perf_counter()
+    state = _initial(description, constraints, bom)
+    for chunk in _graph(generator, catalog).stream(state, stream_mode="updates"):
+        for node, update in chunk.items():
+            if update:
+                state.update(update)
+                yield progress_event(node, update)
+    resp = _response(state, constraints, catalog, started, with_bom_step=bom is None)
+    yield {"type": "result", "data": resp.model_dump(mode="json", by_alias=True)}

@@ -12,7 +12,7 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -120,14 +120,18 @@ def pinout(board_id: str):
     return po
 
 
-@app.post("/api/recommend", response_model=RecommendResponse)
-def recommend(req: RecommendRequest, request: Request):
-    limiter.check(_client(request))
+def _check_board(req: RecommendRequest) -> None:
     board = req.constraints.board
     if board and board != "auto" and board not in get_catalog().pinouts:
         raise HTTPException(422, f"Unknown board '{board}'.")
     if board == "auto":
         req.constraints.board = None
+
+
+@app.post("/api/recommend", response_model=RecommendResponse)
+def recommend(req: RecommendRequest, request: Request):
+    limiter.check(_client(request))
+    _check_board(req)
     try:
         resp = pipeline.recommend(req.description, req.constraints)
     except HTTPException:
@@ -137,6 +141,31 @@ def recommend(req: RecommendRequest, request: Request):
         raise HTTPException(502, f"Generation failed: {e}") from e
     _log_result("recommend", resp, len(req.description))
     return resp
+
+
+def _sse(event: dict) -> str:
+    return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
+
+
+@app.post("/api/recommend/stream")
+def recommend_stream(req: RecommendRequest, request: Request):
+    """Same as /api/recommend, as Server-Sent Events: one `progress` event per graph node, then `result`
+    (or `error`). The page shows the progress live in its log panel."""
+    limiter.check(_client(request))
+    _check_board(req)
+
+    def events():
+        try:
+            for ev in pipeline.recommend_events(req.description, req.constraints):
+                if ev["type"] == "result":
+                    _log_result("recommend", RecommendResponse.model_validate(ev["data"]), len(req.description))
+                yield _sse(ev)
+        except Exception as e:  # headers are already sent: report the failure as an event
+            log.exception("recommend stream failed")
+            yield _sse({"type": "error", "message": f"Generation failed: {e}"})
+
+    return StreamingResponse(events(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/wiring", response_model=RecommendResponse)
