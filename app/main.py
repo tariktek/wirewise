@@ -192,6 +192,8 @@ def plan_resume(thread_id: str, req: ResumeRequest, request: Request):
     limiter.check(_client(request))
     if thread_id not in pipeline.THREADS:
         raise HTTPException(404, "This plan has expired or does not exist: start it again.")
+    if thread_id in pipeline.THREADS.running:
+        raise HTTPException(409, "This plan is already running: wait for its result.")
     return _event_stream(pipeline.resume_events(thread_id, req.spec, bom=req.bom), "plan")
 
 

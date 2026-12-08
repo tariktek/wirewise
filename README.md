@@ -149,7 +149,12 @@ flowchart TD
 
 ## The web page
 
-- **Diagram tab:** board with its real header layout, colour-coded wires, zoom and pan, and
+- **Agents:** a flow diagram over the result draws the workflow: one column per stage (spec,
+  research, parts, wiring, diagram) with its agent, code checks, reviewer and your approval. The
+  running node pulses; the repair loop (checks back to the agent) and the reviewer's send-back loop
+  light up with a round count. Skipped steps are dashed; tokens show when done.
+- **Diagram tab:** a KiCad / Altium-style schematic (sheet frame, title block, symbols with pin
+  numbers, power and ground ports) or the board with colour-coded wires; zoom and pan, and
   click-to-trace for each part. Export to SVG, PNG or print. The drawing checks itself (every wire
   drawn, no wire hidden under a box, no overlapping wires or labels) and lists any problem under it.
 - **Spec review** (optional): an editable form for the product spec before parts are picked.

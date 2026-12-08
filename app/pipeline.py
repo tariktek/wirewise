@@ -17,7 +17,7 @@ from __future__ import annotations
 import threading
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
@@ -40,6 +40,7 @@ class Generator:
     searcher: Any = None     # research.Searcher or None (no web search: the researcher is skipped)
     wiring_llm: Any = None   # ChatTool or None (pin allocator)
     review_llm: Any = None   # ChatTool or None (no reviews)
+    strong_llm: Any = None   # ChatTool or None (no model routing)
     max_repair_rounds: int = 2
     max_review_rounds: int = 2
 
@@ -60,9 +61,10 @@ def get_generator(mode: str | None = None, settings: Settings | None = None,
     from app.research import make_searcher
 
     chat = make_chat(settings)
+    strong = make_chat(replace(settings, model=settings.strong_model)) if settings.strong_model else None
     return Generator(spec_llm=chat, research_llm=chat, searcher=make_searcher(), bom_llm=chat, review_llm=chat,
                      max_review_rounds=settings.max_review_rounds, wiring_llm=None if mode == "hybrid" else chat,
-                     max_repair_rounds=settings.max_repair_rounds)
+                     strong_llm=strong, max_repair_rounds=settings.max_repair_rounds)
 
 
 def _graph(generator: Generator, catalog: Catalog, checkpointer: Any = None):
@@ -71,6 +73,7 @@ def _graph(generator: Generator, catalog: Catalog, checkpointer: Any = None):
     return build_graph(Deps(catalog=catalog, spec_llm=generator.spec_llm, research_llm=generator.research_llm,
                             searcher=generator.searcher, bom_llm=generator.bom_llm,
                             wiring_llm=generator.wiring_llm, review_llm=generator.review_llm,
+                            strong_llm=generator.strong_llm,
                             max_repair_rounds=generator.max_repair_rounds,
                             max_review_rounds=generator.max_review_rounds),
                        checkpointer=checkpointer)
@@ -94,8 +97,14 @@ def _cost(steps: dict[str, StepMeta]) -> float:
         return 0.0
     from app.chat_models import Usage, estimate_cost
 
-    return round(sum(estimate_cost(s.model, Usage(s.input_tokens, s.output_tokens, s.cache_read_tokens,
-                                                  s.cache_write_tokens)) for s in steps.values()), 6)
+    def step_cost(s: StepMeta) -> float:
+        usual = Usage(s.input_tokens - s.strong_input_tokens, s.output_tokens - s.strong_output_tokens,
+                      s.cache_read_tokens - s.strong_cache_read_tokens, s.cache_write_tokens - s.strong_cache_write_tokens)
+        strong = Usage(s.strong_input_tokens, s.strong_output_tokens, s.strong_cache_read_tokens,
+                       s.strong_cache_write_tokens)
+        return estimate_cost(s.model, usual) + (estimate_cost(s.strong_model, strong) if s.strong_model else 0.0)
+
+    return round(sum(step_cost(s) for s in steps.values()), 6)
 
 
 def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constraints: Constraints,
@@ -171,7 +180,11 @@ def progress_event(node: str, update: dict) -> dict:
     ev: dict = {"type": "progress", "node": node, "step": step}
     meta = update.get(f"{step}_review_meta" if node.endswith("_reviewer") else f"{step}_meta")
     if meta:
-        ev.update(model=meta.get("model"), input_tokens=meta.get("input_tokens", 0),
+        if meta.get("strong_model") and meta.get("last_model") == meta.get("strong_model"):
+            ev["strong"] = meta.get("strong_reason", "")  # this answer came from the strong model
+        if meta.get("strong_error") and node.endswith("_designer"):
+            ev["strong_error"] = meta["strong_error"]
+        ev.update(model=meta.get("last_model") or meta.get("model"), input_tokens=meta.get("input_tokens", 0),
                   output_tokens=meta.get("output_tokens", 0), latency_ms=meta.get("latency_ms", 0))
     if node == "research_search":
         ev["hits"] = len(update.get("research_hits") or [])
@@ -187,6 +200,8 @@ def progress_event(node: str, update: dict) -> dict:
     if node.endswith("_checks"):
         ev["codes"] = update.get("last_codes") or []
         ev["retry"] = bool(update.get(f"{step}_feedback"))
+        if update.get(f"{step}_escalated") and update.get(f"{step}_strong") == "failed":
+            ev["escalate"] = True
         if f"{step}_round" in update:
             ev["round"] = update[f"{step}_round"]
     return ev
@@ -234,6 +249,7 @@ class Threads:
         self.saver = InMemorySaver()
         self.started: dict[str, float] = {}    # thread_id -> time.monotonic() at start
         self.elapsed_ms: dict[str, int] = {}   # compute time so far (waiting for the user not counted)
+        self.running: set[str] = set()         # threads a resume is working on right now
         self.lock = threading.Lock()
 
     def new(self) -> str:
@@ -246,10 +262,23 @@ class Threads:
     def __contains__(self, tid: str) -> bool:
         return tid in self.started
 
+    def claim(self, tid: str) -> bool:
+        """Mark a paused thread as resumed; False if a resume already runs it (a double click)."""
+        with self.lock:
+            if tid in self.running:
+                return False
+            self.running.add(tid)
+            return True
+
+    def release(self, tid: str) -> None:
+        with self.lock:
+            self.running.discard(tid)
+
     def drop(self, tid: str) -> None:
         with self.lock:
             self.started.pop(tid, None)
             self.elapsed_ms.pop(tid, None)
+            self.running.discard(tid)
         self.saver.delete_thread(tid)
 
     def prune(self, ttl_s: float = THREAD_TTL_S) -> None:
@@ -259,6 +288,10 @@ class Threads:
 
 
 THREADS = Threads()
+
+
+class PlanBusy(RuntimeError):
+    """A second resume of a plan that is already running."""
 
 
 def _run_thread(tid: str, graph_input: Any, generator: Generator | None, catalog: Catalog | None) -> Iterator[dict]:
@@ -313,6 +346,8 @@ def resume_events(thread_id: str, spec: ProductSpec | None = None, generator: Ge
 
     if thread_id not in THREADS:
         raise KeyError(thread_id)
+    if not THREADS.claim(thread_id):
+        raise PlanBusy("This plan is already running: wait for its result.")
     value = {"spec": spec.model_dump(mode="json") if spec else None,
              "bom": bom.model_dump(mode="json", by_alias=True) if bom else None}
     try:
@@ -320,3 +355,5 @@ def resume_events(thread_id: str, spec: ProductSpec | None = None, generator: Ge
     except Exception:
         THREADS.drop(thread_id)
         raise
+    finally:
+        THREADS.release(thread_id)

@@ -104,6 +104,25 @@ Python validators stay as hard gates in front of every LLM reviewer.
 - [x] README: LangGraph section with the real node graph, depth, API fields
 - [ ] Live eval run in both depths (needs OK: about 3 requests per case fast, 6–9 detailed)
 
+## Phase 15 — Agent rail and schematic view (user request, 2026-12-08)
+- [x] Agent rail at the top of the result: one station per agent (spec writer, researcher, parts
+      designer, parts reviewer, wiring designer, wiring reviewer, diagram check, and "You" for each
+      approval), live from the progress events, settled from the response; click opens the station's tab
+- [x] Rail redrawn as a flow diagram (user: "the agent flow looks bad"): stages as columns, roles as
+      rows aligned across stages (CSS subgrid), wires and loops in one SVG measured from the HTML
+      nodes; stacked under 780px of container width
+- [x] Schematic style for the diagram (default): KiCad-like sheet with frame, zones and title block,
+      symbol bodies with pin stubs and numbers, supply/ground wires to the board as power ports;
+      "Colour wires" keeps the PCB look; layout checks and tests run in both styles
+
+## Proposed next (2026-12-08, after the user's own testing; not started)
+- Phase 16 — EDA export: KiCad first (schematic `.kicad_sch` with global net labels, or a netlist
+  `.net`), Altium through a format it imports (Protel/ASCII netlist); needs footprint/symbol mapping
+  per catalog part.
+- Phase 17 — Coding agent: firmware starter code (Arduino / MicroPython) from the pin map as one more
+  designer node, checked by code (compile with `arduino-cli` / `mpy-cross` where available).
+- User test feedback goes here first, before either phase.
+
 ## Decisions log
 - 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
 - Pin type `passive` added (resistors, diodes, capacitors, buttons, LEDs) — spec §4.1 has no type for them.
@@ -267,6 +286,27 @@ Python validators stay as hard gates in front of every LLM reviewer.
   `meta.depth` echoes it; `StepMeta.calls` counts model requests per step (first answer, repairs and
   review rounds), and the eval runner reports `avg_calls`. A wiring re-plan from the Parts tab uses
   the depth of the plan it edits. Mock evals: 21/22 in both depths.
+- Phase 15: the schematic is a drawing style, not new data: `buildModel(..., style)` marks every edge
+  that touches a board supply/ground pin as a power port (net = board pin name), so those wires get
+  no lane; gaps reserve room for port symbols on either side. Colours follow KiCad's default theme
+  (paper #f5f4ef, symbols #840000 on #ffffc2, wires #008400, text #006464) in both page themes, as
+  a printed sheet would. Pin numbers: header index for the board, catalog pin order for parts.
+  The agent rail replaced the form's progress list; it reads the same SSE events as the log panel.
+- Fix (2026-12-08): a repair or review round on Gemini failed with HTTP 400. Gemini signs each
+  function call (`extra_content.google.thought_signature`) and checks the signature when the call is
+  replayed; langchain-openai drops it when it parses the answer. So for `kind="openai"`,
+  `ChatTool.feedback` now sends the previous call back as assistant text (`submit_bom({...})`) and
+  the errors as a user message. Claude keeps the tool_result turn. Before Phase 9 the raw SDK echoed
+  the whole message, and every live run since had passed the checks on the first try.
+- Model routing (2026-12-08, user: "keep this model for easy projects, a stronger one for hard
+  ones"). Hard is measured, not guessed: after the parts are known, a wiring job with 7+ parts or 24+
+  required pins starts with the strong model (eval cases: easy ones need 4-17 required pins, robot car,
+  LoRa sensor and sim-racing wheel 24+). Any parts list or wiring plan that still fails after the usual
+  repair rounds gets one more round with the strong model, which sees the same errors. Parts are not
+  routed by size (nothing to measure before they exist). Gemini defaults to gemini-pro-latest (gemini-2.5-pro answered HTTP 404 to this key although it is listed); if the key
+  cannot use it, the usual model answers and `strong_error` says why. Tokens are split per model so
+  the cost uses each model's price. Also: a second resume of a running plan is refused (409), and
+  the page runs one plan at a time (a double click on "approve" had run the same plan twice).
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

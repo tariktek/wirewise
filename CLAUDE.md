@@ -59,6 +59,9 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
 - Default model: `claude-sonnet-5-5`; cheap experiments: `claude-haiku-5-5`. Read from `ANTHROPIC_MODEL`.
   `LLM_PROVIDER=openai` switches to an OpenAI-compatible endpoint (free Gemini key during development);
   see `.env.example`. Do not use forced `tool_choice` with Claude 5.5 models (400).
+  Model routing: `LLM_MODEL_STRONG` / `ANTHROPIC_MODEL_STRONG` (`strong_llm`) wires complex projects
+  (`graph.wiring_is_hard`) and gets one last round when a step still fails its checks.
 - Use prompt caching (`cache_control`) on the catalog system block.
-- Wire colors: red = +supply, black = GND, blue = I2C/SPI data, yellow = clock, green = digital,
+- Diagram styles: `schematic` (default, KiCad look, one wire colour, power ports) and `wiring`. In the
+  `wiring` style and in tables, wire colors: red = +supply, black = GND, blue = I2C/SPI data, yellow = clock, green = digital,
   orange = PWM/servo, purple = analog, white = UART.

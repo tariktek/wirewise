@@ -104,6 +104,9 @@ class ChatTool:
     def __init__(self, chat: BaseChatModel, model: str, kind: str):
         self.chat, self.model, self.kind = chat, model, kind
         self.tool_choice = "required" if kind == "openai" else None  # None = provider default (auto)
+        # Why this model cannot be used with this key (HTTP 401/403/404), once a call has found out.
+        # Set by the graph for the strong model, so later plans do not try it again.
+        self.unavailable = ""
 
     # --- message building ------------------------------------------------------------------------
     def system(self, text: str, cache: bool = False) -> SystemMessage:
@@ -114,14 +117,25 @@ class ChatTool:
     def start(self, system: str, user: str, cache_system: bool = False) -> list[BaseMessage]:
         return [self.system(system, cache_system), HumanMessage(content=user)]
 
-    @staticmethod
-    def feedback(messages: list[BaseMessage], text: str) -> list[BaseMessage]:
-        """Answer the last turn: an error result for each pending tool call, or a nudge if there was none."""
+    def feedback(self, messages: list[BaseMessage], text: str) -> list[BaseMessage]:
+        """The conversation for the next try: the model's last answer and what to fix.
+
+        Anthropic: an error result for each pending tool call, or a nudge if there was none.
+        OpenAI-compatible servers: the last answer stays as plain text (the call's JSON arguments) and the
+        errors come as a user message. Replaying the function call itself fails on Gemini with HTTP 400:
+        Gemini signs each function call (`extra_content.google.thought_signature`), checks the signature
+        when the call is sent back, and LangChain drops it when it parses the answer."""
         last = messages[-1] if messages else None
         calls = last.tool_calls if isinstance(last, AIMessage) else []
+        bad = (last.invalid_tool_calls or []) if isinstance(last, AIMessage) else []
+        if self.kind == "openai" and (calls or bad):
+            answer = "\n".join([f"{c['name']}({json.dumps(c['args'], ensure_ascii=False)})" for c in calls] +
+                               [f"{c.get('name')}({c.get('args') or ''})" for c in bad])
+            return messages[:-1] + [AIMessage(content="My previous answer:\n" + answer),
+                                    HumanMessage(content="ERROR: " + text)]
         if calls:
-            return [ToolMessage(content="ERROR: " + text, tool_call_id=c["id"], status="error") for c in calls]
-        return [HumanMessage(content=text)]
+            return messages + [ToolMessage(content="ERROR: " + text, tool_call_id=c["id"], status="error") for c in calls]
+        return messages + [HumanMessage(content=text)]
 
     # --- calling ---------------------------------------------------------------------------------
     def _bound(self, tool: dict):

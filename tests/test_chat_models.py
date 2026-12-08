@@ -8,7 +8,7 @@ import pytest
 
 from app import pipeline, prompts
 from app.chat_models import LLMError, Usage, estimate_cost, make_chat
-from app.models import Constraints
+from app.models import Constraints, StepMeta
 from tests.test_graph import BAD_BOM, CAT, GOOD_BOM
 
 ANTHROPIC = pipeline.Settings(mock=False, model="claude-sonnet-5-5", max_repair_rounds=2, has_api_key=True)
@@ -116,7 +116,10 @@ def test_openai_compat_falls_back_to_auto_and_repairs(monkeypatch):
     assert resp.bom.components[1].id == "bme280" and resp.meta.steps["bom"].repair_rounds == 1
     assert [b["tool_choice"] for b in seen] == ["required", "auto", "auto"]
     last = seen[-1]["messages"]
-    assert last[0]["role"] == "system" and last[3]["role"] == "tool" and last[3]["tool_call_id"] == "call_1"
+    # The repair turn sends the earlier call back as text: Gemini answers HTTP 400 to a replayed function call
+    # without its thought signature, which LangChain does not keep.
+    assert [m["role"] for m in last] == ["system", "user", "assistant", "user"]
+    assert "tool_calls" not in last[2] and "esp8266_nodemcu" in last[2]["content"]
     assert "UNKNOWN_COMPONENT" in last[3]["content"]
     assert "additionalProperties" not in json.dumps(seen[0]["tools"])
     meta = resp.meta.steps["bom"]
@@ -173,6 +176,35 @@ def test_settings_for_openai_provider(monkeypatch):
     g = pipeline.get_generator("llm", settings=s, catalog=CAT)
     assert g.bom_llm.kind == "openai" and g.wiring_llm is g.bom_llm
     assert pipeline.get_generator("hybrid", settings=s, catalog=CAT).wiring_llm is None
+
+
+def test_strong_model_settings(monkeypatch):
+    for k in ("LLM_BASE_URL", "LLM_MODEL_STRONG", "ANTHROPIC_MODEL_STRONG", "ANTHROPIC_MODEL"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("LLM_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("LLM_API_KEY", "k")
+    s = pipeline.Settings.from_env()
+    assert s.strong_model == "gemini-pro-latest"  # Gemini: the current Pro unless told otherwise
+    g = pipeline.get_generator("llm", settings=s, catalog=CAT)
+    assert g.strong_llm.model == "gemini-pro-latest" and g.bom_llm.model == "gemini-2.5-flash"
+    monkeypatch.setenv("LLM_MODEL_STRONG", "off")
+    assert pipeline.Settings.from_env().strong_model == ""
+    monkeypatch.setenv("LLM_MODEL_STRONG", "gemini-2.5-flash")  # the same model is no routing
+    assert pipeline.Settings.from_env().strong_model == ""
+    monkeypatch.delenv("LLM_MODEL_STRONG")
+    monkeypatch.setenv("LLM_BASE_URL", "https://example.test/v1")  # another server: off unless set
+    assert pipeline.Settings.from_env().strong_model == ""
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    assert pipeline.Settings.from_env().strong_model == ""  # Claude: off unless set
+    monkeypatch.setenv("ANTHROPIC_MODEL_STRONG", "claude-opus-5-5")
+    assert pipeline.Settings.from_env().strong_model == "claude-opus-5-5"
+
+
+def test_cost_prices_strong_model_tokens_at_their_own_rate():
+    meta = StepMeta(model="claude-sonnet-5-5", input_tokens=2_000_000, strong_model="claude-opus-5-5",
+                    strong_input_tokens=1_000_000)
+    assert pipeline._cost({"wiring": meta}) == pytest.approx(2.0 + 4.0)
 
 
 def test_settings_anthropic_default(monkeypatch):

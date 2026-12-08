@@ -9,7 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langchain_core.outputs import ChatGeneration, ChatResult
 from pydantic import Field
 
-from app import pipeline, prompts
+from app import graph, pipeline, prompts
 from app.catalog import get_catalog
 from app.chat_models import ChatTool, LLMError
 from app.graph import parse_spec, parse_wiring
@@ -84,8 +84,8 @@ def tool(*replies, kind="anthropic", model="fake-model"):
     return ChatTool(FakeChat(replies=list(replies)), model, kind)
 
 
-def run(chat, *, wiring_chat=None, rounds=2, text="Weather station with a BME280"):
-    gen = pipeline.Generator(bom_llm=chat, wiring_llm=wiring_chat, max_repair_rounds=rounds)
+def run(chat, *, wiring_chat=None, rounds=2, text="Weather station with a BME280", strong=None):
+    gen = pipeline.Generator(bom_llm=chat, wiring_llm=wiring_chat, max_repair_rounds=rounds, strong_llm=strong)
     return pipeline.recommend(text, Constraints(), generator=gen, catalog=CAT)
 
 
@@ -113,6 +113,19 @@ def test_bom_repaired_after_validator_error():
     assert isinstance(second[2], AIMessage) and isinstance(second[3], ToolMessage)
     assert second[3].tool_call_id == second[2].tool_calls[0]["id"] and "UNKNOWN_COMPONENT" in second[3].content
     assert resp.bom.components[1].id == "bme280"
+
+
+def test_openai_repair_round_does_not_replay_the_function_call():
+    # Gemini rejects a replayed function call whose thought signature LangChain dropped (HTTP 400):
+    # the earlier answer goes back as text and the errors as a user message.
+    chat = tool(call(BAD_BOM), call(GOOD_BOM), kind="openai")
+    resp = run(chat)
+    second = chat.chat.seen[1]
+    assert not any(isinstance(m, ToolMessage) or getattr(m, "tool_calls", None) for m in second)
+    answer, errors = second[-2], second[-1]
+    assert isinstance(answer, AIMessage) and "submit_bom(" in answer.content and "esp8266_nodemcu" in answer.content
+    assert isinstance(errors, HumanMessage) and "UNKNOWN_COMPONENT" in errors.content
+    assert resp.meta.steps["bom"].repair_rounds == 1 and resp.bom.components[1].id == "bme280"
 
 
 def test_missing_call_bad_json_and_schema_errors_are_fed_back():
@@ -184,6 +197,17 @@ def test_resume_unknown_thread():
         list(pipeline.resume_events("missing", None))
 
 
+def test_resume_of_a_running_thread_is_refused():
+    tid = pipeline.THREADS.new()
+    assert pipeline.THREADS.claim(tid) and not pipeline.THREADS.claim(tid)
+    try:
+        with pytest.raises(pipeline.PlanBusy):
+            list(pipeline.resume_events(tid, None))
+    finally:
+        pipeline.THREADS.drop(tid)
+    assert tid not in pipeline.THREADS.running
+
+
 def test_parse_spec_drops_model_answers_and_extra_questions():
     spec = parse_spec(dict(SPEC, clarifying_questions=["a", "b", "c", "d"], answers=[{"question": "q", "answer": "a"}]))
     assert spec.clarifying_questions == ["a", "b", "c"] and spec.answers == []
@@ -220,6 +244,89 @@ def test_wiring_repaired_after_validator_error():
     assert "forbidden_pins" in str(system.content) and "GPIO21" in user.content and '"bme280"' in user.content
     assert resp.validation["wiring"].errors == []
     assert all(isinstance(v, str) for v in resp.wiring.firmware_pin_map.values())
+
+
+# --- Model routing: strong model for complex wiring and as a last try ---------------------------
+
+class BrokenChat(ChatTool):
+    """A strong model the key cannot use (free tier without access, quota)."""
+    def call(self, messages, tool):
+        raise LLMError("LLM provider returned HTTP 403: no access to this model")
+
+
+def test_wiring_complexity_counts_parts_and_required_pins():
+    small = Bom.model_validate(GOOD_BOM)  # board + one BME280
+    assert graph.wiring_complexity(small, CAT)[0] == 1 and not graph.wiring_is_hard(small, CAT)
+    big = Bom.model_validate(bom_args(*["bme280"] * graph.HARD_PARTS))
+    assert graph.wiring_complexity(big, CAT)[0] == graph.HARD_PARTS and graph.wiring_is_hard(big, CAT)
+
+
+def test_complex_wiring_starts_with_the_strong_model(monkeypatch):
+    monkeypatch.setattr(graph, "HARD_PARTS", 1)  # the BME280 station counts as complex
+    good = tool_wiring(Bom.model_validate(GOOD_BOM))
+    usual, strong = tool(), tool(call(good, "submit_wiring", tokens=(300, 50)), model="strong-model")
+    resp = run(tool(call(GOOD_BOM)), wiring_chat=usual, strong=strong)
+    meta = resp.meta.steps["wiring"]
+    assert usual.chat.seen == [] and len(strong.chat.seen) == 1
+    assert (meta.model, meta.strong_model, meta.strong_reason, meta.strong_calls) == ("fake-model", "strong-model", "complex", 1)
+    assert (meta.input_tokens, meta.strong_input_tokens) == (300, 300)
+    assert resp.meta.steps["bom"].strong_calls == 0  # parts are not routed by size
+
+
+def test_simple_wiring_keeps_the_usual_model():
+    good = tool_wiring(Bom.model_validate(GOOD_BOM))
+    usual, strong = tool(call(good, "submit_wiring")), tool(model="strong-model")
+    resp = run(tool(call(GOOD_BOM)), wiring_chat=usual, strong=strong)
+    assert strong.chat.seen == [] and resp.meta.steps["wiring"].strong_model == ""
+
+
+def test_strong_model_gets_one_last_try_when_repairs_run_out():
+    usual = tool(call(BAD_BOM), call(BAD_BOM), call(BAD_BOM))
+    strong = tool(call(GOOD_BOM), model="strong-model")
+    events = list(pipeline.recommend_events("Weather station with a BME280", Constraints(), catalog=CAT,
+                                            generator=pipeline.Generator(bom_llm=usual, strong_llm=strong)))
+    resp = events[-1]["data"]
+    meta = resp["meta"]["steps"]["bom"]
+    assert [c["id"] for c in resp["bom"]["components"]] == ["esp32_devkitc", "bme280"]
+    assert (meta["calls"], meta["repair_rounds"], meta["strong_reason"], meta["strong_calls"]) == (4, 3, "failed", 1)
+    assert "UNKNOWN_COMPONENT" in strong.chat.seen[0][-1].content  # it sees what is still wrong
+    checks = [e for e in events if e.get("node") == "bom_checks"]
+    assert [bool(e.get("escalate")) for e in checks] == [False, False, True, False]
+    designers = [e["model"] for e in events if e.get("node") == "bom_designer"]
+    assert designers == ["fake-model"] * 3 + ["strong-model"]
+
+
+def test_strong_model_tries_once_then_stops():
+    usual = tool(call(BAD_BOM), call(BAD_BOM), call(BAD_BOM))
+    strong = tool(call(BAD_BOM), model="strong-model")
+    resp = run(usual, strong=strong)
+    assert resp.meta.steps["bom"].calls == 4 and resp.validation["bom"].errors
+
+
+def test_unusable_strong_model_falls_back_to_the_usual_one():
+    usual = tool(call(BAD_BOM), call(BAD_BOM), call(BAD_BOM), call(GOOD_BOM))
+    resp = run(usual, strong=BrokenChat(FakeChat(), "strong-model", "anthropic"))
+    meta = resp.meta.steps["bom"]
+    assert "HTTP 403" in meta.strong_error and meta.strong_calls == 0 and meta.calls == 4
+    assert resp.bom.components[1].id == "bme280"
+
+
+def test_missing_strong_model_is_not_tried_again(monkeypatch):
+    # HTTP 404 (model not found for this key): later plans skip the strong model.
+    monkeypatch.setattr(graph, "HARD_PARTS", 1)
+    good = tool_wiring(Bom.model_validate(GOOD_BOM))
+    calls = []
+
+    class Missing(ChatTool):
+        def call(self, messages, tool):
+            calls.append(1)
+            raise LLMError("LLM provider returned HTTP 404: model not found")
+
+    strong = Missing(FakeChat(), "strong-model", "anthropic")
+    for _ in range(2):
+        resp = run(tool(call(GOOD_BOM)), wiring_chat=tool(call(good, "submit_wiring")), strong=strong)
+        assert "HTTP 404" in resp.meta.steps["wiring"].strong_error and resp.validation["wiring"].errors == []
+    assert len(calls) == 1 and "HTTP 404" in strong.unavailable
 
 
 def test_hybrid_wires_with_the_allocator():

@@ -391,6 +391,16 @@ class StepMeta(BaseModel):
     # Error codes of the model's first answer, before any repair (NO_TOOL_CALL / SCHEMA for unusable
     # calls). Empty when the first answer passed. Used by the evals' first-try statistics.
     initial_error_codes: list[str] = []
+    # Model routing. The token counts above are totals; strong_* is the part the strong model used.
+    last_model: str = ""            # model of the latest request (progress events)
+    strong_model: str = ""          # set when the strong model answered at least once
+    strong_reason: str = ""         # "complex" (big wiring job) or "failed" (usual model ran out of repairs)
+    strong_error: str = ""          # the strong model could not be used; the usual model answered instead
+    strong_calls: int = 0
+    strong_input_tokens: int = 0
+    strong_output_tokens: int = 0
+    strong_cache_read_tokens: int = 0
+    strong_cache_write_tokens: int = 0
 
 
 # fast: spec, BOM and wiring with their checks; detailed adds web research and the two LLM reviewers.

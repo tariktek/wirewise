@@ -12,8 +12,44 @@
       examples: 'Examples', wireless: 'Wireless', battery: 'Battery powered', budget: 'Budget', board: 'Board',
       any: 'Any', none: 'None', yes: 'Yes', no: 'No', low: 'Low', medium: 'Medium', high: 'High', auto: 'Auto',
       generate: 'Generate plan', working: 'Working…',
-      stepSpec: 'Writing the product spec…', stepResearch: 'Researching features…', stepParts: 'Selecting parts…', stepWiring: 'Planning wiring…', stepValidate: 'Validating…',
       emptyState: 'Describe a project or pick an example to see its parts and wiring.',
+      agentsTitle: 'Agents',
+      agentsIdle: 'Each step is its own agent. Code checks every answer and sends errors back for repair.',
+      agentsNow: (name, s) => `Working: ${name} · ${s} s`,
+      agentsPaused: name => `Waiting for you: ${name}`,
+      agentsDone: (calls, tokens, s, depth) => `${calls} model request${calls === 1 ? '' : 's'} · ${tokens} tokens · ${s} s · ${depth}`,
+      agentsFailed: 'Stopped with an error: see the message under the form.',
+      agents: {
+        spec: ['Spec writer', 'Turns your words into a product spec'],
+        spec_ok: ['You', 'Approve or edit the spec'],
+        research: ['Researcher', 'Finds must-have features on the web'],
+        bom: ['Parts designer', 'Picks parts from the catalog'],
+        bom_review: ['Parts reviewer', 'Checks the parts against the spec'],
+        bom_ok: ['You', 'Approve or edit the parts'],
+        wiring: ['Wiring designer', 'Wires every pin'],
+        wiring_review: ['Wiring reviewer', 'Looks for what the checks miss'],
+        layout: ['Diagram check', 'Code checks the drawing'],
+      },
+      agentKind: { llm: 'LLM', web: 'LLM + web', code: 'Code', you: 'You' },
+      stages: { spec: 'Spec', research: 'Research', bom: 'Parts', wiring: 'Wiring', layout: 'Diagram' },
+      roles: { spec: 'Writer', research: 'Researcher', bom: 'Designer', wiring: 'Designer', bom_review: 'Reviewer',
+        wiring_review: 'Reviewer', layout: 'Drawing check', checks: 'Code checks', you: 'You' },
+      checks: { name: 'Code checks', done: 'Passed', fail: 'Found errors: back to repair', error: 'Errors left', skip: 'Not run' },
+      checksDuty: { spec: 'Python, no AI', research: 'Python, no AI', bom: '12 rules in Python', wiring: '21 rules in Python' },
+      flowKey: { llm: 'LLM agent', web: 'LLM agent with web search', code: 'code, no AI', you: 'you',
+        repair: 'errors go back for repair', back: 'reviewer sends it back' },
+      agentState: {
+        idle: 'Ready', wait: 'Queued', pause: 'Waiting for you', error: 'Error',
+        run: s => `Working · ${s} s`, fixChecks: (n, s) => `Repairing, round ${n} · ${s} s`, fixReview: s => `Fixing the reviewer's notes · ${s} s`,
+        done: s => (s ? `Done · ${s} s` : 'Done'), left: n => `${n} major issue${n === 1 ? '' : 's'} left`,
+        drawing: n => `${n} drawing problem${n === 1 ? '' : 's'}`,
+      },
+      agentSkip: { fast_mode: 'Skipped · fast mode', offline: 'Not run · offline mode', allocator: 'Not run · pin allocator',
+        no_board: 'Not run · no board', checks_failed: 'Not run · checks failed', unusable: 'No usable answer',
+        no_search_key: 'Skipped · no Tavily key', no_results: 'Skipped · no results', search_failed: 'Skipped · search failed' },
+      agentChip: { repairs: n => `↺ ${n} repair${n === 1 ? '' : 's'}`, back: n => `↩ sent back ${n}×`, approved: 'Approved',
+        edited: 'You edited it', kept: 'You approved it', hits: n => `${n} web result${n === 1 ? '' : 's'}`,
+        tokens: n => `${n} tokens`, strong: m => `stronger model: ${m}`, strongFailed: 'stronger model unavailable' },
       depth: 'Depth', depthFast: 'Fast', depthDetailed: 'Detailed',
       depthHint: { fast: 'Spec, parts and wiring with every check: about 3 model requests.',
         detailed: 'Adds web research and two AI reviewers: about 6–9 model requests.' },
@@ -24,7 +60,8 @@
       approveBom: 'Review the parts before the wiring is planned',
       approveParts: 'Approve parts and plan wiring',
       approveNote: 'The parts are waiting for your approval. Remove or swap parts, then approve: the wiring is planned for this list.',
-      noticeApproveBom: 'Waiting for your approval: check the list in the Parts tab, then approve it to plan the wiring.',
+      noticeApproveBom: 'The parts are waiting for your approval. Approve them as they are, or open the list to remove or swap parts first.',
+      openParts: 'Open the parts list',
       reviews: 'Reviews', reviewBom: 'Parts review', reviewWiring: 'Wiring review', verdictApprove: 'Approved', verdictRevise: 'Changes suggested',
       sev: { major: 'major', minor: 'minor' }, coverage: 'Must-have features', status: { covered: 'covered', missing: 'missing', not_needed: 'not needed' },
       reviewRounds: n => `sent back ${n}×`, badgeReview: 'Reviewer suggests changes',
@@ -39,6 +76,9 @@
       downloadJson: 'Download JSON', copyMd: 'Copy as Markdown', wokwi: 'Export to Wokwi',
       tabDiagram: 'Wiring diagram', tabOverview: 'Overview', tabParts: 'Parts (BOM)', tabConnections: 'Connections', tabPower: 'Power & safety',
       dlSvg: 'Download SVG', dlPng: 'Download PNG', print: 'Print', fit: 'Fit', connTable: 'Connection table',
+      viewSchematic: 'Schematic', viewWiring: 'Colour wires', viewLabel: 'Diagram style',
+      legendSch: { wire: 'wire', junction: 'junction: wires meet at a pin', power: 'supply port: ports with one name are connected',
+        ground: 'ground port (GND)', num: 'pin number' },
       hint: 'Scroll to zoom · drag to pan · click a part to trace its wires',
       layoutIssues: n => `The diagram could not draw ${n === 1 ? 'one wire or label' : n + ' wires or labels'} cleanly: check them in the connection table.`,
       diagramAria: 'Wiring diagram of the board and all connected parts',
@@ -86,6 +126,9 @@
       nodes: { spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your review', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks', bom_reviewer: 'Parts reviewer', bom_approval: 'Your parts approval', wiring_reviewer: 'Wiring reviewer', bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} s, ${i} in / ${o} out tokens so far`,
       logCheckOk: 'passed', logCheckRetry: c => `found ${c}: sent back for repair`, logCheckLeft: c => `still ${c} after the last round`,
+      logEscalate: c => `still ${c}: one more try with the stronger model`,
+      logStrong: { complex: 'stronger model: big wiring job', failed: 'stronger model: last try' },
+      logStrongError: e => `stronger model unavailable, answered by the usual one (${e})`,
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
       colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
       legend: { red: '+ supply', black: 'GND', blue: 'I2C / SPI data', yellow: 'clock', green: 'digital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -118,8 +161,43 @@
       examples: 'Örnekler', wireless: 'Kablosuz', battery: 'Pille çalışma', budget: 'Bütçe', board: 'Kart',
       any: 'Fark etmez', none: 'Yok', yes: 'Evet', no: 'Hayır', low: 'Düşük', medium: 'Orta', high: 'Yüksek', auto: 'Otomatik',
       generate: 'Plan oluştur', working: 'Çalışıyor…',
-      stepSpec: 'Ürün tanımı yazılıyor…', stepResearch: 'Özellikler araştırılıyor…', stepParts: 'Parçalar seçiliyor…', stepWiring: 'Bağlantılar planlanıyor…', stepValidate: 'Doğrulanıyor…',
       emptyState: 'Parçaları ve bağlantıları görmek için bir proje anlat ya da bir örnek seç.',
+      agentsTitle: 'Ajanlar',
+      agentsIdle: 'Her adımı ayrı bir ajan yapar. Kod her cevabı denetler, hata varsa onarım için geri gönderir.',
+      agentsNow: (name, s) => `Çalışıyor: ${name} · ${s} sn`,
+      agentsPaused: name => `Seni bekliyor: ${name}`,
+      agentsDone: (calls, tokens, s, depth) => `${calls} model isteği · ${tokens} token · ${s} sn · ${depth}`,
+      agentsFailed: 'Bir hatayla durdu: formun altındaki mesaja bak.',
+      agents: {
+        spec: ['Tanım yazarı', 'Anlattığını ürün tanımına çevirir'],
+        spec_ok: ['Sen', 'Tanımı onayla ya da düzelt'],
+        research: ['Araştırmacı', 'Webde olmazsa olmaz özellikleri bulur'],
+        bom: ['Parça tasarımcısı', 'Katalogdan parça seçer'],
+        bom_review: ['Parça denetçisi', 'Parçaları tanıma göre denetler'],
+        bom_ok: ['Sen', 'Parçaları onayla ya da düzelt'],
+        wiring: ['Bağlantı tasarımcısı', 'Her pini bağlar'],
+        wiring_review: ['Bağlantı denetçisi', 'Kontrollerin kaçırdığını arar'],
+        layout: ['Şema kontrolü', 'Kod çizimi denetler'],
+      },
+      agentKind: { llm: 'LLM', web: 'LLM + web', code: 'Kod', you: 'Sen' },
+      stages: { spec: 'Tanım', research: 'Araştırma', bom: 'Parçalar', wiring: 'Bağlantılar', layout: 'Şema' },
+      roles: { spec: 'Yazar', research: 'Araştırmacı', bom: 'Tasarımcı', wiring: 'Tasarımcı', bom_review: 'Denetçi',
+        wiring_review: 'Denetçi', layout: 'Çizim kontrolü', checks: 'Kod kontrolü', you: 'Sen' },
+      checks: { name: 'Kod kontrolleri', done: 'Geçti', fail: 'Hata buldu: onarıma döndü', error: 'Hata kaldı', skip: 'Çalışmadı' },
+      checksDuty: { spec: 'Python, yapay zekâ yok', research: 'Python, yapay zekâ yok', bom: 'Python’da 12 kural', wiring: 'Python’da 21 kural' },
+      flowKey: { llm: 'LLM ajanı', web: 'web araması yapan LLM ajanı', code: 'kod, yapay zekâ yok', you: 'sen',
+        repair: 'hatalar onarıma döner', back: 'denetçi geri gönderir' },
+      agentState: {
+        idle: 'Hazır', wait: 'Sırada', pause: 'Onayını bekliyor', error: 'Hata',
+        run: s => `Çalışıyor · ${s} sn`, fixChecks: (n, s) => `Onarıyor, ${n}. tur · ${s} sn`, fixReview: s => `Denetçinin notlarını düzeltiyor · ${s} sn`,
+        done: s => (s ? `Tamam · ${s} sn` : 'Tamam'), left: n => `${n} önemli sorun kaldı`,
+        drawing: n => `${n} çizim sorunu`,
+      },
+      agentSkip: { fast_mode: 'Atlandı · hızlı mod', offline: 'Çalışmadı · deneme modu', allocator: 'Çalışmadı · pin dağıtıcı',
+        no_board: 'Çalışmadı · kart yok', checks_failed: 'Çalışmadı · kontroller hata buldu', unusable: 'Kullanılabilir cevap yok',
+        no_search_key: 'Atlandı · Tavily anahtarı yok', no_results: 'Atlandı · sonuç yok', search_failed: 'Atlandı · arama başarısız' },
+      agentChip: { repairs: n => `↺ ${n} onarım`, back: n => `↩ ${n} kez geri gönderdi`, approved: 'Onayladı',
+        edited: 'Düzenledin', kept: 'Onayladın', strong: m => `güçlü model: ${m}`, strongFailed: 'güçlü model kullanılamadı', hits: n => `${n} web sonucu`, tokens: n => `${n} token` },
       depth: 'Derinlik', depthFast: 'Hızlı', depthDetailed: 'Detaylı',
       depthHint: { fast: 'Tanım, parçalar ve bağlantılar, tüm kontrollerle: yaklaşık 3 model isteği.',
         detailed: 'Web araştırması ve iki yapay zekâ gözden geçireni ekler: yaklaşık 6–9 model isteği.' },
@@ -130,7 +208,8 @@
       approveBom: 'Bağlantılar planlanmadan önce parçaları gözden geçir',
       approveParts: 'Parçaları onayla ve bağlantıları planla',
       approveNote: 'Parçalar onayını bekliyor. Parça çıkar ya da değiştir, sonra onayla: bağlantılar bu listeye göre planlanır.',
-      noticeApproveBom: 'Onayın bekleniyor: Parçalar sekmesindeki listeyi kontrol et, sonra bağlantıları planlamak için onayla.',
+      noticeApproveBom: 'Parçalar onayını bekliyor. Olduğu gibi onaylayabilir ya da önce listeyi açıp parça çıkarabilir veya değiştirebilirsin.',
+      openParts: 'Parça listesini aç',
       reviews: 'İncelemeler', reviewBom: 'Parça incelemesi', reviewWiring: 'Bağlantı incelemesi', verdictApprove: 'Onaylandı', verdictRevise: 'Değişiklik önerildi',
       sev: { major: 'önemli', minor: 'küçük' }, coverage: 'Olmazsa olmaz özellikler', status: { covered: 'karşılandı', missing: 'eksik', not_needed: 'gerekmiyor' },
       reviewRounds: n => `${n} kez geri gönderildi`, badgeReview: 'İnceleme değişiklik öneriyor',
@@ -145,6 +224,9 @@
       downloadJson: 'JSON indir', copyMd: 'Markdown olarak kopyala', wokwi: "Wokwi'ye aktar",
       tabDiagram: 'Bağlantı şeması', tabOverview: 'Genel bakış', tabParts: 'Parçalar (BOM)', tabConnections: 'Bağlantılar', tabPower: 'Güç ve güvenlik',
       dlSvg: 'SVG indir', dlPng: 'PNG indir', print: 'Yazdır', fit: 'Sığdır', connTable: 'Bağlantı tablosu',
+      viewSchematic: 'Şema', viewWiring: 'Renkli kablolar', viewLabel: 'Şema stili',
+      legendSch: { wire: 'tel', junction: 'bağlantı noktası: teller bir pinde birleşir', power: 'besleme portu: aynı adlı portlar birbirine bağlıdır',
+        ground: 'toprak portu (GND)', num: 'pin numarası' },
       hint: 'Yakınlaştırmak için kaydır · kaydırmak için sürükle · kablolarını görmek için bir parçaya tıkla',
       layoutIssues: n => `Şema ${n === 1 ? 'bir kabloyu ya da etiketi' : n + ' kabloyu ya da etiketi'} düzgün çizemedi: bağlantı tablosundan kontrol edin.`,
       diagramAria: 'Kartın ve bağlı tüm parçaların bağlantı şeması',
@@ -192,6 +274,9 @@
       nodes: { spec_designer: 'Tanım yazarı', spec_checks: 'Tanım kontrolleri', spec_approval: 'Senin onayın', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolleri', bom_reviewer: 'Parça gözden geçireni', bom_approval: 'Parça onayın', wiring_reviewer: 'Bağlantı gözden geçireni', bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} sn, şimdiye kadar ${i} giriş / ${o} çıkış token`,
       logCheckOk: 'geçti', logCheckRetry: c => `${c} bulundu: düzeltmeye geri gönderildi`, logCheckLeft: c => `son turdan sonra hâlâ ${c}`,
+      logEscalate: c => `hâlâ ${c}: daha güçlü modelle son bir deneme`,
+      logStrong: { complex: 'güçlü model: büyük bağlantı işi', failed: 'güçlü model: son deneme' },
+      logStrongError: e => `güçlü model kullanılamadı, normal model cevapladı (${e})`,
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
       colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
       legend: { red: '+ besleme', black: 'GND', blue: 'I2C / SPI veri', yellow: 'saat', green: 'dijital', orange: 'PWM', purple: 'analog', white: 'UART' },
@@ -231,7 +316,7 @@
   const state = {
     lang: localStorage.getItem('ww-lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'),
     health: null, catalog: {}, pinouts: {}, resp: null, constraints: {}, diagram: null,
-    removed: new Set(), swaps: {}, tab: 'diagram',
+    removed: new Set(), swaps: {}, tab: 'diagram', view: localStorage.getItem('ww-view') || 'schematic',
     pending: null, // a plan paused for the user's review: { thread_id, spec }
   };
   const T = () => I18N[state.lang];
@@ -308,10 +393,12 @@
       }
       if (ev.node.endsWith('_designer')) {
         if (ev.model === 'mock' || ev.model === 'pin_allocator') return `${name}: ${ev.model}`;
-        return `${name}: ${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)}`;
+        return `${name}: ${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)}` +
+          (ev.strong ? ` · ${L.logStrong[ev.strong] || ev.strong}` : '') +
+          (ev.strong_error && !ev.strong ? ` · ${L.logStrongError(ev.strong_error)}` : '');
       }
       const codes = (ev.codes || []).join(', ');
-      return `${name}: ${!codes ? L.logCheckOk : ev.retry ? L.logCheckRetry(codes) : L.logCheckLeft(codes)}`;
+      return `${name}: ${!codes ? L.logCheckOk : ev.escalate ? L.logEscalate(codes) : ev.retry ? L.logCheckRetry(codes) : L.logCheckLeft(codes)}`;
     }];
   }
 
@@ -559,9 +646,13 @@
   function renderNotice(resp) {
     const L = T(), bom = resp.bom, parts = [];
     if (bom.missing_from_catalog.length) parts.push(L.noticeMissing(bom.missing_from_catalog.join(', ')));
-    if (state.pending && state.pending.stage === 'bom') parts.push(L.noticeApproveBom);
+    const approving = state.pending && state.pending.stage === 'bom';
+    if (approving) parts.push(L.noticeApproveBom);
     else if (!resp.wiring.connections.length && !resp.wiring.power_connections.length) parts.push(L.noticeNoWires);
-    $('#notice').textContent = parts.join(' ');
+    $('#notice').innerHTML = `<p>${esc(parts.join(' '))}</p>` + (approving
+      ? `<div class="notice-acts"><button class="btn primary" type="button" data-approve="go">${esc(L.approveParts)}</button>` +
+        `<button class="btn" type="button" data-approve="open">${esc(L.openParts)}</button></div>` : '');
+    $('#notice').classList.toggle('ask', !!approving);
     $('#notice').hidden = !parts.length;
   }
 
@@ -570,6 +661,7 @@
     $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
     $('#desc').placeholder = t('placeholder');
     renderDepthHint();
+    renderAgents();
     $('#lang-en').setAttribute('aria-pressed', state.lang === 'en');
     $('#lang-tr').setAttribute('aria-pressed', state.lang === 'tr');
     $('#examples').innerHTML = T().ex.map(([label], k) => `<button type="button" class="chip" data-ex="${k}">${esc(label)}</button>`).join('');
@@ -741,8 +833,24 @@
 
   function renderLegend() {
     const L = T();
+    if (state.view === 'schematic') {
+      // Small drawings in the sheet's own colours (KiCad: green wires, dark-red symbols and pin numbers).
+      const ico = d => `<svg viewBox="0 0 26 16" aria-hidden="true">${d}</svg>`;
+      const items = [
+        ['wire', ico('<path d="M2,8 H24" stroke="#008400" stroke-width="1.8"/>')],
+        ['junction', ico('<path d="M2,8 H24 M13,8 V15" stroke="#008400" stroke-width="1.8"/><circle cx="13" cy="8" r="2.8" fill="#008400"/>')],
+        ['power', ico('<path d="M2,8 H12" stroke="#008400" stroke-width="1.8"/><path d="M12,2 V14" stroke="#840000" stroke-width="1.8"/><text x="15" y="11.5" font-size="8" fill="#840000" font-family="monospace">V</text>')],
+        ['ground', ico('<path d="M2,8 H11" stroke="#008400" stroke-width="1.8"/><path d="M11,1 V15 M15,3.5 V12.5 M19,6 V10" stroke="#840000" stroke-width="1.8"/>')],
+        ['num', ico('<path d="M4,11 H22" stroke="#840000" stroke-width="1.5"/><text x="13" y="8" font-size="8" text-anchor="middle" fill="#a90000" font-family="monospace">1</text>')],
+      ];
+      $('#legend').innerHTML = items.map(([k, svg]) => `<span>${svg}${esc(L.legendSch[k])}</span>`).join('');
+      return;
+    }
     $('#legend').innerHTML = Object.keys(D.WIRE_HEX).map(c => `<span><i style="background:${D.WIRE_HEX[c]}"></i>${esc(L.legend[c])}</span>`).join('');
   }
+
+  // Today as YYYY-MM-DD in local time, for the schematic's title block.
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
   function renderMeta(resp) {
     const m = resp.meta || {}, steps = Object.values(m.steps || {});
@@ -759,12 +867,25 @@
     box.hidden = true;
     if (!board) { host.innerHTML = ''; state.diagram = null; return null; }
     const pinout = await getPinout(board.id);
-    state.diagram = D.render(host, { resp, pinout, catalog: state.catalog, t, describeWire, onSelect: selectOwner });
+    const schematic = state.view === 'schematic';
+    host.classList.toggle('paper', schematic);
+    state.diagram = D.render(host, { resp, pinout, catalog: state.catalog, t, describeWire, onSelect: selectOwner,
+      style: state.view, title: resp.bom.project_summary || '', date: today() });
     fitFigure();
-    host.insertAdjacentHTML('beforeend', `<div class="fig-tools"><button class="btn" type="button" id="fit">${esc(t('fit'))}</button></div><div class="hint">${esc(t('hint'))}</div>`);
+    host.insertAdjacentHTML('beforeend', `<div class="fig-tools"><div class="seg mini" role="group" aria-label="${esc(t('viewLabel'))}">` +
+      ['schematic', 'wiring'].map(v => `<button type="button" data-view="${v}" aria-pressed="${state.view === v}">${esc(t(v === 'schematic' ? 'viewSchematic' : 'viewWiring'))}</button>`).join('') +
+      `</div><button class="btn" type="button" id="fit">${esc(t('fit'))}</button></div><div class="hint">${esc(t('hint'))}</div>`);
     $('#fit').addEventListener('click', () => state.diagram && state.diagram.fit());
+    host.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      if (state.view === b.dataset.view) return;
+      state.view = b.dataset.view;
+      localStorage.setItem('ww-view', state.view);
+      renderLegend();
+      renderDiagram(state.resp);
+    }));
     // Layout checks (diagram.js): drawing problems, not wiring errors; the messages are in English like the validators'.
     const issues = state.diagram.issues;
+    agentsLayout(issues);
     if (issues.length) {
       box.innerHTML = `<summary>${esc(t('layoutIssues')(issues.length))}</summary><ul>${issues.map(i => `<li><code>${esc(i.code)}</code> ${esc(i.message)}</li>`).join('')}</ul>`;
       box.hidden = false;
@@ -833,36 +954,324 @@
     return c;
   }
 
-  let timers = [];
-  function progressAt(k) {
-    [...$('#progress').children].forEach((li, j) => { li.className = j < k ? 'done' : j === k ? 'now' : ''; });
+  // ------------------------------------------------------------------------------------------
+  // Agent rail: one station per agent of the LangGraph workflow. Live progress events move it during a
+  // run; the response settles it at the end (models, tokens, repairs, review rounds, skip reasons).
+  // ------------------------------------------------------------------------------------------
+  const AGENTS = [
+    { id: 'spec', nodes: ['spec_designer', 'spec_checks'], kind: 'llm', tab: 'overview', step: 'spec' },
+    { id: 'spec_ok', nodes: ['spec_approval'], kind: 'you', human: 'spec' },
+    { id: 'research', nodes: ['research_search', 'research_designer', 'research_checks'], kind: 'web', fast: true, tab: 'overview', step: 'research' },
+    { id: 'bom', nodes: ['bom_designer', 'bom_checks'], kind: 'llm', tab: 'parts', step: 'bom' },
+    { id: 'bom_review', nodes: ['bom_reviewer'], kind: 'llm', fast: true, tab: 'overview', step: 'bom_review' },
+    { id: 'bom_ok', nodes: ['bom_approval'], kind: 'you', human: 'bom', tab: 'parts' },
+    { id: 'wiring', nodes: ['wiring_designer', 'wiring_checks'], kind: 'llm', tab: 'connections', step: 'wiring' },
+    { id: 'wiring_review', nodes: ['wiring_reviewer'], kind: 'llm', fast: true, tab: 'overview', step: 'wiring_review' },
+    { id: 'layout', nodes: [], kind: 'code', tab: 'diagram' },
+  ];
+  const AGENT_OF = Object.fromEntries(AGENTS.flatMap(a => a.nodes.map(n => [n, a.id])));
+  const agents = { approve: [], depth: 'detailed', st: {}, timer: 0, t0: 0, mode: 'idle', total: '' };
+  const blank = () => ({ state: 'idle', ms: 0, since: 0, model: '', tokens: 0, repairs: 0, back: 0, note: '', fixing: '' });
+  AGENTS.forEach(a => (agents.st[a.id] = blank()));
+  const shown = a => !a.human || agents.approve.includes(a.human);
+
+  function agentsAdvance() {
+    const cur = AGENTS.find(a => shown(a) && ['run', 'wait'].includes(agents.st[a.id].state));
+    if (cur && agents.st[cur.id].state === 'wait') Object.assign(agents.st[cur.id], { state: 'run', since: performance.now() });
   }
 
-  // live = the server reports each step, so no timers are needed.
-  function progress(on, steps, live = false) {
-    const el = $('#progress');
-    timers.forEach(clearTimeout); timers = [];
-    if (!on) { el.querySelectorAll('li').forEach(li => { li.className = 'done'; }); setTimeout(() => { el.hidden = true; }, 600); return; }
-    el.hidden = false;
-    el.innerHTML = steps.map(s => `<li>${esc(t(s))}</li>`).join('');
-    progressAt(0);
-    if (live) return;
-    steps.slice(1).forEach((_, k) => timers.push(setTimeout(() => progressAt(k + 1), (state.health && state.health.mock ? 250 : 6000) * (k + 1))));
+  function agentsFinish(id, state) {
+    const s = agents.st[id];
+    if (s.since) s.ms += performance.now() - s.since;
+    Object.assign(s, { state, since: 0, fixing: '' });
   }
 
-  // Which progress step each graph node belongs to.
-  const NODE_STEP = { spec_designer: 'stepSpec', spec_checks: 'stepSpec', spec_approval: 'stepResearch', research_search: 'stepResearch',
-    research_designer: 'stepResearch', research_checks: 'stepParts', bom_designer: 'stepParts', bom_reviewer: 'stepParts',
-    bom_approval: 'stepWiring', wiring_reviewer: 'stepValidate',
-    bom_checks: 'stepParts', wiring_designer: 'stepWiring', wiring_checks: 'stepValidate' };
+  // plan: {approve, depth} for a new plan, {resume: true} after an approval, {replan: true} for new wiring.
+  function agentsStart(plan) {
+    clearInterval(agents.timer);
+    if (plan.resume) AGENTS.forEach(a => { if (agents.st[a.id].state === 'pause') agentsFinish(a.id, 'done'); });
+    else {
+      if (!plan.replan) agents.approve = plan.approve || [];
+      agents.depth = plan.depth || agents.depth;
+      const keep = plan.replan ? ['spec', 'spec_ok', 'research', 'bom', 'bom_review', 'bom_ok'] : [];
+      AGENTS.filter(a => !keep.includes(a.id)).forEach(a => {
+        const s = (agents.st[a.id] = blank());
+        if (a.fast && agents.depth === 'fast') Object.assign(s, { state: 'skip', note: 'fast_mode' });
+        else s.state = 'wait';
+      });
+      agents.t0 = performance.now();
+    }
+    agents.mode = 'run';
+    agentsAdvance();
+    agents.timer = setInterval(renderAgents, 200);
+    renderAgents();
+  }
+
+  function agentsEvent(ev) {
+    const id = AGENT_OF[ev.node];
+    if (!id) return;
+    const s = agents.st[id], n = ev.node;
+    if (s.state !== 'run') Object.assign(s, { state: 'run', since: performance.now() });
+    if (ev.model) Object.assign(s, { model: ev.model, tokens: (ev.input_tokens || 0) + (ev.output_tokens || 0) });
+    if (ev.strong) s.strong = ev.model;
+    if (ev.strong_error) s.strongFailed = true;
+    if (n === 'research_search') Object.assign(s, { note: ev.skipped || '', hits: ev.hits || 0 });
+    if (n.endsWith('_checks')) {
+      if (ev.retry) Object.assign(s, { repairs: ev.round || s.repairs + 1, fixing: 'checks' });
+      else agentsFinish(id, (ev.codes || []).length ? 'error' : s.note ? 'skip' : 'done');
+    }
+    if (n.endsWith('_reviewer')) {
+      if (ev.skipped) { s.note = ev.skipped; agentsFinish(id, 'skip'); }
+      else if (ev.retry) {
+        // The reviewer sends the step back: its designer runs again, then the reviewer once more.
+        agentsFinish(id, 'wait');
+        Object.assign(s, { back: s.back + 1, verdict: ev.verdict });
+        Object.assign(agents.st[id.replace('_review', '')], { state: 'run', since: performance.now(), fixing: 'review' });
+      } else {
+        Object.assign(s, { verdict: ev.verdict, major: ev.major || 0 });
+        agentsFinish(id, ev.verdict === 'revise' && ev.major ? 'warn' : 'done');
+      }
+    }
+    if (n.endsWith('_approval')) { s.edited = !!ev.edited; agentsFinish(id, 'done'); }
+    agentsAdvance();
+    renderAgents();
+  }
+
+  function agentsStop(mode) {
+    clearInterval(agents.timer);
+    const cur = AGENTS.find(a => agents.st[a.id].state === 'run');
+    if (mode === 'pause' && cur) agentsFinish(cur.id, 'pause');
+    else if (mode === 'error' && cur) agentsFinish(cur.id, 'error');
+    agents.mode = mode;
+    renderAgents();
+  }
+
+  // The response is the record: it settles every station the run touched.
+  function agentsFromResponse(resp) {
+    const steps = (resp.meta && resp.meta.steps) || {}, reviews = resp.reviews || {};
+    AGENTS.forEach(a => {
+      const s = agents.st[a.id], m = steps[a.step];
+      if (!a.step || !m || ['idle'].includes(s.state)) return;
+      Object.assign(s, { model: m.model || s.model, tokens: (m.input_tokens || 0) + (m.output_tokens || 0), repairs: m.repair_rounds || 0,
+        calls: m.calls || 0, llmMs: m.latency_ms || 0, strong: m.strong_model || '', strongFailed: !!m.strong_error });
+    });
+    const research = resp.research, rs = agents.st.research;
+    if (research && rs.state !== 'idle') {
+      if (research.skipped) Object.assign(rs, { state: 'skip', note: research.skipped.split(':')[0] });
+      else Object.assign(rs, { state: 'done', hits: (research.sources || []).length });
+    }
+    ['bom', 'wiring'].forEach(k => {
+      const r = reviews[k], s = agents.st[k + '_review'];
+      if (!r || s.state === 'idle') return;
+      Object.assign(s, { back: r.rounds || 0, verdict: r.verdict, major: (r.issues || []).filter(i => i.severity === 'major').length });
+      if (r.skipped) Object.assign(s, { state: 'skip', note: r.skipped }); else s.state = r.verdict === 'revise' && s.major ? 'warn' : 'done';
+    });
+    ['spec', 'bom', 'wiring'].forEach(k => { if (['run', 'wait'].includes(agents.st[k].state)) agents.st[k].state = 'done'; });
+    const all = Object.values(steps);
+    agents.total = { model: (all.find(m => m.model && m.model !== 'mock' && m.calls) || {}).model || '',
+      calls: all.reduce((x, m) => x + (m.calls || 0), 0), tokens: all.reduce((x, m) => x + (m.input_tokens || 0) + (m.output_tokens || 0), 0),
+      ms: (resp.meta && resp.meta.total_latency_ms) || 0, depth: (resp.meta && resp.meta.depth) || agents.depth };
+    agents.mode = 'done';
+  }
+
+  // Diagram check station: the drawing's own layout issues (set after each diagram render).
+  function agentsLayout(issues) {
+    const s = agents.st.layout;
+    if (s.state === 'idle' || s.state === 'skip' || !doneish(agents.st.wiring.state)) return;
+    if (s.since) s.ms += performance.now() - s.since;
+    Object.assign(s, { state: issues.length ? 'warn' : 'done', since: 0, drawing: issues.length });
+    renderAgents();
+  }
+
+  // The flow diagram: one column per stage of the graph, its nodes top to bottom (agent, code checks,
+  // reviewer, your approval). The repair loop (checks -> agent) runs down the left side, the reviewer's
+  // send-back loop down the right; a badge counts the rounds. Nodes are HTML (text wraps); the wires are
+  // one SVG over them, measured from the nodes, so they follow any width.
+  const STAGES = [
+    { id: 'spec', items: ['spec', 'spec#checks', 'spec_ok'] },
+    { id: 'research', items: ['research', 'research#checks'] },
+    { id: 'bom', items: ['bom', 'bom#checks', 'bom_review', 'bom_ok'] },
+    { id: 'wiring', items: ['wiring', 'wiring#checks', 'wiring_review'] },
+    { id: 'layout', items: ['layout'] },
+  ];
+  const AGENT = Object.fromEntries(AGENTS.map(a => [a.id, a]));
+  const GLYPH = {
+    llm: '<path d="M7 1C7.6 4.6 9.4 6.4 13 7 9.4 7.6 7.6 9.4 7 13 6.4 9.4 4.6 7.6 1 7 4.6 6.4 6.4 4.6 7 1Z" fill="currentColor"/>',
+    web: '<circle cx="7" cy="7" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M1.4 7H12.6M7 1.4C4.4 4.6 4.4 9.4 7 12.6M7 1.4C9.6 4.6 9.6 9.4 7 12.6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+    code: '<path d="M5 3 1.6 7 5 11M9 3 12.4 7 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+    you: '<circle cx="7" cy="4.4" r="2.6" fill="currentColor"/><path d="M1.8 13.2C2.2 9.6 11.8 9.6 12.2 13.2Z" fill="currentColor"/>',
+  };
+  const glyph = (k, cls = 'fn-ico') => `<svg class="${cls}" viewBox="0 0 14 14" aria-hidden="true">${GLYPH[k]}</svg>`;
+  const flow = { sig: '', nodes: [], edges: [] };
+  const sec = ms => (ms / 1000).toFixed(1);
+  const doneish = st => ['done', 'warn', 'skip', 'error'].includes(st);
+
+  // What one node shows now: state (LED and border), a status line, a quiet meta line.
+  function nodeView(key, L, now) {
+    const [id, part] = key.split('#'), a = AGENT[id], s = agents.st[id], A = L.agentState;
+    if (part === 'checks') {
+      const st = s.state === 'skip' ? 'skip' : s.state === 'error' ? 'error' : doneish(s.state) ? 'done'
+        : s.state === 'run' && s.fixing === 'checks' ? 'warn' : s.state === 'idle' ? 'idle' : 'wait';
+      const status = st === 'done' ? L.checks.done : st === 'warn' ? L.checks.fail : st === 'error' ? L.checks.error
+        : st === 'skip' ? L.checks.skip : L.checksDuty[id];
+      return { st, status, meta: '' };
+    }
+    const duty = L.agents[id][1], live = s.state === 'run' ? s.ms + now - (s.since || now) : s.ms;
+    let status;
+    if (s.state === 'idle' || s.state === 'wait') status = duty;
+    else if (s.state === 'run') status = a.human ? A.pause : s.fixing === 'checks' ? A.fixChecks(s.repairs, sec(live))
+      : s.fixing === 'review' ? A.fixReview(sec(live)) : A.run(sec(live));
+    else if (s.state === 'done') status = a.human ? (s.edited ? L.agentChip.edited : L.agentChip.kept)
+      : id.endsWith('_review') && s.verdict === 'approve' ? L.agentChip.approved
+      : A.done((s.llmMs || s.ms) >= 100 ? sec(s.llmMs || s.ms) : '');
+    else if (s.state === 'warn') status = id === 'layout' ? A.drawing(s.drawing) : A.left(s.major);
+    else if (s.state === 'skip') status = L.agentSkip[s.note] || s.note;
+    else status = A[s.state];
+    const meta = [];
+    if (id === 'research' && s.hits && s.state !== 'skip') meta.push(L.agentChip.hits(s.hits));
+    if (s.strong) meta.push(L.agentChip.strong(s.strong));
+    else if (s.strongFailed) meta.push(L.agentChip.strongFailed);
+    if (s.model && s.model !== 'mock' && s.tokens) meta.push(L.agentChip.tokens(s.tokens.toLocaleString(state.lang)));
+    return { st: s.state === 'run' && a.human ? 'pause' : s.state, status, meta: meta.join(' · ') };
+  }
+
+  const stageState = views => views.some(v => ['run', 'pause'].includes(v.st)) ? 'live'
+    : views.every(v => v.st === 'skip') ? 'skip' : views.every(v => doneish(v.st)) ? 'done' : 'idle';
+
+  // Builds the nodes and the wire skeleton when the set of nodes or the language changes.
+  const roleOf = key => key.includes('#') ? 'checks' : AGENT[key].human ? 'you' : key.endsWith('_review') ? 'review' : 'agent';
+  function flowBuild(L, stages) {
+    const host = $('#agent-rail'), cols = host.querySelector('.flow-cols');
+    const rows = ['agent', 'checks', 'review', 'you'].filter(r => stages.some(s => s.items.some(k => roleOf(k) === r)));
+    cols.style.setProperty('--rows', rows.length + 1);
+    cols.innerHTML = stages.map((s, i) =>
+      `<div class="fcol" data-stage="${s.id}"><div class="fcol-head"><span class="pill"><span class="fcol-n">${i + 1}</span>${esc(L.stages[s.id])}</span></div>` +
+      s.items.map(key => {
+        const [id, part] = key.split('#'), kind = part ? 'code' : AGENT[id].kind, role = roleOf(key);
+        const name = part ? L.roles.checks : AGENT[id].human ? L.roles.you : L.roles[id];
+        const tip = (part ? L.roles.checks + ': ' + L.checksDuty[id] : L.agents[id].join(': '));
+        return `<button type="button" class="fn k-${kind}" style="grid-row:${rows.indexOf(role) + 2}" data-agent="${id}" data-key="${key}" title="${esc(tip)}">` +
+          `<span class="fn-top">${glyph(kind)}<b class="fn-name">${esc(name)}</b></span>` +
+          '<span class="fn-status"></span><span class="fn-meta"></span></button>';
+      }).join('') + '</div>').join('');
+    const edges = [];
+    stages.forEach((s, i) => {
+      s.items.slice(1).forEach((key, k) => edges.push({ type: 'spine', from: s.items[k], to: key }));
+      if (s.items.includes(s.id + '#checks')) edges.push({ type: 'repair', from: s.id + '#checks', to: s.id });
+      if (s.items.includes(s.id + '_review')) edges.push({ type: 'back', from: s.id + '_review', to: s.id });
+      if (i) edges.push({ type: 'stage', from: stages[i - 1], to: s });
+    });
+    flow.edges = edges;
+    host.querySelector('.flow-wires').innerHTML = edges.map((e, k) =>
+      `<g class="e e-${e.type}" data-e="${k}"><path class="e-line"/><path class="e-head"/>` +
+      (e.type === 'repair' || e.type === 'back' ? '<g class="e-badge"><circle r="10"/><text></text></g>' : '') + '</g>').join('');
+    const K = L.flowKey, loop = c => `<svg class="key-ico" viewBox="0 0 26 14" aria-hidden="true"><path d="M24 3H6Q3 3 3 6V8Q3 11 6 11H22" fill="none" stroke="${c}" stroke-width="1.8"/><path d="M20 8 24 11 20 14Z" fill="${c}"/></svg>`;
+    $('#flow-key').innerHTML = [[glyph('llm', 'key-ico'), K.llm], [glyph('web', 'key-ico'), K.web], [glyph('code', 'key-ico'), K.code],
+      [glyph('you', 'key-ico'), K.you], [loop('var(--pad)'), K.repair + ' · ' + K.back]]
+      .map(([i, t]) => `<span>${i}${esc(t)}</span>`).join('');
+  }
+
+  // Wire geometry, measured from the nodes. Wide: stages side by side, joined at their headings.
+  // Narrow: stages stacked, the last node of one joined to the first of the next.
+  function flowGeom() {
+    const host = $('#agent-rail'), svg = host && host.querySelector('.flow-wires');
+    if (!svg || !flow.edges.length || !host.offsetWidth) return;
+    const box = host.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${box.width.toFixed(1)} ${box.height.toFixed(1)}`);
+    const R = el => { const r = el.getBoundingClientRect(), l = r.left - box.left, t = r.top - box.top;
+      return { l, t, r: l + r.width, b: t + r.height, cx: l + r.width / 2, cy: t + r.height / 2 }; };
+    const node = key => R(host.querySelector(`[data-key="${key}"]`));
+    const cols = [...host.querySelectorAll('.fcol')];
+    const narrow = cols.length > 1 && Math.abs(cols[1].offsetTop - cols[0].offsetTop) > 4;
+    const f = n => n.toFixed(1), down = (x, y) => `M${f(x - 4.5)} ${f(y - 7)}L${f(x + 4.5)} ${f(y - 7)}L${f(x)} ${f(y)}Z`;
+    const side = (x, y, dir) => `M${f(x - 7 * dir)} ${f(y - 4.5)}L${f(x - 7 * dir)} ${f(y + 4.5)}L${f(x)} ${f(y)}Z`;
+    flow.edges.forEach((e, k) => {
+      const g = svg.querySelector(`[data-e="${k}"]`), line = g.children[0], head = g.children[1];
+      let d = '', h = '', badge = null;
+      if (e.type === 'spine' || (e.type === 'stage' && narrow)) {
+        const a = e.type === 'spine' ? node(e.from) : node(e.from.items[e.from.items.length - 1]);
+        const b = e.type === 'spine' ? node(e.to) : node(e.to.items[0]);
+        d = `M${f(b.cx)} ${f(a.b)}V${f(b.t - 6)}`; h = down(b.cx, b.t);
+      } else if (e.type === 'stage') {
+        const a = R(host.querySelector(`[data-stage="${e.from.id}"] .pill`)), b = R(host.querySelector(`[data-stage="${e.to.id}"] .pill`));
+        d = `M${f(a.r + 8)} ${f(a.cy)}H${f(b.l - 12)}`; h = side(b.l - 5, b.cy, 1);
+      } else {
+        // Loops: out of the lower node's side, up beside the column, back into the agent's side.
+        const a = node(e.to), c = node(e.from), dir = e.type === 'repair' ? -1 : 1;
+        const ax = dir < 0 ? a.l : a.r, cx = dir < 0 ? c.l : c.r, x = (dir < 0 ? Math.min(ax, cx) : Math.max(ax, cx)) + 9 * dir;
+        const r = 5;
+        d = `M${f(cx)} ${f(c.cy)}H${f(x - r * dir)}Q${f(x)} ${f(c.cy)} ${f(x)} ${f(c.cy - r)}V${f(a.cy + r)}Q${f(x)} ${f(a.cy)} ${f(x - r * dir)} ${f(a.cy)}H${f(ax + 6 * dir)}`;
+        h = side(ax, a.cy, -dir);
+        badge = [x, (a.cy + c.cy) / 2];
+      }
+      line.setAttribute('d', d); head.setAttribute('d', h);
+      if (badge) g.querySelector('.e-badge').setAttribute('transform', `translate(${f(badge[0])} ${f(badge[1])})`);
+    });
+  }
+
+  function renderAgents() {
+    const L = T(), now = performance.now();
+    const stages = STAGES.map(s => ({ id: s.id, items: s.items.filter(k => shown(AGENT[k.split('#')[0]]) || k.includes('#')) }));
+    const sig = state.lang + '|' + stages.map(s => s.items.join(',')).join('/');
+    if (sig !== flow.sig) { flow.sig = sig; flowBuild(L, stages); }
+    const host = $('#agent-rail'), views = {};
+    stages.forEach(s => {
+      const vs = s.items.map(key => (views[key] = nodeView(key, L, now)));
+      const ss = (views['stage:' + s.id] = stageState(vs));
+      host.querySelector(`[data-stage="${s.id}"]`).className = `fcol is-${ss}`;
+    });
+    host.querySelectorAll('.fn').forEach(b => {
+      const v = views[b.dataset.key], a = AGENT[b.dataset.agent];
+      b.className = b.className.replace(/ is-\w+/g, '') + ' is-' + v.st;
+      b.querySelector('.fn-status').textContent = v.status;
+      b.querySelector('.fn-meta').textContent = v.meta;
+      b.disabled = !((a.tab && state.resp && doneish(v.st)) || v.st === 'pause');
+    });
+    const live = st => ['run', 'pause'].includes(st);
+    flow.edges.forEach((e, k) => {
+      let cls = 'idle', count = 0;
+      if (e.type === 'spine') {
+        const b = views[e.to].st;
+        cls = live(b) ? 'live' : b === 'skip' ? 'skip' : doneish(b) || b === 'warn' ? 'done' : 'idle';
+      } else if (e.type === 'stage') {
+        const ss = views['stage:' + e.to.id];
+        cls = ss === 'live' ? 'live' : ss === 'skip' ? 'skip' : ss === 'done' ? 'done' : 'idle';
+      } else {
+        const s = agents.st[e.to], fixing = e.type === 'repair' ? 'checks' : 'review';
+        count = e.type === 'repair' ? s.repairs : agents.st[e.from].back;
+        cls = s.state === 'run' && s.fixing === fixing ? 'live' : count ? 'used' : 'idle';
+      }
+      const g = host.querySelector(`.flow-wires [data-e="${k}"]`);
+      g.setAttribute('class', `e e-${e.type} is-${cls}`);
+      const badge = g.querySelector('.e-badge');
+      if (badge) { badge.style.display = count ? '' : 'none'; badge.querySelector('text').textContent = count; }
+    });
+    flowGeom();
+    const list = AGENTS.filter(shown);
+    const cur = list.find(a => ['run', 'pause'].includes(agents.st[a.id].state));
+    const tot = agents.total;
+    const sum = agents.mode === 'run' && cur ? L.agentsNow(L.agents[cur.id].join(': '), sec(now - agents.t0))
+      : agents.mode === 'pause' && cur ? L.agentsPaused(L.agents[cur.id][1])
+      : agents.mode === 'error' ? L.agentsFailed
+      : agents.mode === 'done' && tot ? (tot.model ? tot.model + ' · ' : '') + L.agentsDone(tot.calls, tot.tokens.toLocaleString(state.lang), sec(tot.ms),
+        tot.depth === 'fast' ? L.depthFast : L.depthDetailed)
+      : L.agentsIdle;
+    $('#agents-sum').textContent = sum;
+  }
 
   // url: a streaming endpoint (live progress per node) or /api/wiring (one JSON answer).
-  async function run(url, body, steps) {
+  // plan: what the agent rail expects (see agentsStart).
+  async function run(url, body, plan) {
+    // One run at a time: a second click on an approve button would resume the same paused plan twice.
+    if (state.running) return false;
+    state.running = true;
+    document.body.classList.add('busy');
     const go = $('#go'), reviewGo = $('#review-go');
     go.disabled = reviewGo.disabled = true; go.textContent = t('working');
     $('#error').hidden = true;
     const live = url !== '/api/wiring';
-    progress(true, steps, live);
+    agentsStart(plan);
+    if (matchMedia('(max-width: 1000px)').matches) $('#agents').scrollIntoView({ behavior: 'smooth', block: 'start' });
     const what = live ? 'logPlan' : 'logReplan';
     const t0 = performance.now();
     // While the graph runs, one log entry grows a line per node; it becomes the result entry at the end.
@@ -873,14 +1282,13 @@
       const out = live
         ? await streamPlan(url, body, ev => {
           trace.push(nodeLine(ev));
-          const k = steps.indexOf(NODE_STEP[ev.node]);
-          if (k >= 0) progressAt(k);
+          agentsEvent(ev);
           renderLog();
         })
         : { result: await (await api(url, body)).json() };
-      progress(false);
       dropEntry(runningEntry);
       if (out.interrupt) {
+        agentsStop('pause');
         const bomStage = out.interrupt.stage === 'bom';
         logAdd('info', L => (bomStage ? L.logPausedBom : L.logPaused), trace);
         if (bomStage) await openBomApproval(out.interrupt); else openReview(out.interrupt);
@@ -890,17 +1298,21 @@
       state.removed = new Set(); state.swaps = {};
       closeReview();
       logResult(what, state.resp, performance.now() - t0, trace);
-      await renderAll();
+      agentsFromResponse(state.resp);
+      await renderAll();  // the diagram render settles the diagram-check station
+      clearInterval(agents.timer);
+      renderAgents();
       return true;
     } catch (e) {
-      progress(false);
-      $('#progress').hidden = true;
+      agentsStop('error');
       $('#error').textContent = e.message; $('#error').hidden = false;
       const msg = e.message;
       dropEntry(runningEntry);
       logAdd('error', L => L.logFailed(L[what], msg), trace);
       return false;
     } finally {
+      state.running = false;
+      document.body.classList.remove('busy');
       go.disabled = reviewGo.disabled = false; go.textContent = t('generate');
     }
   }
@@ -912,10 +1324,9 @@
     state.constraints = readConstraints();
     state.tab = tab;
     const depth = readDepth();
-    const steps = ['stepSpec', ...(depth === 'fast' ? [] : ['stepResearch']), 'stepParts', 'stepWiring', 'stepValidate'];
     const approve = [['spec', '#c-approve'], ['bom', '#c-approve-bom']].filter(([, id]) => $(id).checked).map(([k]) => k);
-    if (approve.length) run('/api/plan', { description, constraints: state.constraints, approve, depth }, steps);
-    else run('/api/recommend/stream', { description, constraints: state.constraints, depth }, steps);
+    if (approve.length) run('/api/plan', { description, constraints: state.constraints, approve, depth }, { approve, depth });
+    else run('/api/recommend/stream', { description, constraints: state.constraints, depth }, { approve, depth });
   }
 
   // Fast: spec, parts and wiring with their checks. Detailed: plus web research and the two reviewers.
@@ -948,6 +1359,18 @@
     state.removed = new Set(); state.swaps = {};
     state.tab = 'parts';
     await renderAll();
+  }
+
+  function goApprove() {
+    if (state.pending.stage === 'spec') {
+      $('#review').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#rv-type').focus({ preventScroll: true });
+      return;
+    }
+    showTab('parts');
+    $('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const go = $('#replan');
+    if (go) go.focus({ preventScroll: true });
   }
 
   function closeReview() {
@@ -1018,11 +1441,11 @@
     bom.alternatives = bom.alternatives.filter(a => !swappedFrom.has(a.replace_id));
     if (state.pending && state.pending.stage === 'bom') {
       const edited = state.removed.size || Object.keys(state.swaps).length;
-      run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { bom: edited ? bom : null }, ['stepWiring', 'stepValidate']);
+      run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { bom: edited ? bom : null }, { resume: true });
       return;
     }
     const depth = (state.resp && state.resp.meta && state.resp.meta.depth) || readDepth();
-    if (await run('/api/wiring', { bom, constraints: state.constraints, depth }, ['stepWiring', 'stepValidate'])) toast(t('replanned'));
+    if (await run('/api/wiring', { bom, constraints: state.constraints, depth }, { replan: true, depth })) toast(t('replanned'));
   }
 
   // ------------------------------------------------------------------------------------------
@@ -1059,12 +1482,26 @@
       ev.preventDefault();
       if (!state.pending || state.pending.stage !== 'spec') return;
       const spec = readReview();
-      run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { spec }, ['stepResearch', 'stepParts', 'stepWiring', 'stepValidate']);
+      run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { spec }, { resume: true });
     });
     $('#review-cancel').addEventListener('click', closeReview);
     $('#lang-en').addEventListener('click', () => setLang('en'));
     $('#lang-tr').addEventListener('click', () => setLang('tr'));
     $('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+    // A finished agent opens the tab with its work.
+    new ResizeObserver(() => flowGeom()).observe($('#agent-rail'));
+    $('#agent-rail').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-agent]'), a = b && AGENTS.find(x => x.id === b.dataset.agent);
+      if (a && a.human && state.pending) { goApprove(); return; }
+      if (!a || !a.tab || !state.resp) return;
+      showTab(a.tab);
+      $('.tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    $('#notice').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-approve]');
+      if (!b) return;
+      if (b.dataset.approve === 'go') replan(); else goApprove();
+    });
     $('.tabs').addEventListener('keydown', ev => {
       if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
       const tabs = $$('.tabs [role=tab]'), k = tabs.findIndex(b => b.dataset.tab === state.tab);

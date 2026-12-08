@@ -33,6 +33,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Callable, TypedDict
@@ -97,6 +99,10 @@ class PlanState(TypedDict, total=False):
     wiring_feedback: str
     wiring_round: int
     wiring_meta: dict
+    bom_strong: str               # why the strong model answers this step ("" = the usual model)
+    wiring_strong: str
+    bom_escalated: bool           # the step already had its one strong-model round after failing
+    wiring_escalated: bool
     last_codes: list[str]         # error codes found by the latest checks node (for progress events)
 
 
@@ -110,6 +116,7 @@ class Deps:
     bom_llm: ChatTool | None = None
     wiring_llm: ChatTool | None = None
     review_llm: ChatTool | None = None
+    strong_llm: ChatTool | None = None   # complex wiring, and one last try when a step still fails
     max_repair_rounds: int = 2
     max_review_rounds: int = 2
 
@@ -208,6 +215,34 @@ class Step:
     errors: Callable[[PlanState, Deps, Any], list[ValidationIssue]]
     skip: Callable[[PlanState, Deps], bool] = lambda s, d: False
     skipped: Callable[[PlanState], Any] = lambda s: None            # the result when `skip` is true
+    hard: Callable[[PlanState, Deps], str] = lambda s, d: ""         # "complex" = start with the strong model
+    escalate: bool = False                                          # one strong-model round when repairs run out
+
+
+log = logging.getLogger("wirewise")
+
+# A wiring job counts as complex from this many parts (board excluded, quantities counted) or required
+# pins to wire. Measured on the eval cases with the keyword BOM: the easy ones (greenhouse, aquarium,
+# alarm, gamepad) need 4-17 required pins; robot car, LoRa field sensor and a sim-racing wheel need 24+.
+HARD_PARTS = 7
+HARD_PINS = 24
+
+
+def wiring_complexity(bom: Bom, catalog: Catalog) -> tuple[int, int]:
+    """(parts, required pins) of a BOM, board excluded."""
+    parts = pins = 0
+    for c in bom.components:
+        comp = catalog.get(c.id)
+        if c.instance_id == "board" or comp is None:
+            continue
+        parts += c.quantity
+        pins += c.quantity * sum(1 for p in comp.pins if p.required)
+    return parts, pins
+
+
+def wiring_is_hard(bom: Bom, catalog: Catalog) -> bool:
+    parts, pins = wiring_complexity(bom, catalog)
+    return parts >= HARD_PARTS or pins >= HARD_PINS
 
 
 def _wiring_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
@@ -243,6 +278,7 @@ BOM_STEP = Step(
                                prompts.bom_user(s["description"], _form(s), _spec(s), _research(s))),
     parse=parse_bom,
     errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s)).errors,
+    escalate=True,
 )
 
 WIRING_STEP = Step(
@@ -254,6 +290,8 @@ WIRING_STEP = Step(
     # Only clarifying questions so far: nothing to wire, no model call.
     skip=lambda s, d: _board_id(_bom(s), d.catalog) is None,
     skipped=lambda s: Wiring(),
+    hard=lambda s, d: "complex" if wiring_is_hard(_bom(s), d.catalog) else "",
+    escalate=True,
 )
 
 
@@ -269,19 +307,50 @@ def designer(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
             meta.latency_ms += int((time.perf_counter() - t0) * 1000)
             return {n: result.model_dump(mode="json", by_alias=True), f"{n}_reply": {}, f"{n}_meta": meta.model_dump()}
         messages = list(state.get(f"{n}_messages") or [])
+        why = state.get(f"{n}_strong", "")
         if not messages:
             messages = chat.start(*step.conversation(state, deps), cache_system=True)
+            why = step.hard(state, deps) if deps.strong_llm else ""
         else:
-            messages += chat.feedback(messages, state.get(f"{n}_feedback", ""))
-        reply = chat.call(messages, step.tool)
+            messages = chat.feedback(messages, state.get(f"{n}_feedback", ""))
+        strong = deps.strong_llm
+        if why and strong is not None and strong.unavailable:
+            meta.strong_error, why = strong.unavailable, ""
+        use = strong if why and strong is not None else chat
+        try:
+            reply = use.call(messages, step.tool)
+        except LLMError as e:
+            if use is chat:
+                raise
+            # The key may not reach the strong model (unknown model, no access, quota): the usual model
+            # answers, and the step does not try the strong model again. A missing model or a refused
+            # key will not change, so the server stops trying it for every later plan too.
+            meta.strong_error, why, use = str(e)[:300], "", chat
+            status = re.search(r"HTTP (\d{3})", str(e))
+            if status and status.group(1) in ("401", "403", "404"):
+                strong.unavailable = meta.strong_error
+            log.warning("strong model %s failed in %s, using %s: %s", strong.model, n, chat.model, meta.strong_error)
+            reply = chat.call(messages, step.tool)
+        u = reply.usage
         meta.calls += 1
-        meta.input_tokens += reply.usage.input_tokens
-        meta.output_tokens += reply.usage.output_tokens
-        meta.cache_read_tokens += reply.usage.cache_read_tokens
-        meta.cache_write_tokens += reply.usage.cache_write_tokens
+        meta.input_tokens += u.input_tokens
+        meta.output_tokens += u.output_tokens
+        meta.cache_read_tokens += u.cache_read_tokens
+        meta.cache_write_tokens += u.cache_write_tokens
+        meta.last_model = use.model
+        if use is not chat:
+            meta.strong_model, meta.strong_reason = use.model, why
+            meta.strong_calls += 1
+            meta.strong_input_tokens += u.input_tokens
+            meta.strong_output_tokens += u.output_tokens
+            meta.strong_cache_read_tokens += u.cache_read_tokens
+            meta.strong_cache_write_tokens += u.cache_write_tokens
         meta.latency_ms += int((time.perf_counter() - t0) * 1000)
-        return {f"{n}_messages": messages + [reply.message], f"{n}_reply": {"args": reply.args, "error": reply.error},
-                f"{n}_meta": meta.model_dump()}
+        out = {f"{n}_messages": messages + [reply.message], f"{n}_reply": {"args": reply.args, "error": reply.error},
+               f"{n}_meta": meta.model_dump()}
+        if step.escalate:
+            out[f"{n}_strong"] = why
+        return out
 
     node.__name__ = f"{n}_designer"
     return node
@@ -320,6 +389,12 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
             meta.repair_rounds += 1
             return {n: best, f"{n}_feedback": feedback, f"{n}_round": rnd + 1, f"{n}_meta": meta.model_dump(),
                     "last_codes": codes}
+        if (feedback and step.escalate and deps.strong_llm and not state.get(f"{n}_strong")
+                and not state.get(f"{n}_escalated")):
+            # The usual model ran out of repair rounds: the strong model gets the same errors, once.
+            meta.repair_rounds += 1
+            return {n: best, f"{n}_feedback": feedback, f"{n}_round": rnd + 1, f"{n}_meta": meta.model_dump(),
+                    "last_codes": codes, f"{n}_strong": "failed", f"{n}_escalated": True}
         if best is None:
             raise LLMError(f"The model did not return a usable {tool} call.")
         return {n: best, f"{n}_feedback": "", f"{n}_meta": meta.model_dump(), "last_codes": codes,

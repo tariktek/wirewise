@@ -57,7 +57,6 @@
         <label class="chk" for="c-approve-bom"><input type="checkbox" id="c-approve-bom"> <span data-i18n="approveBom">Review the parts before the wiring is planned</span></label>
       </div>
       <button class="btn primary" id="go" type="submit" data-i18n="generate">Generate plan</button>
-      <ol class="progress" id="progress" hidden></ol>
       <div class="err-box" id="error" hidden></div>
     </form>
     <details class="log" id="log">
@@ -71,6 +70,11 @@
   </aside>
 
   <section id="result" aria-live="polite">
+    <section class="agents" id="agents" aria-labelledby="agents-title">
+      <div class="agents-head"><h2 id="agents-title" data-i18n="agentsTitle">Agents</h2><p class="agents-sum" id="agents-sum"></p></div>
+      <div class="flow" id="agent-rail"><svg class="flow-wires" aria-hidden="true"></svg><div class="flow-cols"></div></div>
+      <p class="flow-key" id="flow-key"></p>
+    </section>
     <div class="empty" id="empty" data-i18n="emptyState">Describe a project or pick an example to see its parts and wiring.</div>
     <form class="panel review" id="review" hidden>
       <h2 data-i18n="reviewTitle">Check the plan before parts are picked</h2>

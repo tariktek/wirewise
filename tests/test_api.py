@@ -244,6 +244,19 @@ def test_plan_pauses_for_bom_approval_and_resumes_with_the_edited_bom(client):
     assert result["wiring"]["connections"] and set(result["reviews"]) == {"bom", "wiring"}
 
 
+def test_second_resume_of_a_running_plan_is_refused(client):
+    # A double click on "approve" must not run the same paused plan twice.
+    pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["bom"]}))[-1]
+    tid = pause["thread_id"]
+    assert main.pipeline.THREADS.claim(tid)  # as if the first resume were still running
+    try:
+        assert client.post(f"/api/plan/{tid}/resume", json={"bom": None}).status_code == 409
+    finally:
+        main.pipeline.THREADS.release(tid)
+    result = sse(client.post(f"/api/plan/{tid}/resume", json={"bom": None}))[-1]
+    assert result["type"] == "result" and tid not in main.pipeline.THREADS.running
+
+
 def test_resume_rejects_huge_boms(client):
     pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["bom"]}))[-1]
     bom = dict(pause["data"]["bom"], components=pause["data"]["bom"]["components"][:1] * 61)

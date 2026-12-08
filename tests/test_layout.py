@@ -28,13 +28,13 @@ def run(jobs: list[dict]) -> list[list[dict]]:
     return json.loads(proc.stdout)
 
 
-def plan_job(description: str, board: str | None = None, edit=None) -> dict:
+def plan_job(description: str, board: str | None = None, edit=None, style: str = "schematic") -> dict:
     resp = pipeline.recommend(description, Constraints(board=board), generator=pipeline.Generator(), catalog=CAT)
     data = resp.model_dump(mode="json", by_alias=True)
     if edit:
         edit(data)
     board_id = next(c["id"] for c in data["bom"]["components"] if CAT.get(c["id"]) and CAT.get(c["id"]).category == "board")
-    return {"resp": data, "pinout": CAT.pinout(board_id).model_dump(mode="json"), "catalog": CATALOG}
+    return {"resp": data, "pinout": CAT.pinout(board_id).model_dump(mode="json"), "catalog": CATALOG, "style": style}
 
 
 def codes(issues) -> list[str]:
@@ -47,13 +47,14 @@ BIG = ("Weather station with BME280, OLED display, servo, relay, buttons, LED, b
        "DS18B20, GPS, microSD card logging, battery")
 
 
-def test_eval_cases_and_every_board_draw_cleanly():
+@pytest.mark.parametrize("style", ["schematic", "wiring"])
+def test_eval_cases_and_every_board_draw_cleanly(style):
     names = [c["id"] for c in CASES] + [f"board:{b}" for b in CAT.pinouts]
-    jobs = [plan_job(c["description"]) for c in CASES] + [plan_job(BIG, b) for b in CAT.pinouts]
+    jobs = [plan_job(c["description"], style=style) for c in CASES] + [plan_job(BIG, b, style=style) for b in CAT.pinouts]
     out = run(jobs)
     found = {n: [f'{i["code"]}: {i["message"]}' for i in o["issues"]] for n, o in zip(names, out) if o["issues"]}
     assert found == {}
-    for job, o in zip(jobs, out):  # every connection is drawn as one wire
+    for job, o in zip(jobs, out):  # every connection is drawn as one wire (a power port counts as one)
         w = job["resp"]["wiring"]
         assert o["wires"] == len(w["connections"]) + len(w["power_connections"])
 
