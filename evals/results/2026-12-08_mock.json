@@ -1,0 +1,870 @@
+{
+  "mode": "mock",
+  "provider": "mock",
+  "model": "mock",
+  "max_repair_rounds": 0,
+  "date": "2026-12-08T13:25:47",
+  "summary": {
+    "cases": 22,
+    "passed": 21,
+    "pass_rate": 0.955,
+    "first_try_pass_rate": 0.955,
+    "wiring_valid_rate": 1.0,
+    "avg_repair_rounds": 0.0,
+    "top_initial_error_codes": [],
+    "top_final_error_codes": [],
+    "total_cost_usd": 0.0,
+    "avg_cost_usd": 0.0,
+    "avg_latency_ms": 81,
+    "tokens": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "greenhouse_irrigation",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "soil_moisture_cap",
+        "relay_1ch",
+        "water_pump_5v",
+        "diode_1n4007",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 1225,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "sera_sulama_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "soil_moisture_cap",
+        "relay_1ch",
+        "water_pump_5v",
+        "diode_1n4007",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 30,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "weather_station_solar",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "bme280",
+        "battery_18650",
+        "tp4056_charger",
+        "mt3608_boost",
+        "solar_panel_6v"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 23,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "door_motion_alarm",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "hc_sr501",
+        "led_5mm",
+        "resistor_330r"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 26,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "voice_assistant_i2s",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_s3_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_s3_devkitc",
+        "inmp441",
+        "max98357a",
+        "speaker_4ohm_3w",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 25,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "kus_yuvasi_kamera_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_cam",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_cam",
+        "ov2640",
+        "hc_sr501"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 57,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "vibration_monitor",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "adxl345"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 23,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "gps_tracker_lte",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "neo6m_gps",
+        "sim7600_lte",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 27,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "robot_araba_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "hc_sr04",
+        "tb6612fng",
+        "dc_motor_tt",
+        "dc_motor_tt",
+        "voltage_divider",
+        "battery_18650",
+        "tp4056_charger",
+        "mt3608_boost"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 26,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "led_effects",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ws2812b_strip",
+        "resistor_330r",
+        "capacitor_1000uf",
+        "push_button",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 25,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "energy_meter",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ina219",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 34,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "nabiz_olcer_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "max30102",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 25,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "lora_remote_sensor",
+      "lang": "en",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "must_include_any: none of ['ds18b20_waterproof']"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "soil_moisture_cap",
+        "bme280",
+        "rfm95w_lora",
+        "battery_18650",
+        "tp4056_charger",
+        "mt3608_boost"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 30,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "eink_takvim_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "epaper_29",
+        "ssd1306_oled",
+        "battery_18650",
+        "tp4056_charger",
+        "mt3608_boost"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 23,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "aquarium_temperature",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ds18b20_waterproof",
+        "ssd1306_oled",
+        "relay_1ch",
+        "resistor_4k7_pullup"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 29,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "park_sensoru_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "hc_sr04",
+        "ssd1306_oled",
+        "voltage_divider"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 26,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "plant_monitor_pico",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "pico_w",
+      "has_board": true,
+      "bom_ids": [
+        "pico_w",
+        "soil_moisture_cap",
+        "bh1750"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 22,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "prompt_injection_logger",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "bme280"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 29,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "ambiguous_smart",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 21,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "belirsiz_akilli_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 22,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "joystick_tr",
+      "lang": "tr",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "joystick_ky023",
+        "push_button"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 29,
+      "cost_usd": 0.0
+    },
+    {
+      "id": "usb_gamepad",
+      "lang": "en",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_s3_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_s3_devkitc",
+        "joystick_ky023",
+        "push_button"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "wiring": 0
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "wiring": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 23,
+      "cost_usd": 0.0
+    }
+  ]
+}

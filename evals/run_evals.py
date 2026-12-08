@@ -11,6 +11,7 @@ Results go to evals/results/<date>_<mode>[_<model>][_norepair].json.
 from __future__ import annotations
 
 import argparse
+import os
 import dataclasses
 import datetime as dt
 import json
@@ -200,6 +201,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cases", type=Path, default=CASES)
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--no-repair", action="store_true", help="MAX_REPAIR_ROUNDS=0")
+    ap.add_argument("--no-research", action="store_true",
+                    help="skip the web search (no Tavily credits: 2 searches per case otherwise)")
     ap.add_argument("--delay", type=float, default=0.0, help="seconds between LLM cases (free-tier rate limits)")
     ap.add_argument("--no-save", action="store_true")
     args = ap.parse_args(argv)
@@ -207,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
     from dotenv import load_dotenv
 
     load_dotenv(ROOT / ".env")
+    if args.no_research:
+        os.environ.pop("TAVILY_API_KEY", None)
     settings = pipeline.Settings.from_env()
     if args.model:
         settings = dataclasses.replace(settings, model=args.model)

@@ -74,7 +74,7 @@ def test_recommend_greenhouse(client, description):
     assert data["validation"]["bom"]["errors"] == []
     assert data["validation"]["wiring"]["errors"] == []
     assert all(c["name"] and c["category"] for c in data["bom"]["components"])
-    assert set(data["meta"]["steps"]) == {"bom", "wiring"} and data["meta"]["est_cost_usd"] == 0
+    assert set(data["meta"]["steps"]) == {"spec", "research", "bom", "wiring"} and data["meta"]["est_cost_usd"] == 0
     conn = data["wiring"]["connections"][0]
     assert {"from", "to", "signal", "wire_color"} <= set(conn)
 
@@ -113,8 +113,49 @@ def test_recommend_stream_sends_progress_then_result(client):
     r = client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN, "constraints": {}})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
-    assert [e["node"] for e in events[:-1]] == ["bom_designer", "bom_checks", "wiring_designer", "wiring_checks"]
+    assert [e["node"] for e in events[:-1]] == ["spec_designer", "spec_checks", "research_search", "research_designer",
+                                                "research_checks", "bom_designer", "bom_checks", "wiring_designer",
+                                                "wiring_checks"]
     assert events[-1]["type"] == "result" and events[-1]["data"]["wiring"]["connections"]
+    assert events[-1]["data"]["spec"]["inputs"]
+
+
+def sse(r) -> list[dict]:
+    return [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
+
+
+def test_plan_pauses_for_spec_and_resumes_with_edits(client):
+    events = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "constraints": {}}))
+    pause = events[-1]
+    assert [e["node"] for e in events[:-1]] == ["spec_designer", "spec_checks"]
+    assert pause["type"] == "interrupt" and pause["stage"] == "spec" and pause["thread_id"]
+    assert main.pipeline.THREADS.elapsed_ms[pause["thread_id"]] >= 0
+    spec = dict(pause["spec"], power="battery")  # the user switches to battery power
+    events = sse(client.post(f"/api/plan/{pause['thread_id']}/resume", json={"spec": spec}))
+    assert [e["node"] for e in events[:-1]] == ["spec_approval", "research_search", "research_designer",
+                                                "research_checks", "bom_designer", "bom_checks", "wiring_designer",
+                                                "wiring_checks"]
+    assert events[0]["edited"] is True
+    result = events[-1]["data"]
+    assert result["spec"]["power"] == "battery"
+    assert "battery_18650" in [c["id"] for c in result["bom"]["components"]]
+    assert set(result["meta"]["steps"]) == {"spec", "research", "bom", "wiring"}
+    assert result["research"]["must_have"] and result["research"]["skipped"] == ""
+    # a finished plan cannot be resumed again
+    assert client.post(f"/api/plan/{pause['thread_id']}/resume", json={"spec": None}).status_code == 404
+
+
+def test_plan_without_approval_runs_through(client):
+    events = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "constraints": {}, "approve": []}))
+    assert events[-1]["type"] == "result" and not main.pipeline.THREADS.started
+
+
+def test_resume_rejects_unknown_threads_and_huge_specs(client):
+    assert client.post("/api/plan/nope/resume", json={"spec": None}).status_code == 404
+    pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "constraints": {}}))[-1]
+    huge = dict(pause["spec"], assumptions=["x" * 9000])
+    assert client.post(f"/api/plan/{pause['thread_id']}/resume", json={"spec": huge}).status_code == 422
+    assert client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["wiring"]}).status_code == 422
 
 
 def test_recommend_stream_reports_errors_as_events(client, monkeypatch):

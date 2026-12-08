@@ -21,11 +21,13 @@ python evals/run_evals.py --mode mock    # evals (Phase 7+)
 The workflow is a **LangGraph** state graph in `graph.py`; `pipeline.py` runs it and builds the response,
 `chat_models.py` wraps the LangChain chat models (`ChatAnthropic`, `ChatOpenAI` for OpenAI-compatible
 endpoints), prompts and tool schemas live in `prompts.py`. Each step is a *designer* node (one tool call:
-`submit_bom`, `submit_wiring`; asked for, not forced) followed by a *checks* node that runs the
+`submit_spec`, `submit_research`, `submit_bom`, `submit_wiring`; asked for, not forced) followed by a *checks* node that runs the
 pure-Python validators (`validator.py`, `wiring_validator.py`); errors go back to the designer as a tool
 error, up to `MAX_REPAIR_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
-checkpointed. `MOCK_LLM=1` makes the designers work offline: `mock_llm.py` (keyword BOM) +
-`pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
+checkpointed. `spec_approval` pauses with `interrupt()` when the request asks for it; `/api/plan` and
+`/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
+runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher. `MOCK_LLM=1` makes
+the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
 the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG.
 The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in PLAN.md.
 

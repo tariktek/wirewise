@@ -10,7 +10,7 @@ import re
 import unicodedata
 
 from app.catalog import Catalog, get_catalog
-from app.models import Alternative, Bom, BomComponent, Constraints
+from app.models import Alternative, Bom, BomComponent, Constraints, Feature, ProductSpec, Research, spec_constraints
 
 TR_CHARS = set("çğıöşü")
 TR_WORDS = {"ve", "bir", "için", "istiyorum", "olan", "ile", "bu", "gibi", "eden", "zaman", "yapmak", "sistem"}
@@ -285,3 +285,71 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
         missing_from_catalog=missing,
         connectivity=connectivity,
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# Product spec (spec_writer node offline)
+# ---------------------------------------------------------------------------------------------
+
+SPEC_TEXT = {
+    "en": {"type": "Maker device (keyword-based mock spec)", "use": "Built and used by the maker who described it.",
+           "feedback": "Status shown on the serial monitor"},
+    "tr": {"type": "Maker cihazı (anahtar kelimeye dayalı deneme tanımı)",
+           "use": "Onu anlatan maker tarafından kurulur ve kullanılır.", "feedback": "Durum seri monitörde gösterilir"},
+}
+_OUTPUT_CATEGORIES = {"actuator", "display"}
+
+
+def mock_spec(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None) -> ProductSpec:
+    """A product spec read off the keyword BOM: inputs are the sensors, outputs the actuators/displays."""
+    catalog = catalog or get_catalog()
+    constraints = constraints or Constraints()
+    bom = mock_bom(description, constraints, catalog)
+    lang = detect_lang(description)
+    st = SPEC_TEXT[lang]
+    by_cat: dict[str, list[str]] = {}
+    for c in bom.components:
+        comp = catalog.get(c.id)
+        if comp and c.role not in by_cat.setdefault(comp.category, []):
+            by_cat[comp.category].append(c.role)
+    ids = {c.id for c in bom.components}
+    link: list = list(bom.connectivity)
+    if _has(_norm(description), HID_WORDS) and _has(_norm(description), ("usb",)):
+        link.insert(0, "usb_hid")
+    power = ("battery_solar" if "solar_panel_6v" in ids else "battery" if "battery_18650" in ids
+             else "adapter" if "adapter_5v_2a" in ids else "usb")
+    summary = " ".join(description.split())
+    return ProductSpec(
+        product_type=st["type"],
+        summary=summary if len(summary) <= 200 else summary[:197].rstrip() + "...",
+        use=st["use"],
+        inputs=by_cat.get("sensor", []),
+        outputs=[r for cat in _OUTPUT_CATEGORIES for r in by_cat.get(cat, [])] or [st["feedback"]],
+        link=link,
+        power=power,
+        assumptions=bom.assumptions,
+        clarifying_questions=bom.clarifying_questions,
+    )
+
+
+def mock_bom_for_spec(description: str, spec: ProductSpec | None, constraints: Constraints | None = None,
+                      catalog: Catalog | None = None) -> Bom:
+    """The keyword BOM, steered by the user's edits to the spec: inputs/outputs they added and their
+    answers are read as extra keywords; power and link fill gaps in the constraints."""
+    constraints = constraints or Constraints()
+    if spec is None:
+        return mock_bom(description, constraints, catalog)
+    base = mock_spec(description, constraints, catalog)
+    added = [x for x in spec.inputs + spec.outputs if x not in base.inputs + base.outputs]
+    added += [a.answer for a in spec.answers if a.answer.strip()]
+    text = " ".join([description, *added])
+    return mock_bom(text, spec_constraints(constraints, spec), catalog)
+
+
+def mock_research(spec: ProductSpec | None) -> Research:
+    """Offline researcher: the spec's own inputs and outputs as must-have features, no web sources."""
+    if spec is None:
+        return Research()
+    why = "Listed in the product spec." if detect_lang(spec.summary + " " + spec.product_type) == "en" \
+        else "Ürün tanımında var."
+    return Research(must_have=[Feature(feature=x, why=why) for x in spec.inputs + spec.outputs])

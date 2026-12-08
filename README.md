@@ -38,7 +38,11 @@ sets the reasoning effort.
 
 ```mermaid
 flowchart LR
-  U[Project description<br>+ constraints] --> S1[Step 1: Claude picks parts<br>tool submit_bom]
+  U[Project description<br>+ constraints] --> S0[Step 0: Claude writes a product spec<br>tool submit_spec]
+  S0 -. optional .-> A[You review and edit it]
+  S0 --> W
+  A --> W[Web research: Tavily search<br>+ Claude lists must-have features<br>tool submit_research]
+  W --> S1[Step 1: Claude picks parts<br>tool submit_bom]
   S1 --> V1{BOM validator<br>12 rules}
   V1 -- errors --> S1
   V1 -- ok --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
@@ -49,6 +53,14 @@ flowchart LR
   C[(catalog/<br>58 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
 ```
 
+- **Spec first.** A product spec (what the device is, how it is used and powered, how it connects,
+  its inputs and outputs, assumptions and questions) comes before any part. With "Review the product
+  spec" ticked, the LangGraph workflow pauses there (`interrupt()` + in-memory checkpointer): you edit
+  the spec and answer its questions, and the parts list follows your version.
+- **Research.** With a `TAVILY_API_KEY`, two web searches show which features real products of this
+  kind have; Claude turns them into must-have and nice-to-have features with source links, and the
+  parts list has to cover the must-haves. Cited links are checked against the search results; web
+  text is treated as data. Without a key this step is skipped.
 - **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
   `catalog/`. Board pinouts follow the official header layouts.
 - **Repair loop.** Validator errors go back to the model as tool errors, for up to
@@ -71,7 +83,9 @@ specification.
 
 - **Diagram tab:** board with its real header layout, colour-coded wires, zoom and pan, and
   click-to-trace for each part. Export to SVG, PNG or print.
-- **Overview, parts, connections and power tabs:** assumptions and open questions; part swaps that
+- **Spec review** (optional): an editable form for the product spec before parts are picked.
+- **Overview, parts, connections and power tabs:** the product spec, researched features with sources,
+  assumptions and open questions; part swaps that
   re-plan the wiring; a step-by-step assembly checklist; a firmware pin map (Arduino, MicroPython,
   Raspberry Pi Python); and rail current bars.
 - **Exports:** JSON, Markdown, and a Wokwi `diagram.json`.
@@ -101,7 +115,10 @@ series on that wire.
 | GET | `/api/health` | Mode (mock or live) and model |
 | GET | `/api/catalog?category=` | Catalog parts |
 | GET | `/api/pinout/{board_id}` | Board pinout |
-| POST | `/api/recommend` | `{description, constraints}` → BOM, wiring, validation, meta |
+| POST | `/api/recommend` | `{description, constraints}` → spec, BOM, wiring, validation, meta |
+| POST | `/api/recommend/stream` | Same, as Server-Sent Events: one `progress` event per graph node, then `result` |
+| POST | `/api/plan` | Step by step (SSE): `{description, constraints, approve: ["spec"]}` pauses with an `interrupt` event carrying `thread_id` and the spec |
+| POST | `/api/plan/{thread_id}/resume` | `{spec}` (edited, or `null` to keep it) → continues the paused plan (SSE). Paused plans expire after an hour |
 | POST | `/api/wiring` | Re-plan the wiring for an edited BOM |
 | POST | `/api/validate` | Validate your own BOM and/or wiring |
 | POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response |

@@ -22,7 +22,8 @@ from app import pipeline  # noqa: E402  (after load_dotenv so settings see .env)
 from app.catalog import get_catalog  # noqa: E402
 from app.exporters import to_json, to_markdown, to_wokwi  # noqa: E402
 from app.models import (  # noqa: E402
-    Bom, Component, Constraints, RecommendRequest, RecommendResponse, ValidationResult, Wiring,
+    Bom, Component, Constraints, PlanRequest, RecommendRequest, RecommendResponse, ResumeRequest, ValidationResult,
+    Wiring,
 )
 from app.validator import validate_bom  # noqa: E402
 from app.wiring_validator import validate_wiring  # noqa: E402
@@ -147,25 +148,50 @@ def _sse(event: dict) -> str:
     return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
 
 
-@app.post("/api/recommend/stream")
-def recommend_stream(req: RecommendRequest, request: Request):
-    """Same as /api/recommend, as Server-Sent Events: one `progress` event per graph node, then `result`
-    (or `error`). The page shows the progress live in its log panel."""
-    limiter.check(_client(request))
-    _check_board(req)
-
-    def events():
+def _event_stream(events, kind: str, chars: int = 0) -> StreamingResponse:
+    """Server-Sent Events: `progress` per graph node, then `result`, `interrupt` (paused for the user)
+    or `error`. Headers are sent before the graph runs, so failures arrive as an `error` event."""
+    def gen():
         try:
-            for ev in pipeline.recommend_events(req.description, req.constraints):
+            for ev in events:
                 if ev["type"] == "result":
-                    _log_result("recommend", RecommendResponse.model_validate(ev["data"]), len(req.description))
+                    _log_result(kind, RecommendResponse.model_validate(ev["data"]), chars)
+                elif ev["type"] == "interrupt":
+                    log.info("%s paused for approval: stage=%s", kind, ev.get("stage"))
                 yield _sse(ev)
-        except Exception as e:  # headers are already sent: report the failure as an event
-            log.exception("recommend stream failed")
+        except Exception as e:
+            log.exception("%s stream failed", kind)
             yield _sse({"type": "error", "message": f"Generation failed: {e}"})
 
-    return StreamingResponse(events(), media_type="text/event-stream",
+    return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+@app.post("/api/recommend/stream")
+def recommend_stream(req: RecommendRequest, request: Request):
+    """Same as /api/recommend, streamed. The page shows the progress live in its log panel."""
+    limiter.check(_client(request))
+    _check_board(req)
+    return _event_stream(pipeline.recommend_events(req.description, req.constraints), "recommend",
+                         len(req.description))
+
+
+@app.post("/api/plan")
+def plan(req: PlanRequest, request: Request):
+    """Step by step: streams like /api/recommend/stream, but pauses at each step in `approve` with an
+    `interrupt` event that carries a `thread_id`. Continue with POST /api/plan/{thread_id}/resume."""
+    limiter.check(_client(request))
+    _check_board(req)
+    return _event_stream(pipeline.plan_events(req.description, req.constraints, req.approve), "plan",
+                         len(req.description))
+
+
+@app.post("/api/plan/{thread_id}/resume")
+def plan_resume(thread_id: str, req: ResumeRequest, request: Request):
+    limiter.check(_client(request))
+    if thread_id not in pipeline.THREADS:
+        raise HTTPException(404, "This plan has expired or does not exist: start it again.")
+    return _event_stream(pipeline.resume_events(thread_id, req.spec), "plan")
 
 
 @app.post("/api/wiring", response_model=RecommendResponse)

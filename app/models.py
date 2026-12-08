@@ -208,6 +208,67 @@ class Bom(BaseModel):
     )
 
 
+# ---------------------------------------------------------------------------
+# Product spec (spec_writer node, Phase 10): what the device is, before any part is picked
+# ---------------------------------------------------------------------------
+
+Link = Literal["usb_serial", "usb_hid", "ble", "wifi", "lora", "lte"]
+PowerSource = Literal["usb", "adapter", "battery", "battery_solar"]
+WIRELESS_LINKS = ("wifi", "ble", "lora", "lte")
+
+
+class SpecAnswer(BaseModel):
+    question: str
+    answer: str = ""
+
+
+class ProductSpec(BaseModel):
+    product_type: str = ""
+    summary: str = ""
+    use: str = Field("", description="Who uses it, where and how.")
+    environment: str = Field("", description="Indoor/outdoor, wet, moving, ...")
+    inputs: list[str] = Field(default_factory=list, description="What it senses or what the user presses.")
+    outputs: list[str] = Field(default_factory=list, description="What it drives, shows or sends.")
+    link: list[Link] = Field(default_factory=list, description="How it talks to other devices; [] = standalone.")
+    power: PowerSource = "usb"
+    assumptions: list[str] = []
+    clarifying_questions: list[str] = Field(default_factory=list, max_length=3)
+    # Filled only by the user in the approval step, never by the model.
+    answers: list[SpecAnswer] = []
+
+
+class Feature(BaseModel):
+    feature: str
+    why: str = ""
+    sources: list[str] = Field(default_factory=list, description="URLs from the web search results.")
+
+
+class WebSource(BaseModel):
+    title: str = ""
+    url: str
+
+
+class Research(BaseModel):
+    """Researcher node output (Phase 11): features products of this kind have, with sources."""
+    must_have: list[Feature] = []
+    nice_to_have: list[Feature] = []
+    sources: list[WebSource] = Field(default_factory=list, description="Search results the researcher saw.")
+    skipped: str = Field("", description="Why no research ran: no_search_key, no_results, search_failed: ...")
+
+
+def spec_constraints(constraints: Constraints, spec: ProductSpec | None) -> Constraints:
+    """The form's constraints, with gaps filled from the spec (the form always wins)."""
+    if spec is None:
+        return constraints
+    out = constraints.model_copy()
+    if out.battery_powered is None:
+        out.battery_powered = spec.power in ("battery", "battery_solar")
+    wireless = [x for x in spec.link if x in WIRELESS_LINKS]
+    if out.wireless is None and len(wireless) == 1:
+        out.wireless = wireless[0]
+    return out
+
+
 class PinRef(BaseModel):
     instance_id: str
     pin: str
@@ -322,7 +383,24 @@ class RecommendRequest(BaseModel):
     constraints: Constraints = Constraints()
 
 
+class PlanRequest(RecommendRequest):
+    # Steps that pause for the user's approval before the graph goes on.
+    approve: list[Literal["spec"]] = ["spec"]
+
+
+class ResumeRequest(BaseModel):
+    spec: ProductSpec | None = Field(None, description="The approved (possibly edited) spec; null keeps it.")
+
+    @model_validator(mode="after")
+    def _size(self) -> ResumeRequest:
+        if self.spec is not None and len(self.spec.model_dump_json()) > 8000:
+            raise ValueError("The edited spec is too long (max 8000 characters).")
+        return self
+
+
 class RecommendResponse(BaseModel):
+    spec: ProductSpec | None = None
+    research: Research | None = None
     bom: Bom
     wiring: Wiring
     validation: dict[str, ValidationResult]

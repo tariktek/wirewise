@@ -44,6 +44,7 @@
         <div><label for="c-board" data-i18n="board">Board</label>
           <select id="c-board"><option value="auto" data-i18n="auto">Auto</option></select></div>
       </div>
+      <label class="chk opt" for="c-approve"><input type="checkbox" id="c-approve"> <span data-i18n="approve">Review the product spec before parts are picked</span></label>
       <button class="btn primary" id="go" type="submit" data-i18n="generate">Generate plan</button>
       <ol class="progress" id="progress" hidden></ol>
       <div class="err-box" id="error" hidden></div>
@@ -60,6 +61,15 @@
 
   <section id="result" aria-live="polite">
     <div class="empty" id="empty" data-i18n="emptyState">Describe a project or pick an example to see its parts and wiring.</div>
+    <form class="panel review" id="review" hidden>
+      <h2 data-i18n="reviewTitle">Check the plan before parts are picked</h2>
+      <p class="muted" data-i18n="reviewNote">This is what Wirewise understood. Fix anything that is wrong and answer the questions: the parts list will follow this spec.</p>
+      <div class="spec-grid" id="review-fields"></div>
+      <div class="fig-actions">
+        <button class="btn primary" type="submit" id="review-go" data-i18n="reviewGo">Pick parts for this spec</button>
+        <button class="btn" type="button" id="review-cancel" data-i18n="cancel">Cancel</button>
+      </div>
+    </form>
     <div id="out" hidden>
       <div class="res-head">
         <h2 id="summary"></h2>

@@ -42,7 +42,7 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 ## Phase 7 — Evals
 - [x] `evals/cases.json` — 20 scenarios, 7 in Turkish, two ambiguous, one prompt-injection
 - [x] `evals/run_evals.py` — `--mode llm|mock|hybrid|all`, summary table, results to `evals/results/`
-- [x] (a) mock baseline: 19/20 (the keyword BOM misses DS18B20 for "soil temperature" over LoRa)
+- [x] (a) mock baseline: 21/22 (the keyword BOM misses DS18B20 for "soil temperature" over LoRa)
 - [ ] (b)–(e) need a real key: repair off/on, Haiku vs Sonnet (or two free models), LLM vs hybrid wiring
 - [x] Results table in README (mock baseline + a 4-case gemini-2.5-flash smoke run; full runs pending)
 
@@ -75,16 +75,18 @@ Python validators stay as hard gates in front of every LLM reviewer.
       refusal fallback, HTTP error messages); `app/llm.py` removed; `app/settings.py`
 - [x] `/api/recommend/stream` (SSE, one event per node) and live node lines in the log panel
 - [x] `tests/test_graph.py` (fake LangChain chat model), `tests/test_chat_models.py` (real classes, fake HTTP)
-- [ ] Live smoke run with the user's key (needs OK: about 2–6 requests)
+- [x] Live smoke run with the user's key (2026-12-08: one plan passed end to end)
 
 ## Phase 10 — Spec writer + approval 1
-- [ ] `spec_writer` node, `ProductSpec` model, prompt; BOM designer reads the spec
-- [ ] Human-in-the-loop with `interrupt()` + in-memory checkpointer; `/api/plan` start/resume with `thread_id`
-- [ ] Frontend: "approve step by step" option and a spec review panel
+- [x] `spec_writer` node, `ProductSpec` model, prompt; BOM designer reads the spec
+- [x] Human-in-the-loop with `interrupt()` + in-memory checkpointer; `/api/plan` start/resume with `thread_id`
+- [x] Frontend: "approve step by step" option and a spec review panel
+- [x] Live check of the spec writer + BOM-from-spec (2026-12-08, gemini-2.5-flash: every step passed first try)
 
 ## Phase 11 — Researcher
-- [ ] `researcher` node with Tavily (`TAVILY_API_KEY`), feature list with sources, cache per product type
-- [ ] Web text treated as data (prompt-injection rule); fake search tool in tests
+- [x] `researcher` node with Tavily (`TAVILY_API_KEY`), feature list with sources, cache per product type
+- [x] Web text treated as data (prompt-injection rule); fake search tool in tests
+- [x] Live check with Tavily + gemini-2.5-flash (2026-12-08: 7 web results, 7 parts, 10 wires, 0 errors, 14.8 s)
 
 ## Phase 12 — Reviewers + approval 2
 - [ ] `bom_reviewer` (structured verdict, feature coverage) and approval 2
@@ -189,6 +191,35 @@ Python validators stay as hard gates in front of every LLM reviewer.
   dict (LangChain drops `bind_tools(strict=True)` for Anthropic-format dicts). The anthropic SDK now ships
   `httpx2`; tests inject `httpx2.MockTransport`. Gemini via `ChatOpenAI` does not echo thought signatures:
   fine for gemini-2.5-flash, Gemini 3 models may need `langchain-google-genai` for repair rounds.
+
+- Phase 10 (spec writer): the graph is now spec → [approval] → BOM → wiring. `ProductSpec` has
+  `product_type, summary, use, environment, inputs, outputs, link, power, assumptions,
+  clarifying_questions` from the model plus `answers` written only by the user. `link` values:
+  `usb_serial, usb_hid, ble, wifi, lora, lte`; `power`: `usb, adapter, battery, battery_solar`.
+  The spec reaches the BOM designer in `<product_spec>` tags (data, and it wins over the description).
+  The spec fills gaps in the form constraints for the checks (`spec_constraints`: battery from `power`,
+  `wireless` when the spec has exactly one wireless link); the form always wins. Every request runs the
+  spec writer (one more LLM call); `/api/recommend/stream` never pauses, `/api/plan` pauses when
+  `approve` has "spec". Paused threads live in one `InMemorySaver` for an hour (`pipeline.THREADS`),
+  and are deleted when the plan finishes or fails. Offline, `mock_spec` reads the spec off the keyword
+  BOM, and the mock BOM reads the user's spec edits (added inputs/outputs and answers as keywords,
+  power/link as constraints), so the review step can be tried without a key.
+
+- Phase 11 (researcher): three nodes after the spec (and its approval): `research_search` (plain code:
+  two Tavily queries from the spec's `product_type`, "<type> must-have features" and "DIY <type>
+  electronics build parts", 5 results each, merged to at most 8 by URL, content cut to 700 chars),
+  then `research_designer` / `research_checks` (tool `submit_research`: `must_have` and `nice_to_have`
+  features with `why` and `sources`). Tavily is called over plain httpx (bearer key, `search_depth: basic`,
+  1 credit each) rather than `langchain-tavily`: one small request, testable with `httpx.MockTransport`.
+  Results are cached per normalized query for 24 h in-process ("cache per product type").
+  Checks: `RESEARCH_UNKNOWN_SOURCE` (cited URL not among the results), `RESEARCH_EMPTY` (results but no
+  must-have), `RESEARCH_TOO_MANY` (> 8 per list) are errors fed back for repair; `RESEARCH_NO_SOURCE` is a
+  warning (experience-based features are allowed). Without `TAVILY_API_KEY`, with no results, or when the
+  search fails, the researcher is skipped (`Research.skipped` says why) and the BOM comes from the spec
+  alone: research never blocks a plan. Offline (mock), the spec's inputs/outputs become the must-haves.
+  The BOM designer gets the features in `<research>` tags without URLs (it does not need them).
+  `RecommendResponse.research.sources` lists the results the researcher saw; the page shows them as
+  numbered links (http/https only).
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.
