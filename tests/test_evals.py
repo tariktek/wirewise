@@ -105,8 +105,17 @@ def test_mock_run_summary():
     assert s["total_cost_usd"] == 0 and s["first_try_pass_rate"] == s["pass_rate"]
     assert all({"passed", "failed_checks", "repair_rounds", "latency_ms"} <= set(r) for r in run["results"])
     table = run_evals.summary_table([run])
-    assert "| mock | mock | 0 |" in table
+    assert "| mock | detailed | mock | 0 |" in table
     assert run_evals.result_path(run, no_repair=True).name.endswith("_mock.json")
+    assert all(r["review_verdicts"] == {"bom": "offline", "wiring": "offline"} for r in run["results"])
+
+
+def test_mock_run_per_depth():
+    fast = run_evals.run_mode("mock", CASES, pipeline.Settings.from_env(), CAT, verbose=False, depth="fast")
+    assert fast["depth"] == "fast" and run_evals.result_path(fast, no_repair=False).name.endswith("_mock_fast.json")
+    assert fast["summary"]["pass_rate"] >= 0.85 and fast["summary"]["avg_calls"] == 0  # mock makes no requests
+    assert all(r["review_verdicts"] == {"bom": "fast_mode", "wiring": "fast_mode"} for r in fast["results"])
+    assert "| mock | fast | mock |" in run_evals.summary_table([fast])
 
 
 def test_exception_is_recorded_not_raised():
@@ -130,4 +139,7 @@ def test_main_skips_llm_without_key(monkeypatch, capsys):
     assert run_evals.main(["--mode", "llm", "--no-save"]) == 1
     assert run_evals.main(["--mode", "all", "--no-save", "--only", "greenhouse_irrigation"]) == 0
     out = capsys.readouterr().out
-    assert "skipped: no API key" in out and "| mock | mock |" in out
+    assert "skipped: no API key" in out and "| mock | detailed | mock |" in out
+    assert run_evals.main(["--mode", "mock", "--depth", "both", "--no-save", "--only", "greenhouse_irrigation"]) == 0
+    out = capsys.readouterr().out
+    assert "| mock | fast | mock |" in out and "| mock | detailed | mock |" in out

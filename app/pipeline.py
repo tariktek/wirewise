@@ -22,7 +22,7 @@ from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
 from app.models import (
-    Bom, Constraints, Meta, ProductSpec, RecommendResponse, Research, Review, StepMeta, ValidationResult, WebSource,
+    Bom, Constraints, Depth, Meta, ProductSpec, RecommendResponse, Research, Review, StepMeta, ValidationResult, WebSource,
     Wiring, spec_constraints,
 )
 from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
@@ -119,9 +119,9 @@ def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constra
 
 
 def _initial(description: str, constraints: Constraints, bom: Bom | None = None,
-             approve: list[str] | None = None) -> dict:
+             approve: list[str] | None = None, depth: Depth = "detailed") -> dict:
     state: dict = {"description": description, "constraints": constraints.model_dump(exclude_none=True),
-                   "approve": list(approve or [])}
+                   "approve": list(approve or []), "depth": depth}
     if bom is not None:
         state["bom"] = bom.model_dump(mode="json")
     return state
@@ -137,29 +137,31 @@ def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0
     if research is not None:
         research.sources = [WebSource(title=h["title"], url=h["url"]) for h in state.get("research_hits") or []]
     reviews = {k: Review.model_validate(state[f"{k}_review"]) for k in ("bom", "wiring") if state.get(f"{k}_review")}
-    return build_response(Bom.model_validate(state["bom"]), Wiring.model_validate(state.get("wiring") or {}),
+    resp = build_response(Bom.model_validate(state["bom"]), Wiring.model_validate(state.get("wiring") or {}),
                           steps, Constraints(**state.get("constraints", {})), catalog, started, spec, elapsed_ms,
                           research, reviews)
+    resp.meta.depth = state.get("depth") or "detailed"
+    return resp
 
 
 def recommend(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
-              catalog: Catalog | None = None) -> RecommendResponse:
+              catalog: Catalog | None = None, depth: Depth = "detailed") -> RecommendResponse:
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
-    final = _graph(generator, catalog).invoke(_initial(description, constraints))
+    final = _graph(generator, catalog).invoke(_initial(description, constraints, depth=depth))
     return _response(final, catalog, started)
 
 
 def replan_wiring(bom: Bom, constraints: Constraints | None = None, generator: Generator | None = None,
-                  catalog: Catalog | None = None) -> RecommendResponse:
+                  catalog: Catalog | None = None, depth: Depth = "detailed") -> RecommendResponse:
     """Wiring only: used when the user edits the BOM in the UI (the graph starts at wiring_designer)."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
-    final = _graph(generator, catalog).invoke(_initial("", constraints, bom))
+    final = _graph(generator, catalog).invoke(_initial("", constraints, bom, depth=depth))
     return _response(final, catalog, started)
 
 
@@ -204,13 +206,14 @@ def _stream(graph: Any, graph_input: Any, config: dict | None, state: dict) -> I
 
 
 def recommend_events(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
-                     catalog: Catalog | None = None, bom: Bom | None = None) -> Iterator[dict]:
+                     catalog: Catalog | None = None, bom: Bom | None = None,
+                     depth: Depth = "detailed") -> Iterator[dict]:
     """Run the graph and yield one progress event per node, then {"type": "result", "data": ...}."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
-    state = _initial(description, constraints, bom)
+    state = _initial(description, constraints, bom, depth=depth)
     yield from _stream(_graph(generator, catalog), state, None, state)
     yield {"type": "result", "data": _response(state, catalog, started).model_dump(mode="json", by_alias=True)}
 
@@ -289,11 +292,12 @@ def _partial(state: dict, catalog: Catalog) -> RecommendResponse:
 
 
 def plan_events(description: str, constraints: Constraints | None = None, approve: list[str] | None = None,
-                generator: Generator | None = None, catalog: Catalog | None = None) -> Iterator[dict]:
+                generator: Generator | None = None, catalog: Catalog | None = None,
+                depth: Depth = "detailed") -> Iterator[dict]:
     """Like `recommend_events`, but pauses at each step in `approve` with
     {"type": "interrupt", "thread_id": ..., "stage": "spec", "spec": {...}}."""
     tid = THREADS.new()
-    state = _initial(description, constraints or Constraints(), approve=approve)
+    state = _initial(description, constraints or Constraints(), approve=approve, depth=depth)
     try:
         yield from _run_thread(tid, state, generator, catalog)
     except Exception:

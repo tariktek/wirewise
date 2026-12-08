@@ -4,8 +4,9 @@
     python evals/run_evals.py --mode llm                       # model from .env
     python evals/run_evals.py --mode llm --model claude-haiku-5-5 --no-repair
     python evals/run_evals.py --mode all --delay 5             # mock + llm + hybrid; delay for free tiers
+    python evals/run_evals.py --mode llm --depth both          # fast and detailed, side by side
 
-Results go to evals/results/<date>_<mode>[_<model>][_norepair].json.
+Results go to evals/results/<date>_<mode>[_<model>][_norepair][_fast].json.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from app.wiring_validator import board_caps_reached  # noqa: E402
 CASES = ROOT / "evals" / "cases.json"
 RESULTS = ROOT / "evals" / "results"
 MODES = ("mock", "llm", "hybrid")
+DEPTHS = ("fast", "detailed")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -84,17 +86,17 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
 # Running
 # ---------------------------------------------------------------------------------------------
 
-def run_case(case: dict, generator: Any, catalog: Catalog) -> dict:
+def run_case(case: dict, generator: Any, catalog: Catalog, depth: str = "detailed") -> dict:
     rec: dict[str, Any] = {"id": case["id"], "lang": case.get("lang", "")}
     t0 = time.perf_counter()
     try:
         resp = pipeline.recommend(case["description"], Constraints(**case.get("constraints", {})),
-                                  generator=generator, catalog=catalog)
+                                  generator=generator, catalog=catalog, depth=depth)
     except Exception as e:  # an eval run keeps going and reports the failure
         rec.update(passed=False, first_try=False, failed_checks=[f"exception: {type(e).__name__}: {e}"],
                    latency_ms=int((time.perf_counter() - t0) * 1000), cost_usd=0.0, has_board=False,
                    repair_rounds={}, initial_error_codes={}, bom_error_codes=[], wiring_error_codes=[],
-                   wiring_warning_codes=[], tokens={})
+                   wiring_warning_codes=[], tokens={}, calls=0)
         return rec
     failed = check_case(case, resp, catalog)
     steps = resp.meta.steps
@@ -107,6 +109,8 @@ def run_case(case: dict, generator: Any, catalog: Catalog) -> dict:
         has_board=board is not None,
         bom_ids=[x.id for x in resp.bom.components],
         repair_rounds={k: s.repair_rounds for k, s in steps.items()},
+        calls=sum(s.calls for s in steps.values()),
+        review_verdicts={k: r.skipped or r.verdict for k, r in resp.reviews.items()},
         initial_error_codes={k: s.initial_error_codes for k, s in steps.items()},
         bom_error_codes=[i.code for i in resp.validation["bom"].errors],
         wiring_error_codes=[i.code for i in resp.validation["wiring"].errors],
@@ -131,6 +135,7 @@ def summarize(records: list[dict]) -> dict:
         "first_try_pass_rate": round(sum(r["first_try"] for r in records) / n, 3),
         "wiring_valid_rate": round(sum(not r["wiring_error_codes"] for r in with_board) / (len(with_board) or 1), 3),
         "avg_repair_rounds": round(sum(sum(r.get("repair_rounds", {}).values()) for r in records) / n, 2),
+        "avg_calls": round(sum(r.get("calls", 0) for r in records) / n, 2),
         "top_initial_error_codes": initial.most_common(8),
         "top_final_error_codes": final.most_common(8),
         "total_cost_usd": round(sum(r["cost_usd"] for r in records), 4),
@@ -151,22 +156,23 @@ def make_generator(mode: str, settings: pipeline.Settings, catalog: Catalog, rev
 
 
 def run_mode(mode: str, cases: list[dict], settings: pipeline.Settings, catalog: Catalog,
-             delay: float = 0.0, verbose: bool = True, review: bool = True) -> dict:
+             delay: float = 0.0, verbose: bool = True, review: bool = True, depth: str = "detailed") -> dict:
     generator = make_generator(mode, settings, catalog, review)
     records = []
     for k, case in enumerate(cases):
         if k and delay and mode != "mock":
             time.sleep(delay)
-        rec = run_case(case, generator, catalog)
+        rec = run_case(case, generator, catalog, depth)
         records.append(rec)
         if verbose:
             rounds = "+".join(str(v) for v in rec.get("repair_rounds", {}).values()) or "-"
             why = "; ".join(rec["failed_checks"])[:110]
             print(f"  {'PASS' if rec['passed'] else 'FAIL'}  {case['id']:<26} rounds {rounds:<4} "
-                  f"{rec['latency_ms']:>6} ms  {why}", flush=True)
+                  f"calls {rec.get('calls', 0):<2} {rec['latency_ms']:>6} ms  {why}", flush=True)
     model = "mock" if mode == "mock" else settings.model
     return {
         "mode": mode,
+        "depth": depth,
         "provider": "mock" if mode == "mock" else settings.provider,
         "model": model,
         "max_repair_rounds": 0 if mode == "mock" else settings.max_repair_rounds,
@@ -182,18 +188,21 @@ def result_path(run: dict, no_repair: bool) -> Path:
         parts.append(re.sub(r"[^A-Za-z0-9.-]+", "-", run["model"]))
         if no_repair:
             parts.append("norepair")
+    if run.get("depth") == "fast":
+        parts.append("fast")
     return RESULTS / ("_".join(parts) + ".json")
 
 
 def summary_table(runs: list[dict]) -> str:
-    head = ("| Mode | Model | Repair | Pass | First try | Wiring valid | Avg rounds | Avg cost | Avg latency |\n"
-            "|---|---|---|---|---|---|---|---|---|")
+    head = ("| Mode | Depth | Model | Repair | Pass | First try | Wiring valid | Avg rounds | Avg calls | Avg cost "
+            "| Avg latency |\n|---|---|---|---|---|---|---|---|---|---|---|")
     rows = []
     for r in runs:
         s = r["summary"]
-        rows.append(f"| {r['mode']} | {r['model']} | {r['max_repair_rounds']} | {s['passed']}/{s['cases']} "
-                    f"({s['pass_rate']:.0%}) | {s['first_try_pass_rate']:.0%} | {s['wiring_valid_rate']:.0%} | "
-                    f"{s['avg_repair_rounds']} | ${s['avg_cost_usd']:.4f} | {s['avg_latency_ms'] / 1000:.1f} s |")
+        rows.append(f"| {r['mode']} | {r.get('depth', 'detailed')} | {r['model']} | {r['max_repair_rounds']} | "
+                    f"{s['passed']}/{s['cases']} ({s['pass_rate']:.0%}) | {s['first_try_pass_rate']:.0%} | "
+                    f"{s['wiring_valid_rate']:.0%} | {s['avg_repair_rounds']} | {s.get('avg_calls', 0)} | "
+                    f"${s['avg_cost_usd']:.4f} | {s['avg_latency_ms'] / 1000:.1f} s |")
     return "\n".join([head, *rows])
 
 
@@ -204,6 +213,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cases", type=Path, default=CASES)
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--no-repair", action="store_true", help="MAX_REPAIR_ROUNDS=0")
+    ap.add_argument("--depth", choices=[*DEPTHS, "both"], default="detailed",
+                    help="fast: no research and no reviewers; detailed: every node; both: one run each")
     ap.add_argument("--no-review", action="store_true", help="skip the LLM reviewers (fewer requests per case)")
     ap.add_argument("--no-research", action="store_true",
                     help="skip the web search (no Tavily credits: 2 searches per case otherwise)")
@@ -229,15 +240,16 @@ def main(argv: list[str] | None = None) -> int:
     catalog = get_catalog()
 
     modes = list(MODES) if args.mode == "all" else [args.mode]
+    depths = list(DEPTHS) if args.depth == "both" else [args.depth]
     runs = []
-    for mode in modes:
+    for mode, depth in [(m, d) for m in modes for d in depths]:
         if mode != "mock" and not settings.has_api_key:
             print(f"[{mode}] skipped: no API key for provider '{settings.provider}' (see .env.example)")
             if args.mode != "all":
                 return 1
             continue
-        print(f"[{mode}] {len(cases)} cases, model {'mock' if mode == 'mock' else settings.model}")
-        run = run_mode(mode, cases, settings, catalog, delay=args.delay, review=not args.no_review)
+        print(f"[{mode}/{depth}] {len(cases)} cases, model {'mock' if mode == 'mock' else settings.model}")
+        run = run_mode(mode, cases, settings, catalog, delay=args.delay, review=not args.no_review, depth=depth)
         runs.append(run)
         s = run["summary"]
         print(f"  initial error codes: {s['top_initial_error_codes']}")

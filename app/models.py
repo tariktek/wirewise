@@ -382,6 +382,7 @@ class ValidationResult(BaseModel):
 class StepMeta(BaseModel):
     model: str = ""
     repair_rounds: int = 0
+    calls: int = 0              # model requests made by this step (first answer, repairs, review rounds)
     input_tokens: int = 0
     output_tokens: int = 0
     cache_read_tokens: int = 0
@@ -392,7 +393,12 @@ class StepMeta(BaseModel):
     initial_error_codes: list[str] = []
 
 
+# fast: spec, BOM and wiring with their checks; detailed adds web research and the two LLM reviewers.
+Depth = Literal["fast", "detailed"]
+
+
 class Meta(BaseModel):
+    depth: Depth = "detailed"
     steps: dict[str, StepMeta] = {}
     total_latency_ms: int = 0
     est_cost_usd: float = 0.0
@@ -408,6 +414,7 @@ class Constraints(BaseModel):
 class RecommendRequest(BaseModel):
     description: str = Field(min_length=10, max_length=3000)
     constraints: Constraints = Constraints()
+    depth: Depth = "detailed"
 
 
 class PlanRequest(RecommendRequest):

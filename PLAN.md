@@ -99,7 +99,10 @@ Python validators stay as hard gates in front of every LLM reviewer.
 - [x] `tests/test_layout.py` runs the checks in Node over every eval case and every board
 
 ## Phase 14 — Modes, evals, docs
-- [ ] Fast vs detailed mode; evals per mode; README architecture + LangGraph section
+- [x] Fast vs detailed mode (`depth` on every plan request; page switch, remembered)
+- [x] Evals per mode (`--depth fast|detailed|both`, request count and review verdicts per case)
+- [x] README: LangGraph section with the real node graph, depth, API fields
+- [ ] Live eval run in both depths (needs OK: about 3 requests per case fast, 6–9 detailed)
 
 ## Decisions log
 - 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
@@ -256,6 +259,14 @@ Python validators stay as hard gates in front of every LLM reviewer.
   now drawn (they were skipped). Tests run `static/diagram.js` in Node (`tests/js/check_layout.js`,
   skipped without Node) and also render each plan into a stub host. The page lists layout issues
   under the diagram; they are drawing problems, not wiring errors, so they do not touch `validation`.
+- Phase 14 (depth): `depth: "fast" | "detailed"` (default detailed, so existing clients keep every
+  node) on `/api/recommend`, `/api/recommend/stream`, `/api/plan` and `/api/wiring`; stored in the
+  graph state, so a paused plan keeps it across resume. Fast keeps the spec writer and every repair
+  loop; it skips `research_search` + researcher and both reviewers. They are skipped inside the nodes
+  (reason `fast_mode`) rather than routed around, so responses and progress events keep one shape.
+  `meta.depth` echoes it; `StepMeta.calls` counts model requests per step (first answer, repairs and
+  review rounds), and the eval runner reports `avg_calls`. A wiring re-plan from the Parts tab uses
+  the depth of the plan it edits. Mock evals: 21/22 in both depths.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

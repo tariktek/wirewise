@@ -50,6 +50,15 @@ input[type=text]:focus,input[type=checkbox]:focus-visible{outline:2px solid var(
 label.chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;margin:0;cursor:pointer}
 label.chk input{width:18px;height:18px;margin:0;accent-color:var(--pcb);flex:none}
 .opts{display:grid;gap:8px;margin:0 0 14px}
+.depth{border:0;padding:0;margin:0 0 14px;min-width:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--raise)}
+.seg label{position:relative;margin:0;font-weight:500;cursor:pointer}
+.seg input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:block;text-align:center;padding:7px 10px;font-size:15px}
+.seg label+label span{border-left:1px solid var(--line)}
+.seg input:checked+span{background:var(--pcb);color:var(--silk)}
+.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:-2px}
+.depth-hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
 .cons{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:16px}
 .cons .full{grid-column:1/-1}
 .cons label{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:3px}

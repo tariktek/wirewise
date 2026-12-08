@@ -14,6 +14,9 @@
       generate: 'Generate plan', working: 'Working…',
       stepSpec: 'Writing the product spec…', stepResearch: 'Researching features…', stepParts: 'Selecting parts…', stepWiring: 'Planning wiring…', stepValidate: 'Validating…',
       emptyState: 'Describe a project or pick an example to see its parts and wiring.',
+      depth: 'Depth', depthFast: 'Fast', depthDetailed: 'Detailed',
+      depthHint: { fast: 'Spec, parts and wiring with every check: about 3 model requests.',
+        detailed: 'Adds web research and two AI reviewers: about 6–9 model requests.' },
       approve: 'Review the product spec before parts are picked',
       reviewTitle: 'Check the plan before parts are picked',
       reviewNote: 'This is what Wirewise understood. Fix anything that is wrong and answer the questions: the parts list will follow this spec.',
@@ -25,12 +28,12 @@
       reviews: 'Reviews', reviewBom: 'Parts review', reviewWiring: 'Wiring review', verdictApprove: 'Approved', verdictRevise: 'Changes suggested',
       sev: { major: 'major', minor: 'minor' }, coverage: 'Must-have features', status: { covered: 'covered', missing: 'missing', not_needed: 'not needed' },
       reviewRounds: n => `sent back ${n}×`, badgeReview: 'Reviewer suggests changes',
-      reviewSkip: { offline: 'not run (offline mode)', allocator: 'not run (pin allocator wiring)', no_board: 'not run (no board)', checks_failed: 'not run: the checks still found errors', unusable: 'no usable answer from the reviewer' },
+      reviewSkip: { fast_mode: 'not run (fast mode)', offline: 'not run (offline mode)', allocator: 'not run (pin allocator wiring)', no_board: 'not run (no board)', checks_failed: 'not run: the checks still found errors', unusable: 'no usable answer from the reviewer' },
       spec: 'Product spec', specType: 'Product type', specUse: 'How it is used', specEnv: 'Environment',
       specInputs: 'Inputs', specOutputs: 'Outputs', specLink: 'Connection', specPower: 'Power', specAnswers: 'Your answers',
       onePerLine: 'one per line', answerPh: 'Your answer (optional)', standalone: 'none, works on its own',
       features: 'Features of this kind of product', mustHave: 'Must have', niceToHave: 'Nice to have', sources: 'Sources',
-      researchSkipped: { no_search_key: 'Web research is off: set TAVILY_API_KEY to compare with real products.', no_results: 'The web search found nothing for this product.', search_failed: 'The web search failed, so the parts were picked from the spec alone.' },
+      researchSkipped: { fast_mode: 'Fast mode: no web research; the parts were picked from the spec.', no_search_key: 'Web research is off: set TAVILY_API_KEY to compare with real products.', no_results: 'The web search found nothing for this product.', search_failed: 'The web search failed, so the parts were picked from the spec alone.' },
       links: { usb_serial: 'USB cable to a computer', usb_hid: 'USB keyboard / mouse / gamepad', ble: 'Bluetooth LE', wifi: 'WiFi', lora: 'LoRa', lte: 'LTE (cellular)' },
       powers: { usb: 'USB', adapter: 'Wall adapter', battery: 'Battery', battery_solar: 'Battery + solar panel' },
       downloadJson: 'Download JSON', copyMd: 'Copy as Markdown', wokwi: 'Export to Wokwi',
@@ -71,7 +74,7 @@
       logPausedBom: 'Waiting for your approval of the parts',
       logReviewOk: m => `approved${m ? `, ${m} note${m === 1 ? '' : 's'}` : ''}`, logReviewBack: n => `asks for ${n} change${n === 1 ? '' : 's'}: sent back`,
       logReviewLeft: n => `still asks for ${n} change${n === 1 ? '' : 's'} after the last round`, logHits: n => `${n} web result${n === 1 ? '' : 's'}`,
-      logSkip: { no_search_key: 'skipped (no TAVILY_API_KEY)', no_results: 'skipped (no results)', search_failed: 'skipped (search failed)' },
+      logSkip: { fast_mode: 'skipped (fast mode)', no_search_key: 'skipped (no TAVILY_API_KEY)', no_results: 'skipped (no results)', search_failed: 'skipped (search failed)' },
       logRounds: n => `${n} repair round${n === 1 ? '' : 's'}`, logTokens: (i, o) => `${i} in / ${o} out tokens`,
       logFirst: codes => `first answer had: ${codes}`, logCounts: (p, w) => `${p} parts, ${w} wires`,
       logChecks: (e, w) => `checks: ${e} error${e === 1 ? '' : 's'}, ${w} warning${w === 1 ? '' : 's'}`,
@@ -117,6 +120,9 @@
       generate: 'Plan oluştur', working: 'Çalışıyor…',
       stepSpec: 'Ürün tanımı yazılıyor…', stepResearch: 'Özellikler araştırılıyor…', stepParts: 'Parçalar seçiliyor…', stepWiring: 'Bağlantılar planlanıyor…', stepValidate: 'Doğrulanıyor…',
       emptyState: 'Parçaları ve bağlantıları görmek için bir proje anlat ya da bir örnek seç.',
+      depth: 'Derinlik', depthFast: 'Hızlı', depthDetailed: 'Detaylı',
+      depthHint: { fast: 'Tanım, parçalar ve bağlantılar, tüm kontrollerle: yaklaşık 3 model isteği.',
+        detailed: 'Web araştırması ve iki yapay zekâ gözden geçireni ekler: yaklaşık 6–9 model isteği.' },
       approve: 'Parçalar seçilmeden önce ürün tanımını gözden geçir',
       reviewTitle: 'Parçalar seçilmeden önce planı kontrol et',
       reviewNote: "Wirewise'ın anladığı bu. Yanlış olanı düzelt ve soruları yanıtla: parça listesi bu tanıma göre hazırlanacak.",
@@ -128,12 +134,12 @@
       reviews: 'İncelemeler', reviewBom: 'Parça incelemesi', reviewWiring: 'Bağlantı incelemesi', verdictApprove: 'Onaylandı', verdictRevise: 'Değişiklik önerildi',
       sev: { major: 'önemli', minor: 'küçük' }, coverage: 'Olmazsa olmaz özellikler', status: { covered: 'karşılandı', missing: 'eksik', not_needed: 'gerekmiyor' },
       reviewRounds: n => `${n} kez geri gönderildi`, badgeReview: 'İnceleme değişiklik öneriyor',
-      reviewSkip: { offline: 'çalışmadı (deneme modu)', allocator: 'çalışmadı (pin dağıtıcı bağlantısı)', no_board: 'çalışmadı (kart yok)', checks_failed: 'çalışmadı: kontroller hâlâ hata buldu', unusable: 'gözden geçirenden kullanılabilir cevap gelmedi' },
+      reviewSkip: { fast_mode: 'çalışmadı (hızlı mod)', offline: 'çalışmadı (deneme modu)', allocator: 'çalışmadı (pin dağıtıcı bağlantısı)', no_board: 'çalışmadı (kart yok)', checks_failed: 'çalışmadı: kontroller hâlâ hata buldu', unusable: 'gözden geçirenden kullanılabilir cevap gelmedi' },
       spec: 'Ürün tanımı', specType: 'Ürün türü', specUse: 'Nasıl kullanılıyor', specEnv: 'Ortam',
       specInputs: 'Girişler', specOutputs: 'Çıkışlar', specLink: 'Bağlantı', specPower: 'Güç', specAnswers: 'Cevapların',
       onePerLine: 'her satıra bir tane', answerPh: 'Cevabın (isteğe bağlı)', standalone: 'yok, kendi başına çalışır',
       features: 'Bu tür ürünlerin özellikleri', mustHave: 'Olmazsa olmaz', niceToHave: 'Olsa iyi olur', sources: 'Kaynaklar',
-      researchSkipped: { no_search_key: 'Web araştırması kapalı: gerçek ürünlerle karşılaştırmak için TAVILY_API_KEY ayarla.', no_results: 'Web araması bu ürün için bir şey bulamadı.', search_failed: 'Web araması başarısız oldu; parçalar yalnızca tanıma göre seçildi.' },
+      researchSkipped: { fast_mode: 'Hızlı mod: web araştırması yapılmadı; parçalar tanıma göre seçildi.', no_search_key: 'Web araştırması kapalı: gerçek ürünlerle karşılaştırmak için TAVILY_API_KEY ayarla.', no_results: 'Web araması bu ürün için bir şey bulamadı.', search_failed: 'Web araması başarısız oldu; parçalar yalnızca tanıma göre seçildi.' },
       links: { usb_serial: 'Bilgisayara USB kablo', usb_hid: 'USB klavye / fare / oyun kolu', ble: 'Bluetooth LE', wifi: 'WiFi', lora: 'LoRa', lte: 'LTE (hücresel)' },
       powers: { usb: 'USB', adapter: 'Duvar adaptörü', battery: 'Pil', battery_solar: 'Pil + güneş paneli' },
       downloadJson: 'JSON indir', copyMd: 'Markdown olarak kopyala', wokwi: "Wokwi'ye aktar",
@@ -174,7 +180,7 @@
       logPausedBom: 'Parçalar için onayın bekleniyor',
       logReviewOk: m => `onayladı${m ? `, ${m} not` : ''}`, logReviewBack: n => `${n} değişiklik istedi: geri gönderildi`,
       logReviewLeft: n => `son turdan sonra hâlâ ${n} değişiklik istiyor`, logHits: n => `${n} web sonucu`,
-      logSkip: { no_search_key: 'atlandı (TAVILY_API_KEY yok)', no_results: 'atlandı (sonuç yok)', search_failed: 'atlandı (arama başarısız)' },
+      logSkip: { fast_mode: 'atlandı (hızlı mod)', no_search_key: 'atlandı (TAVILY_API_KEY yok)', no_results: 'atlandı (sonuç yok)', search_failed: 'atlandı (arama başarısız)' },
       logRounds: n => `${n} düzeltme turu`, logTokens: (i, o) => `${i} giriş / ${o} çıkış token`,
       logFirst: codes => `ilk cevaptaki hatalar: ${codes}`, logCounts: (p, w) => `${p} parça, ${w} kablo`,
       logChecks: (e, w) => `kontroller: ${e} hata, ${w} uyarı`,
@@ -283,7 +289,7 @@
 
   // One live log line per graph node.
   function nodeLine(ev) {
-    const quiet = ['no_search_key', 'offline', 'allocator', 'no_board'];
+    const quiet = ['fast_mode', 'no_search_key', 'offline', 'allocator', 'no_board'];
     const level = ev.codes && ev.codes.length ? (ev.retry ? 'warning' : 'error')
       : ev.node.endsWith('_reviewer') && (ev.retry || (ev.verdict === 'revise' && ev.major)) ? 'warning'
       : ev.skipped && !quiet.some(q => ev.skipped.startsWith(q)) ? 'warning' : '';
@@ -546,7 +552,8 @@
     if (resp.bom.clarifying_questions.length) lines.push(['', L => L.logQuestions(resp.bom.clarifying_questions.length)]);
     const level = errs.length ? 'error' : (warns.length || noWires || resp.bom.missing_from_catalog.length) ? 'warning' : 'ok';
     const cost = resp.meta && resp.meta.est_cost_usd ? ` · ~$${resp.meta.est_cost_usd.toFixed(4)}` : '';
-    logAdd(level, L => L.logReady(L[what], (ms / 1000).toFixed(1)) + cost, lines);
+    const fast = resp.meta && resp.meta.depth === 'fast';
+    logAdd(level, L => L.logReady(L[what], (ms / 1000).toFixed(1)) + ` · ${fast ? L.depthFast : L.depthDetailed}` + cost, lines);
   }
 
   function renderNotice(resp) {
@@ -562,6 +569,7 @@
     document.documentElement.lang = state.lang;
     $$('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
     $('#desc').placeholder = t('placeholder');
+    renderDepthHint();
     $('#lang-en').setAttribute('aria-pressed', state.lang === 'en');
     $('#lang-tr').setAttribute('aria-pressed', state.lang === 'tr');
     $('#examples').innerHTML = T().ex.map(([label], k) => `<button type="button" class="chip" data-ex="${k}">${esc(label)}</button>`).join('');
@@ -903,10 +911,17 @@
     if (description.length < 10) { $('#desc').reportValidity(); $('#desc').focus(); return; }
     state.constraints = readConstraints();
     state.tab = tab;
-    const steps = ['stepSpec', 'stepResearch', 'stepParts', 'stepWiring', 'stepValidate'];
+    const depth = readDepth();
+    const steps = ['stepSpec', ...(depth === 'fast' ? [] : ['stepResearch']), 'stepParts', 'stepWiring', 'stepValidate'];
     const approve = [['spec', '#c-approve'], ['bom', '#c-approve-bom']].filter(([, id]) => $(id).checked).map(([k]) => k);
-    if (approve.length) run('/api/plan', { description, constraints: state.constraints, approve }, steps);
-    else run('/api/recommend/stream', { description, constraints: state.constraints }, steps);
+    if (approve.length) run('/api/plan', { description, constraints: state.constraints, approve, depth }, steps);
+    else run('/api/recommend/stream', { description, constraints: state.constraints, depth }, steps);
+  }
+
+  // Fast: spec, parts and wiring with their checks. Detailed: plus web research and the two reviewers.
+  const readDepth = () => ($('input[name=depth]:checked') || {}).value || 'detailed';
+  function renderDepthHint() {
+    $('#depth-hint').textContent = T().depthHint[readDepth()];
   }
 
   // ------------------------------------------------------------------------------------------
@@ -1006,7 +1021,8 @@
       run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { bom: edited ? bom : null }, ['stepWiring', 'stepValidate']);
       return;
     }
-    if (await run('/api/wiring', { bom, constraints: state.constraints }, ['stepWiring', 'stepValidate'])) toast(t('replanned'));
+    const depth = (state.resp && state.resp.meta && state.resp.meta.depth) || readDepth();
+    if (await run('/api/wiring', { bom, constraints: state.constraints, depth }, ['stepWiring', 'stepValidate'])) toast(t('replanned'));
   }
 
   // ------------------------------------------------------------------------------------------
@@ -1030,6 +1046,10 @@
       state.lang = l; localStorage.setItem('ww-lang', l); applyStatic(); renderAll();
       if (specForm) renderReview();
     };
+    const savedDepth = localStorage.getItem('ww-depth');
+    if (savedDepth) $$('input[name=depth]').forEach(r => { r.checked = r.value === savedDepth; });
+    $$('input[name=depth]').forEach(r => r.addEventListener('change', () => { localStorage.setItem('ww-depth', readDepth()); renderDepthHint(); }));
+    renderDepthHint();
     $('#c-approve').checked = localStorage.getItem('ww-approve') === '1';
     $('#c-approve').addEventListener('change', ev => localStorage.setItem('ww-approve', ev.target.checked ? '1' : '0'));
     $('#c-approve-bom').checked = localStorage.getItem('ww-approve-bom') === '1';

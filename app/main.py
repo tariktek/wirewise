@@ -22,7 +22,7 @@ from app import pipeline  # noqa: E402  (after load_dotenv so settings see .env)
 from app.catalog import get_catalog  # noqa: E402
 from app.exporters import to_json, to_markdown, to_wokwi  # noqa: E402
 from app.models import (  # noqa: E402
-    Bom, Component, Constraints, PlanRequest, RecommendRequest, RecommendResponse, ResumeRequest, ValidationResult,
+    Bom, Component, Constraints, Depth, PlanRequest, RecommendRequest, RecommendResponse, ResumeRequest, ValidationResult,
     Wiring,
 )
 from app.validator import validate_bom  # noqa: E402
@@ -80,6 +80,7 @@ def _client(request: Request) -> str:
 class WiringRequest(BaseModel):
     bom: Bom
     constraints: Constraints = Constraints()
+    depth: Depth = "detailed"
 
 
 class ValidateRequest(BaseModel):
@@ -134,7 +135,7 @@ def recommend(req: RecommendRequest, request: Request):
     limiter.check(_client(request))
     _check_board(req)
     try:
-        resp = pipeline.recommend(req.description, req.constraints)
+        resp = pipeline.recommend(req.description, req.constraints, depth=req.depth)
     except HTTPException:
         raise
     except Exception as e:  # keep the UI informative instead of a bare 500
@@ -172,7 +173,7 @@ def recommend_stream(req: RecommendRequest, request: Request):
     """Same as /api/recommend, streamed. The page shows the progress live in its log panel."""
     limiter.check(_client(request))
     _check_board(req)
-    return _event_stream(pipeline.recommend_events(req.description, req.constraints), "recommend",
+    return _event_stream(pipeline.recommend_events(req.description, req.constraints, depth=req.depth), "recommend",
                          len(req.description))
 
 
@@ -182,7 +183,7 @@ def plan(req: PlanRequest, request: Request):
     `interrupt` event that carries a `thread_id`. Continue with POST /api/plan/{thread_id}/resume."""
     limiter.check(_client(request))
     _check_board(req)
-    return _event_stream(pipeline.plan_events(req.description, req.constraints, req.approve), "plan",
+    return _event_stream(pipeline.plan_events(req.description, req.constraints, req.approve, depth=req.depth), "plan",
                          len(req.description))
 
 
@@ -198,7 +199,7 @@ def plan_resume(thread_id: str, req: ResumeRequest, request: Request):
 def wiring(req: WiringRequest, request: Request):
     limiter.check(_client(request))
     try:
-        resp = pipeline.replan_wiring(req.bom, req.constraints)
+        resp = pipeline.replan_wiring(req.bom, req.constraints, depth=req.depth)
     except Exception as e:
         log.exception("wiring failed")
         raise HTTPException(502, f"Wiring failed: {e}") from e

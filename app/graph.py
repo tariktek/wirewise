@@ -19,6 +19,8 @@
   designer as a tool error in the same conversation, up to `max_repair_rounds` times.
 - `research_search` runs the web searches for the spec (Tavily); without a search key or results the
   researcher is skipped and the BOM is planned from the spec alone.
+- `state["depth"]`: "fast" skips the researcher and both reviewers (skip reason "fast_mode"): spec, BOM
+  and wiring with their checks only. "detailed" (the default) runs every node.
 - A *reviewer* node (LLM) reads the passed answer like a senior engineer and may send it back once more
   (`max_review_rounds`). The validators stay hard gates: a reviewer runs only when its checks passed.
 - `spec_approval` runs only when "spec" is in `state["approve"]`: it pauses the graph with
@@ -56,7 +58,8 @@ from app.wiring_validator import validate_wiring
 class PlanState(TypedDict, total=False):
     description: str
     constraints: dict
-    approve: list[str]            # steps that pause for the user ("spec")
+    approve: list[str]            # steps that pause for the user ("spec", "bom")
+    depth: str                    # "fast" or "detailed" (models.Depth)
     # one block per step; `<step>` is "spec", "bom" or "wiring"
     spec: dict | None
     spec_reply: dict
@@ -271,6 +274,7 @@ def designer(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
         else:
             messages += chat.feedback(messages, state.get(f"{n}_feedback", ""))
         reply = chat.call(messages, step.tool)
+        meta.calls += 1
         meta.input_tokens += reply.usage.input_tokens
         meta.output_tokens += reply.usage.output_tokens
         meta.cache_read_tokens += reply.usage.cache_read_tokens
@@ -347,7 +351,13 @@ def _wiring_review_conversation(state: PlanState, deps: Deps) -> tuple[str, str]
                                                                      ensure_ascii=False), warnings))
 
 
+def _fast(state: PlanState) -> bool:
+    return state.get("depth") == "fast"
+
+
 def _review_skip(stage: str, state: PlanState, deps: Deps) -> str:
+    if _fast(state):
+        return "fast_mode"
     if deps.review_llm is None or (stage == "bom" and deps.bom_llm is None):
         return "offline"
     if stage == "wiring" and deps.wiring_llm is None:
@@ -374,6 +384,7 @@ def reviewer(stage: str, deps: Deps) -> Callable[[PlanState], dict]:
         t0 = time.perf_counter()
         meta = StepMeta.model_validate(state.get(f"{stage}_review_meta") or {"model": chat.model})
         reply = chat.call(chat.start(*conversation(state, deps), cache_system=True), prompts.SUBMIT_REVIEW)
+        meta.calls += 1
         meta.input_tokens += reply.usage.input_tokens
         meta.output_tokens += reply.usage.output_tokens
         meta.cache_read_tokens += reply.usage.cache_read_tokens
@@ -411,6 +422,8 @@ def bom_approval(state: PlanState) -> dict:
 
 def research_search(deps: Deps) -> Callable[[PlanState], dict]:
     def node(state: PlanState) -> dict:
+        if _fast(state):
+            return {"research_hits": [], "research_skipped": "fast_mode"}
         if deps.research_llm is None:  # offline researcher: reads the spec, needs no search
             return {"research_hits": [], "research_skipped": ""}
         if deps.searcher is None:

@@ -27,7 +27,8 @@ error, up to `MAX_REPAIR_ROUNDS`. After the checks pass, `bom_reviewer` / `wirin
 `submit_review`) may send the step back once more per round, up to `MAX_REVIEW_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
 checkpointed. `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
-runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher. `MOCK_LLM=1` makes
+runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher.
+`depth: "fast"` in the request skips the researcher and both reviewers (skip reason `fast_mode`). `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
 the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG and checks its own
 layout (`checkLayout`, tested in Node by `tests/test_layout.py`).

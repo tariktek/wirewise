@@ -71,6 +71,9 @@ flowchart LR
   must-have feature have a part? does the power plan fit the use?) and later the wiring (can each
   part do its job? are safety warnings there?). A major issue sends the step back, up to
   `MAX_REVIEW_ROUNDS` times. Code checks stay the hard gate: no review runs while errors remain.
+- **Fast or detailed.** Fast mode plans the spec, parts and wiring with every code check, in about
+  3 model requests. Detailed mode adds the web research and both reviewers: about 6–9 requests and 2
+  searches. You pick one on the page, or send `depth` in the API request.
 - **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
   `catalog/`. Board pinouts follow the official header layouts.
 - **Repair loop.** Validator errors go back to the model as tool errors, for up to
@@ -85,9 +88,64 @@ flowchart LR
 Code map: `app/graph.py` (the LangGraph workflow: designer and checks nodes, repair loops),
 `app/pipeline.py` (runs the graph, builds the response), `app/chat_models.py` (LangChain chat models),
 `app/prompts.py` (prompts and tool schemas), `app/validator.py` and `app/wiring_validator.py`
-(rules), `app/pin_allocator.py` (deterministic wiring), `app/exporters.py`, and `static/` (one page
-with a hand-written SVG diagram, no frameworks). [PROJECT_SPEC.md](PROJECT_SPEC.md) has the full
-specification.
+(rules), `app/pin_allocator.py` (deterministic wiring), `app/research.py` (Tavily search, cache and
+checks), `app/exporters.py`, and `static/` (one page with a hand-written SVG diagram that checks its
+own layout, no frameworks). [PROJECT_SPEC.md](PROJECT_SPEC.md) has the full specification.
+
+### The LangGraph workflow
+
+The workflow is a `StateGraph` built in [app/graph.py](app/graph.py). These are its real node names:
+
+```mermaid
+flowchart TD
+  START((start)) -->|new plan| spec_designer
+  START -->|BOM edited in the page| wiring_designer
+  spec_designer --> spec_checks
+  spec_checks -->|errors, rounds left| spec_designer
+  spec_checks -->|approve has spec| spec_approval[[spec_approval<br>interrupt]]
+  spec_checks --> research_search
+  spec_approval --> research_search
+  research_search --> research_designer --> research_checks
+  research_checks -->|errors, rounds left| research_designer
+  research_checks --> bom_designer --> bom_checks
+  bom_checks -->|errors, rounds left| bom_designer
+  bom_checks --> bom_reviewer
+  bom_reviewer -->|major issue, rounds left| bom_designer
+  bom_reviewer -->|approve has bom| bom_approval[[bom_approval<br>interrupt]]
+  bom_reviewer --> wiring_designer
+  bom_approval --> wiring_designer
+  wiring_designer --> wiring_checks
+  wiring_checks -->|errors, rounds left| wiring_designer
+  wiring_checks --> wiring_reviewer
+  wiring_reviewer -->|major issue, rounds left| wiring_designer
+  wiring_reviewer --> END((end))
+```
+
+- **One step = designer + checks.** Four steps (`spec`, `research`, `bom`, `wiring`) share two node
+  factories. A *designer* makes one tool call (`submit_spec`, `submit_research`, `submit_bom`,
+  `submit_wiring`); its *checks* node parses the answer into Pydantic models and runs the pure-Python
+  validators. Errors set `<step>_feedback`, and a conditional edge sends the step back to its designer
+  in the same conversation, as a tool error. This repeats up to `MAX_REPAIR_ROUNDS` times.
+- **Reviewers** (`bom_reviewer`, `wiring_reviewer`, tool `submit_review`) run only after the checks
+  pass. The model gives a verdict; code decides what happens next. Only `revise` with at least one
+  major issue loops back, up to `MAX_REVIEW_ROUNDS` times. If a reviewer gives no usable answer, the
+  review is recorded as skipped and the plan goes on.
+- **Human in the loop.** `spec_approval` and `bom_approval` call `interrupt()` when the request asks
+  for them. The state is saved in an in-memory checkpointer under a `thread_id`.
+  `POST /api/plan/{thread_id}/resume` continues the plan with `Command(resume={spec | bom})`.
+- **State is plain data:** dicts, lists and LangChain messages. This is why the checkpointer can store
+  it, and why one graph serves both the full plan and the wiring-only re-plan, which enters at
+  `wiring_designer` when the request already has a BOM.
+- **Streaming.** `graph.stream(stream_mode="updates")` yields one update per node. `pipeline.py` turns
+  each update into a small progress event (no prompts, no user text). The page reads them from
+  Server-Sent Events and shows them live in its log panel.
+- **Dependencies are injected** through a `Deps` object: chat models, the searcher and round limits.
+  A designer without a model works offline (keyword spec and BOM, pin allocator). The tests drive the
+  same graph with fake chat models and a fake searcher, so they need no network and no key.
+- **Depth.** `depth: "fast"` skips `research_search`, the researcher and both reviewers (skip reason
+  `fast_mode`). That is about 3 model requests per plan. `"detailed"` (the default) runs every node:
+  about 6–9 requests plus 2 web searches. The nodes always run and record why they skipped, so a
+  response has the same shape in both modes.
 
 ## The web page
 
@@ -128,11 +186,11 @@ series on that wire.
 | GET | `/api/health` | Mode (mock or live) and model |
 | GET | `/api/catalog?category=` | Catalog parts |
 | GET | `/api/pinout/{board_id}` | Board pinout |
-| POST | `/api/recommend` | `{description, constraints}` → spec, BOM, wiring, validation, meta |
+| POST | `/api/recommend` | `{description, constraints, depth}` → spec, research, reviews, BOM, wiring, validation, meta. `depth` is `fast` or `detailed` (default) |
 | POST | `/api/recommend/stream` | Same, as Server-Sent Events: one `progress` event per graph node, then `result` |
-| POST | `/api/plan` | Step by step (SSE): `{description, constraints, approve: ["spec", "bom"]}` pauses at each listed stage with an `interrupt` event carrying `thread_id`, `stage` and the spec (stage `spec`) or the plan so far (`data`, stage `bom`) |
+| POST | `/api/plan` | Step by step (SSE): `{description, constraints, depth, approve: ["spec", "bom"]}` pauses at each listed stage with an `interrupt` event carrying `thread_id`, `stage` and the spec (stage `spec`) or the plan so far (`data`, stage `bom`) |
 | POST | `/api/plan/{thread_id}/resume` | `{spec}` or `{bom}` (edited, or `null` to keep it) → continues the paused plan (SSE). Paused plans expire after an hour |
-| POST | `/api/wiring` | Re-plan the wiring for an edited BOM |
+| POST | `/api/wiring` | `{bom, constraints, depth}`: re-plan the wiring for an edited BOM |
 | POST | `/api/validate` | Validate your own BOM and/or wiring |
 | POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response |
 
@@ -140,7 +198,7 @@ Interactive docs: `/docs`.
 
 ## Evals
 
-The suite has 20 scenarios: 7 in Turkish, two vague requests that should produce questions, one
+The suite has 22 scenarios: 8 in Turkish, three vague requests that should produce questions, one
 prompt injection, and one board constraint. Each case checks the board, the required and forbidden
 parts, the validator errors, key wires (for example "the DHT22 data pin reaches a GPIO"), the
 answer language and the safety warnings.
@@ -150,14 +208,22 @@ python evals/run_evals.py --mode mock                     # baseline, no API cal
 python evals/run_evals.py --mode llm                      # model from .env
 python evals/run_evals.py --mode llm --no-repair          # repair loop off
 python evals/run_evals.py --mode all --delay 5            # mock + llm + hybrid; --delay for free tiers
+python evals/run_evals.py --mode llm --depth both         # fast and detailed side by side
 ```
+
+Each run records the depth, the model requests per case (`calls`) and the reviewers' verdicts.
+`--no-research` saves Tavily credits; `--no-review` keeps detailed mode but turns off the reviewers.
 
 Results are saved to `evals/results/`.
 
 | Run | Cases | Pass | First try | Wiring valid | Avg repair rounds | Avg latency |
 |---|---|---|---|---|---|---|
-| Mock (keyword BOM + allocator) | 20 | 19 / 20 | 95% | 100% | 0 | 2 ms |
-| gemini-2.5-flash, repair on (smoke run) | 4 | 4 / 4 | 75% | 100% | 0.25 | 6.2 s |
+| Mock, fast (keyword BOM + allocator) | 22 | 21 / 22 | 96% | 100% | 0 | < 0.1 s |
+| Mock, detailed | 22 | 21 / 22 | 96% | 100% | 0 | < 0.1 s |
+| gemini-2.5-flash, repair on (smoke run, before the spec step) | 4 | 4 / 4 | 75% | 100% | 0.25 | 6.2 s |
+
+In mock mode the two depths pass the same cases: the offline researcher only restates the spec, and
+there are no reviewers offline. The difference shows in live runs, which are still to come.
 
 The one mock failure is a keyword miss ("soil temperature" over LoRa does not pull in a DS18B20).
 The Gemini smoke run shows the repair loop working: in the LoRa case the first wiring used an

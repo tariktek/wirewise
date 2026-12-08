@@ -44,6 +44,14 @@
         <div><label for="c-board" data-i18n="board">Board</label>
           <select id="c-board"><option value="auto" data-i18n="auto">Auto</option></select></div>
       </div>
+      <fieldset class="depth">
+        <legend class="lbl" data-i18n="depth">Depth</legend>
+        <div class="seg">
+          <label><input type="radio" name="depth" value="fast"><span data-i18n="depthFast">Fast</span></label>
+          <label><input type="radio" name="depth" value="detailed" checked><span data-i18n="depthDetailed">Detailed</span></label>
+        </div>
+        <p class="depth-hint" id="depth-hint"></p>
+      </fieldset>
       <div class="opts">
         <label class="chk" for="c-approve"><input type="checkbox" id="c-approve"> <span data-i18n="approve">Review the product spec before parts are picked</span></label>
         <label class="chk" for="c-approve-bom"><input type="checkbox" id="c-approve-bom"> <span data-i18n="approveBom">Review the parts before the wiring is planned</span></label>

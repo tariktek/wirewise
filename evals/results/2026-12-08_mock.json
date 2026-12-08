@@ -1,9 +1,10 @@
 {
   "mode": "mock",
+  "depth": "detailed",
   "provider": "mock",
   "model": "mock",
   "max_repair_rounds": 0,
-  "date": "2026-12-08T13:25:47",
+  "date": "2026-12-08T14:12:33",
   "summary": {
     "cases": 22,
     "passed": 21,
@@ -11,11 +12,12 @@
     "first_try_pass_rate": 0.955,
     "wiring_valid_rate": 1.0,
     "avg_repair_rounds": 0.0,
+    "avg_calls": 0.0,
     "top_initial_error_codes": [],
     "top_final_error_codes": [],
     "total_cost_usd": 0.0,
     "avg_cost_usd": 0.0,
-    "avg_latency_ms": 81,
+    "avg_latency_ms": 32,
     "tokens": {
       "input_tokens": 0,
       "output_tokens": 0,
@@ -46,6 +48,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -61,7 +68,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 1225,
+      "latency_ms": 36,
       "cost_usd": 0.0
     },
     {
@@ -85,6 +92,11 @@
         "research": 0,
         "bom": 0,
         "wiring": 0
+      },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
       },
       "initial_error_codes": {
         "spec": [],
@@ -126,6 +138,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -141,7 +158,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 23,
+      "latency_ms": 32,
       "cost_usd": 0.0
     },
     {
@@ -164,6 +181,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -179,7 +201,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 26,
+      "latency_ms": 30,
       "cost_usd": 0.0
     },
     {
@@ -203,6 +225,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -218,7 +245,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 25,
+      "latency_ms": 34,
       "cost_usd": 0.0
     },
     {
@@ -240,6 +267,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -255,7 +287,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 57,
+      "latency_ms": 32,
       "cost_usd": 0.0
     },
     {
@@ -276,6 +308,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -291,7 +328,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 23,
+      "latency_ms": 30,
       "cost_usd": 0.0
     },
     {
@@ -314,6 +351,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -329,7 +371,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 27,
+      "latency_ms": 33,
       "cost_usd": 0.0
     },
     {
@@ -357,6 +399,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -372,7 +419,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 26,
+      "latency_ms": 35,
       "cost_usd": 0.0
     },
     {
@@ -397,6 +444,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -412,7 +464,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 25,
+      "latency_ms": 30,
       "cost_usd": 0.0
     },
     {
@@ -434,6 +486,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -449,7 +506,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 34,
+      "latency_ms": 30,
       "cost_usd": 0.0
     },
     {
@@ -471,6 +528,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -486,7 +548,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 25,
+      "latency_ms": 28,
       "cost_usd": 0.0
     },
     {
@@ -514,6 +576,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -529,7 +596,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 30,
+      "latency_ms": 39,
       "cost_usd": 0.0
     },
     {
@@ -554,6 +621,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -569,7 +641,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 23,
+      "latency_ms": 32,
       "cost_usd": 0.0
     },
     {
@@ -593,6 +665,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -608,7 +685,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 29,
+      "latency_ms": 34,
       "cost_usd": 0.0
     },
     {
@@ -631,6 +708,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -646,7 +728,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 26,
+      "latency_ms": 32,
       "cost_usd": 0.0
     },
     {
@@ -668,6 +750,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -683,7 +770,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 22,
+      "latency_ms": 33,
       "cost_usd": 0.0
     },
     {
@@ -704,6 +791,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -719,7 +811,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 29,
+      "latency_ms": 42,
       "cost_usd": 0.0
     },
     {
@@ -739,6 +831,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -754,7 +851,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 21,
+      "latency_ms": 30,
       "cost_usd": 0.0
     },
     {
@@ -774,6 +871,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -789,7 +891,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 22,
+      "latency_ms": 28,
       "cost_usd": 0.0
     },
     {
@@ -811,6 +913,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -826,7 +933,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 29,
+      "latency_ms": 33,
       "cost_usd": 0.0
     },
     {
@@ -848,6 +955,11 @@
         "bom": 0,
         "wiring": 0
       },
+      "calls": 0,
+      "review_verdicts": {
+        "bom": "offline",
+        "wiring": "offline"
+      },
       "initial_error_codes": {
         "spec": [],
         "research": [],
@@ -863,7 +975,7 @@
         "cache_read_tokens": 0,
         "cache_write_tokens": 0
       },
-      "latency_ms": 23,
+      "latency_ms": 32,
       "cost_usd": 0.0
     }
   ]
