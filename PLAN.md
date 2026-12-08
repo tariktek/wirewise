@@ -94,7 +94,9 @@ Python validators stay as hard gates in front of every LLM reviewer.
 - [ ] Live check of both reviewers and approval 2 (needs OK: about 6–9 LLM requests per plan)
 
 ## Phase 13 — Layout checks
-- [ ] `diagram.js`: every connection drawn, no overlapping boxes, routes inside the frame, label collisions
+- [x] `diagram.js`: every connection drawn, no overlapping boxes, routes inside the frame, label collisions
+- [x] Layout fixes the checks found: detours around boxes, two-sided pins, lane order by height
+- [x] `tests/test_layout.py` runs the checks in Node over every eval case and every board
 
 ## Phase 14 — Modes, evals, docs
 - [ ] Fast vs detailed mode; evals per mode; README architecture + LangGraph section
@@ -240,6 +242,20 @@ Python validators stay as hard gates in front of every LLM reviewer.
   then "Approve parts and plan wiring" resumes with `{bom}` (null = unchanged). Responses carry
   `reviews: {bom, wiring}`; the page shows verdicts, issues and coverage in Overview and a badge when
   a reviewer still asks for changes. Evals: `--no-review`.
+- Phase 13 (layout checks): `checkLayout(model, layout)` in `diagram.js` is pure (plain data in,
+  `{level, code, message, instance_ids}` out, like the validators): `LAYOUT_WIRE_NOT_DRAWN`,
+  `LAYOUT_PIN_NOT_SHOWN`, `LAYOUT_BOX_OVERLAP`, `LAYOUT_WIRE_THROUGH_BOX` (wires are drawn under the
+  boxes, so a run through a box looks like it ends there), `LAYOUT_OUT_OF_FRAME` (errors),
+  `LAYOUT_WIRE_OVERLAP`, `LAYOUT_LABEL_COLLISION` (warnings). Label widths are estimated from the font
+  size (0.6 em mono, 0.58 em sans); `draw()` and the checks share one label list, and part ids and names
+  are clipped to their box. The first run over the eval cases found 14 wires under boxes and 30 shared
+  runs; fixes: a pin wired both toward and away from the board gets its own row with a pad on both
+  edges; a same-side wire picks the gap whose runs clear the columns in between, else a detour with two
+  lanes and a run between the boxes; lanes in a gap are ordered so that a run joining from the board side
+  sits nearer the board than one joining from the far side at the same height. Board-to-board wires are
+  now drawn (they were skipped). Tests run `static/diagram.js` in Node (`tests/js/check_layout.js`,
+  skipped without Node) and also render each plan into a stub host. The page lists layout issues
+  under the diagram; they are drawing problems, not wiring errors, so they do not touch `validation`.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

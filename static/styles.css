@@ -116,6 +116,9 @@ select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px
 .fig>svg.panning{cursor:grabbing}
 .fig-tools{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}
 .fig-tools .btn{min-height:32px;padding:4px 10px;font-size:13px;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.layout-issues{margin-top:10px}
+.layout-issues summary{cursor:pointer}
+.layout-issues ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
 .hint{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--muted);pointer-events:none}
 .tip{position:absolute;z-index:3;max-width:260px;background:var(--ink);color:var(--bg);font:13px/1.4 "IBM Plex Mono",monospace;padding:6px 9px;border-radius:6px;pointer-events:none;white-space:pre-line}
 svg.wiring text{font-family:"IBM Plex Mono",ui-monospace,monospace}

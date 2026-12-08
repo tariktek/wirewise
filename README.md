@@ -92,7 +92,8 @@ specification.
 ## The web page
 
 - **Diagram tab:** board with its real header layout, colour-coded wires, zoom and pan, and
-  click-to-trace for each part. Export to SVG, PNG or print.
+  click-to-trace for each part. Export to SVG, PNG or print. The drawing checks itself (every wire
+  drawn, no wire hidden under a box, no overlapping wires or labels) and lists any problem under it.
 - **Spec review** (optional): an editable form for the product spec before parts are picked.
 - **Parts approval** (optional): the plan stops after the parts review; remove or swap parts in the
   Parts tab, then approve to plan the wiring.
@@ -170,7 +171,8 @@ pytest
 ```
 
 The tests never call a real API: they use mock mode and fake clients, and need no key. Every
-validator rule has a positive and a negative test.
+validator rule has a positive and a negative test. `tests/test_layout.py` runs the diagram's layout
+checks in Node.js over every eval case and every board; it is skipped when Node is not installed.
 
 ## Safety
 

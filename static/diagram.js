@@ -1,7 +1,9 @@
 /* Wirewise wiring diagram (spec §8): deterministic SVG from the wiring JSON and the board pinout.
    No libraries. Board in the middle with its real header order; parts on the side of the pins they
    use; helpers (dividers, level shifters, resistors) in the column next to the board; parts with no
-   direct board wire further out. Every wire gets its own vertical lane, so parallel wires never overlap. */
+   direct board wire further out. Every wire gets its own vertical lane, so parallel wires never overlap.
+   checkLayout() checks the drawing itself: every wire drawn, no overlapping boxes, no wire hidden under a
+   box, labels that fit. */
 (function () {
   'use strict';
 
@@ -17,6 +19,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const EM = { mono: 0.6, sans: 0.58 };  // average glyph width per font size: IBM Plex Mono / Plex Sans
 
   // ------------------------------------------------------------------------------------------
   // Model: instances, edges, board pins
@@ -46,9 +49,13 @@
     const board = { iid: boardIid, id: boardBc ? boardBc.id : '', name: boardBc ? (catalog[boardBc.id] || {}).name || boardBc.id : '',
       pins: bpins, h: BOARD_TOP + maxIdx * PITCH + 34 };
 
-    const edges = [];
+    const edges = [], dropped = [];
+    const known = r => r.instance_id === boardIid || inst[r.instance_id];
     const add = (a, b, signal, color, via, note, id) => {
-      if (!(a.instance_id === boardIid || inst[a.instance_id]) || !(b.instance_id === boardIid || inst[b.instance_id])) return;
+      if (!known(a) || !known(b)) {
+        dropped.push({ id, a: { i: a.instance_id, p: a.pin }, b: { i: b.instance_id, p: b.pin }, reason: 'part' });
+        return;
+      }
       const ta = pinType(a.instance_id, a.pin), tb = pinType(b.instance_id, b.pin);
       let sig = signal || 'signal';
       if (sig === 'power' && (ta === 'ground' || tb === 'ground')) sig = 'ground';
@@ -58,7 +65,7 @@
     };
     (resp.wiring.connections || []).forEach((c, k) => add(c.from, c.to, c.signal, c.wire_color, c.via, c.note, 'c' + k));
     (resp.wiring.power_connections || []).forEach((c, k) => add(c.from, c.to, 'power', null, [], c.note, 'p' + k));
-    return { inst, edges, board, boardIid };
+    return { inst, edges, board, boardIid, dropped };
   }
 
   // ------------------------------------------------------------------------------------------
@@ -104,21 +111,24 @@
     const colOf = n => (isBoard(n) ? 0 : col[n]);
 
     // Pins shown on each box: used pins plus required ones (so missing wires are visible). Each faces the
-    // board (inner) when it connects to something closer to the board, else away from it (outer).
+    // board (inner) when it connects to something closer to the board, else away from it (outer). A pin wired
+    // both ways (e.g. a supply's GND to the board and to a motor further out) gets its own row with a pad on
+    // both edges, so neither wire has to run under the box.
     const used = {}; ids.forEach(i => (used[i] = {}));
     edges.forEach(e => [[e.a, e.b], [e.b, e.a]].forEach(([x, y]) => { if (!isBoard(x.i)) (used[x.i][x.p] = used[x.i][x.p] || []).push(y.i); }));
     ids.forEach(i => {
       const c = inst[i];
-      c.inner = []; c.outer = [];
+      c.inner = []; c.outer = []; c.both = [];
       c.comp.pins.forEach(p => {
         const others = used[i][p.name];
         if (!others && p.required === false) return;
-        const face = others && !others.some(o => colOf(o) < col[i]) ? 'outer' : 'inner';
-        c[face].push({ name: p.name, type: p.type, used: !!others });
+        const closer = !others || others.some(o => colOf(o) < col[i]), away = !!others && others.some(o => o !== i && colOf(o) >= col[i]);
+        c[closer && away ? 'both' : closer ? 'inner' : 'outer'].push({ name: p.name, type: p.type, used: !!others });
       });
       c.side = side[i]; c.col = col[i];
       c.w = COL_W[c.col];
-      c.h = BOX_HEAD + Math.max(c.inner.length, c.outer.length, 1) * PIN_ROW + 10;
+      c.rows = Math.max(c.inner.length, c.outer.length);
+      c.h = BOX_HEAD + Math.max(c.rows + c.both.length, 1) * PIN_ROW + 10;
     });
 
     // Vertical placement: near the board pins they use, then near their neighbours; no overlaps.
@@ -154,11 +164,11 @@
     // Pin anchor positions (x filled in after the columns get their x).
     const pinY = (i, name) => {
       const c = inst[i];
-      for (const face of ['inner', 'outer']) {
+      for (const face of ['inner', 'outer', 'both']) {
         const k = c[face].findIndex(p => p.name === name);
-        if (k >= 0) return { face, y: c.y + BOX_HEAD + k * PIN_ROW + PIN_ROW / 2 };
+        if (k >= 0) return { face, y: c.y + BOX_HEAD + (face === 'both' ? c.rows + k : k) * PIN_ROW + PIN_ROW / 2 };
       }
-      return { face: 'inner', y: c.y + BOX_HEAD / 2 };
+      return { face: 'inner', y: c.y + BOX_HEAD / 2, hidden: true };  // wire ends at the header
     };
 
     // Routes: each wire uses one vertical lane in one gap; wires crossing sides go over the board.
@@ -168,39 +178,85 @@
         return r ? { board: true, side: r.side, col: 0, y: r.y, rec: r } : null;
       }
       const c = inst[ref.i], py = pinY(ref.i, ref.p);
-      return { board: false, side: c.side, col: c.col, y: py.y, face: py.face, iid: ref.i };
+      return { board: false, side: c.side, col: c.col, y: py.y, face: py.face, iid: ref.i, hidden: !!py.hidden };
     };
-    const lanes = {}; // key side:gap -> [route]
+    // A horizontal run through column k at height y must not pass under one of its boxes.
+    const boxesIn = (s, k) => ids.filter(i => side[i] === s && col[i] === k).map(i => inst[i]);
+    const span = (a, b) => { const r = []; for (let k = a; k <= b; k++) r.push(k); return r; };
+    const blocked = (s, cols, y) => cols.some(k => boxesIn(s, k).some(c => y > c.y - 4 && y < c.y + c.h + 4));
+    const freeY = (s, cols, near) => {
+      // Height nearest `near` that is clear of every box in the given columns: between two boxes, or above / below all.
+      const iv = cols.flatMap(k => boxesIn(s, k)).map(c => [c.y - 8, c.y + c.h + 8]).sort((a, b) => a[0] - b[0]);
+      if (!iv.length) return near;
+      const merged = [iv[0].slice()];
+      iv.slice(1).forEach(([a, b]) => { const last = merged[merged.length - 1]; if (a <= last[1]) last[1] = Math.max(last[1], b); else merged.push([a, b]); });
+      const cand = [merged[0][0], merged[merged.length - 1][1]];
+      merged.slice(1).forEach(([a], k) => cand.push((merged[k][1] + a) / 2));
+      return cand.sort((p, q) => Math.abs(p - near) - Math.abs(q - near))[0];
+    };
+
+    // Routes. Same side: one vertical lane, in the gap next to the outer part if the way to the inner one is
+    // clear, else in a gap further in; when no gap works, two lanes joined by a run between the boxes.
+    // Across the board: out to a lane on each side and over the top. Each lane records where its horizontal
+    // runs join it: from the board side ('in') or from the far side ('out'), at which height.
+    const lanes = {}; // key side:gap -> [lane]
     const top = [];
     const routes = [];
+    const lane = (r, s, gap, att) => { const l = { r, key: s + ':' + gap, att }; (lanes[l.key] = lanes[l.key] || []).push(l); return l; };
     edges.forEach(e => {
-      if (isBoard(e.a.i) && isBoard(e.b.i)) return;
+      // Board-to-board wires (e.g. a jumper) loop out through the first gap like any other wire.
       const ai = isBoard(e.a.i) ? e.b : e.a, bi = isBoard(e.a.i) ? e.a : e.b;
       const A = endpoint(ai, null, 0);
-      const B = endpoint(bi, A.side, A.y);
-      if (!A || !B) return;
-      const r = { e, A, B };
+      const B = A && endpoint(bi, A.side, A.y);
+      if (!A || !B) { m.dropped.push({ id: e.id, a: e.a, b: e.b, reason: 'pin' }); return; }
+      const r = { e, A, B }, s = A.side;
       if (A.side === B.side) {
         const outer = A.col >= B.col ? A : B, inner = outer === A ? B : A;
-        r.outer = outer; r.inner = inner;
-        r.gap = outer.col === inner.col ? outer.col + 1 : outer.col;
-        r.key = A.side + ':' + r.gap;
+        if (outer.col === inner.col) {
+          [outer, inner].forEach(P => { if (P.face === 'both') P.face = 'outer'; });
+          r.lanes = [lane(r, s, outer.col + 1, [[outer.y, 'in'], [inner.y, 'in']])];
+        } else {
+          if (outer.face === 'both') outer.face = 'inner';
+          if (inner.face === 'both') inner.face = 'outer';
+          let g = 0;
+          for (let k = outer.col; k > inner.col && !g; k--) {
+            if (!blocked(s, span(k, outer.col - 1), outer.y) && !blocked(s, span(inner.col + 1, k - 1), inner.y)) g = k;
+          }
+          if (g) r.lanes = [lane(r, s, g, [[outer.y, 'out'], [inner.y, 'in']])];
+          else {
+            r.fy = freeY(s, span(inner.col + 1, outer.col - 1), inner.y);
+            const lo = lane(r, s, outer.col, [[outer.y, 'out'], [r.fy, 'in']]), li = lane(r, s, inner.col + 1, [[r.fy, 'out'], [inner.y, 'in']]);
+            r.lanes = outer === A ? [lo, li] : [li, lo];
+          }
+        }
       } else {
         r.cross = true;
-        r.gapA = A.board ? 1 : (A.face === 'outer' ? A.col + 1 : A.col);
-        r.gapB = B.board ? 1 : (B.face === 'outer' ? B.col + 1 : B.col);
-        r.keyA = A.side + ':' + r.gapA; r.keyB = B.side + ':' + r.gapB;
+        const out = P => {
+          if (P.face === 'both') P.face = 'inner';
+          return P.board ? [1, 'in'] : P.face === 'outer' ? [P.col + 1, 'in'] : [P.col, 'out'];
+        };
+        const [ga, fa] = out(A), [gb, fb] = out(B);
+        r.lanes = [lane(r, A.side, ga, [[A.y, fa]]), lane(r, B.side, gb, [[B.y, fb]])];
         top.push(r);
       }
       routes.push(r);
     });
-    routes.forEach(r => {
-      if (r.cross) { (lanes[r.keyA] = lanes[r.keyA] || []).push([r, 'A']); (lanes[r.keyB] = lanes[r.keyB] || []).push([r, 'B']); }
-      else (lanes[r.key] = lanes[r.key] || []).push([r, '']);
+    // Lanes nearest the board go to the wires that start highest, which keeps crossings down. A run that joins
+    // from the board side needs a lane nearer the board than a run joining from the far side at the same
+    // height, or the two would lie on one line.
+    Object.values(lanes).forEach(list => {
+      const y0 = l => Math.min(...l.att.map(a => a[0]));
+      list.sort((a, b) => y0(a) - y0(b));
+      const after = list.map((b, j) => new Set(list.map((a, i) => i).filter(i => i !== j &&
+        list[i].att.some(([ya, fa]) => fa === 'in' && b.att.some(([yb, fb]) => fb === 'out' && Math.abs(ya - yb) < 2)))));
+      const order = [], done = new Set();
+      while (order.length < list.length) {
+        let k = list.findIndex((_, i) => !done.has(i) && [...after[i]].every(x => done.has(x)));
+        if (k < 0) k = list.findIndex((_, i) => !done.has(i));  // a cycle: keep the height order
+        done.add(k); order.push(list[k]);
+      }
+      list.splice(0, list.length, ...order);
     });
-    // Lanes nearest the column go to the wires that start lowest, which keeps crossings down.
-    Object.values(lanes).forEach(list => list.sort(([r1, w1], [r2, w2]) =>
-      (w1 ? r1[w1].y : Math.min(r1.A.y, r1.B.y)) - (w2 ? r2[w2].y : Math.min(r2.A.y, r2.B.y))));
     top.sort((a, b) => a.A.y - b.A.y);
     top.forEach((r, k) => (r.ty = -(TOP_LANE0 + k * LANE)));
 
@@ -223,11 +279,10 @@
       }
     });
     ids.forEach(i => { const c = inst[i]; c.x = colX[c.side][c.col]; });
-    const laneX = (key, r, which) => {
-      const [s, g] = key.split(':');
-      const gx = gapX[s][+g], list = lanes[key];
-      const k = list.findIndex(([rr, w]) => rr === r && w === which);
-      return gx.from + gx.dir * (GAP_MIN / 2 + k * LANE);
+    const laneX = l => {
+      const [s, g] = l.key.split(':');
+      const gx = gapX[s][+g];
+      return gx.from + gx.dir * (GAP_MIN / 2 + lanes[l.key].indexOf(l) * LANE);
     };
     const ax = P => {
       if (P.board) return P.side === 'L' ? 0 : BOARD_W;
@@ -236,21 +291,126 @@
       return P.face === 'outer' ? outerEdge : innerEdge;
     };
     routes.forEach(r => {
-      if (r.cross) {
-        const la = laneX(r.keyA, r, 'A'), lb = laneX(r.keyB, r, 'B');
-        r.pts = [[ax(r.A), r.A.y], [la, r.A.y], [la, r.ty], [lb, r.ty], [lb, r.B.y], [ax(r.B), r.B.y]];
-      } else {
-        const L = laneX(r.key, r, '');
-        r.pts = [[ax(r.A), r.A.y], [L, r.A.y], [L, r.B.y], [ax(r.B), r.B.y]];
-      }
+      const xs = r.lanes.map(laneX);
+      const mid = r.cross ? [[xs[0], r.ty], [xs[1], r.ty]] : r.fy !== undefined ? [[xs[0], r.fy], [xs[1], r.fy]] : [];
+      r.pts = [[ax(r.A), r.A.y], [xs[0], r.A.y], ...mid, [xs[xs.length - 1], r.B.y], [ax(r.B), r.B.y]];
     });
 
-    // Extent
-    let minX = 0, maxX = BOARD_W, minY = Math.min(0, ...top.map(r => r.ty)) - 12, maxY = board.h;
+    // Extent. Wire lanes can sit on a side with no parts (e.g. a pin on the left header wired to a part on the right).
+    let minX = 0, maxX = BOARD_W, minY = 0, maxY = board.h;
     ids.forEach(i => { const c = inst[i]; minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x + c.w); maxY = Math.max(maxY, c.y + c.h); });
-    // Wire lanes can sit on a side with no parts (e.g. a pin on the left header wired to a part on the right).
-    routes.forEach(r => r.pts.forEach(([x]) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); }));
-    return { routes, box: { x: minX - 24, y: minY - 24, w: maxX - minX + 48, h: maxY - minY + 48 } };
+    routes.forEach(r => r.pts.forEach(([x, y]) => {
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y - 12); maxY = Math.max(maxY, y);
+    }));
+    return { routes, labels: labels(m), box: { x: minX - 24, y: minY - 24, w: maxX - minX + 48, h: maxY - minY + 48 } };
+  }
+
+  // Rows of a box: inner and outer pins share rows, two-sided pins follow below.
+  const pinRows = c => ['inner', 'outer', 'both'].flatMap(face =>
+    c[face].map((p, k) => ({ p, face, row: face === 'both' ? c.rows + k : k })));
+
+  // Every text drawn on the board and the boxes, with its estimated extent: draw() and checkLayout() share it.
+  function labels(m) {
+    const out = [];
+    const lab = (owner, key, cls, text, x, y, anchor, size, font = 'mono') => {
+      const w = text.length * size * EM[font];
+      const x0 = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      out.push({ owner, key, cls, text, x, y, anchor, box: { x: x0, y: y - 0.75 * size, w, h: size } });
+    };
+    const b = m.board;
+    lab(m.boardIid, 'title', 'silk title', clip(b.name.replace(/\s*\(.*\)/, ''), 24), BOARD_W / 2, 34, 'middle', 14, 'sans');
+    lab(m.boardIid, 'sub', 'silk sub', b.id, BOARD_W / 2, 52, 'middle', 11);
+    b.pins.forEach(p => {
+      const left = p.side === 'L';
+      lab(m.boardIid, `pin:${p.side}:${p.idx}`, 'silk pinlabel', p.name, left ? 12 : BOARD_W - 12, p.y + 4, left ? 'start' : 'end', 11);
+    });
+    Object.values(m.inst).forEach(c => {
+      const left = c.side === 'L', room = c.w - 20;
+      lab(c.iid, 'iid', 'iid', clip(c.iid, Math.floor(room / (13 * EM.mono))), c.x + 10, c.y + 16, 'start', 13);
+      lab(c.iid, 'cname', 'cname', clip(c.comp.name.replace(/\s*\(.*\)/, ''), Math.floor(room / (12 * EM.sans))),
+        c.x + 10, c.y + 30, 'start', 12, 'sans');
+      pinRows(c).forEach(({ p, face, row }) => {
+        const onRight = (face !== 'outer') === left;  // two-sided pins are labelled on the board side
+        const x = onRight ? c.x + c.w : c.x, y = c.y + BOX_HEAD + row * PIN_ROW + PIN_ROW / 2;
+        lab(c.iid, `pin:${p.name}`, 'plabel', p.name, onRight ? x - 9 : x + 9, y + 4, onRight ? 'end' : 'start', 11);
+      });
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Layout checks: plain data in, issues out ({level, code, message, instance_ids}, like the validators)
+  // ------------------------------------------------------------------------------------------
+  function checkLayout(m, L) {
+    const issues = [], seen = new Set();
+    const issue = (level, code, message, ids) => {
+      if (seen.has(code + message)) return;
+      seen.add(code + message);
+      issues.push({ level, code, message, instance_ids: [...new Set(ids)] });
+    };
+    const ref = x => `${x.i}.${x.p}`;
+    const wire = r => `${ref(r.e.a)} -> ${ref(r.e.b)}`;
+    const hit = (a, b, pad = 0) => a.x + pad < b.x + b.w && b.x + pad < a.x + a.w && a.y + pad < b.y + b.h && b.y + pad < a.y + a.h;
+    const inside = (a, b, tol = 1) => a.x >= b.x - tol && a.y >= b.y - tol && a.x + a.w <= b.x + b.w + tol && a.y + a.h <= b.y + b.h + tol;
+
+    // Every connection is drawn, and ends on a pin shown on its box.
+    (m.dropped || []).forEach(d => issue('error', 'LAYOUT_WIRE_NOT_DRAWN',
+      `Wire ${ref(d.a)} -> ${ref(d.b)} is not drawn: ${d.reason === 'part' ? 'a part is not in the BOM or has no pins' : 'the pin is not on the board'}.`,
+      [d.a.i, d.b.i]));
+    L.routes.forEach(r => [r.A, r.B].forEach(P => {
+      const x = [r.e.a, r.e.b].find(z => z.i === P.iid);
+      if (P.hidden && x) issue('error', 'LAYOUT_PIN_NOT_SHOWN', `Pin ${ref(x)} is not on the part's box; its wire ends at the header.`, [x.i]);
+    }));
+
+    const boxes = [{ iid: m.boardIid, x: 0, y: 0, w: BOARD_W, h: m.board.h }]
+      .concat(Object.values(m.inst).map(c => ({ iid: c.iid, x: c.x, y: c.y, w: c.w, h: c.h })));
+    boxes.forEach((a, k) => boxes.slice(k + 1).forEach(b => {
+      if (hit(a, b)) issue('error', 'LAYOUT_BOX_OVERLAP', `${a.iid} and ${b.iid} overlap.`, [a.iid, b.iid]);
+    }));
+
+    // Wires are drawn under the boxes: a segment through a box looks like it ends there.
+    const segs = [];
+    L.routes.forEach(r => r.pts.slice(1).forEach((q, k) => {
+      const p = r.pts[k];
+      segs.push({ r, x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), w: Math.abs(q[0] - p[0]), h: Math.abs(q[1] - p[1]) });
+    }));
+    segs.forEach(s => boxes.forEach(b => {
+      if (hit(s, b, 1)) issue('error', 'LAYOUT_WIRE_THROUGH_BOX', `Wire ${wire(s.r)} runs under ${b.iid}.`, [s.r.e.a.i, s.r.e.b.i, b.iid]);
+    }));
+    // Two wires on one line read as one wire, unless they leave the same pin.
+    const ends = r => [ref(r.e.a), ref(r.e.b)];
+    segs.forEach((s, k) => segs.slice(k + 1).forEach(t => {
+      if (s.r === t.r || ends(s.r).some(x => ends(t.r).includes(x))) return;
+      const horiz = s.h < 0.5 && t.h < 0.5 && Math.abs(s.y - t.y) < 1.5 && Math.min(s.x + s.w, t.x + t.w) - Math.max(s.x, t.x) > 3;
+      const vert = s.w < 0.5 && t.w < 0.5 && Math.abs(s.x - t.x) < 1.5 && Math.min(s.y + s.h, t.y + t.h) - Math.max(s.y, t.y) > 3;
+      if (horiz || vert) issue('warning', 'LAYOUT_WIRE_OVERLAP', `Wires ${wire(s.r)} and ${wire(t.r)} run on the same line.`,
+        [s.r.e.a.i, s.r.e.b.i, t.r.e.a.i, t.r.e.b.i]);
+    }));
+
+    // Everything fits in the frame (the viewBox the page shows and exports).
+    const frame = L.box;
+    boxes.forEach(b => { if (!inside(b, frame, 0)) issue('error', 'LAYOUT_OUT_OF_FRAME', `${b.iid} is outside the drawing.`, [b.iid]); });
+    L.routes.forEach(r => {
+      if (r.pts.some(([x, y]) => !inside({ x, y, w: 0, h: 0 }, frame, 0)))
+        issue('error', 'LAYOUT_OUT_OF_FRAME', `Wire ${wire(r)} leaves the drawing.`, [r.e.a.i, r.e.b.i]);
+    });
+
+    // Labels stay inside their box and clear of each other.
+    const boxOf = Object.fromEntries(boxes.map(b => [b.iid, b]));
+    const labs = L.labels || [];
+    labs.forEach((l, k) => {
+      if (boxOf[l.owner] && !inside(l.box, boxOf[l.owner]))
+        issue('warning', 'LAYOUT_LABEL_COLLISION', `Label "${l.text}" sticks out of ${l.owner}.`, [l.owner]);
+      labs.slice(k + 1).forEach(o => {
+        if (hit(l.box, o.box)) issue('warning', 'LAYOUT_LABEL_COLLISION', `Labels "${l.text}" and "${o.text}" overlap.`, [l.owner, o.owner]);
+      });
+    });
+    return issues;
+  }
+
+  function check(resp, pinout, catalog) {
+    const m = buildModel(resp, pinout, catalog);
+    return checkLayout(m, layout(m));
   }
 
   // ------------------------------------------------------------------------------------------
@@ -308,19 +468,19 @@
     out.push(`<rect class="pcb" x="0" y="0" width="${BOARD_W}" height="${H}" rx="12"/>`);
     [[14, 14], [BOARD_W - 14, 14], [14, H - 14], [BOARD_W - 14, H - 14]].forEach(([x, y]) => out.push(`<circle class="hole" cx="${x}" cy="${y}" r="5"/>`));
     out.push(`<rect class="module" x="${BOARD_W / 2 - 34}" y="${BOARD_TOP + 8}" width="68" height="${Math.min(150, H - BOARD_TOP - 60)}" rx="4"/>`);
-    out.push(`<text class="silk title" x="${BOARD_W / 2}" y="34" text-anchor="middle">${esc(clip(board.name.replace(/\s*\(.*\)/, ''), 26))}</text>`);
-    out.push(`<text class="silk sub" x="${BOARD_W / 2}" y="52" text-anchor="middle">${esc(board.id)}</text>`);
+    const lbl = Object.fromEntries(L.labels.map(l => [l.owner + '|' + l.key, l]));
+    const text = (owner, key) => { const l = lbl[owner + '|' + key]; return `<text class="${l.cls}" x="${l.x}" y="${l.y}" text-anchor="${l.anchor}">${esc(l.text)}</text>`; };
+    out.push(text(boardIid, 'title'), text(boardIid, 'sub'));
     board.pins.forEach(p => {
       const x = p.side === 'L' ? 0 : BOARD_W;
       const ref = `${boardIid}.${p.name}`;
       const on = usedBoard.has(p.name);
       const lv = issues[ref];
-      const tx = p.side === 'L' ? 12 : BOARD_W - 12, anchor = p.side === 'L' ? 'start' : 'end';
       const kind = p.caps.includes('ground') ? ' gnd' : p.caps.includes('power') ? ' pwr' : '';
       out.push(`<g class="bpin${on ? ' on' : ''}${kind}" data-ref="${esc(ref)}">` +
         (lv ? `<circle class="ring is-${lv}" cx="${x}" cy="${p.y}" r="8"/>` : '') +
         `<rect class="pad" x="${x - 4.5}" y="${p.y - 4.5}" width="9" height="9" rx="1.5"/>` +
-        `<text class="silk pinlabel" x="${tx}" y="${p.y + 4}" text-anchor="${anchor}">${esc(p.name)}</text>` +
+        text(boardIid, `pin:${p.side}:${p.idx}`) +
         `<title>${esc(p.name + (p.alias ? ' (' + p.alias + ')' : '') + (p.note ? ' — ' + p.note : ''))}</title></g>`);
     });
     out.push('</g>');
@@ -330,17 +490,17 @@
       const left = c.side === 'L';
       out.push(`<g class="inst col${c.col}" data-iid="${esc(c.iid)}">`);
       out.push(`<rect class="box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="7"/>`);
-      out.push(`<text class="iid" x="${c.x + 10}" y="${c.y + 16}">${esc(c.iid)}</text>`);
-      out.push(`<text class="cname" x="${c.x + 10}" y="${c.y + 30}">${esc(clip(c.comp.name.replace(/\s*\(.*\)/, ''), c.col === 1 ? 17 : 26))}</text>`);
-      ['inner', 'outer'].forEach(face => c[face].forEach((p, k) => {
+      out.push(`<title>${esc(c.iid + ' — ' + c.comp.name)}</title>`, text(c.iid, 'iid'), text(c.iid, 'cname'));
+      pinRows(c).forEach(({ p, face, row }) => {
         const onRight = (face === 'inner') === left;
-        const x = onRight ? c.x + c.w : c.x, y = c.y + BOX_HEAD + k * PIN_ROW + PIN_ROW / 2;
+        const y = c.y + BOX_HEAD + row * PIN_ROW + PIN_ROW / 2;
+        const xs = face === 'both' ? [c.x, c.x + c.w] : [onRight ? c.x + c.w : c.x];
         const ref = `${c.iid}.${p.name}`, lv = issues[ref];
         out.push(`<g class="cpin${p.used ? ' on' : ' missing'}" data-ref="${esc(ref)}">` +
-          (lv ? `<circle class="ring is-${lv}" cx="${x}" cy="${y}" r="7"/>` : '') +
-          `<circle class="cpad" cx="${x}" cy="${y}" r="3.4"/>` +
-          `<text class="plabel" x="${onRight ? x - 9 : x + 9}" y="${y + 4}" text-anchor="${onRight ? 'end' : 'start'}">${esc(p.name)}</text></g>`);
-      }));
+          xs.map(x => (lv ? `<circle class="ring is-${lv}" cx="${x}" cy="${y}" r="7"/>` : '') +
+            `<circle class="cpad" cx="${x}" cy="${y}" r="3.4"/>`).join('') +
+          text(c.iid, `pin:${p.name}`) + '</g>');
+      });
       out.push('</g>');
     });
     const b = L.box;
@@ -355,6 +515,7 @@
     const ac = (host._wwAbort = new AbortController());
     const m = buildModel(resp, pinout, catalog);
     const L = layout(m);
+    const issues = checkLayout(m, L);
     host.innerHTML = draw(m, L, resp, t) + '<div class="tip" hidden></div>';
     const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
     const home = { ...L.box };
@@ -447,6 +608,7 @@
       return new XMLSerializer().serializeToString(clone);
     }
     return {
+      issues,
       fit() { vb = { ...home }; setVB(); },
       select, selectWire,
       svgText: standalone,
@@ -466,5 +628,6 @@
     };
   }
 
-  window.WirewiseDiagram = { render, WIRE_HEX, SIGNAL_COLOR };
+  // `window` in the page; globalThis lets tests/js/check_layout.js load the file in Node.
+  (typeof window !== 'undefined' ? window : globalThis).WirewiseDiagram = { render, check, checkLayout, WIRE_HEX, SIGNAL_COLOR };
 })();

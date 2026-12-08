@@ -1,0 +1,158 @@
+"""Diagram layout checks (Phase 13): static/diagram.js run in Node over plans from the mock pipeline and over
+hand-made layouts, one positive and one negative test per rule. Skipped when Node is not installed."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from app import pipeline
+from app.catalog import get_catalog
+from app.models import Constraints
+
+ROOT = Path(__file__).resolve().parent.parent
+CAT = get_catalog()
+CASES = json.loads((ROOT / "evals" / "cases.json").read_text(encoding="utf-8"))
+CATALOG = {i: c.model_dump(mode="json") for i, c in CAT.components.items()}
+NODE = shutil.which("node")
+
+pytestmark = pytest.mark.skipif(not NODE, reason="Node.js is not installed")
+
+
+def run(jobs: list[dict]) -> list[list[dict]]:
+    proc = subprocess.run([NODE, str(ROOT / "tests" / "js" / "check_layout.js")], input=json.dumps(jobs),
+                          capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert proc.returncode == 0, proc.stderr
+    return json.loads(proc.stdout)
+
+
+def plan_job(description: str, board: str | None = None, edit=None) -> dict:
+    resp = pipeline.recommend(description, Constraints(board=board), generator=pipeline.Generator(), catalog=CAT)
+    data = resp.model_dump(mode="json", by_alias=True)
+    if edit:
+        edit(data)
+    board_id = next(c["id"] for c in data["bom"]["components"] if CAT.get(c["id"]) and CAT.get(c["id"]).category == "board")
+    return {"resp": data, "pinout": CAT.pinout(board_id).model_dump(mode="json"), "catalog": CATALOG}
+
+
+def codes(issues) -> list[str]:
+    return sorted(i["code"] for i in (issues["issues"] if isinstance(issues, dict) else issues))
+
+
+# --- Every eval case and every board draws without a layout issue -------------------------------
+
+BIG = ("Weather station with BME280, OLED display, servo, relay, buttons, LED, buzzer, soil moisture sensor, "
+       "DS18B20, GPS, microSD card logging, battery")
+
+
+def test_eval_cases_and_every_board_draw_cleanly():
+    names = [c["id"] for c in CASES] + [f"board:{b}" for b in CAT.pinouts]
+    jobs = [plan_job(c["description"]) for c in CASES] + [plan_job(BIG, b) for b in CAT.pinouts]
+    out = run(jobs)
+    found = {n: [f'{i["code"]}: {i["message"]}' for i in o["issues"]] for n, o in zip(names, out) if o["issues"]}
+    assert found == {}
+    for job, o in zip(jobs, out):  # every connection is drawn as one wire
+        w = job["resp"]["wiring"]
+        assert o["wires"] == len(w["connections"]) + len(w["power_connections"])
+
+
+def test_issue_shape():
+    def ghost(d):
+        d["wiring"]["connections"].append({"from": {"instance_id": "ghost", "pin": "X"},
+                                           "to": {"instance_id": "board", "pin": "GND"}, "signal": "ground"})
+    [issues] = [o["issues"] for o in run([plan_job("Weather station with a BME280", edit=ghost)])]
+    assert set(issues[0]) == {"level", "code", "message", "instance_ids"}
+    assert issues[0]["level"] == "error" and issues[0]["instance_ids"] == ["ghost", "board"]
+
+
+# --- Rules on whole plans -----------------------------------------------------------------------
+
+def connect(a: str, pa: str, b: str, pb: str):
+    def edit(d):
+        d["wiring"]["connections"].append({"from": {"instance_id": a, "pin": pa}, "to": {"instance_id": b, "pin": pb},
+                                           "signal": "digital"})
+    return edit
+
+
+def test_wire_not_drawn():
+    bad = run([plan_job("Weather station with a BME280", edit=connect("ghost", "X", "board", "GPIO4")),
+               plan_job("Weather station with a BME280", edit=connect("bme2801", "SDA", "board", "GPIO99"))])
+    assert [codes(i) for i in bad] == [["LAYOUT_WIRE_NOT_DRAWN"], ["LAYOUT_WIRE_NOT_DRAWN"]]
+    assert "not in the BOM" in bad[0]["issues"][0]["message"] and "not on the board" in bad[1]["issues"][0]["message"]
+    # A wire between two board pins (a jumper) is drawn too.
+    [ok] = run([plan_job("Weather station with a BME280", edit=connect("board", "GPIO4", "board", "GND"))])
+    assert "LAYOUT_WIRE_NOT_DRAWN" not in codes(ok)
+
+
+def test_pin_not_shown():
+    [bad] = run([plan_job("Weather station with a BME280", edit=connect("bme2801", "NOPE", "board", "GPIO4"))])
+    assert codes(bad) == ["LAYOUT_PIN_NOT_SHOWN"] and "bme2801.NOPE" in bad["issues"][0]["message"]
+    [ok] = run([plan_job("Weather station with a BME280", edit=connect("bme2801", "SDA", "board", "GPIO4"))])
+    assert "LAYOUT_PIN_NOT_SHOWN" not in codes(ok)
+
+
+def test_long_names_are_clipped_to_their_box():
+    def rename(d):
+        text = json.dumps(d).replace('"bme2801"', '"outdoor_temperature_humidity_pressure_sensor"')
+        d.clear()
+        d.update(json.loads(text))
+    [out] = run([plan_job("Weather station with a BME280", edit=rename)])
+    assert out["issues"] == [] and out["wires"]
+
+
+# --- Rules on hand-made layouts -----------------------------------------------------------------
+
+def layout(parts=(), routes=(), labels=(), box=(-24, -24, 600, 300), board_h=200):
+    """A board 220 wide at the origin, parts as (iid, x, y, w, h), routes as (a, b, points)."""
+    model = {"boardIid": "board", "board": {"h": board_h}, "dropped": [],
+             "inst": {p[0]: dict(zip(("iid", "x", "y", "w", "h"), p)) for p in parts}}
+    lay = {"routes": [{"e": {"id": f"c{k}", "a": {"i": a.split(".")[0], "p": a.split(".")[1]},
+                             "b": {"i": b.split(".")[0], "p": b.split(".")[1]}},
+                       "A": {}, "B": {}, "pts": pts} for k, (a, b, pts) in enumerate(routes)],
+           "labels": [{"owner": o, "text": t, "box": dict(zip("xywh", bx))} for o, t, bx in labels],
+           "box": dict(zip("xywh", box))}
+    return {"model": model, "layout": lay}
+
+
+def check(*jobs):
+    return [codes(i) for i in run(list(jobs))]
+
+
+def test_box_overlap():
+    assert check(layout([("a", 300, 0, 120, 80), ("b", 300, 60, 120, 80)]),
+                 layout([("a", 300, 0, 120, 80), ("b", 300, 98, 120, 80)])) == [["LAYOUT_BOX_OVERLAP"], []]
+    assert check(layout([("a", 200, 0, 120, 80)])) == [["LAYOUT_BOX_OVERLAP"]]  # over the board
+
+
+def test_wire_through_box():
+    part = ("p", 400, 0, 120, 80)
+    under = [("p.X", "board.GND", [[400, 40], [380, 40], [380, 120], [220, 120]])]
+    helper = ("h", 260, 100, 100, 60)  # sits on the run at y=120
+    assert check(layout([part, helper], under), layout([part], under)) == [["LAYOUT_WIRE_THROUGH_BOX"], []]
+
+
+def test_wire_overlap():
+    a = [[220, 100], [300, 100], [300, 140], [400, 140]]
+    b = [[220, 140], [330, 140], [330, 180], [400, 180]]  # its first run lies on a's last run
+    parts = [("p", 400, 90, 120, 120)]
+    bad, same_pin = check(layout(parts, [("p.X", "board.GPIO4", a), ("p.Y", "board.GND", b)]),
+                          layout(parts, [("p.X", "board.GPIO4", a), ("p.X", "board.GND", b)]))
+    assert bad == ["LAYOUT_WIRE_OVERLAP"] and same_pin == []  # wires leaving one pin may share a run
+
+
+def test_out_of_frame():
+    part = ("p", 300, 0, 120, 80)
+    assert check(layout([part], box=(-24, -24, 300, 300)), layout([part])) == [["LAYOUT_OUT_OF_FRAME"], []]
+    wire = [("p.X", "board.GND", [[300, 40], [260, 40], [260, 400], [220, 400]])]
+    assert check(layout([part], wire)) == [["LAYOUT_OUT_OF_FRAME"]]
+
+
+def test_label_collision():
+    part = ("p", 300, 0, 120, 80)
+    inside = [("p", "SDA", (310, 40, 20, 11)), ("p", "VCC", (380, 40, 20, 11))]
+    overlap = [("p", "SDA", (310, 40, 50, 11)), ("p", "VCC", (350, 40, 50, 11))]
+    sticks_out = [("p", "a_very_long_label", (310, 40, 140, 11))]
+    assert check(layout([part], labels=inside), layout([part], labels=overlap), layout([part], labels=sticks_out)) == [
+        [], ["LAYOUT_LABEL_COLLISION"], ["LAYOUT_LABEL_COLLISION"]]

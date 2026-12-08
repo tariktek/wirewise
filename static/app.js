@@ -37,6 +37,7 @@
       tabDiagram: 'Wiring diagram', tabOverview: 'Overview', tabParts: 'Parts (BOM)', tabConnections: 'Connections', tabPower: 'Power & safety',
       dlSvg: 'Download SVG', dlPng: 'Download PNG', print: 'Print', fit: 'Fit', connTable: 'Connection table',
       hint: 'Scroll to zoom · drag to pan · click a part to trace its wires',
+      layoutIssues: n => `The diagram could not draw ${n === 1 ? 'one wire or label' : n + ' wires or labels'} cleanly: check them in the connection table.`,
       diagramAria: 'Wiring diagram of the board and all connected parts',
       errors: n => `${n} error${n === 1 ? '' : 's'}`, warnings: n => `${n} warning${n === 1 ? '' : 's'}`, infos: n => `${n} note${n === 1 ? '' : 's'}`,
       allClear: 'No validation errors',
@@ -139,6 +140,7 @@
       tabDiagram: 'Bağlantı şeması', tabOverview: 'Genel bakış', tabParts: 'Parçalar (BOM)', tabConnections: 'Bağlantılar', tabPower: 'Güç ve güvenlik',
       dlSvg: 'SVG indir', dlPng: 'PNG indir', print: 'Yazdır', fit: 'Sığdır', connTable: 'Bağlantı tablosu',
       hint: 'Yakınlaştırmak için kaydır · kaydırmak için sürükle · kablolarını görmek için bir parçaya tıkla',
+      layoutIssues: n => `Şema ${n === 1 ? 'bir kabloyu ya da etiketi' : n + ' kabloyu ya da etiketi'} düzgün çizemedi: bağlantı tablosundan kontrol edin.`,
       diagramAria: 'Kartın ve bağlı tüm parçaların bağlantı şeması',
       errors: n => `${n} hata`, warnings: n => `${n} uyarı`, infos: n => `${n} not`,
       allClear: 'Doğrulama hatası yok',
@@ -745,12 +747,20 @@
 
   async function renderDiagram(resp) {
     const board = boardOf(resp), host = $('#fig');
+    const box = $('#layout-issues');
+    box.hidden = true;
     if (!board) { host.innerHTML = ''; state.diagram = null; return null; }
     const pinout = await getPinout(board.id);
     state.diagram = D.render(host, { resp, pinout, catalog: state.catalog, t, describeWire, onSelect: selectOwner });
     fitFigure();
     host.insertAdjacentHTML('beforeend', `<div class="fig-tools"><button class="btn" type="button" id="fit">${esc(t('fit'))}</button></div><div class="hint">${esc(t('hint'))}</div>`);
     $('#fit').addEventListener('click', () => state.diagram && state.diagram.fit());
+    // Layout checks (diagram.js): drawing problems, not wiring errors; the messages are in English like the validators'.
+    const issues = state.diagram.issues;
+    if (issues.length) {
+      box.innerHTML = `<summary>${esc(t('layoutIssues')(issues.length))}</summary><ul>${issues.map(i => `<li><code>${esc(i.code)}</code> ${esc(i.message)}</li>`).join('')}</ul>`;
+      box.hidden = false;
+    }
     return pinout;
   }
 

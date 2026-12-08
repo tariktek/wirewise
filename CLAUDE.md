@@ -29,7 +29,8 @@ checkpointed. `spec_approval` and `bom_approval` pause with `interrupt()` when t
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
 runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher. `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
-the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG.
+the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG and checks its own
+layout (`checkLayout`, tested in Node by `tests/test_layout.py`).
 The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in PLAN.md.
 
 ## Rules that are easy to break
