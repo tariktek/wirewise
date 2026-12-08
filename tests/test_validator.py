@@ -1,6 +1,6 @@
 import pytest
 
-from app.models import Bom, BomComponent, Constraints
+from app.models import Bom, BomComponent, Constraints, PartRequest
 from app.validator import validate_bom
 
 
@@ -259,3 +259,45 @@ def test_issue_fields():
     r = validate_bom(bom("esp32_devkitc", "hc_sr04"))
     i = r.warnings[0]
     assert i.level == "warning" and i.code and i.message and i.instance_ids
+
+
+# --- rule 13: part requests the part finder can look up (Phase 16) ----------------------------------
+
+def requesting(what, connects=("VCC", "GND")):
+    b = bom("esp32_devkitc")
+    b.part_requests = [PartRequest(request_id="x", what=what, connects=list(connects))]
+    return validate_bom(b)
+
+
+def test_specific_electrical_request_passes():
+    assert "PART_REQUEST_INVALID" not in codes(requesting("RS-775 12V brushed DC motor", ("M+", "M-")))
+    assert "PART_REQUEST_INVALID" not in codes(requesting("BTS7960 43A H-bridge motor driver module"))
+
+
+def test_vague_mechanical_or_wireless_requests_fail():
+    assert "too vague" in issue(requesting("Force feedback DC motor", ("M+", "M-")), "PART_REQUEST_INVALID").message
+    assert "mechanical" in issue(requesting("Steering wheel rim 300mm"), "PART_REQUEST_INVALID").message
+    assert "no wires" in issue(requesting("BMP388 sensor", ()), "PART_REQUEST_INVALID").message
+
+
+def test_model_numbers_and_standard_sizes_count():
+    from app.validator import has_model_number
+    for what in ("RS-775 12V brushed DC motor", "JGB37-520 encoder gear motor", "NEMA 17 stepper", "HX711 amplifier",
+                 "28BYJ-48 stepper", "775 motor 24 V"):
+        assert has_model_number(what), what
+
+
+def test_a_rating_alone_is_not_a_model():
+    from app.validator import has_model_number
+    for what in ("24V high-torque DC motor with encoder", "12 V motor", "10k potentiometer", "5mm LED", "Force feedback DC motor"):
+        assert not has_model_number(what), what
+    assert "too vague" in issue(requesting("24V high-torque DC motor", ("M+", "M-")), "PART_REQUEST_INVALID").message
+
+
+def test_unrequested_parts_flags_electrical_items_only():
+    from app.validator import unrequested_parts
+    b = bom("esp32_devkitc")
+    b.missing_from_catalog = ["Force feedback DC motor", "24V güç kaynağı", "Steering wheel rim", "Pedal mechanism"]
+    flagged = [i.message.split("'")[1] for i in unrequested_parts(b)]
+    assert flagged == ["Force feedback DC motor", "24V güç kaynağı"]
+    assert all(i.code == "PART_NOT_REQUESTED" for i in unrequested_parts(b))

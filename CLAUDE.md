@@ -28,6 +28,11 @@ error, up to `MAX_REPAIR_ROUNDS`. After the checks pass, `bom_reviewer` / `wirin
 checkpointed. `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
 runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher.
+When the parts designer asks for parts the catalog lacks (`Bom.part_requests`), `parts_finder`
+(`sourcing.py`) reads their pinout pages, checks the quoted entry in Python and learns it into
+`catalog/learned/`; the designer then places it (once per plan). Electronics only: `screen_request`
+refuses requests without wires (`connects`) or with only mechanical words before any search. A person
+marks learned parts checked or deletes them via `/api/learned` (localhost or `CATALOG_EDIT_TOKEN`).
 `depth: "fast"` in the request skips the researcher and both reviewers (skip reason `fast_mode`). `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
 the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG and checks its own
@@ -37,9 +42,14 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
 ## Rules that are easy to break
 
 - **The catalog is the ground truth.** Never let code paths accept a component id or pin name that is not
-  in `catalog/`. When adding a part, add its pins and known pitfalls (`notes`) too.
+  in the catalog: curated `catalog/components.json` plus learned `catalog/learned/components.json`.
+  When adding a part by hand, add its pins and known pitfalls (`notes`) too. Learned parts come only
+  from the part finder: every pin and the supply range quoted from a fetched page and passed by
+  `sourcing.check_part`, with `source` set. Boards are never learned. A missing part is looked up,
+  not refused (the user's product goal: any idea, not only the 58 curated parts).
 - **Pinout data must be real.** Board pin names, header `side`/`index` and capabilities must match the
   board's official pinout. If unsure about a pin, leave it out or mark it in `note`, never guess.
+  Learned parts stay `source.verified: false` until a person checks them against the datasheet.
 - **Validators are pure Python and LLM-independent.** Every rule gets one positive and one negative test.
   Result objects always have `level`, `code`, `message` (English), `instance_ids`.
 - **Tests never call the real API.** Use `MOCK_LLM=1` or fakes. No test may need `ANTHROPIC_API_KEY`.

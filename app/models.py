@@ -74,6 +74,17 @@ class ComponentPin(BaseModel):
     note: str | None = None
 
 
+class PartSource(BaseModel):
+    """Where a learned part came from (Phase 16): the pages its facts were read from, quoted."""
+    model_config = _STRICT
+
+    request: str = Field(description="What the parts designer asked for.")
+    urls: list[str]
+    learned_at: str = Field(description="YYYY-MM-DD")
+    model: str = ""
+    verified: bool = Field(default=False, description="A person checked the pins against the datasheet.")
+
+
 class Component(BaseModel):
     model_config = _STRICT
 
@@ -100,6 +111,7 @@ class Component(BaseModel):
     price_tier: PriceTier
     pins: list[ComponentPin] = []
     notes: str = ""
+    source: PartSource | None = Field(default=None, description="Set for parts found on the web (learned).")
 
     def pin(self, name: str) -> ComponentPin | None:
         return next((p for p in self.pins if p.name == name), None)
@@ -187,12 +199,24 @@ class BomComponent(BaseModel):
     # Filled in from the catalog by the pipeline, not by the model:
     name: str | None = None
     category: Category | None = None
+    learned: bool = False            # found on the web by the part finder (Phase 16)
+    verified: bool = False           # learned, and a person checked it against the datasheet
+    source_url: str | None = None
 
 
 class Alternative(BaseModel):
     replace_id: str
     with_id: str
     tradeoff: str = ""
+
+
+class PartRequest(BaseModel):
+    """A part the project needs that the catalog does not have: the part finder looks it up."""
+    request_id: str
+    what: str = Field(description="A specific, buyable part or module, e.g. 'BTS7960 43A H-bridge driver module'.")
+    why: str = ""
+    connects: list[str] = Field(default_factory=list, description="The wires it needs, e.g. ['VCC', 'GND', 'RPWM']. "
+                                "Fewer than two: not an electrical part, not looked up.")
 
 
 class Bom(BaseModel):
@@ -203,6 +227,7 @@ class Bom(BaseModel):
     alternatives: list[Alternative] = []
     power_plan: str = ""
     missing_from_catalog: list[str] = []
+    part_requests: list[PartRequest] = Field(default_factory=list, max_length=6)
     connectivity: list[Literal["wifi", "ble", "lora", "lte"]] = Field(
         default_factory=list, description="Wireless links the design uses (not in spec §5.2, see PLAN.md)."
     )
@@ -407,6 +432,16 @@ class StepMeta(BaseModel):
 Depth = Literal["fast", "detailed"]
 
 
+class PartLookup(BaseModel):
+    """One part finder result (Phase 16)."""
+    request: str
+    status: Literal["found", "known", "failed", "skipped"]
+    id: str = ""          # the catalog id (found: newly learned, known: already in the catalog)
+    name: str = ""
+    urls: list[str] = []
+    reason: str = ""      # failed / skipped: why
+
+
 class Meta(BaseModel):
     depth: Depth = "detailed"
     steps: dict[str, StepMeta] = {}
@@ -453,3 +488,4 @@ class RecommendResponse(BaseModel):
     wiring: Wiring
     validation: dict[str, ValidationResult]
     meta: Meta
+    sourcing: list[PartLookup] = Field(default_factory=list, description="Parts looked up on the web (Phase 16).")

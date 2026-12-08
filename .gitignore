@@ -15,3 +15,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Parts the part finder learned on this machine (unverified, web-sourced; see PLAN.md decisions log)
+catalog/learned/

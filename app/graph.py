@@ -46,14 +46,15 @@ from pydantic import ValidationError
 
 from app import prompts
 from app.catalog import Catalog
-from app.chat_models import ChatTool, LLMError
+from app.chat_models import ChatTool, LLMError, Reply
 from app.mock_llm import mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
-    Bom, Constraints, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
+    Bom, Constraints, PartLookup, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
 )
 from app.research import Searcher, SearchError, check_research, gather
+from app.sourcing import MAX_PART_REQUESTS, find_part
 from app.pin_allocator import allocate_wiring
-from app.validator import validate_bom
+from app.validator import unrequested_parts, validate_bom
 from app.wiring_validator import validate_wiring
 
 
@@ -103,6 +104,9 @@ class PlanState(TypedDict, total=False):
     wiring_strong: str
     bom_escalated: bool           # the step already had its one strong-model round after failing
     wiring_escalated: bool
+    parts_done: bool              # the part finder ran for this plan (it runs once)
+    parts_lookups: list[dict]     # PartLookup per requested part
+    parts_meta: dict              # StepMeta of the part finder
     last_codes: list[str]         # error codes found by the latest checks node (for progress events)
 
 
@@ -277,7 +281,10 @@ BOM_STEP = Step(
     conversation=lambda s, d: (prompts.bom_system(d.catalog.prompt_summary()),
                                prompts.bom_user(s["description"], _form(s), _spec(s), _research(s))),
     parse=parse_bom,
-    errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s)).errors,
+    # Before the part finder has run (and when it can), an electrical part may not be parked in
+    # missing_from_catalog: it has to be requested so the finder looks it up.
+    errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s)).errors
+    + (unrequested_parts(bom) if d.searcher is not None and not s.get("parts_done") else []),
     escalate=True,
 )
 
@@ -293,6 +300,46 @@ WIRING_STEP = Step(
     hard=lambda s, d: "complex" if wiring_is_hard(_bom(s), d.catalog) else "",
     escalate=True,
 )
+
+
+def _ask(deps: Deps, chat: ChatTool, messages: list, tool: dict, meta: StepMeta, why: str,
+         where: str) -> tuple[Reply, str]:
+    """One model request. `why` non-empty: the strong model answers (when there is one and the key can
+    use it); otherwise, or when it fails, `chat`. Counts tokens into `meta`. Returns (reply, why), with
+    why cleared when the strong model could not be used."""
+    strong = deps.strong_llm
+    if why and strong is not None and strong.unavailable:
+        meta.strong_error, why = strong.unavailable, ""
+    use = strong if why and strong is not None else chat
+    try:
+        reply = use.call(messages, tool)
+    except LLMError as e:
+        if use is chat:
+            raise
+        # The key may not reach the strong model (unknown model, no access, quota): the usual model
+        # answers, and the step does not try the strong model again. A missing model or a refused
+        # key will not change, so the server stops trying it for every later plan too.
+        meta.strong_error, why, use = str(e)[:300], "", chat
+        status = re.search(r"HTTP (\d{3})", str(e))
+        if status and status.group(1) in ("401", "403", "404"):
+            strong.unavailable = meta.strong_error
+        log.warning("strong model %s failed in %s, using %s: %s", strong.model, where, chat.model, meta.strong_error)
+        reply = chat.call(messages, tool)
+    u = reply.usage
+    meta.calls += 1
+    meta.input_tokens += u.input_tokens
+    meta.output_tokens += u.output_tokens
+    meta.cache_read_tokens += u.cache_read_tokens
+    meta.cache_write_tokens += u.cache_write_tokens
+    meta.last_model = use.model
+    if use is not chat:
+        meta.strong_model, meta.strong_reason = use.model, why
+        meta.strong_calls += 1
+        meta.strong_input_tokens += u.input_tokens
+        meta.strong_output_tokens += u.output_tokens
+        meta.strong_cache_read_tokens += u.cache_read_tokens
+        meta.strong_cache_write_tokens += u.cache_write_tokens
+    return reply, why
 
 
 def designer(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
@@ -313,38 +360,7 @@ def designer(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
             why = step.hard(state, deps) if deps.strong_llm else ""
         else:
             messages = chat.feedback(messages, state.get(f"{n}_feedback", ""))
-        strong = deps.strong_llm
-        if why and strong is not None and strong.unavailable:
-            meta.strong_error, why = strong.unavailable, ""
-        use = strong if why and strong is not None else chat
-        try:
-            reply = use.call(messages, step.tool)
-        except LLMError as e:
-            if use is chat:
-                raise
-            # The key may not reach the strong model (unknown model, no access, quota): the usual model
-            # answers, and the step does not try the strong model again. A missing model or a refused
-            # key will not change, so the server stops trying it for every later plan too.
-            meta.strong_error, why, use = str(e)[:300], "", chat
-            status = re.search(r"HTTP (\d{3})", str(e))
-            if status and status.group(1) in ("401", "403", "404"):
-                strong.unavailable = meta.strong_error
-            log.warning("strong model %s failed in %s, using %s: %s", strong.model, n, chat.model, meta.strong_error)
-            reply = chat.call(messages, step.tool)
-        u = reply.usage
-        meta.calls += 1
-        meta.input_tokens += u.input_tokens
-        meta.output_tokens += u.output_tokens
-        meta.cache_read_tokens += u.cache_read_tokens
-        meta.cache_write_tokens += u.cache_write_tokens
-        meta.last_model = use.model
-        if use is not chat:
-            meta.strong_model, meta.strong_reason = use.model, why
-            meta.strong_calls += 1
-            meta.strong_input_tokens += u.input_tokens
-            meta.strong_output_tokens += u.output_tokens
-            meta.strong_cache_read_tokens += u.cache_read_tokens
-            meta.strong_cache_write_tokens += u.cache_write_tokens
+        reply, why = _ask(deps, chat, messages, step.tool, meta, why, n)
         meta.latency_ms += int((time.perf_counter() - t0) * 1000)
         out = {f"{n}_messages": messages + [reply.message], f"{n}_reply": {"args": reply.args, "error": reply.error},
                f"{n}_meta": meta.model_dump()}
@@ -383,7 +399,7 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
                 errors = step.errors(state, deps, parsed)
                 codes = [i.code for i in errors]
                 feedback = prompts.repair_message(errors, tool) if errors else ""
-        if rnd == 0 and not state.get(f"{n}_review_round"):  # the model's very first answer
+        if meta.calls == 1:  # the model's very first answer
             meta.initial_error_codes = codes
         if feedback and rnd < deps.max_repair_rounds:
             meta.repair_rounds += 1
@@ -486,6 +502,47 @@ def reviewer(stage: str, deps: Deps) -> Callable[[PlanState], dict]:
     return node
 
 
+def _wants_parts(state: PlanState, deps: Deps) -> bool:
+    """The parts designer asked for parts the catalog lacks, and the finder can look them up (once)."""
+    return (not state.get("parts_done") and deps.searcher is not None and deps.bom_llm is not None
+            and bool((state.get("bom") or {}).get("part_requests")))
+
+
+def parts_finder(deps: Deps) -> Callable[[PlanState], dict]:
+    """Look up the requested parts on the web and learn them (app/sourcing.py). Found parts go back to the
+    parts designer as a note; parts not found are moved to missing_from_catalog."""
+    def node(state: PlanState) -> dict:
+        t0 = time.perf_counter()
+        chat = deps.bom_llm
+        meta = StepMeta(model=chat.model)
+        bom = _bom(state)
+        lookups, found, failed = [], [], []
+        ask = lambda messages, tool: _ask(deps, chat, messages, tool, meta, "parts", "parts_finder")[0]  # noqa: E731
+        for req in bom.part_requests[:MAX_PART_REQUESTS]:
+            lookup, comp = find_part(req, deps.searcher, chat, ask, deps.catalog, deps.max_repair_rounds)
+            lookups.append(lookup)
+            if comp is not None:
+                found.append(comp)
+            else:
+                failed.append((req.what, lookup.reason))
+        for req in bom.part_requests[MAX_PART_REQUESTS:]:
+            lookups.append(PartLookup(request=req.what, status="skipped", reason="too many requests in one plan"))
+            failed.append((req.what, "too many requests in one plan"))
+        meta.latency_ms = int((time.perf_counter() - t0) * 1000)
+        out: dict = {"parts_done": True, "parts_lookups": [x.model_dump() for x in lookups],
+                     "parts_meta": meta.model_dump()}
+        if found:
+            out.update(bom_feedback=prompts.parts_message(found, failed), bom_round=0)
+        else:
+            bom.missing_from_catalog += [f"{what} ({why})" for what, why in failed]
+            bom.part_requests = []
+            out["bom"] = bom.model_dump(mode="json", by_alias=True)
+        return out
+
+    node.__name__ = "parts_finder"
+    return node
+
+
 def bom_approval(state: PlanState) -> dict:
     """Approval 2: pause until the user approves the parts. Resume value {"bom": dict | None}; None keeps it."""
     answer = interrupt({"stage": "bom"}) or {}
@@ -542,6 +599,7 @@ def build_graph(deps: Deps, checkpointer: Any = None):
     g.add_node("bom_reviewer", reviewer("bom", deps))
     g.add_node("wiring_reviewer", reviewer("wiring", deps))
     g.add_node("bom_approval", bom_approval)
+    g.add_node("parts_finder", parts_finder(deps))
     # A request that already carries a BOM (the user edited it) only needs the wiring.
     g.add_conditional_edges(START, lambda s: "wiring_designer" if s.get("bom") else "spec_designer",
                             ["spec_designer", "wiring_designer"])
@@ -552,7 +610,10 @@ def build_graph(deps: Deps, checkpointer: Any = None):
     g.add_edge("research_search", "research_designer")
     g.add_conditional_edges("research_checks", _again(RESEARCH_STEP, "bom_designer"),
                             ["research_designer", "bom_designer"])
-    g.add_conditional_edges("bom_checks", _again(BOM_STEP, "bom_reviewer"), ["bom_designer", "bom_reviewer"])
+    after_checks = lambda s: "parts_finder" if _wants_parts(s, deps) else "bom_reviewer"  # noqa: E731
+    g.add_conditional_edges("bom_checks", _again(BOM_STEP, after_checks), ["bom_designer", "parts_finder", "bom_reviewer"])
+    g.add_conditional_edges("parts_finder", lambda s: "bom_designer" if s.get("bom_feedback") else "bom_reviewer",
+                            ["bom_designer", "bom_reviewer"])
     after_bom = lambda s: "bom_approval" if "bom" in (s.get("approve") or []) else "wiring_designer"  # noqa: E731
     g.add_conditional_edges("bom_reviewer", _again(BOM_STEP, after_bom),
                             ["bom_designer", "bom_approval", "wiring_designer"])

@@ -114,6 +114,58 @@ def catalog(category: str | None = None):
     return items
 
 
+# --- learned parts (Phase 16): a person checks or removes what the part finder learned -------------
+
+class VerifyRequest(BaseModel):
+    verified: bool = True
+
+
+_LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+
+
+def _check_catalog_edit(request: Request) -> None:
+    """Catalog edits change every later plan. With CATALOG_EDIT_TOKEN set, the X-Catalog-Token header
+    must match it; without it, only a browser on this machine may edit."""
+    token = os.getenv("CATALOG_EDIT_TOKEN", "")
+    if token:
+        if request.headers.get("X-Catalog-Token", "") != token:
+            raise HTTPException(403, "Editing the catalog needs the catalog edit token.")
+    elif _client(request) not in _LOCAL_HOSTS:
+        raise HTTPException(403, "The catalog can be edited only from this machine (or set CATALOG_EDIT_TOKEN).")
+
+
+def _learned_or_404(component_id: str) -> Component:
+    comp = get_catalog().get(component_id)
+    if comp is None or comp.source is None:
+        raise HTTPException(404, f"No learned part '{component_id}'.")
+    return comp
+
+
+@app.get("/api/learned", response_model=list[Component])
+def learned():
+    return get_catalog().learned()
+
+
+@app.post("/api/learned/{component_id}/verify", response_model=Component)
+def learned_verify(component_id: str, req: VerifyRequest, request: Request):
+    _check_catalog_edit(request)
+    limiter.check(_client(request))
+    _learned_or_404(component_id)
+    comp = get_catalog().set_verified(component_id, req.verified)
+    log.info("learned part %s verified=%s", component_id, req.verified)
+    return comp
+
+
+@app.delete("/api/learned/{component_id}", response_model=Component)
+def learned_forget(component_id: str, request: Request):
+    _check_catalog_edit(request)
+    limiter.check(_client(request))
+    _learned_or_404(component_id)
+    comp = get_catalog().forget(component_id)
+    log.info("learned part %s removed", component_id)
+    return comp
+
+
 @app.get("/api/pinout/{board_id}")
 def pinout(board_id: str):
     po = get_catalog().pinout(board_id)

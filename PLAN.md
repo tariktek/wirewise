@@ -59,7 +59,7 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 | ⏸ | approval 1 | human (optional) | approved / edited spec | – |
 | 2 | `researcher` | LLM + Tavily | must-have / nice-to-have features with sources | skipped in fast mode |
 | 3 | `bom_designer` | LLM | BOM | – |
-| 3a | `bom_checks` | Python (12 rules) | issues | back to 3 (max 2 rounds) |
+| 3a | `bom_checks` | Python (13 rules) | issues | back to 3 (max 2 rounds) |
 | 4 | `bom_reviewer` | LLM | verdict vs request + spec + features | back to 3 (max 2); skipped in fast mode |
 | ⏸ | approval 2 | human (optional) | approved / edited BOM | – |
 | 5 | `wiring_designer` | LLM or pin allocator | wiring | – |
@@ -115,15 +115,77 @@ Python validators stay as hard gates in front of every LLM reviewer.
       symbol bodies with pin stubs and numbers, supply/ground wires to the board as power ports;
       "Colour wires" keeps the PCB look; layout checks and tests run in both styles
 
-## Proposed next (2026-12-08, after the user's own testing; not started)
-- Phase 16 — EDA export: KiCad first (schematic `.kicad_sch` with global net labels, or a netlist
+## Phase 16 — Part finder: parts beyond the catalog (user request, 2026-12-08)
+The user's goal: anyone describes any idea and gets a buildable plan; a part missing from the catalog
+is looked up, not refused, and the catalog grows while it stays correct.
+- [x] `Bom.part_requests`: the parts designer asks for specific, buyable parts the catalog lacks
+      (or whose catalog match cannot do the job); `missing_from_catalog` is left for mechanics and
+      for requests that failed
+- [x] `parts_finder` node (`app/sourcing.py`): Tavily full-text pages for "<part> pinout" and
+      "<part> datasheet pin description"; `submit_part` with an exact quote and page number for every
+      pin and for the supply range; strong model when configured
+- [x] `check_part` (pure Python, one positive and one negative test per rule): PART_IS_BOARD,
+      PART_NO_PINS, PART_PIN_NAME, PART_DUPLICATE_PIN, PART_BAD_SOURCE, PART_QUOTE_NOT_FOUND,
+      PART_PIN_NOT_IN_QUOTE, PART_NO_GROUND, PART_SUPPLY_UNSUPPORTED, PART_SUPPLY_NOT_IN_QUOTE;
+      errors go back to the model for `MAX_REPAIR_ROUNDS`
+- [x] Learned parts: `catalog/learned/components.json` with `source` (request, URLs, date, model,
+      verified=false), loaded at start, reused by every later plan, never boards
+- [x] The designer gets the new parts as a note (not an error) and places them; the finder runs once
+      per plan, at most 4 parts; without a search key requests become missing parts as before
+- [x] UI: "Part finder" node in the Parts stage, "from the web · not checked by a person" tag with the
+      source link in the Parts tab, a "Parts found on the web" list in the overview
+- [x] Live check on the sim-racing wheel (2026-12-08, Gemini, fast mode, 2 runs, 12 model requests):
+      mechanics stay out of the finder, BTS7960 reused, 0 check errors. Fixes from the runs:
+      - a rating is not a model: "24V high-torque motor" is too vague (`has_model_number`); the prompt
+        asks for the bare motor (M+, M-) or an encoder motor with a published pinout
+      - duplicates: `known_part` also matches model tokens (BTS7960 "High-Power" = "H-Bridge"); the
+        duplicate `bts7960_driver_2` the run learned was removed
+      - video and social pages (YouTube, ...) are not sources (`is_unfit_source`)
+      - an electrical part parked in `missing_from_catalog` before the finder ran is sent back
+        (`PART_NOT_REQUESTED`, graph-only: after the finder that list holds failed lookups)
+      - mock: "gaz pedalı" no longer adds an MQ-2 gas sensor, "steering wheel" no longer a robot car;
+        pedals/steering = potentiometers, paddles = buttons
+- [x] Live check that the FFB motor itself is now requested and learned (user's run from the page,
+      detailed mode, 2026-12-08): PART_NOT_REQUESTED and PART_REQUEST_INVALID sent the parts back
+      twice, then the finder learned rs775_dc_motor, e6b2_cwz6c_encoder and s_240_24 (BTS7960 known).
+      The wiring failed MISSING_POWER through every round: the S-240-24 had learned its mains input
+      (AC/L, AC/N 88-264 V) as power_in pins nothing can feed, and Gemini Pro spent its 16k output
+      tokens on that impossible task. Fixes: `PART_MAINS_PIN` (no pin or supply above 60 V; a mains
+      supply is learned like the adapter, DC side only) and `PART_OUTPUT_CURRENT` (power_out pins
+      carry `max_current_ma`, quoted with a unit, so rail checks see a 10 A supply under a 49 A stall).
+      The bad s_240_24 was deleted through `DELETE /api/learned` so the next plan learns it again.
+- [ ] Gemini prices: `PRICES` lists Claude only, so paid Gemini runs show $0 (user is on a paid key)
+- [x] A way to mark a learned part as verified (and to delete a wrong one) from the page:
+      `GET /api/learned`, `POST /api/learned/{id}/verify`, `DELETE /api/learned/{id}`; Parts tab shows
+      the pins to check, "Mark as checked" / "Delete from catalog"; edits only from localhost or with
+      `CATALOG_EDIT_TOKEN`
+- [x] Electronics only (user, 2026-12-08: the designer asked the finder for a steering wheel rim and
+      "mechanical layers"): `PartRequest.connects` must name 2+ wires, and `screen_request` refuses
+      requests that name only mechanical words (EN + TR); refused requests become missing parts with
+      no search and no model call
+- [x] Fix (user run, 2026-12-08: "Force feedback DC motor" ended as "not found"): a bare motor has
+      two unlabelled terminals, so no page quote names "M+" and `check_part` could never pass one.
+      Bare two-terminal loads now take M+/M- by convention and must quote their rated voltage and
+      stall current instead (unit-aware: 18 A is 18000 mA, not 18; PART_LOAD_PIN_NAME,
+      PART_LOAD_NO_RATING, PART_LOAD_NO_CURRENT, PART_CURRENT_NOT_IN_QUOTE); their searches ask for the
+      datasheet and stall current, not a pinout. BOM rule 13 `PART_REQUEST_INVALID` sends vague
+      requests (no model, size or rating), mechanical ones and ones without wires back to the parts designer;
+      the finder keeps the same screen as a last gate. The page splits "looked up but not found" from
+      "outside the wiring plan" (mechanics)
+
+## Proposed next (2026-12-08; after Phase 16)
+- Phase 17 — EDA export: KiCad first (schematic `.kicad_sch` with global net labels, or a netlist
   `.net`), Altium through a format it imports (Protel/ASCII netlist); needs footprint/symbol mapping
   per catalog part.
-- Phase 17 — Coding agent: firmware starter code (Arduino / MicroPython) from the pin map as one more
+- Phase 18 — Coding agent: firmware starter code (Arduino / MicroPython) from the pin map as one more
   designer node, checked by code (compile with `arduino-cli` / `mpy-cross` where available).
 - User test feedback goes here first, before either phase.
 
 ## Decisions log
+- 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and
+  unverified, and change with every plan. Each install learns its own. A part a person has checked
+  (marked verified) is promoted by hand into `catalog/components.json`, with pins and notes, so the
+  repo catalog stays hand-checked.
 - 2026-12-07: Project named **Wirewise**; repo `github.com/tariktek/wirewise`.
 - Pin type `passive` added (resistors, diodes, capacitors, buttons, LEDs) — spec §4.1 has no type for them.
 - Board caps `power`, `ground`, `control`, `nc`, `camera` added so every header pin can be drawn.

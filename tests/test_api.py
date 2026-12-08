@@ -261,3 +261,54 @@ def test_resume_rejects_huge_boms(client):
     pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["bom"]}))[-1]
     bom = dict(pause["data"]["bom"], components=pause["data"]["bom"]["components"][:1] * 61)
     assert client.post(f"/api/plan/{pause['thread_id']}/resume", json={"bom": bom}).status_code == 422
+
+
+# --- learned parts: check or remove (Phase 16) -------------------------------------------------
+
+@pytest.fixture
+def learned_part():
+    """One learned part in the process catalog (memory only under tests), removed afterwards."""
+    from app.sourcing import to_component
+    from tests.test_sourcing import PAGES, REQ, part_args
+    cat = get_catalog()
+    comp = cat.learn(to_component(part_args(), REQ, PAGES, cat, "fake-model"))
+    yield comp
+    if cat.get(comp.id) is not None:
+        cat.forget(comp.id)
+
+
+def test_learned_list(client, learned_part):
+    ids = [c["id"] for c in client.get("/api/learned").json()]
+    assert ids == [learned_part.id]
+
+
+def test_learned_verify_and_delete_with_token(client, learned_part, monkeypatch):
+    monkeypatch.setenv("CATALOG_EDIT_TOKEN", "s3cret")
+    hdr = {"X-Catalog-Token": "s3cret"}
+    r = client.post(f"/api/learned/{learned_part.id}/verify", json={"verified": True}, headers=hdr)
+    assert r.status_code == 200 and r.json()["source"]["verified"] is True
+    assert get_catalog().get(learned_part.id).source.verified is True
+    assert client.delete(f"/api/learned/{learned_part.id}", headers=hdr).status_code == 200
+    assert get_catalog().get(learned_part.id) is None
+
+
+def test_learned_edit_refused_without_token_or_from_another_machine(client, learned_part, monkeypatch):
+    monkeypatch.setenv("CATALOG_EDIT_TOKEN", "s3cret")
+    r = client.post(f"/api/learned/{learned_part.id}/verify", json={"verified": True}, headers={"X-Catalog-Token": "x"})
+    assert r.status_code == 403
+    monkeypatch.delenv("CATALOG_EDIT_TOKEN")
+    assert client.delete(f"/api/learned/{learned_part.id}").status_code == 403  # TestClient is not localhost
+    assert get_catalog().get(learned_part.id).source.verified is False
+
+
+def test_learned_edit_allowed_from_this_machine(learned_part):
+    local = TestClient(main.app, client=("127.0.0.1", 50000))
+    assert local.post(f"/api/learned/{learned_part.id}/verify", json={}).json()["source"]["verified"] is True
+
+
+def test_curated_and_unknown_parts_are_not_learned(client, monkeypatch):
+    monkeypatch.setenv("CATALOG_EDIT_TOKEN", "s3cret")
+    hdr = {"X-Catalog-Token": "s3cret"}
+    assert client.delete("/api/learned/bme280", headers=hdr).status_code == 404
+    assert client.post("/api/learned/nope/verify", json={}, headers=hdr).status_code == 404
+    assert get_catalog().get("bme280") is not None

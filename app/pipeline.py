@@ -22,8 +22,8 @@ from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
 from app.models import (
-    Bom, Constraints, Depth, Meta, ProductSpec, RecommendResponse, Research, Review, StepMeta, ValidationResult, WebSource,
-    Wiring, spec_constraints,
+    Bom, Constraints, Depth, Meta, PartLookup, ProductSpec, RecommendResponse, Research, Review, StepMeta,
+    ValidationResult, WebSource, Wiring, spec_constraints,
 )
 from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
 from app.validator import validate_bom
@@ -89,6 +89,9 @@ def enrich(bom: Bom, catalog: Catalog) -> Bom:
         comp = catalog.get(c.id)
         if comp:
             c.name, c.category = comp.name, comp.category
+            if comp.source is not None:
+                c.learned, c.source_url = True, (comp.source.urls or [None])[0]
+                c.verified = comp.source.verified
     return bom
 
 
@@ -138,7 +141,7 @@ def _initial(description: str, constraints: Constraints, bom: Bom | None = None,
 
 def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0) -> RecommendResponse:
     steps = {name: StepMeta.model_validate(state[f"{name}_meta"])
-             for name in ("spec", "research", "bom", "bom_review", "wiring", "wiring_review")
+             for name in ("spec", "research", "bom", "parts", "bom_review", "wiring", "wiring_review")
              if state.get(f"{name}_meta")}
     steps.setdefault("wiring", StepMeta())
     spec = ProductSpec.model_validate(state["spec"]) if state.get("spec") else None
@@ -146,9 +149,23 @@ def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0
     if research is not None:
         research.sources = [WebSource(title=h["title"], url=h["url"]) for h in state.get("research_hits") or []]
     reviews = {k: Review.model_validate(state[f"{k}_review"]) for k in ("bom", "wiring") if state.get(f"{k}_review")}
-    resp = build_response(Bom.model_validate(state["bom"]), Wiring.model_validate(state.get("wiring") or {}),
+    bom = Bom.model_validate(state["bom"])
+    sourcing = [PartLookup.model_validate(x) for x in state.get("parts_lookups") or []]
+    # Requests nobody looked up (offline, no search key, or asked again after the finder ran) are
+    # shown as missing parts, like before Phase 16.
+    asked = {x.request for x in sourcing}
+    for req in bom.part_requests:
+        if req.what not in asked:
+            why = "the part finder needs a web search key (TAVILY_API_KEY)" if not state.get("parts_done") \
+                else "asked for after the part finder ran"
+            sourcing.append(PartLookup(request=req.what, status="skipped", reason=why))
+        if req.what not in bom.missing_from_catalog:
+            bom.missing_from_catalog.append(req.what)
+    bom.part_requests = []
+    resp = build_response(bom, Wiring.model_validate(state.get("wiring") or {}),
                           steps, Constraints(**state.get("constraints", {})), catalog, started, spec, elapsed_ms,
                           research, reviews)
+    resp.sourcing = sourcing
     resp.meta.depth = state.get("depth") or "detailed"
     return resp
 
@@ -191,12 +208,18 @@ def progress_event(node: str, update: dict) -> dict:
         ev["skipped"] = update.get("research_skipped", "")
     if node.endswith("_approval"):
         ev["edited"] = bool(update.get(f"{step}_edited"))
+    if node == "parts_finder":
+        looks = update.get("parts_lookups") or []
+        ev["found"] = [x["id"] for x in looks if x.get("status") in ("found", "known")]
+        ev["failed"] = [x["request"] for x in looks if x.get("status") in ("failed", "skipped")]
     if node.endswith("_reviewer"):
         review = update.get(f"{step}_review") or {}
         ev.update(verdict=review.get("verdict"), skipped=review.get("skipped", ""),
                   major=sum(1 for i in review.get("issues", []) if i.get("severity") == "major"),
                   minor=sum(1 for i in review.get("issues", []) if i.get("severity") == "minor"),
                   retry=bool(update.get(f"{step}_feedback")))
+    if node == "bom_checks":  # parts the catalog lacks: the part finder runs next
+        ev["requests"] = len((update.get("bom") or {}).get("part_requests") or [])
     if node.endswith("_checks"):
         ev["codes"] = update.get("last_codes") or []
         ev["retry"] = bool(update.get(f"{step}_feedback"))

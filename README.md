@@ -43,7 +43,7 @@ flowchart LR
   S0 --> W
   A --> W[Web research: Tavily search<br>+ Claude lists must-have features<br>tool submit_research]
   W --> S1[Step 1: Claude picks parts<br>tool submit_bom]
-  S1 --> V1{BOM validator<br>12 rules}
+  S1 --> V1{BOM validator<br>13 rules}
   V1 -- errors --> S1
   V1 -- ok --> RV1[Claude reviews the parts<br>vs request, spec, features]
   RV1 -- major issue --> S1
@@ -149,6 +149,14 @@ flowchart TD
 
 ## The web page
 
+- **Parts beyond the catalog:** when a project needs a part the catalog does not have, the part
+  finder looks it up on the web, reads its pinout page or datasheet, and adds it to the catalog
+  (`catalog/learned/`) after code checks that every pin is quoted from the page. The part is then
+  wired like any other, marked "from the web" with its source, and reused by later plans. In the
+  Parts tab you can open its pins, compare them with the datasheet and mark the part as checked, or
+  delete a wrong one from the catalog (from this machine, or anywhere with `CATALOG_EDIT_TOKEN`).
+  Only electrical parts are looked up: a request must name its wires, and mechanical items (wheel
+  rim, housing, gears, printed layers) are listed as "not in the catalog" without a search.
 - **Agents:** a flow diagram over the result draws the workflow: one column per stage (spec,
   research, parts, wiring, diagram) with its agent, code checks, reviewer and your approval. The
   running node pulses; the repair loop (checks back to the agent) and the reviewer's send-back loop

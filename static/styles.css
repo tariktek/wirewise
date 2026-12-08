@@ -286,6 +286,14 @@ tr.sel td{background:color-mix(in srgb,var(--pad) 18%,transparent)}
 tr[data-id]{cursor:pointer}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px var(--line)}
 .muted{color:var(--muted)}
+.learned{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;font-size:13px;background:color-mix(in srgb,var(--pad) 16%,transparent);border:1px solid color-mix(in srgb,var(--pad) 50%,transparent)}
+.learned.ok{background:color-mix(in srgb,var(--focus) 14%,transparent);border-color:color-mix(in srgb,var(--focus) 55%,transparent)}
+.learned.gone{background:transparent;border-style:dashed;color:var(--muted)}
+.learned a{color:var(--focus)}
+.learned-acts{margin-top:6px}
+.learned-acts .btn{min-height:30px;padding:3px 10px;font-size:13px}
+.sourcing li{margin-bottom:8px}
+.sourcing .look-failed b,.sourcing .look-skipped b{color:var(--warn)}
 h3{font-size:18px;margin:26px 0 10px;letter-spacing:-.01em}
 h3:first-child{margin-top:0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px}

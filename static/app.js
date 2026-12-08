@@ -24,6 +24,7 @@
         spec_ok: ['You', 'Approve or edit the spec'],
         research: ['Researcher', 'Finds must-have features on the web'],
         bom: ['Parts designer', 'Picks parts from the catalog'],
+        finder: ['Part finder', 'Finds missing parts on the web'],
         bom_review: ['Parts reviewer', 'Checks the parts against the spec'],
         bom_ok: ['You', 'Approve or edit the parts'],
         wiring: ['Wiring designer', 'Wires every pin'],
@@ -33,9 +34,18 @@
       agentKind: { llm: 'LLM', web: 'LLM + web', code: 'Code', you: 'You' },
       stages: { spec: 'Spec', research: 'Research', bom: 'Parts', wiring: 'Wiring', layout: 'Diagram' },
       roles: { spec: 'Writer', research: 'Researcher', bom: 'Designer', wiring: 'Designer', bom_review: 'Reviewer',
-        wiring_review: 'Reviewer', layout: 'Drawing check', checks: 'Code checks', you: 'You' },
+        wiring_review: 'Reviewer', layout: 'Drawing check', checks: 'Code checks', you: 'You', finder: 'Part finder' },
+      finderDone: (f, x) => [f ? `${f} found` : '', x ? `${x} not found` : ''].filter(Boolean).join(' · ') || 'Done',
+      sourcing: 'Parts found on the web', learnedTag: 'from the web · not checked by a person',
+      verifiedTag: 'from the web · checked by a person', forgottenTag: 'deleted from the catalog',
+      learnedPins: n => `Pins to check against the datasheet (${n})`,
+      markChecked: 'Mark as checked', unmarkChecked: 'Mark as not checked', forget: 'Delete from catalog',
+      forgetAsk: name => `Delete ${name} from the catalog? Later plans will look it up on the web again. It is also taken out of this plan.`,
+      checkedDone: 'Marked as checked by a person', uncheckedDone: 'Marked as not checked', forgetDone: 'Deleted from the catalog and taken out of this plan',
+      lookupStatus: { found: 'found and added to the catalog', known: 'already in the catalog', failed: 'not found', skipped: 'not looked up' },
+      sourceLink: 'source',
       checks: { name: 'Code checks', done: 'Passed', fail: 'Found errors: back to repair', error: 'Errors left', skip: 'Not run' },
-      checksDuty: { spec: 'Python, no AI', research: 'Python, no AI', bom: '12 rules in Python', wiring: '21 rules in Python' },
+      checksDuty: { spec: 'Python, no AI', research: 'Python, no AI', bom: '13 rules in Python', wiring: '21 rules in Python' },
       flowKey: { llm: 'LLM agent', web: 'LLM agent with web search', code: 'code, no AI', you: 'you',
         repair: 'errors go back for repair', back: 'reviewer sends it back' },
       agentState: {
@@ -44,7 +54,7 @@
         done: s => (s ? `Done · ${s} s` : 'Done'), left: n => `${n} major issue${n === 1 ? '' : 's'} left`,
         drawing: n => `${n} drawing problem${n === 1 ? '' : 's'}`,
       },
-      agentSkip: { fast_mode: 'Skipped · fast mode', offline: 'Not run · offline mode', allocator: 'Not run · pin allocator',
+      agentSkip: { not_needed: 'Not needed · all parts in the catalog', fast_mode: 'Skipped · fast mode', offline: 'Not run · offline mode', allocator: 'Not run · pin allocator',
         no_board: 'Not run · no board', checks_failed: 'Not run · checks failed', unusable: 'No usable answer',
         no_search_key: 'Skipped · no Tavily key', no_results: 'Skipped · no results', search_failed: 'Skipped · search failed' },
       agentChip: { repairs: n => `↺ ${n} repair${n === 1 ? '' : 's'}`, back: n => `↩ sent back ${n}×`, approved: 'Approved',
@@ -120,14 +130,16 @@
       logChecks: (e, w) => `checks: ${e} error${e === 1 ? '' : 's'}, ${w} warning${w === 1 ? '' : 's'}`,
       logMissing: x => `not in the catalog: ${x}`, logQuestions: n => `${n} open question${n === 1 ? '' : 's'} in Overview`,
       logNoWires: 'no wires: only the board was planned', logWokwi: 'Wokwi export', logLeftOut: x => `left out: ${x}`,
-      noticeMissing: x => `Not in the catalog, so not in this plan: ${x}.`,
+      noticeMissing: x => `Not in the wiring plan (mechanics and other parts you source yourself): ${x}.`,
+      noticeNotFound: x => `Looked up on the web but not found: ${x}.`,
       noticeNoWires: 'Only the board was planned. Answer the open questions in Overview, or name the parts you want.',
       logRunning: what => `${what} running…`,
-      nodes: { spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your review', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks', bom_reviewer: 'Parts reviewer', bom_approval: 'Your parts approval', wiring_reviewer: 'Wiring reviewer', bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
+      nodes: { parts_finder: 'Part finder', spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your review', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks', bom_reviewer: 'Parts reviewer', bom_approval: 'Your parts approval', wiring_reviewer: 'Wiring reviewer', bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} s, ${i} in / ${o} out tokens so far`,
       logCheckOk: 'passed', logCheckRetry: c => `found ${c}: sent back for repair`, logCheckLeft: c => `still ${c} after the last round`,
       logEscalate: c => `still ${c}: one more try with the stronger model`,
-      logStrong: { complex: 'stronger model: big wiring job', failed: 'stronger model: last try' },
+      logStrong: { complex: 'stronger model: big wiring job', failed: 'stronger model: last try', parts: 'stronger model: reading datasheets' },
+      logFinder: (found, failed) => [found.length ? `found ${found.join(', ')}` : '', failed.length ? `not found: ${failed.join('; ')}` : ''].filter(Boolean).join(' · '),
       logStrongError: e => `stronger model unavailable, answered by the usual one (${e})`,
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
       colors: { red: 'red', black: 'black', blue: 'blue', yellow: 'yellow', green: 'green', orange: 'orange', purple: 'purple', white: 'white' },
@@ -173,6 +185,7 @@
         spec_ok: ['Sen', 'Tanımı onayla ya da düzelt'],
         research: ['Araştırmacı', 'Webde olmazsa olmaz özellikleri bulur'],
         bom: ['Parça tasarımcısı', 'Katalogdan parça seçer'],
+        finder: ['Parça bulucu', 'Eksik parçayı webde bulur'],
         bom_review: ['Parça denetçisi', 'Parçaları tanıma göre denetler'],
         bom_ok: ['Sen', 'Parçaları onayla ya da düzelt'],
         wiring: ['Bağlantı tasarımcısı', 'Her pini bağlar'],
@@ -182,9 +195,18 @@
       agentKind: { llm: 'LLM', web: 'LLM + web', code: 'Kod', you: 'Sen' },
       stages: { spec: 'Tanım', research: 'Araştırma', bom: 'Parçalar', wiring: 'Bağlantılar', layout: 'Şema' },
       roles: { spec: 'Yazar', research: 'Araştırmacı', bom: 'Tasarımcı', wiring: 'Tasarımcı', bom_review: 'Denetçi',
-        wiring_review: 'Denetçi', layout: 'Çizim kontrolü', checks: 'Kod kontrolü', you: 'Sen' },
+        wiring_review: 'Denetçi', layout: 'Çizim kontrolü', checks: 'Kod kontrolü', you: 'Sen', finder: 'Parça bulucu' },
+      finderDone: (f, x) => [f ? `${f} bulundu` : '', x ? `${x} bulunamadı` : ''].filter(Boolean).join(' · ') || 'Tamam',
+      sourcing: 'Webde bulunan parçalar', learnedTag: 'webden bulundu · henüz bir insan kontrol etmedi',
+      verifiedTag: 'webden bulundu · bir insan kontrol etti', forgottenTag: 'katalogdan silindi',
+      learnedPins: n => `Datasheet ile karşılaştırılacak pinler (${n})`,
+      markChecked: 'Kontrol edildi olarak işaretle', unmarkChecked: 'Kontrol edilmedi olarak işaretle', forget: 'Katalogdan sil',
+      forgetAsk: name => `${name} katalogdan silinsin mi? Sonraki planlar onu webde yeniden arar. Bu plandan da çıkarılır.`,
+      checkedDone: 'Bir insan kontrol etti olarak işaretlendi', uncheckedDone: 'Kontrol edilmedi olarak işaretlendi', forgetDone: 'Katalogdan silindi ve bu plandan çıkarıldı',
+      lookupStatus: { found: 'bulundu ve kataloğa eklendi', known: 'zaten katalogda', failed: 'bulunamadı', skipped: 'aranmadı' },
+      sourceLink: 'kaynak',
       checks: { name: 'Kod kontrolleri', done: 'Geçti', fail: 'Hata buldu: onarıma döndü', error: 'Hata kaldı', skip: 'Çalışmadı' },
-      checksDuty: { spec: 'Python, yapay zekâ yok', research: 'Python, yapay zekâ yok', bom: 'Python’da 12 kural', wiring: 'Python’da 21 kural' },
+      checksDuty: { spec: 'Python, yapay zekâ yok', research: 'Python, yapay zekâ yok', bom: 'Python’da 13 kural', wiring: 'Python’da 21 kural' },
       flowKey: { llm: 'LLM ajanı', web: 'web araması yapan LLM ajanı', code: 'kod, yapay zekâ yok', you: 'sen',
         repair: 'hatalar onarıma döner', back: 'denetçi geri gönderir' },
       agentState: {
@@ -193,7 +215,7 @@
         done: s => (s ? `Tamam · ${s} sn` : 'Tamam'), left: n => `${n} önemli sorun kaldı`,
         drawing: n => `${n} çizim sorunu`,
       },
-      agentSkip: { fast_mode: 'Atlandı · hızlı mod', offline: 'Çalışmadı · deneme modu', allocator: 'Çalışmadı · pin dağıtıcı',
+      agentSkip: { not_needed: 'Gerekmedi · tüm parçalar katalogda', fast_mode: 'Atlandı · hızlı mod', offline: 'Çalışmadı · deneme modu', allocator: 'Çalışmadı · pin dağıtıcı',
         no_board: 'Çalışmadı · kart yok', checks_failed: 'Çalışmadı · kontroller hata buldu', unusable: 'Kullanılabilir cevap yok',
         no_search_key: 'Atlandı · Tavily anahtarı yok', no_results: 'Atlandı · sonuç yok', search_failed: 'Atlandı · arama başarısız' },
       agentChip: { repairs: n => `↺ ${n} onarım`, back: n => `↩ ${n} kez geri gönderdi`, approved: 'Onayladı',
@@ -268,14 +290,16 @@
       logChecks: (e, w) => `kontroller: ${e} hata, ${w} uyarı`,
       logMissing: x => `katalogda yok: ${x}`, logQuestions: n => `Genel bakışta ${n} açık soru`,
       logNoWires: 'kablo yok: yalnızca kart planlandı', logWokwi: 'Wokwi aktarımı', logLeftOut: x => `çıkarılanlar: ${x}`,
-      noticeMissing: x => `Katalogda olmadığı için bu planda yok: ${x}.`,
+      noticeMissing: x => `Bağlantı planının dışında (mekanik ve kendin temin edeceğin parçalar): ${x}.`,
+      noticeNotFound: x => `Webde arandı ama bulunamadı: ${x}.`,
       noticeNoWires: 'Yalnızca kart planlandı. Genel bakıştaki açık soruları yanıtla ya da istediğin parçaları yaz.',
       logRunning: what => `${what} çalışıyor…`,
-      nodes: { spec_designer: 'Tanım yazarı', spec_checks: 'Tanım kontrolleri', spec_approval: 'Senin onayın', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolleri', bom_reviewer: 'Parça gözden geçireni', bom_approval: 'Parça onayın', wiring_reviewer: 'Bağlantı gözden geçireni', bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
+      nodes: { parts_finder: 'Parça bulucu', spec_designer: 'Tanım yazarı', spec_checks: 'Tanım kontrolleri', spec_approval: 'Senin onayın', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolleri', bom_reviewer: 'Parça gözden geçireni', bom_approval: 'Parça onayın', wiring_reviewer: 'Bağlantı gözden geçireni', bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} sn, şimdiye kadar ${i} giriş / ${o} çıkış token`,
       logCheckOk: 'geçti', logCheckRetry: c => `${c} bulundu: düzeltmeye geri gönderildi`, logCheckLeft: c => `son turdan sonra hâlâ ${c}`,
       logEscalate: c => `hâlâ ${c}: daha güçlü modelle son bir deneme`,
-      logStrong: { complex: 'güçlü model: büyük bağlantı işi', failed: 'güçlü model: son deneme' },
+      logStrong: { complex: 'güçlü model: büyük bağlantı işi', failed: 'güçlü model: son deneme', parts: 'güçlü model: datasheet okuma' },
+      logFinder: (found, failed) => [found.length ? `bulundu: ${found.join(', ')}` : '', failed.length ? `bulunamadı: ${failed.join('; ')}` : ''].filter(Boolean).join(' · '),
       logStrongError: e => `güçlü model kullanılamadı, normal model cevapladı (${e})`,
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
       colors: { red: 'kırmızı', black: 'siyah', blue: 'mavi', yellow: 'sarı', green: 'yeşil', orange: 'turuncu', purple: 'mor', white: 'beyaz' },
@@ -316,7 +340,7 @@
   const state = {
     lang: localStorage.getItem('ww-lang') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'),
     health: null, catalog: {}, pinouts: {}, resp: null, constraints: {}, diagram: null,
-    removed: new Set(), swaps: {}, tab: 'diagram', view: localStorage.getItem('ww-view') || 'schematic',
+    removed: new Set(), swaps: {}, forgotten: new Set(), tab: 'diagram', view: localStorage.getItem('ww-view') || 'schematic',
     pending: null, // a plan paused for the user's review: { thread_id, spec }
   };
   const T = () => I18N[state.lang];
@@ -329,6 +353,16 @@
     } catch (e) { throw new Error(t('networkError')); }
     if (!r.ok) throw await httpError(r);
     return r;
+  }
+
+  // Catalog edits (learned parts): POST with a body, or DELETE.
+  async function apiSend(method, path, body) {
+    let r;
+    try {
+      r = await fetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+    } catch (e) { throw new Error(t('networkError')); }
+    if (!r.ok) throw await httpError(r);
+    return r.json();
   }
 
   async function httpError(r) {
@@ -386,6 +420,10 @@
         const timing = ev.model ? ` (${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)})` : '';
         const verdict = ev.retry ? L.logReviewBack(ev.major) : ev.verdict === 'revise' && ev.major ? L.logReviewLeft(ev.major) : L.logReviewOk(ev.minor || 0);
         return `${name}: ${verdict}${timing}`;
+      }
+      if (ev.node === 'parts_finder') {
+        const model = ev.model ? ` (${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)})` : '';
+        return `${name}: ${L.logFinder(ev.found || [], ev.failed || [])}${model}`;
       }
       if (ev.node === 'research_search') {
         const why = (ev.skipped || '').split(':')[0];
@@ -645,7 +683,12 @@
 
   function renderNotice(resp) {
     const L = T(), bom = resp.bom, parts = [];
-    if (bom.missing_from_catalog.length) parts.push(L.noticeMissing(bom.missing_from_catalog.join(', ')));
+    // Parts the finder looked up and could not find, apart from what was never meant for it (mechanics).
+    const looked = (resp.sourcing || []).filter(x => x.status === 'failed' || x.status === 'skipped');
+    const fromLookup = m => looked.some(x => m === x.request || m.startsWith(x.request + ' ('));
+    const notFound = bom.missing_from_catalog.filter(fromLookup), outside = bom.missing_from_catalog.filter(m => !fromLookup(m));
+    if (notFound.length) parts.push(L.noticeNotFound(notFound.join(', ')));
+    if (outside.length) parts.push(L.noticeMissing(outside.join(', ')));
     const approving = state.pending && state.pending.stage === 'bom';
     if (approving) parts.push(L.noticeApproveBom);
     else if (!resp.wiring.connections.length && !resp.wiring.power_connections.length) parts.push(L.noticeNoWires);
@@ -700,11 +743,24 @@
       h += `<h3>${esc(L.spec)}</h3><dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
     }
     h += researchHtml(resp.research);
+    h += sourcingHtml(resp.sourcing || []);
     h += reviewsHtml(resp.reviews || {});
     h += `<h3>${esc(L.validation)}</h3><div class="cols">` +
       `<div><div class="lbl">${esc(L.bomCheck)}</div>${issueList(v.bom || {})}</div>` +
       `<div><div class="lbl">${esc(L.wiringCheck)}</div>${issueList(v.wiring || {})}</div></div>`;
     $('#tab-overview').innerHTML = h;
+  }
+
+  // Part finder results: each requested part, what happened, and the pages it was read from.
+  function sourcingHtml(looks) {
+    if (!looks.length) return '';
+    const L = T();
+    return `<h3>${esc(L.sourcing)}</h3><ul class="plain sourcing">` + looks.map(x => {
+      const head = x.name ? `<b>${esc(x.name)}</b> <code class="muted">${esc(x.id)}</code>` : `<b>${esc(x.request)}</b>`;
+      const links = (x.urls || []).map((u, k) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(L.sourceLink)} ${k + 1}</a>`).join(' · ');
+      return `<li class="look-${esc(x.status)}">${head}<br><span class="muted">${esc(L.lookupStatus[x.status] || x.status)}` +
+        (x.reason ? `: ${esc(x.reason)}` : '') + `</span>${links ? `<br>${links}` : ''}</li>`;
+    }).join('') + '</ul>';
   }
 
   const wantsChanges = r => r.verdict === 'revise' && (r.issues || []).some(i => i.severity === 'major');
@@ -751,6 +807,47 @@
     return h;
   }
 
+  // A learned part's tag, its pins to check, and the buttons that check or delete it. The live catalog
+  // entry wins over the plan's copy, so a click shows at once.
+  function learnedHtml(c) {
+    const L = T(), id = c.id;
+    if (state.forgotten.has(id)) return `<br><span class="learned gone">${esc(L.forgottenTag)}</span>`;
+    const comp = state.catalog[id] || {}, src = comp.source || {};
+    const verified = comp.source ? !!src.verified : !!c.verified;
+    const urls = (src.urls || [c.source_url]).filter(u => /^https?:\/\//.test(u || ''));
+    const links = urls.map((u, k) => ` · <a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(L.sourceLink)}${urls.length > 1 ? ' ' + (k + 1) : ''}</a>`).join('');
+    const pins = (comp.pins || []).map(p => `<li><b>${esc(p.name)}</b> <span class="muted">${esc(p.type)}` +
+      ((p.voltage || []).length ? ` · ${esc(p.voltage.join('–'))} V` : '') + `</span></li>`).join('');
+    return `<br><span class="learned${verified ? ' ok' : ''}">${esc(verified ? L.verifiedTag : L.learnedTag)}${links}</span>` +
+      (pins ? `<details class="srcs"><summary>${esc(L.learnedPins(comp.pins.length))}</summary><ul class="plain">${pins}</ul></details>` : '') +
+      `<div class="row-actions learned-acts"><button class="btn" type="button" data-verify="${esc(id)}" data-to="${verified ? '0' : '1'}">${esc(verified ? L.unmarkChecked : L.markChecked)}</button>` +
+      `<button class="btn" type="button" data-forget="${esc(id)}">${esc(L.forget)}</button></div>`;
+  }
+
+  async function verifyLearned(id, verified) {
+    const L = T();
+    try {
+      state.catalog[id] = await apiSend('POST', `/api/learned/${encodeURIComponent(id)}/verify`, { verified });
+      toast(verified ? L.checkedDone : L.uncheckedDone);
+      logAdd('ok', L => `${verified ? L.checkedDone : L.uncheckedDone}: ${id}`);
+    } catch (e) { toast(e.message); }
+    renderParts(state.resp);
+  }
+
+  async function forgetLearned(id) {
+    const L = T(), name = (state.catalog[id] || {}).name || id;
+    if (!window.confirm(L.forgetAsk(name))) return;
+    try {
+      await apiSend('DELETE', `/api/learned/${encodeURIComponent(id)}`);
+      delete state.catalog[id];
+      state.forgotten.add(id);
+      state.resp.bom.components.filter(c => c.id === id).forEach(c => { state.removed.add(c.instance_id); delete state.swaps[c.instance_id]; });
+      toast(L.forgetDone);
+      logAdd('ok', L => `${L.forgetDone}: ${id}`);
+    } catch (e) { toast(e.message); }
+    renderParts(state.resp);
+  }
+
   function renderParts(resp) {
     const bom = resp.bom, L = T();
     const board = boardOf(resp);
@@ -760,9 +857,11 @@
       const removed = state.removed.has(c.instance_id), sw = state.swaps[c.instance_id];
       const name = c.name || (state.catalog[c.id] || {}).name || c.id;
       const nameCell = sw ? `<b>${esc(state.catalog[sw].name)}</b><br><span class="muted">${esc(L.swapped)}: ${esc(name)}</span>`
-        : `<b>${esc(name)}</b><br><code class="muted">${esc(c.instance_id)} · ${esc(c.id)}</code>`;
+        : `<b>${esc(name)}</b><br><code class="muted">${esc(c.instance_id)} · ${esc(c.id)}</code>` +
+          (c.learned ? learnedHtml(c) : '');
       const acts = [];
-      if (removed || sw) acts.push(`<button class="btn" type="button" data-restore="${esc(c.instance_id)}">${esc(L.restore)}</button>`);
+      if (state.forgotten.has(c.id)) { /* gone from the catalog: nothing to restore */ }
+      else if (removed || sw) acts.push(`<button class="btn" type="button" data-restore="${esc(c.instance_id)}">${esc(L.restore)}</button>`);
       else {
         if (!board || c.instance_id !== board.instance_id) acts.push(`<button class="btn" type="button" data-remove="${esc(c.instance_id)}">${esc(L.remove)}</button>`);
         alts.forEach(a => acts.push(`<button class="btn" type="button" data-swap="${esc(c.instance_id)}" data-to="${esc(a.with_id)}" title="${esc(a.tradeoff)}">${esc(L.swapTo(state.catalog[a.with_id].name.replace(/\s*\(.*\)/, '')))}</button>`));
@@ -912,6 +1011,10 @@
     $('#empty').hidden = true; $('#out').hidden = !!(state.pending && state.pending.stage === 'spec'); // the spec form stays in front
     const board = boardOf(resp);
     const pinout = board ? await getPinout(board.id) : null;
+    // Parts the finder learned during this plan are not in the catalog loaded at start: fetch them.
+    if (resp.bom.components.some(c => c.learned && !state.catalog[c.id] && !state.forgotten.has(c.id))) {
+      try { (await (await api('/api/learned')).json()).forEach(c => { state.catalog[c.id] = c; }); } catch (e) { /* tags still show */ }
+    }
     $('#summary').textContent = resp.bom.project_summary || '—';
     renderBadges(resp);
     renderNotice(resp);
@@ -963,6 +1066,7 @@
     { id: 'spec_ok', nodes: ['spec_approval'], kind: 'you', human: 'spec' },
     { id: 'research', nodes: ['research_search', 'research_designer', 'research_checks'], kind: 'web', fast: true, tab: 'overview', step: 'research' },
     { id: 'bom', nodes: ['bom_designer', 'bom_checks'], kind: 'llm', tab: 'parts', step: 'bom' },
+    { id: 'finder', nodes: ['parts_finder'], kind: 'web', tab: 'overview', step: 'parts' },
     { id: 'bom_review', nodes: ['bom_reviewer'], kind: 'llm', fast: true, tab: 'overview', step: 'bom_review' },
     { id: 'bom_ok', nodes: ['bom_approval'], kind: 'you', human: 'bom', tab: 'parts' },
     { id: 'wiring', nodes: ['wiring_designer', 'wiring_checks'], kind: 'llm', tab: 'connections', step: 'wiring' },
@@ -993,7 +1097,7 @@
     else {
       if (!plan.replan) agents.approve = plan.approve || [];
       agents.depth = plan.depth || agents.depth;
-      const keep = plan.replan ? ['spec', 'spec_ok', 'research', 'bom', 'bom_review', 'bom_ok'] : [];
+      const keep = plan.replan ? ['spec', 'spec_ok', 'research', 'bom', 'finder', 'bom_review', 'bom_ok'] : [];
       AGENTS.filter(a => !keep.includes(a.id)).forEach(a => {
         const s = (agents.st[a.id] = blank());
         if (a.fast && agents.depth === 'fast') Object.assign(s, { state: 'skip', note: 'fast_mode' });
@@ -1016,6 +1120,8 @@
     if (ev.strong) s.strong = ev.model;
     if (ev.strong_error) s.strongFailed = true;
     if (n === 'research_search') Object.assign(s, { note: ev.skipped || '', hits: ev.hits || 0 });
+    if (n === 'bom_checks' && !ev.retry && !ev.requests && agents.st.finder.state === 'wait') Object.assign(agents.st.finder, { state: 'skip', note: 'not_needed' });
+    if (n === 'parts_finder') { Object.assign(s, { found: (ev.found || []).length, failed: (ev.failed || []).length }); agentsFinish(id, s.failed && !s.found ? 'warn' : 'done'); }
     if (n.endsWith('_checks')) {
       if (ev.retry) Object.assign(s, { repairs: ev.round || s.repairs + 1, fixing: 'checks' });
       else agentsFinish(id, (ev.codes || []).length ? 'error' : s.note ? 'skip' : 'done');
@@ -1055,6 +1161,12 @@
       Object.assign(s, { model: m.model || s.model, tokens: (m.input_tokens || 0) + (m.output_tokens || 0), repairs: m.repair_rounds || 0,
         calls: m.calls || 0, llmMs: m.latency_ms || 0, strong: m.strong_model || '', strongFailed: !!m.strong_error });
     });
+    const fs = agents.st.finder, looks = resp.sourcing || [];
+    if (fs.state !== 'idle') {
+      const found = looks.filter(x => ['found', 'known'].includes(x.status)).length, failed = looks.length - found;
+      if (!looks.length) Object.assign(fs, { state: 'skip', note: 'not_needed' });
+      else Object.assign(fs, { state: failed && !found ? 'warn' : 'done', found, failed });
+    }
     const research = resp.research, rs = agents.st.research;
     if (research && rs.state !== 'idle') {
       if (research.skipped) Object.assign(rs, { state: 'skip', note: research.skipped.split(':')[0] });
@@ -1090,7 +1202,7 @@
   const STAGES = [
     { id: 'spec', items: ['spec', 'spec#checks', 'spec_ok'] },
     { id: 'research', items: ['research', 'research#checks'] },
-    { id: 'bom', items: ['bom', 'bom#checks', 'bom_review', 'bom_ok'] },
+    { id: 'bom', items: ['bom', 'bom#checks', 'finder', 'bom_review', 'bom_ok'] },
     { id: 'wiring', items: ['wiring', 'wiring#checks', 'wiring_review'] },
     { id: 'layout', items: ['layout'] },
   ];
@@ -1124,6 +1236,7 @@
     else if (s.state === 'done') status = a.human ? (s.edited ? L.agentChip.edited : L.agentChip.kept)
       : id.endsWith('_review') && s.verdict === 'approve' ? L.agentChip.approved
       : A.done((s.llmMs || s.ms) >= 100 ? sec(s.llmMs || s.ms) : '');
+    else if (id === 'finder' && ['done', 'warn'].includes(s.state)) status = L.finderDone(s.found || 0, s.failed || 0);
     else if (s.state === 'warn') status = id === 'layout' ? A.drawing(s.drawing) : A.left(s.major);
     else if (s.state === 'skip') status = L.agentSkip[s.note] || s.note;
     else status = A[s.state];
@@ -1139,10 +1252,11 @@
     : views.every(v => v.st === 'skip') ? 'skip' : views.every(v => doneish(v.st)) ? 'done' : 'idle';
 
   // Builds the nodes and the wire skeleton when the set of nodes or the language changes.
-  const roleOf = key => key.includes('#') ? 'checks' : AGENT[key].human ? 'you' : key.endsWith('_review') ? 'review' : 'agent';
+  const roleOf = key => key.includes('#') ? 'checks' : AGENT[key].human ? 'you' : key.endsWith('_review') ? 'review'
+    : key === 'finder' ? 'finder' : 'agent';
   function flowBuild(L, stages) {
     const host = $('#agent-rail'), cols = host.querySelector('.flow-cols');
-    const rows = ['agent', 'checks', 'review', 'you'].filter(r => stages.some(s => s.items.some(k => roleOf(k) === r)));
+    const rows = ['agent', 'checks', 'finder', 'review', 'you'].filter(r => stages.some(s => s.items.some(k => roleOf(k) === r)));
     cols.style.setProperty('--rows', rows.length + 1);
     cols.innerHTML = stages.map((s, i) =>
       `<div class="fcol" data-stage="${s.id}"><div class="fcol-head"><span class="pill"><span class="fcol-n">${i + 1}</span>${esc(L.stages[s.id])}</span></div>` +
@@ -1295,7 +1409,7 @@
         return false;
       }
       state.resp = out.result;
-      state.removed = new Set(); state.swaps = {};
+      state.removed = new Set(); state.swaps = {}; state.forgotten = new Set();
       closeReview();
       logResult(what, state.resp, performance.now() - t0, trace);
       agentsFromResponse(state.resp);
@@ -1356,7 +1470,7 @@
     $('#review').hidden = true;
     state.pending = { thread_id: ev.thread_id, stage: 'bom' };
     state.resp = ev.data;
-    state.removed = new Set(); state.swaps = {};
+    state.removed = new Set(); state.swaps = {}; state.forgotten = new Set();
     state.tab = 'parts';
     await renderAll();
   }
@@ -1521,10 +1635,15 @@
     $('#tab-parts').addEventListener('click', ev => {
       const b = ev.target.closest('button');
       if (!b) return;
+      if (b.dataset.verify) { verifyLearned(b.dataset.verify, b.dataset.to === '1'); return; }
+      if (b.dataset.forget) { forgetLearned(b.dataset.forget); return; }
       if (b.dataset.remove) state.removed.add(b.dataset.remove);
       else if (b.dataset.swap) state.swaps[b.dataset.swap] = b.dataset.to;
       else if (b.dataset.restore) { state.removed.delete(b.dataset.restore); delete state.swaps[b.dataset.restore]; }
-      else if (b.id === 'reset-edits') { state.removed.clear(); state.swaps = {}; }
+      else if (b.id === 'reset-edits') {
+        state.removed.clear(); state.swaps = {};
+        state.resp.bom.components.filter(c => state.forgotten.has(c.id)).forEach(c => state.removed.add(c.instance_id));
+      }
       else if (b.id === 'replan') { replan(); return; }
       else return;
       renderParts(state.resp);

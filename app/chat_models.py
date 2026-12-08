@@ -128,13 +128,15 @@ class ChatTool:
         last = messages[-1] if messages else None
         calls = last.tool_calls if isinstance(last, AIMessage) else []
         bad = (last.invalid_tool_calls or []) if isinstance(last, AIMessage) else []
+        note = text.startswith("NOTE: ")  # news for the model (prompts.NOTE_PREFIX), not an error
+        body = text if note else "ERROR: " + text
         if self.kind == "openai" and (calls or bad):
             answer = "\n".join([f"{c['name']}({json.dumps(c['args'], ensure_ascii=False)})" for c in calls] +
                                [f"{c.get('name')}({c.get('args') or ''})" for c in bad])
-            return messages[:-1] + [AIMessage(content="My previous answer:\n" + answer),
-                                    HumanMessage(content="ERROR: " + text)]
+            return messages[:-1] + [AIMessage(content="My previous answer:\n" + answer), HumanMessage(content=body)]
         if calls:
-            return messages + [ToolMessage(content="ERROR: " + text, tool_call_id=c["id"], status="error") for c in calls]
+            return messages + [ToolMessage(content=body, tool_call_id=c["id"], status="success" if note else "error")
+                               for c in calls]
         return messages + [HumanMessage(content=text)]
 
     # --- calling ---------------------------------------------------------------------------------

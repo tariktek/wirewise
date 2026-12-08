@@ -29,6 +29,18 @@ def _norm(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
+# Phrases whose words would match the wrong rule, rewritten before matching (text is already _norm'ed):
+# "gaz pedalı" is a throttle, not gas; a steering wheel is not a robot car's wheel.
+_REWRITE = (("steering wheel", "steering"), ("racing wheel", "steering"), ("direksiyon simid", "direksiyon"))
+_THROTTLE = re.compile(r"(?<![a-z])ga[sz](?=[^.]{0,25}pedal)")  # "gaz ve fren pedallari", "gas and brake pedals"
+
+
+def _rewrite(text: str) -> str:
+    for old, new in _REWRITE:
+        text = text.replace(old, new)
+    return _THROTTLE.sub("throttle", text)
+
+
 def _has(text: str, words: tuple[str, ...]) -> bool:
     return any(re.search(r"(?<![a-z])" + re.escape(_norm(w)), text) for w in words)
 
@@ -81,9 +93,11 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
      "Addressable LED lighting", "Adreslenebilir LED aydınlatma"),
     (("an led", "led light", "status led", "indicator", "led yan", "uyari led", "isikli uyari"),
      [("led_5mm", "gpio"), ("resistor_330r", "power")], "Visual indicator", "Görsel uyarı"),
+    (("pedal", "throttle", "steering", "direksiyon", "sim racing"),
+     [("potentiometer_10k", "adc")], "Reads pedal or wheel position", "Pedal ya da direksiyon konumunu okur"),
     (("joystick", "kumanda kolu", "gamepad", "oyun kolu"),
      [("joystick_ky023", "adc"), ("push_button", "gpio")], "Game controller input", "Oyun kolu girişi"),
-    (("button", "buton", "dugme"),
+    (("button", "buton", "dugme", "paddle", "shifter", "vites"),
      [("push_button", "gpio")], "User input", "Kullanıcı girişi"),
     (("lora", "long range", "uzun menzil", "kilometre", " km", "remote field", "uzak tarla"),
      [("rfm95w_lora", "spi")], "Long-range radio link", "Uzun menzilli telsiz bağlantı"),
@@ -115,7 +129,8 @@ WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildiri
 BLE_WORDS = ("bluetooth", "ble")
 BATTERY_WORDS = ("battery", "pil", "batarya", "portable", "tasinabilir", "wireless", "kablosuz", "solar", "gunes")
 SOLAR_WORDS = ("solar", "gunes")
-HID_WORDS = ("gamepad", "joystick", "keyboard", "klavye", "mouse", "fare", "oyun kolu", "kumanda", "controller")
+HID_WORDS = ("gamepad", "joystick", "keyboard", "klavye", "mouse", "fare", "oyun kolu", "kumanda", "controller",
+             "steering", "direksiyon", "sim racing")
 
 TEXT = {
     "en": {
@@ -180,7 +195,7 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
     constraints = constraints or Constraints()
     lang = detect_lang(description)
     tx = TEXT[lang]
-    t = _norm(description)
+    t = _rewrite(_norm(description))
 
     picked: list[tuple[str, str, str]] = []  # (id, interface, role)
     for words, parts, role_en, role_tr in RULES:
@@ -314,7 +329,7 @@ def mock_spec(description: str, constraints: Constraints | None = None, catalog:
             by_cat[comp.category].append(c.role)
     ids = {c.id for c in bom.components}
     link: list = list(bom.connectivity)
-    if _has(_norm(description), HID_WORDS) and _has(_norm(description), ("usb",)):
+    if _has(_rewrite(_norm(description)), HID_WORDS) and _has(_norm(description), ("usb",)):
         link.insert(0, "usb_hid")
     power = ("battery_solar" if "solar_panel_6v" in ids else "battery" if "battery_18650" in ids
              else "adapter" if "adapter_5v_2a" in ids else "usb")

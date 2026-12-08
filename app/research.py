@@ -24,6 +24,7 @@ from app.settings import _env
 SEARCH_URL = "https://api.tavily.com/search"
 CACHE_TTL_S = 24 * 3600
 MAX_CONTENT_CHARS = 700
+MAX_RAW_CHARS = 12000   # full page text for the part finder (pinout tables are long)
 RESULTS_PER_QUERY = 5
 MAX_HITS = 8
 MAX_FEATURES = 8
@@ -36,22 +37,25 @@ class SearchError(RuntimeError):
 class Searcher(Protocol):
     name: str
 
-    def search(self, query: str, max_results: int = RESULTS_PER_QUERY) -> list[dict]:
-        """-> [{"title", "url", "content"}]"""
+    def search(self, query: str, max_results: int = RESULTS_PER_QUERY, raw: bool = False) -> list[dict]:
+        """-> [{"title", "url", "content"}]; raw=True: `content` is the page's full text (when the
+        search API could read it), up to MAX_RAW_CHARS."""
         ...
 
 
-def _clean(results: list[Any]) -> list[dict]:
+def _clean(results: list[Any], raw: bool = False) -> list[dict]:
     out = []
+    limit = MAX_RAW_CHARS if raw else MAX_CONTENT_CHARS
     for r in results or []:
         if not isinstance(r, dict):
             continue
         url = str(r.get("url") or "").strip()
         if not re.match(r"https?://", url):
             continue
-        content = " ".join(str(r.get("content") or "").split())
-        if len(content) > MAX_CONTENT_CHARS:
-            content = content[:MAX_CONTENT_CHARS - 3].rstrip() + "..."
+        text = (r.get("raw_content") or r.get("content")) if raw else r.get("content")
+        content = " ".join(str(text or "").split())
+        if len(content) > limit:
+            content = content[:limit - 3].rstrip() + "..."
         out.append({"title": " ".join(str(r.get("title") or "").split())[:200], "url": url, "content": content})
     return out
 
@@ -63,11 +67,12 @@ class TavilySearcher:
         self.api_key = api_key
         self.client = client or httpx.Client(timeout=timeout_s)
 
-    def search(self, query: str, max_results: int = RESULTS_PER_QUERY) -> list[dict]:
+    def search(self, query: str, max_results: int = RESULTS_PER_QUERY, raw: bool = False) -> list[dict]:
+        body = {"query": query, "max_results": max_results, "search_depth": "basic", "topic": "general"}
+        if raw:
+            body["include_raw_content"] = True
         try:
-            r = self.client.post(SEARCH_URL, headers={"Authorization": f"Bearer {self.api_key}"},
-                                 json={"query": query, "max_results": max_results, "search_depth": "basic",
-                                       "topic": "general"})
+            r = self.client.post(SEARCH_URL, headers={"Authorization": f"Bearer {self.api_key}"}, json=body)
         except httpx.HTTPError as e:
             raise SearchError(f"Tavily could not be reached ({type(e).__name__}).") from e
         if r.status_code == 401:
@@ -77,7 +82,7 @@ class TavilySearcher:
         if r.status_code >= 400:
             raise SearchError(f"Tavily returned HTTP {r.status_code}.")
         try:
-            return _clean(r.json().get("results"))
+            return _clean(r.json().get("results"), raw)
         except (ValueError, AttributeError) as e:
             raise SearchError("Tavily returned an unreadable answer.") from e
 
@@ -88,17 +93,17 @@ class CachedSearcher:
     def __init__(self, inner: Searcher, ttl_s: float = CACHE_TTL_S):
         self.inner, self.ttl_s = inner, ttl_s
         self.name = inner.name
-        self.cache: dict[tuple[str, int], tuple[float, list[dict]]] = {}
+        self.cache: dict[tuple[str, int, bool], tuple[float, list[dict]]] = {}
         self.lock = threading.Lock()
 
-    def search(self, query: str, max_results: int = RESULTS_PER_QUERY) -> list[dict]:
-        key = (" ".join(query.lower().split()), max_results)
+    def search(self, query: str, max_results: int = RESULTS_PER_QUERY, raw: bool = False) -> list[dict]:
+        key = (" ".join(query.lower().split()), max_results, raw)
         now = time.monotonic()
         with self.lock:
             hit = self.cache.get(key)
         if hit and now - hit[0] < self.ttl_s:
             return [dict(h) for h in hit[1]]
-        results = self.inner.search(query, max_results)
+        results = self.inner.search(query, max_results, raw=True) if raw else self.inner.search(query, max_results)
         with self.lock:
             self.cache[key] = (now, results)
         return [dict(h) for h in results]

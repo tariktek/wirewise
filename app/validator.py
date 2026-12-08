@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass
 
 from app.catalog import Catalog, get_catalog
-from app.models import Bom, BomComponent, Component, Constraints, ValidationIssue, ValidationResult
+from app.models import (Bom, BomComponent, Component, Constraints, PartRequest, ValidationIssue,
+                        ValidationResult)
 
 HIGH_CURRENT_MA = 300
 USB_BUDGET_MA = 500
@@ -41,6 +43,81 @@ class _Ctx:
     @property
     def has_external_supply(self) -> bool:
         return bool(EXTERNAL_SUPPLY & {f for p in self.others for f in p.comp.provides})
+
+
+# --- part requests (Phase 16): electronics only -------------------------------------------
+
+_DASHES = str.maketrans({"–": "-", "—": "-", "−": "-", "‐": "-", " ": " ",
+                         "‘": "'", "’": "'", "“": '"', "”": '"'})
+
+
+def norm(text: str) -> str:
+    """Lowercase, plain dashes and quotes, one space between words: how quotes are compared."""
+    return " ".join(str(text).translate(_DASHES).lower().split())
+
+
+# Words (English + Turkish) for the request screen. A request is mechanical when it names one of these
+# and no electrical word: "gear motor" and "steering wheel button box" pass, "steering wheel rim" does not.
+# Words of 4+ letters match as stems (Turkish suffixes, plurals); shorter ones only as whole words.
+_MECHANICAL_WORDS = (
+    "rim wheel steering housing enclosure case casing bracket mount gear shaft bearing bushing pulley belt "
+    "coupler coupling spring screw bolt nut washer standoff frame chassis layer plate sheet acrylic plywood "
+    "wood 3d-printed printed laser-cut quick-release hub knob handle grip pedal "
+    "jant simit direksiyon kasa muhafaza kutu braket dişli mil rulman burç kasnak kayış kaplin yay vida "
+    "cıvata somun çerçeve şasi katman plaka levha pleksi ahşap baskı göbek topuz sap")
+_ELECTRICAL_WORDS = (
+    "motor servo stepper solenoid pump fan heater buzzer speaker microphone camera sensor encoder hall "
+    "switch button joystick keypad potentiometer load-cell relay driver h-bridge esc controller module "
+    "breakout shield board display screen lcd oled led amplifier converter regulator charger battery "
+    "transceiver radio antenna usb rfid nfc gps adc dac mosfet transistor diode resistor capacitor ic chip "
+    "sensör sürücü modül enkoder buton düğme potansiyometre röle ekran pil batarya şarj regülatör hoparlör "
+    "mikrofon kamera pompa ısıtıcı hücre kart devre power-supply psu adapter güç-kaynağ adaptör")
+
+
+def _word_re(words: str) -> re.Pattern:
+    alts = [re.escape(w).replace(r"\-", "[- ]?") + ("" if len(w) >= 4 else r"\b") for w in words.split()]
+    return re.compile(r"\b(" + "|".join(sorted(alts, key=len, reverse=True)) + ")")
+
+
+_MECHANICAL, _ELECTRICAL = _word_re(_MECHANICAL_WORDS), _word_re(_ELECTRICAL_WORDS)
+
+
+def screen_request(req: PartRequest) -> str:
+    """Why a part request is not looked up ("" = look it up). Wirewise plans electronics: a part the finder
+    can learn has pins, so a request must name at least two wires and must not be a mechanical item."""
+    wires = {w.strip().lower() for w in req.connects if w.strip()}
+    if len(wires) < 2:
+        return "not an electrical part: the request names no wires (connects), so it is not looked up"
+    text = norm(f"{req.what} {req.request_id.replace('_', ' ')}")
+    mech = _MECHANICAL.search(text)
+    if mech and not _ELECTRICAL.search(text):
+        return f"a mechanical part ({mech.group(0)}): Wirewise plans the electronics only, not looked up"
+    if not has_model_number(req.what):
+        # A rating alone ("24V high-torque DC motor") finds shop listings and articles, not one datasheet.
+        return ("too vague: it names no model number or standard size (e.g. RS-775, JGB37-520, NEMA 17, "
+                "BTS7960); a rating like '24V' alone finds no datasheet")
+    return ""
+
+
+# A number with a unit is a rating, not a model: 24V, 3.3 V, 18A, 650mA, 10k, 5mm, 2.4GHz, 1000uF.
+_QUANTITY = re.compile(r"^\d+(?:[.,]\d+)?(?:v|vdc|vac|a|ma|mah|w|kw|mm|cm|m|kg|g|rpm|nm|kgcm|k|kohm|ohm|"
+                       r"uf|nf|pf|hz|khz|mhz|ghz|db|%|ppm)?$")
+_UNIT = re.compile(r"^(?:v|vdc|vac|a|ma|mah|w|kw|mm|cm|m|kg|g|rpm|nm|k|ohm|ohms|uf|nf|pf|hz|khz|mhz|ghz|db|%)$")
+
+
+def has_model_number(text: str) -> bool:
+    """A token that names a model or a standard size: letters with digits that are not a quantity
+    (RS-775, BTS7960, HX711, JGB37-520), or a bare number that no unit follows (NEMA 17, 775, 18650)."""
+    tokens = [t for t in re.split(r"[\s,;/()]+", norm(text)) if t]
+    for k, tok in enumerate(tokens):
+        if not re.search(r"\d", tok):
+            continue
+        if not _QUANTITY.match(tok):
+            return True
+        bare = re.fullmatch(r"\d{2,}", tok)
+        if bare and not (k + 1 < len(tokens) and _UNIT.match(tokens[k + 1])):
+            return True
+    return False
 
 
 def _issue(level, code, message, instance_ids=()) -> ValidationIssue:
@@ -230,9 +307,35 @@ def _battery_runtime(ctx: _Ctx) -> list[ValidationIssue]:
                    "Deep sleep can extend this a lot.", [p.bc.instance_id for p in batteries])]
 
 
+def _part_requests(ctx: _Ctx) -> list[ValidationIssue]:
+    """Rule 13 (Phase 16): a part request must be something the part finder can look up: an electrical
+    part with wires and a model number, size or rating. The designer fixes it or moves it to the missing list."""
+    issues = []
+    for req in ctx.bom.part_requests:
+        problem = screen_request(req)
+        if problem:
+            issues.append(_issue("error", "PART_REQUEST_INVALID",
+                                 f"Part request '{req.what}' ({req.request_id}) is {problem}. Name a specific "
+                                 "electrical part a maker can buy, with its model or rating (e.g. 'RS-775 12V "
+                                 "brushed DC motor') and its wires in `connects`, or move it to "
+                                 "missing_from_catalog if it is mechanical."))
+    return issues
+
+
+def unrequested_parts(bom: Bom) -> list[ValidationIssue]:
+    """Electrical parts parked in missing_from_catalog instead of being requested (Phase 16). Only checked
+    before the part finder runs (graph.BOM_STEP): afterwards the list also holds lookups that failed."""
+    return [_issue("error", "PART_NOT_REQUESTED",
+                   f"'{item}' in missing_from_catalog names an electrical part ({hit.group(0)}). Wirewise looks "
+                   "parts up on the web: request it in part_requests with a model number and its wires (e.g. "
+                   "'RS-775 12V brushed DC motor', connects M+/M-), or place it if the catalog has it. Keep only "
+                   "the mechanical part here (e.g. 'gear/belt reduction').")
+            for item in bom.missing_from_catalog if (hit := _ELECTRICAL.search(norm(item)))]
+
+
 RULES = [
     _unknown_component, _duplicate_instance_id, _boards, _logic_level, _i2c_addresses,
-    _adc, _missing_interface, _uart, _high_current, _power_budget, _battery_runtime,
+    _adc, _missing_interface, _uart, _high_current, _power_budget, _battery_runtime, _part_requests,
 ]
 
 

@@ -1,6 +1,12 @@
 """Tests never call a real LLM or search API, even when a developer's .env holds a key (app.main loads it)."""
 
+import os
+
 import pytest
+
+# Curated catalog only: a developer's learned parts (catalog/learned/) neither change test results nor
+# get written to by tests. Set before any test module builds the catalog.
+os.environ["WIREWISE_LEARNED"] = "0"
 
 
 @pytest.fixture(autouse=True)
