@@ -49,7 +49,7 @@ input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border
 input[type=text]:focus,input[type=checkbox]:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 label.chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:15px;margin:0;cursor:pointer}
 label.chk input{width:18px;height:18px;margin:0;accent-color:var(--pcb);flex:none}
-label.chk.opt{margin:0 0 14px}
+.opts{display:grid;gap:8px;margin:0 0 14px}
 .cons{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-bottom:16px}
 .cons .full{grid-column:1/-1}
 .cons label{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:3px}
@@ -218,6 +218,12 @@ tr.removed td{opacity:.45;text-decoration:line-through}
 .srcs{margin-top:10px;font-size:14px}
 .srcs summary{cursor:pointer;color:var(--muted)}
 .srcs a{color:var(--focus);overflow-wrap:anywhere}
+.cov-h{margin-top:12px}
+.cov li{margin-bottom:4px}
+.cov .st{display:inline-block;min-width:7em;font-size:13px;font-weight:600}
+.cov .covered .st{color:var(--focus)}
+.cov .missing .st{color:var(--warn)}
+.cov .not_needed .st{color:var(--muted)}
 dl.spec{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
 dl.spec dt{color:var(--muted)}
 dl.spec dd{margin:0}

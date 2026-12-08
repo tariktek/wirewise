@@ -114,8 +114,8 @@ def test_recommend_stream_sends_progress_then_result(client):
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
     assert [e["node"] for e in events[:-1]] == ["spec_designer", "spec_checks", "research_search", "research_designer",
-                                                "research_checks", "bom_designer", "bom_checks", "wiring_designer",
-                                                "wiring_checks"]
+                                                "research_checks", "bom_designer", "bom_checks", "bom_reviewer", "wiring_designer",
+                                                "wiring_checks", "wiring_reviewer"]
     assert events[-1]["type"] == "result" and events[-1]["data"]["wiring"]["connections"]
     assert events[-1]["data"]["spec"]["inputs"]
 
@@ -133,8 +133,8 @@ def test_plan_pauses_for_spec_and_resumes_with_edits(client):
     spec = dict(pause["spec"], power="battery")  # the user switches to battery power
     events = sse(client.post(f"/api/plan/{pause['thread_id']}/resume", json={"spec": spec}))
     assert [e["node"] for e in events[:-1]] == ["spec_approval", "research_search", "research_designer",
-                                                "research_checks", "bom_designer", "bom_checks", "wiring_designer",
-                                                "wiring_checks"]
+                                                "research_checks", "bom_designer", "bom_checks", "bom_reviewer", "wiring_designer",
+                                                "wiring_checks", "wiring_reviewer"]
     assert events[0]["edited"] is True
     result = events[-1]["data"]
     assert result["spec"]["power"] == "battery"
@@ -232,3 +232,19 @@ def test_export_wokwi(client):
     assert json.loads(out.text)["parts"][0]["id"] == "board"
     assert "X-Wokwi-Skipped" in out.headers
     assert client.post("/api/export/pdf", json=data).status_code == 422
+
+
+def test_plan_pauses_for_bom_approval_and_resumes_with_the_edited_bom(client):
+    pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["bom"]}))[-1]
+    assert pause["stage"] == "bom" and pause["data"]["bom"]["components"] and not pause["data"]["wiring"]["connections"]
+    bom = pause["data"]["bom"]
+    bom["components"] = [c for c in bom["components"] if c["id"] != "water_pump_5v"]
+    result = sse(client.post(f"/api/plan/{pause['thread_id']}/resume", json={"bom": bom}))[-1]["data"]
+    assert "water_pump_5v" not in [c["id"] for c in result["bom"]["components"]]
+    assert result["wiring"]["connections"] and set(result["reviews"]) == {"bom", "wiring"}
+
+
+def test_resume_rejects_huge_boms(client):
+    pause = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "approve": ["bom"]}))[-1]
+    bom = dict(pause["data"]["bom"], components=pause["data"]["bom"]["components"][:1] * 61)
+    assert client.post(f"/api/plan/{pause['thread_id']}/resume", json={"bom": bom}).status_code == 422

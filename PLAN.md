@@ -89,8 +89,9 @@ Python validators stay as hard gates in front of every LLM reviewer.
 - [x] Live check with Tavily + gemini-2.5-flash (2026-12-08: 7 web results, 7 parts, 10 wires, 0 errors, 14.8 s)
 
 ## Phase 12 — Reviewers + approval 2
-- [ ] `bom_reviewer` (structured verdict, feature coverage) and approval 2
-- [ ] `wiring_reviewer`
+- [x] `bom_reviewer` (structured verdict, feature coverage) and approval 2
+- [x] `wiring_reviewer`
+- [ ] Live check of both reviewers and approval 2 (needs OK: about 6–9 LLM requests per plan)
 
 ## Phase 13 — Layout checks
 - [ ] `diagram.js`: every connection drawn, no overlapping boxes, routes inside the frame, label collisions
@@ -220,6 +221,25 @@ Python validators stay as hard gates in front of every LLM reviewer.
   The BOM designer gets the features in `<research>` tags without URLs (it does not need them).
   `RecommendResponse.research.sources` lists the results the researcher saw; the page shows them as
   numbered links (http/https only).
+
+- Phase 12 (reviewers): `bom_reviewer` runs after `bom_checks`, `wiring_reviewer` after `wiring_checks`;
+  both use one tool, `submit_review` (`verdict`, `summary`, `issues[severity major|minor]`, `coverage` of
+  the must-have features; coverage is cleared for the wiring review). Only `revise` **with a major
+  issue** sends the step back (code decides, not the verdict alone), as a tool-error message in the
+  designer's own conversation, at most `MAX_REVIEW_ROUNDS` (default 2) times per reviewer; the
+  validator repair budget is separate. Validators stay hard gates: a reviewer is skipped
+  (`checks_failed`) when its checks still have errors, and also offline, for allocator wiring and
+  without a board. A reviewer answer that is not a usable tool call is recorded as `unusable` and
+  never stops the plan (no repair loop for reviewers). Each review is a fresh conversation (it sees
+  the latest answer only). The BOM reviewer gets the description, spec, must-have features, the BOM,
+  validator warnings and a compact catalog list (`id (name)`); the wiring reviewer gets the BOM,
+  the wiring and warnings, not the pinouts (the validators own pin rules). `initial_error_codes`
+  keep the model's very first answer even after a review round.
+  Approval 2: `bom_approval` (stage "bom") pauses after the BOM review; the `interrupt` event carries
+  a partial response (`data`: BOM validated, no wiring) so the page reuses the Parts tab: remove/swap,
+  then "Approve parts and plan wiring" resumes with `{bom}` (null = unchanged). Responses carry
+  `reviews: {bom, wiring}`; the page shows verdicts, issues and coverage in Overview and a badge when
+  a reviewer still asks for changes. Evals: `--no-review`.
 
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.

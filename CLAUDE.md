@@ -23,8 +23,9 @@ The workflow is a **LangGraph** state graph in `graph.py`; `pipeline.py` runs it
 endpoints), prompts and tool schemas live in `prompts.py`. Each step is a *designer* node (one tool call:
 `submit_spec`, `submit_research`, `submit_bom`, `submit_wiring`; asked for, not forced) followed by a *checks* node that runs the
 pure-Python validators (`validator.py`, `wiring_validator.py`); errors go back to the designer as a tool
-error, up to `MAX_REPAIR_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
-checkpointed. `spec_approval` pauses with `interrupt()` when the request asks for it; `/api/plan` and
+error, up to `MAX_REPAIR_ROUNDS`. After the checks pass, `bom_reviewer` / `wiring_reviewer` (tool
+`submit_review`) may send the step back once more per round, up to `MAX_REVIEW_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
+checkpointed. `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
 runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher. `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to

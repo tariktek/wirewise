@@ -20,6 +20,7 @@ class Settings:
     provider: str = "anthropic"  # "anthropic" (Claude) or "openai" (any OpenAI-compatible endpoint)
     base_url: str = ""           # OpenAI-compatible base URL; empty = Gemini (AI Studio)
     effort: str = ""             # Claude output_config.effort; empty = model default
+    max_review_rounds: int = 2   # how often each LLM reviewer may send its step back
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -36,6 +37,7 @@ class Settings:
             provider=provider,
             base_url=_env("LLM_BASE_URL"),
             effort=_env("LLM_EFFORT"),
+            max_review_rounds=int(_env("MAX_REVIEW_ROUNDS", "2") or 2),
         )
 
     @property

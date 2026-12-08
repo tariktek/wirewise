@@ -18,6 +18,14 @@
       reviewTitle: 'Check the plan before parts are picked',
       reviewNote: 'This is what Wirewise understood. Fix anything that is wrong and answer the questions: the parts list will follow this spec.',
       reviewGo: 'Pick parts for this spec', cancel: 'Cancel',
+      approveBom: 'Review the parts before the wiring is planned',
+      approveParts: 'Approve parts and plan wiring',
+      approveNote: 'The parts are waiting for your approval. Remove or swap parts, then approve: the wiring is planned for this list.',
+      noticeApproveBom: 'Waiting for your approval: check the list in the Parts tab, then approve it to plan the wiring.',
+      reviews: 'Reviews', reviewBom: 'Parts review', reviewWiring: 'Wiring review', verdictApprove: 'Approved', verdictRevise: 'Changes suggested',
+      sev: { major: 'major', minor: 'minor' }, coverage: 'Must-have features', status: { covered: 'covered', missing: 'missing', not_needed: 'not needed' },
+      reviewRounds: n => `sent back ${n}×`, badgeReview: 'Reviewer suggests changes',
+      reviewSkip: { offline: 'not run (offline mode)', allocator: 'not run (pin allocator wiring)', no_board: 'not run (no board)', checks_failed: 'not run: the checks still found errors', unusable: 'no usable answer from the reviewer' },
       spec: 'Product spec', specType: 'Product type', specUse: 'How it is used', specEnv: 'Environment',
       specInputs: 'Inputs', specOutputs: 'Outputs', specLink: 'Connection', specPower: 'Power', specAnswers: 'Your answers',
       onePerLine: 'one per line', answerPh: 'Your answer (optional)', standalone: 'none, works on its own',
@@ -58,7 +66,10 @@
       logPlan: 'Plan', logReplan: 'Re-plan', logReady: (what, s) => `${what} ready in ${s} s`,
       logFailed: (what, msg) => `${what} failed: ${msg}`, logStepSpec: 'Spec', logStepBom: 'Parts', logStepWiring: 'Wiring',
       logPaused: 'Waiting for your review of the product spec', logApproved: 'approved', logEdited: 'approved with your edits',
-      logStepResearch: 'Research', logHits: n => `${n} web result${n === 1 ? '' : 's'}`,
+      logStepResearch: 'Research', logStepBomReview: 'Parts review', logStepWiringReview: 'Wiring review',
+      logPausedBom: 'Waiting for your approval of the parts',
+      logReviewOk: m => `approved${m ? `, ${m} note${m === 1 ? '' : 's'}` : ''}`, logReviewBack: n => `asks for ${n} change${n === 1 ? '' : 's'}: sent back`,
+      logReviewLeft: n => `still asks for ${n} change${n === 1 ? '' : 's'} after the last round`, logHits: n => `${n} web result${n === 1 ? '' : 's'}`,
       logSkip: { no_search_key: 'skipped (no TAVILY_API_KEY)', no_results: 'skipped (no results)', search_failed: 'skipped (search failed)' },
       logRounds: n => `${n} repair round${n === 1 ? '' : 's'}`, logTokens: (i, o) => `${i} in / ${o} out tokens`,
       logFirst: codes => `first answer had: ${codes}`, logCounts: (p, w) => `${p} parts, ${w} wires`,
@@ -68,7 +79,7 @@
       noticeMissing: x => `Not in the catalog, so not in this plan: ${x}.`,
       noticeNoWires: 'Only the board was planned. Answer the open questions in Overview, or name the parts you want.',
       logRunning: what => `${what} running…`,
-      nodes: { spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your review', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks', bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
+      nodes: { spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your review', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks', bom_reviewer: 'Parts reviewer', bom_approval: 'Your parts approval', wiring_reviewer: 'Wiring reviewer', bom_designer: 'Parts designer', bom_checks: 'Parts checks', wiring_designer: 'Wiring designer', wiring_checks: 'Wiring checks' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} s, ${i} in / ${o} out tokens so far`,
       logCheckOk: 'passed', logCheckRetry: c => `found ${c}: sent back for repair`, logCheckLeft: c => `still ${c} after the last round`,
       replanned: 'Wiring re-planned', failed: 'Request failed', networkError: 'Could not reach the server.',
@@ -109,6 +120,14 @@
       reviewTitle: 'Parçalar seçilmeden önce planı kontrol et',
       reviewNote: "Wirewise'ın anladığı bu. Yanlış olanı düzelt ve soruları yanıtla: parça listesi bu tanıma göre hazırlanacak.",
       reviewGo: 'Bu tanıma göre parça seç', cancel: 'Vazgeç',
+      approveBom: 'Bağlantılar planlanmadan önce parçaları gözden geçir',
+      approveParts: 'Parçaları onayla ve bağlantıları planla',
+      approveNote: 'Parçalar onayını bekliyor. Parça çıkar ya da değiştir, sonra onayla: bağlantılar bu listeye göre planlanır.',
+      noticeApproveBom: 'Onayın bekleniyor: Parçalar sekmesindeki listeyi kontrol et, sonra bağlantıları planlamak için onayla.',
+      reviews: 'İncelemeler', reviewBom: 'Parça incelemesi', reviewWiring: 'Bağlantı incelemesi', verdictApprove: 'Onaylandı', verdictRevise: 'Değişiklik önerildi',
+      sev: { major: 'önemli', minor: 'küçük' }, coverage: 'Olmazsa olmaz özellikler', status: { covered: 'karşılandı', missing: 'eksik', not_needed: 'gerekmiyor' },
+      reviewRounds: n => `${n} kez geri gönderildi`, badgeReview: 'İnceleme değişiklik öneriyor',
+      reviewSkip: { offline: 'çalışmadı (deneme modu)', allocator: 'çalışmadı (pin dağıtıcı bağlantısı)', no_board: 'çalışmadı (kart yok)', checks_failed: 'çalışmadı: kontroller hâlâ hata buldu', unusable: 'gözden geçirenden kullanılabilir cevap gelmedi' },
       spec: 'Ürün tanımı', specType: 'Ürün türü', specUse: 'Nasıl kullanılıyor', specEnv: 'Ortam',
       specInputs: 'Girişler', specOutputs: 'Çıkışlar', specLink: 'Bağlantı', specPower: 'Güç', specAnswers: 'Cevapların',
       onePerLine: 'her satıra bir tane', answerPh: 'Cevabın (isteğe bağlı)', standalone: 'yok, kendi başına çalışır',
@@ -149,7 +168,10 @@
       logPlan: 'Plan', logReplan: 'Yeniden plan', logReady: (what, s) => `${what} ${s} sn'de hazır`,
       logFailed: (what, msg) => `${what} başarısız: ${msg}`, logStepSpec: 'Tanım', logStepBom: 'Parçalar', logStepWiring: 'Bağlantı',
       logPaused: 'Ürün tanımı için onayın bekleniyor', logApproved: 'onaylandı', logEdited: 'düzenlemelerinle onaylandı',
-      logStepResearch: 'Araştırma', logHits: n => `${n} web sonucu`,
+      logStepResearch: 'Araştırma', logStepBomReview: 'Parça incelemesi', logStepWiringReview: 'Bağlantı incelemesi',
+      logPausedBom: 'Parçalar için onayın bekleniyor',
+      logReviewOk: m => `onayladı${m ? `, ${m} not` : ''}`, logReviewBack: n => `${n} değişiklik istedi: geri gönderildi`,
+      logReviewLeft: n => `son turdan sonra hâlâ ${n} değişiklik istiyor`, logHits: n => `${n} web sonucu`,
       logSkip: { no_search_key: 'atlandı (TAVILY_API_KEY yok)', no_results: 'atlandı (sonuç yok)', search_failed: 'atlandı (arama başarısız)' },
       logRounds: n => `${n} düzeltme turu`, logTokens: (i, o) => `${i} giriş / ${o} çıkış token`,
       logFirst: codes => `ilk cevaptaki hatalar: ${codes}`, logCounts: (p, w) => `${p} parça, ${w} kablo`,
@@ -159,7 +181,7 @@
       noticeMissing: x => `Katalogda olmadığı için bu planda yok: ${x}.`,
       noticeNoWires: 'Yalnızca kart planlandı. Genel bakıştaki açık soruları yanıtla ya da istediğin parçaları yaz.',
       logRunning: what => `${what} çalışıyor…`,
-      nodes: { spec_designer: 'Tanım yazarı', spec_checks: 'Tanım kontrolleri', spec_approval: 'Senin onayın', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolleri', bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
+      nodes: { spec_designer: 'Tanım yazarı', spec_checks: 'Tanım kontrolleri', spec_approval: 'Senin onayın', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolleri', bom_reviewer: 'Parça gözden geçireni', bom_approval: 'Parça onayın', wiring_reviewer: 'Bağlantı gözden geçireni', bom_designer: 'Parça tasarımcısı', bom_checks: 'Parça kontrolleri', wiring_designer: 'Bağlantı tasarımcısı', wiring_checks: 'Bağlantı kontrolleri' },
       logNodeModel: (m, s, i, o) => `${m}, ${s} sn, şimdiye kadar ${i} giriş / ${o} çıkış token`,
       logCheckOk: 'geçti', logCheckRetry: c => `${c} bulundu: düzeltmeye geri gönderildi`, logCheckLeft: c => `son turdan sonra hâlâ ${c}`,
       replanned: 'Bağlantılar yeniden planlandı', failed: 'İstek başarısız', networkError: 'Sunucuya ulaşılamadı.',
@@ -259,10 +281,19 @@
 
   // One live log line per graph node.
   function nodeLine(ev) {
-    const level = ev.codes && ev.codes.length ? (ev.retry ? 'warning' : 'error') : ev.skipped && !ev.skipped.startsWith('no_search_key') ? 'warning' : '';
+    const quiet = ['no_search_key', 'offline', 'allocator', 'no_board'];
+    const level = ev.codes && ev.codes.length ? (ev.retry ? 'warning' : 'error')
+      : ev.node.endsWith('_reviewer') && (ev.retry || (ev.verdict === 'revise' && ev.major)) ? 'warning'
+      : ev.skipped && !quiet.some(q => ev.skipped.startsWith(q)) ? 'warning' : '';
     return [level, L => {
       const name = (L.nodes && L.nodes[ev.node]) || ev.node;
       if (ev.node.endsWith('_approval')) return `${name}: ${ev.edited ? L.logEdited : L.logApproved}`;
+      if (ev.node.endsWith('_reviewer')) {
+        if (ev.skipped) return `${name}: ${(L.reviewSkip[ev.skipped] || ev.skipped)}`;
+        const timing = ev.model ? ` (${L.logNodeModel(ev.model, ((ev.latency_ms || 0) / 1000).toFixed(1), ev.input_tokens || 0, ev.output_tokens || 0)})` : '';
+        const verdict = ev.retry ? L.logReviewBack(ev.major) : ev.verdict === 'revise' && ev.major ? L.logReviewLeft(ev.major) : L.logReviewOk(ev.minor || 0);
+        return `${name}: ${verdict}${timing}`;
+      }
       if (ev.node === 'research_search') {
         const why = (ev.skipped || '').split(':')[0];
         return `${name}: ${why ? (L.logSkip[why] || ev.skipped) : L.logHits(ev.hits || 0)}`;
@@ -497,7 +528,8 @@
     const errs = Object.values(v).flatMap(r => r.errors || []);
     const warns = Object.values(v).flatMap(r => r.warnings || []);
     const lines = [...trace];
-    if (!trace.length) [['spec', 'logStepSpec'], ['research', 'logStepResearch'], ['bom', 'logStepBom'], ['wiring', 'logStepWiring']].forEach(([k, label]) => {
+    if (!trace.length) [['spec', 'logStepSpec'], ['research', 'logStepResearch'], ['bom', 'logStepBom'], ['bom_review', 'logStepBomReview'],
+      ['wiring', 'logStepWiring'], ['wiring_review', 'logStepWiringReview']].forEach(([k, label]) => {
       const m = steps[k];
       if (!m) return;
       lines.push(['', L => `${L[label]}: ${m.model} · ${L.logRounds(m.repair_rounds)} · ${L.logTokens(m.input_tokens, m.output_tokens)} · ${(m.latency_ms / 1000).toFixed(1)} s`]);
@@ -518,7 +550,8 @@
   function renderNotice(resp) {
     const L = T(), bom = resp.bom, parts = [];
     if (bom.missing_from_catalog.length) parts.push(L.noticeMissing(bom.missing_from_catalog.join(', ')));
-    if (!resp.wiring.connections.length && !resp.wiring.power_connections.length) parts.push(L.noticeNoWires);
+    if (state.pending && state.pending.stage === 'bom') parts.push(L.noticeApproveBom);
+    else if (!resp.wiring.connections.length && !resp.wiring.power_connections.length) parts.push(L.noticeNoWires);
     $('#notice').textContent = parts.join(' ');
     $('#notice').hidden = !parts.length;
   }
@@ -542,6 +575,7 @@
     else b.push(`<span class="badge ok">${esc(L.allClear)}</span>`);
     if (n.warning) b.push(`<span class="badge warning">${L.warnings(n.warning)}</span>`);
     if (n.info) b.push(`<span class="badge info">${L.infos(n.info)}</span>`);
+    if (Object.values(resp.reviews || {}).some(wantsChanges)) b.push(`<span class="badge warning">${esc(L.badgeReview)}</span>`);
     $('#badges').innerHTML = b.join('');
   }
 
@@ -564,10 +598,33 @@
       h += `<h3>${esc(L.spec)}</h3><dl class="spec">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
     }
     h += researchHtml(resp.research);
+    h += reviewsHtml(resp.reviews || {});
     h += `<h3>${esc(L.validation)}</h3><div class="cols">` +
       `<div><div class="lbl">${esc(L.bomCheck)}</div>${issueList(v.bom || {})}</div>` +
       `<div><div class="lbl">${esc(L.wiringCheck)}</div>${issueList(v.wiring || {})}</div></div>`;
     $('#tab-overview').innerHTML = h;
+  }
+
+  const wantsChanges = r => r.verdict === 'revise' && (r.issues || []).some(i => i.severity === 'major');
+
+  // Reviewer verdicts: summary, issues, must-have coverage. Offline/allocator skips are left out.
+  function reviewsHtml(reviews) {
+    const L = T();
+    const shown = [['bom', L.reviewBom], ['wiring', L.reviewWiring]].filter(([k]) => reviews[k] && !['offline', 'allocator', 'no_board'].includes(reviews[k].skipped));
+    if (!shown.length) return '';
+    return `<h3>${esc(L.reviews)}</h3><div class="cols">` + shown.map(([k, label]) => {
+      const r = reviews[k];
+      if (r.skipped) return `<div><div class="lbl">${esc(label)}</div><p class="muted">${esc(L.reviewSkip[r.skipped] || r.skipped)}</p></div>`;
+      const verdict = wantsChanges(r) ? `<span class="badge warning">${esc(L.verdictRevise)}</span>` : `<span class="badge ok">${esc(L.verdictApprove)}</span>`;
+      const rounds = r.rounds ? ` <span class="muted">· ${esc(L.reviewRounds(r.rounds))}</span>` : '';
+      const issues = (r.issues || []).map(i => `<div class="issue ${i.severity === 'major' ? 'warning' : 'info'}"><span class="dot"></span>` +
+        `<div><b>${esc(L.sev[i.severity] || i.severity)}</b>${i.instance_ids.length ? ` <code class="muted">${esc(i.instance_ids.join(', '))}</code>` : ''}</div>` +
+        `<div class="msg">${esc(i.message)}</div></div>`).join('');
+      const cov = (r.coverage || []).length ? `<div class="lbl cov-h">${esc(L.coverage)}</div><ul class="plain cov">` + r.coverage.map(c =>
+        `<li class="${c.status}"><span class="st">${esc(L.status[c.status] || c.status)}</span> ${esc(c.feature)}` +
+        (c.instance_ids.length ? ` <code class="muted">${esc(c.instance_ids.join(', '))}</code>` : '') + `</li>`).join('') + `</ul>` : '';
+      return `<div><div class="lbl">${esc(label)} ${verdict}${rounds}</div>${r.summary ? `<p>${esc(r.summary)}</p>` : ''}${issues}${cov}</div>`;
+    }).join('') + `</div>`;
   }
 
   // Researched features with numbered source links (only http(s) URLs that were search results).
@@ -612,10 +669,11 @@
         `<td data-l="${esc(L.role)}">${esc(c.role)}</td><td data-l="${esc(L.iface)}">${esc(c.interface)}</td>` +
         `<td data-l="${esc(L.why)}" class="muted">${esc(c.why)}</td><td><div class="row-actions">${acts.join('')}</div></td></tr>`;
     }).join('');
-    let h = `<p class="edit-note">${esc(L.editNote)}</p>` +
+    const approving = state.pending && state.pending.stage === 'bom';
+    let h = `<p class="edit-note">${esc(approving ? L.approveNote : L.editNote)}</p>` +
       `<div class="scroll"><table class="stack"><thead><tr><th>${esc(L.part)}</th><th>${esc(L.qty)}</th><th>${esc(L.role)}</th>` +
       `<th>${esc(L.iface)}</th><th>${esc(L.why)}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` +
-      `<div class="fig-actions"><button class="btn primary" style="width:auto" type="button" id="replan" ${edited ? '' : 'disabled'}>${esc(L.replan)}</button>` +
+      `<div class="fig-actions"><button class="btn primary" style="width:auto" type="button" id="replan" ${edited || approving ? '' : 'disabled'}>${esc(approving ? L.approveParts : L.replan)}</button>` +
       (edited ? `<button class="btn" type="button" id="reset-edits">${esc(L.resetEdits)}</button>` : '') + `</div>`;
     if (bom.alternatives.length) {
       h += `<h3>${esc(L.alternatives)}</h3><ul class="plain">` + bom.alternatives.map(a =>
@@ -712,7 +770,7 @@
   async function renderAll() {
     const resp = state.resp;
     if (!resp) return;
-    $('#empty').hidden = true; $('#out').hidden = !!state.pending; // a paused plan's review stays in front
+    $('#empty').hidden = true; $('#out').hidden = !!(state.pending && state.pending.stage === 'spec'); // the spec form stays in front
     const board = boardOf(resp);
     const pinout = board ? await getPinout(board.id) : null;
     $('#summary').textContent = resp.bom.project_summary || '—';
@@ -776,7 +834,8 @@
 
   // Which progress step each graph node belongs to.
   const NODE_STEP = { spec_designer: 'stepSpec', spec_checks: 'stepSpec', spec_approval: 'stepResearch', research_search: 'stepResearch',
-    research_designer: 'stepResearch', research_checks: 'stepParts', bom_designer: 'stepParts',
+    research_designer: 'stepResearch', research_checks: 'stepParts', bom_designer: 'stepParts', bom_reviewer: 'stepParts',
+    bom_approval: 'stepWiring', wiring_reviewer: 'stepValidate',
     bom_checks: 'stepParts', wiring_designer: 'stepWiring', wiring_checks: 'stepValidate' };
 
   // url: a streaming endpoint (live progress per node) or /api/wiring (one JSON answer).
@@ -804,8 +863,9 @@
       progress(false);
       dropEntry(runningEntry);
       if (out.interrupt) {
-        logAdd('info', L => L.logPaused, trace);
-        openReview(out.interrupt);
+        const bomStage = out.interrupt.stage === 'bom';
+        logAdd('info', L => (bomStage ? L.logPausedBom : L.logPaused), trace);
+        if (bomStage) await openBomApproval(out.interrupt); else openReview(out.interrupt);
         return false;
       }
       state.resp = out.result;
@@ -834,7 +894,8 @@
     state.constraints = readConstraints();
     state.tab = tab;
     const steps = ['stepSpec', 'stepResearch', 'stepParts', 'stepWiring', 'stepValidate'];
-    if ($('#c-approve').checked) run('/api/plan', { description, constraints: state.constraints, approve: ['spec'] }, steps);
+    const approve = [['spec', '#c-approve'], ['bom', '#c-approve-bom']].filter(([, id]) => $(id).checked).map(([k]) => k);
+    if (approve.length) run('/api/plan', { description, constraints: state.constraints, approve }, steps);
     else run('/api/recommend/stream', { description, constraints: state.constraints }, steps);
   }
 
@@ -847,11 +908,21 @@
     const spec = ev.spec || {};
     const old = state.pending && state.pending.spec && state.pending.spec.answers || [];
     spec.answers = (spec.clarifying_questions || []).map(q => ({ question: q, answer: (old.find(a => a.question === q) || {}).answer || '' }));
-    state.pending = { thread_id: ev.thread_id, spec };
+    state.pending = { thread_id: ev.thread_id, stage: 'spec', spec };
     renderReview();
     $('#empty').hidden = true; $('#out').hidden = true; $('#review').hidden = false;
     if (matchMedia('(max-width:1000px)').matches) $('#review').scrollIntoView({ behavior: 'smooth', block: 'start' });
     $('#rv-type').focus({ preventScroll: true });
+  }
+
+  // Approval 2: the paused plan's parts are shown as a wire-less plan; the Parts tab edits and approves them.
+  async function openBomApproval(ev) {
+    $('#review').hidden = true;
+    state.pending = { thread_id: ev.thread_id, stage: 'bom' };
+    state.resp = ev.data;
+    state.removed = new Set(); state.swaps = {};
+    state.tab = 'parts';
+    await renderAll();
   }
 
   function closeReview() {
@@ -920,6 +991,11 @@
     });
     const swappedFrom = new Set(Object.keys(state.swaps).map(iid => (state.resp.bom.components.find(c => c.instance_id === iid) || {}).id));
     bom.alternatives = bom.alternatives.filter(a => !swappedFrom.has(a.replace_id));
+    if (state.pending && state.pending.stage === 'bom') {
+      const edited = state.removed.size || Object.keys(state.swaps).length;
+      run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { bom: edited ? bom : null }, ['stepWiring', 'stepValidate']);
+      return;
+    }
     if (await run('/api/wiring', { bom, constraints: state.constraints }, ['stepWiring', 'stepValidate'])) toast(t('replanned'));
   }
 
@@ -939,16 +1015,19 @@
       $('#desc').focus();
     });
     const setLang = l => {
-      if (state.pending) readReview();
+      const specForm = state.pending && state.pending.stage === 'spec';
+      if (specForm) readReview();
       state.lang = l; localStorage.setItem('ww-lang', l); applyStatic(); renderAll();
-      if (state.pending) renderReview();
+      if (specForm) renderReview();
     };
     $('#c-approve').checked = localStorage.getItem('ww-approve') === '1';
     $('#c-approve').addEventListener('change', ev => localStorage.setItem('ww-approve', ev.target.checked ? '1' : '0'));
+    $('#c-approve-bom').checked = localStorage.getItem('ww-approve-bom') === '1';
+    $('#c-approve-bom').addEventListener('change', ev => localStorage.setItem('ww-approve-bom', ev.target.checked ? '1' : '0'));
     $('#review').addEventListener('input', () => readReview());
     $('#review').addEventListener('submit', ev => {
       ev.preventDefault();
-      if (!state.pending) return;
+      if (!state.pending || state.pending.stage !== 'spec') return;
       const spec = readReview();
       run(`/api/plan/${encodeURIComponent(state.pending.thread_id)}/resume`, { spec }, ['stepResearch', 'stepParts', 'stepWiring', 'stepValidate']);
     });

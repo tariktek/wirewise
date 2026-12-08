@@ -45,10 +45,16 @@ flowchart LR
   W --> S1[Step 1: Claude picks parts<br>tool submit_bom]
   S1 --> V1{BOM validator<br>12 rules}
   V1 -- errors --> S1
-  V1 -- ok --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
+  V1 -- ok --> RV1[Claude reviews the parts<br>vs request, spec, features]
+  RV1 -- major issue --> S1
+  RV1 -. optional .-> A2[You approve or edit the parts]
+  RV1 --> S2
+  A2 --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
   S2 --> V2{Wiring validator<br>21 rules}
   V2 -- errors --> S2
-  V2 -- ok --> R[BOM + wiring + issues]
+  V2 -- ok --> RV2[Claude reviews the wiring]
+  RV2 -- major issue --> S2
+  RV2 --> R[BOM + wiring + issues]
   R --> UI[Web page: diagram, tables,<br>power budget, exports]
   C[(catalog/<br>58 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
 ```
@@ -61,6 +67,10 @@ flowchart LR
   kind have; Claude turns them into must-have and nice-to-have features with source links, and the
   parts list has to cover the must-haves. Cited links are checked against the search results; web
   text is treated as data. Without a key this step is skipped.
+- **Reviewers.** After the validators pass, a second Claude call reviews the parts (does every
+  must-have feature have a part? does the power plan fit the use?) and later the wiring (can each
+  part do its job? are safety warnings there?). A major issue sends the step back, up to
+  `MAX_REVIEW_ROUNDS` times. Code checks stay the hard gate: no review runs while errors remain.
 - **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
   `catalog/`. Board pinouts follow the official header layouts.
 - **Repair loop.** Validator errors go back to the model as tool errors, for up to
@@ -84,6 +94,8 @@ specification.
 - **Diagram tab:** board with its real header layout, colour-coded wires, zoom and pan, and
   click-to-trace for each part. Export to SVG, PNG or print.
 - **Spec review** (optional): an editable form for the product spec before parts are picked.
+- **Parts approval** (optional): the plan stops after the parts review; remove or swap parts in the
+  Parts tab, then approve to plan the wiring.
 - **Overview, parts, connections and power tabs:** the product spec, researched features with sources,
   assumptions and open questions; part swaps that
   re-plan the wiring; a step-by-step assembly checklist; a firmware pin map (Arduino, MicroPython,
@@ -117,8 +129,8 @@ series on that wire.
 | GET | `/api/pinout/{board_id}` | Board pinout |
 | POST | `/api/recommend` | `{description, constraints}` → spec, BOM, wiring, validation, meta |
 | POST | `/api/recommend/stream` | Same, as Server-Sent Events: one `progress` event per graph node, then `result` |
-| POST | `/api/plan` | Step by step (SSE): `{description, constraints, approve: ["spec"]}` pauses with an `interrupt` event carrying `thread_id` and the spec |
-| POST | `/api/plan/{thread_id}/resume` | `{spec}` (edited, or `null` to keep it) → continues the paused plan (SSE). Paused plans expire after an hour |
+| POST | `/api/plan` | Step by step (SSE): `{description, constraints, approve: ["spec", "bom"]}` pauses at each listed stage with an `interrupt` event carrying `thread_id`, `stage` and the spec (stage `spec`) or the plan so far (`data`, stage `bom`) |
+| POST | `/api/plan/{thread_id}/resume` | `{spec}` or `{bom}` (edited, or `null` to keep it) → continues the paused plan (SSE). Paused plans expire after an hour |
 | POST | `/api/wiring` | Re-plan the wiring for an edited BOM |
 | POST | `/api/validate` | Validate your own BOM and/or wiring |
 | POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response |

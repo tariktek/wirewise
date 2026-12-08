@@ -141,15 +141,18 @@ def summarize(records: list[dict]) -> dict:
     }
 
 
-def make_generator(mode: str, settings: pipeline.Settings, catalog: Catalog) -> Any:
+def make_generator(mode: str, settings: pipeline.Settings, catalog: Catalog, review: bool = True) -> Any:
     if mode == "mock":
         return pipeline.MockGenerator(catalog)
-    return pipeline.get_generator(mode, settings=settings, catalog=catalog)
+    generator = pipeline.get_generator(mode, settings=settings, catalog=catalog)
+    if not review:
+        generator.review_llm = None
+    return generator
 
 
 def run_mode(mode: str, cases: list[dict], settings: pipeline.Settings, catalog: Catalog,
-             delay: float = 0.0, verbose: bool = True) -> dict:
-    generator = make_generator(mode, settings, catalog)
+             delay: float = 0.0, verbose: bool = True, review: bool = True) -> dict:
+    generator = make_generator(mode, settings, catalog, review)
     records = []
     for k, case in enumerate(cases):
         if k and delay and mode != "mock":
@@ -201,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cases", type=Path, default=CASES)
     ap.add_argument("--only", help="comma-separated case ids")
     ap.add_argument("--no-repair", action="store_true", help="MAX_REPAIR_ROUNDS=0")
+    ap.add_argument("--no-review", action="store_true", help="skip the LLM reviewers (fewer requests per case)")
     ap.add_argument("--no-research", action="store_true",
                     help="skip the web search (no Tavily credits: 2 searches per case otherwise)")
     ap.add_argument("--delay", type=float, default=0.0, help="seconds between LLM cases (free-tier rate limits)")
@@ -233,7 +237,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             continue
         print(f"[{mode}] {len(cases)} cases, model {'mock' if mode == 'mock' else settings.model}")
-        run = run_mode(mode, cases, settings, catalog, delay=args.delay)
+        run = run_mode(mode, cases, settings, catalog, delay=args.delay, review=not args.no_review)
         runs.append(run)
         s = run["summary"]
         print(f"  initial error codes: {s['top_initial_error_codes']}")

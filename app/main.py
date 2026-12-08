@@ -191,7 +191,7 @@ def plan_resume(thread_id: str, req: ResumeRequest, request: Request):
     limiter.check(_client(request))
     if thread_id not in pipeline.THREADS:
         raise HTTPException(404, "This plan has expired or does not exist: start it again.")
-    return _event_stream(pipeline.resume_events(thread_id, req.spec), "plan")
+    return _event_stream(pipeline.resume_events(thread_id, req.spec, bom=req.bom), "plan")
 
 
 @app.post("/api/wiring", response_model=RecommendResponse)

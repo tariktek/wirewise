@@ -5,8 +5,10 @@ A `Generator` says which designer nodes use a model and which work offline:
 - llm:    the model writes the spec, researches features (web search when TAVILY_API_KEY is set), picks the
           parts and plans the wiring
 - hybrid: like llm, but the pin allocator wires the parts (eval experiment e)
+LLM modes also run the reviewers (`review_llm`) after the validators of the BOM and the wiring.
 
-Step-by-step plans (`plan_events` / `resume_events`) pause after the spec for the user's approval.
+Step-by-step plans (`plan_events` / `resume_events`) pause after the spec and/or the reviewed BOM for
+the user's approval.
 Their graph state lives in an in-memory checkpointer under a random thread_id for `THREAD_TTL_S`.
 """
 
@@ -20,7 +22,8 @@ from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
 from app.models import (
-    Bom, Constraints, Meta, ProductSpec, RecommendResponse, Research, StepMeta, WebSource, Wiring, spec_constraints,
+    Bom, Constraints, Meta, ProductSpec, RecommendResponse, Research, Review, StepMeta, ValidationResult, WebSource,
+    Wiring, spec_constraints,
 )
 from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
 from app.validator import validate_bom
@@ -36,7 +39,9 @@ class Generator:
     research_llm: Any = None # ChatTool or None (features read off the spec)
     searcher: Any = None     # research.Searcher or None (no web search: the researcher is skipped)
     wiring_llm: Any = None   # ChatTool or None (pin allocator)
+    review_llm: Any = None   # ChatTool or None (no reviews)
     max_repair_rounds: int = 2
+    max_review_rounds: int = 2
 
 
 def MockGenerator(catalog: Catalog | None = None) -> Generator:  # noqa: N802  (kept as a factory name)
@@ -55,7 +60,8 @@ def get_generator(mode: str | None = None, settings: Settings | None = None,
     from app.research import make_searcher
 
     chat = make_chat(settings)
-    return Generator(spec_llm=chat, research_llm=chat, searcher=make_searcher(), bom_llm=chat, wiring_llm=None if mode == "hybrid" else chat,
+    return Generator(spec_llm=chat, research_llm=chat, searcher=make_searcher(), bom_llm=chat, review_llm=chat,
+                     max_review_rounds=settings.max_review_rounds, wiring_llm=None if mode == "hybrid" else chat,
                      max_repair_rounds=settings.max_repair_rounds)
 
 
@@ -64,7 +70,9 @@ def _graph(generator: Generator, catalog: Catalog, checkpointer: Any = None):
 
     return build_graph(Deps(catalog=catalog, spec_llm=generator.spec_llm, research_llm=generator.research_llm,
                             searcher=generator.searcher, bom_llm=generator.bom_llm,
-                            wiring_llm=generator.wiring_llm, max_repair_rounds=generator.max_repair_rounds),
+                            wiring_llm=generator.wiring_llm, review_llm=generator.review_llm,
+                            max_repair_rounds=generator.max_repair_rounds,
+                            max_review_rounds=generator.max_review_rounds),
                        checkpointer=checkpointer)
 
 
@@ -92,12 +100,14 @@ def _cost(steps: dict[str, StepMeta]) -> float:
 
 def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constraints: Constraints,
                    catalog: Catalog, started: float, spec: ProductSpec | None = None,
-                   elapsed_ms: int = 0, research: Research | None = None) -> RecommendResponse:
+                   elapsed_ms: int = 0, research: Research | None = None,
+                   reviews: dict[str, Review] | None = None) -> RecommendResponse:
     enrich(bom, catalog)
     constraints = spec_constraints(constraints, spec)  # the same constraints the graph's checks used
     return RecommendResponse(
         spec=spec,
         research=research,
+        reviews=reviews or {},
         bom=bom,
         wiring=wiring,
         validation={
@@ -119,15 +129,17 @@ def _initial(description: str, constraints: Constraints, bom: Bom | None = None,
 
 def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0) -> RecommendResponse:
     steps = {name: StepMeta.model_validate(state[f"{name}_meta"])
-             for name in ("spec", "research", "bom", "wiring") if state.get(f"{name}_meta")}
+             for name in ("spec", "research", "bom", "bom_review", "wiring", "wiring_review")
+             if state.get(f"{name}_meta")}
     steps.setdefault("wiring", StepMeta())
     spec = ProductSpec.model_validate(state["spec"]) if state.get("spec") else None
     research = Research.model_validate(state["research"]) if state.get("research") else None
     if research is not None:
         research.sources = [WebSource(title=h["title"], url=h["url"]) for h in state.get("research_hits") or []]
+    reviews = {k: Review.model_validate(state[f"{k}_review"]) for k in ("bom", "wiring") if state.get(f"{k}_review")}
     return build_response(Bom.model_validate(state["bom"]), Wiring.model_validate(state.get("wiring") or {}),
                           steps, Constraints(**state.get("constraints", {})), catalog, started, spec, elapsed_ms,
-                          research)
+                          research, reviews)
 
 
 def recommend(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
@@ -155,15 +167,21 @@ def progress_event(node: str, update: dict) -> dict:
     """A small, UI-friendly summary of one node's state update (no prompts, no user text)."""
     step = node.split("_")[0]
     ev: dict = {"type": "progress", "node": node, "step": step}
-    meta = update.get(f"{step}_meta")
+    meta = update.get(f"{step}_review_meta" if node.endswith("_reviewer") else f"{step}_meta")
     if meta:
         ev.update(model=meta.get("model"), input_tokens=meta.get("input_tokens", 0),
                   output_tokens=meta.get("output_tokens", 0), latency_ms=meta.get("latency_ms", 0))
     if node == "research_search":
         ev["hits"] = len(update.get("research_hits") or [])
         ev["skipped"] = update.get("research_skipped", "")
-    if node == "spec_approval":
-        ev["edited"] = bool(update.get("spec_edited"))
+    if node.endswith("_approval"):
+        ev["edited"] = bool(update.get(f"{step}_edited"))
+    if node.endswith("_reviewer"):
+        review = update.get(f"{step}_review") or {}
+        ev.update(verdict=review.get("verdict"), skipped=review.get("skipped", ""),
+                  major=sum(1 for i in review.get("issues", []) if i.get("severity") == "major"),
+                  minor=sum(1 for i in review.get("issues", []) if i.get("severity") == "minor"),
+                  retry=bool(update.get(f"{step}_feedback")))
     if node.endswith("_checks"):
         ev["codes"] = update.get("last_codes") or []
         ev["retry"] = bool(update.get(f"{step}_feedback"))
@@ -250,13 +268,24 @@ def _run_thread(tid: str, graph_input: Any, generator: Generator | None, catalog
     for ev in _stream(graph, graph_input, config, state):
         if ev["type"] == "interrupt":
             THREADS.elapsed_ms[tid] = THREADS.elapsed_ms.get(tid, 0) + _ms(started)
-            yield {"type": "interrupt", "thread_id": tid, **(ev["value"] or {})}
+            out = {"type": "interrupt", "thread_id": tid, **(ev["value"] or {})}
+            if out.get("stage") == "bom":  # the page shows the parts as a (wire-less) plan to edit
+                out["data"] = _partial(graph.get_state(config).values, catalog).model_dump(mode="json", by_alias=True)
+            yield out
             return
         yield ev
     final = graph.get_state(config).values
     resp = _response(final, catalog, started, THREADS.elapsed_ms.get(tid, 0))
     THREADS.drop(tid)
     yield {"type": "result", "data": resp.model_dump(mode="json", by_alias=True)}
+
+
+def _partial(state: dict, catalog: Catalog) -> RecommendResponse:
+    """The plan so far, before any wiring: only the BOM is validated."""
+    resp = _response(state, catalog, time.perf_counter())
+    resp.validation = {"bom": resp.validation.get("bom", ValidationResult())}
+    resp.meta.steps.pop("wiring", None)
+    return resp
 
 
 def plan_events(description: str, constraints: Constraints | None = None, approve: list[str] | None = None,
@@ -273,13 +302,15 @@ def plan_events(description: str, constraints: Constraints | None = None, approv
 
 
 def resume_events(thread_id: str, spec: ProductSpec | None = None, generator: Generator | None = None,
-                  catalog: Catalog | None = None) -> Iterator[dict]:
-    """Go on with a paused plan. `spec` is the user's edited spec (None keeps the model's)."""
+                  catalog: Catalog | None = None, bom: Bom | None = None) -> Iterator[dict]:
+    """Go on with a paused plan. `spec` / `bom` are the user's edits for the stage it paused at
+    (None keeps the model's answer)."""
     from langgraph.types import Command
 
     if thread_id not in THREADS:
         raise KeyError(thread_id)
-    value = {"spec": spec.model_dump(mode="json") if spec else None}
+    value = {"spec": spec.model_dump(mode="json") if spec else None,
+             "bom": bom.model_dump(mode="json", by_alias=True) if bom else None}
     try:
         yield from _run_thread(thread_id, Command(resume=value), generator, catalog)
     except Exception:

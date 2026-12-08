@@ -4,24 +4,28 @@
                    ▲                       │     (pause)
                    └──── errors, rounds left┘
 
-    ... ─► research_designer ─► research_checks ─┬─► bom_designer ─► bom_checks ─┬─► ...
-                     ▲                          │          ▲                    │
-                     └──── errors, rounds left ─┘          └─ errors, rounds left┘
+    ... ─► research_designer ─► research_checks ─┬─► bom_designer ─► bom_checks ─► bom_reviewer ─┬─► ...
+                     ▲                          │          ▲  ▲                 │               │
+                     └──── errors, rounds left ─┘          │  └─ errors ────────┘               │
+                                                           └──────── "revise", rounds left ─────┘
 
-    ... ─► wiring_designer ─► wiring_checks ─┬─► END
-                 ▲                          │
-                 └──── errors, rounds left ─┘
+    ... ─► [bom_approval] ─► wiring_designer ─► wiring_checks ─► wiring_reviewer ─► END
+             (pause)              ▲  ▲                 │               │
+                                  │  └─ errors ────────┘               │
+                                  └──────── "revise", rounds left ─────┘
 
 - A *designer* node asks the model for one tool call (or, offline, runs the keyword BOM / pin allocator).
 - A *checks* node parses the answer and runs the pure-Python validators. Errors go back to the
   designer as a tool error in the same conversation, up to `max_repair_rounds` times.
 - `research_search` runs the web searches for the spec (Tavily); without a search key or results the
   researcher is skipped and the BOM is planned from the spec alone.
+- A *reviewer* node (LLM) reads the passed answer like a senior engineer and may send it back once more
+  (`max_review_rounds`). The validators stay hard gates: a reviewer runs only when its checks passed.
 - `spec_approval` runs only when "spec" is in `state["approve"]`: it pauses the graph with
   `interrupt()` and goes on with the spec the user sends back (needs a checkpointer and a thread_id).
 - Everything in the state is plain data (dicts, LangChain messages), so a checkpointer can store it.
 
-Later phases add reviewers and a second approval.
+`bom_approval` works the same way for "bom" (approval 2): the user edits the parts before the wiring.
 """
 
 from __future__ import annotations
@@ -41,7 +45,7 @@ from app.catalog import Catalog
 from app.chat_models import ChatTool, LLMError
 from app.mock_llm import mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
-    Bom, Constraints, ProductSpec, Research, StepMeta, ValidationIssue, Wiring, spec_constraints,
+    Bom, Constraints, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
 )
 from app.research import Searcher, SearchError, check_research, gather
 from app.pin_allocator import allocate_wiring
@@ -69,6 +73,15 @@ class PlanState(TypedDict, total=False):
     research_feedback: str
     research_round: int
     research_meta: dict
+    bom_ok: bool                  # the last BOM passed the validators (reviewer gate)
+    bom_review: dict              # Review
+    bom_review_round: int
+    bom_review_meta: dict
+    bom_edited: bool              # the user changed the BOM in approval 2
+    wiring_ok: bool
+    wiring_review: dict
+    wiring_review_round: int
+    wiring_review_meta: dict
     bom: dict | None              # best parsed answer so far (model_dump)
     bom_reply: dict               # last raw answer: {"args": dict | None, "error": str}
     bom_messages: list[BaseMessage]
@@ -93,7 +106,9 @@ class Deps:
     searcher: Searcher | None = None
     bom_llm: ChatTool | None = None
     wiring_llm: ChatTool | None = None
+    review_llm: ChatTool | None = None
     max_repair_rounds: int = 2
+    max_review_rounds: int = 2
 
 
 # ---------------------------------------------------------------------------------------------
@@ -194,8 +209,7 @@ class Step:
 
 def _wiring_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
     bom = _bom(state)
-    bom_json = json.dumps(bom.model_dump(mode="json", exclude={"components": {"__all__": {"name", "category"}}}),
-                          ensure_ascii=False)
+    bom_json = _compact_bom(bom)
     context = deps.catalog.wiring_context(_board_id(bom, deps.catalog), [c.id for c in bom.components])
     return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state))
 
@@ -277,7 +291,7 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
         meta = StepMeta.model_validate(state.get(f"{n}_meta") or {})
         rnd = state.get(f"{n}_round", 0)
         if not reply:  # offline designer or skipped step: nothing to repair
-            return {f"{n}_feedback": ""}
+            return {f"{n}_feedback": "", f"{n}_ok": True}
         best = state.get(n)
         args, error = reply.get("args"), reply.get("error", "")
         feedback, codes = "", []
@@ -296,7 +310,7 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
                 errors = step.errors(state, deps, parsed)
                 codes = [i.code for i in errors]
                 feedback = prompts.repair_message(errors, tool) if errors else ""
-        if rnd == 0:
+        if rnd == 0 and not state.get(f"{n}_review_round"):  # the model's very first answer
             meta.initial_error_codes = codes
         if feedback and rnd < deps.max_repair_rounds:
             meta.repair_rounds += 1
@@ -304,10 +318,95 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
                     "last_codes": codes}
         if best is None:
             raise LLMError(f"The model did not return a usable {tool} call.")
-        return {n: best, f"{n}_feedback": "", f"{n}_meta": meta.model_dump(), "last_codes": codes}
+        return {n: best, f"{n}_feedback": "", f"{n}_meta": meta.model_dump(), "last_codes": codes,
+                f"{n}_ok": not feedback}
 
     node.__name__ = f"{n}_checks"
     return node
+
+
+def _compact_bom(bom: Bom) -> str:
+    return json.dumps(bom.model_dump(mode="json", exclude={"components": {"__all__": {"name", "category"}}}),
+                      ensure_ascii=False)
+
+
+def _bom_review_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
+    bom = _bom(state)
+    names = ", ".join(f"{c.id} ({c.name})" for c in deps.catalog.components.values())
+    warnings = validate_bom(bom, deps.catalog, _constraints(state)).warnings
+    return (prompts.bom_review_system(names),
+            prompts.bom_review_user(state.get("description", ""), _spec(state), _research(state), _compact_bom(bom),
+                                    warnings))
+
+
+def _wiring_review_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
+    bom, wiring = _bom(state), Wiring.model_validate(state.get("wiring") or {})
+    warnings = validate_wiring(bom, wiring, deps.catalog, _constraints(state)).warnings
+    return (prompts.wiring_review_system(),
+            prompts.wiring_review_user(_compact_bom(bom), json.dumps(wiring.model_dump(mode="json", by_alias=True),
+                                                                     ensure_ascii=False), warnings))
+
+
+def _review_skip(stage: str, state: PlanState, deps: Deps) -> str:
+    if deps.review_llm is None or (stage == "bom" and deps.bom_llm is None):
+        return "offline"
+    if stage == "wiring" and deps.wiring_llm is None:
+        return "allocator"  # deterministic wiring: nothing for a model to argue with
+    if stage == "wiring" and _board_id(_bom(state), deps.catalog) is None:
+        return "no_board"
+    if not state.get(f"{stage}_ok"):
+        return "checks_failed"  # validators are the hard gate in front of every reviewer
+    return ""
+
+
+def reviewer(stage: str, deps: Deps) -> Callable[[PlanState], dict]:
+    """One LLM review of the step's passed answer. A `revise` verdict with a major issue goes back to the
+    designer as feedback, at most `max_review_rounds` times."""
+    tool = (prompts.SUBMIT_BOM if stage == "bom" else prompts.SUBMIT_WIRING)["name"]
+    conversation = _bom_review_conversation if stage == "bom" else _wiring_review_conversation
+
+    def node(state: PlanState) -> dict:
+        rnd = state.get(f"{stage}_review_round", 0)
+        skip = _review_skip(stage, state, deps)
+        if skip:
+            return {f"{stage}_review": Review(skipped=skip, rounds=rnd).model_dump(), f"{stage}_feedback": ""}
+        chat = deps.review_llm
+        t0 = time.perf_counter()
+        meta = StepMeta.model_validate(state.get(f"{stage}_review_meta") or {"model": chat.model})
+        reply = chat.call(chat.start(*conversation(state, deps), cache_system=True), prompts.SUBMIT_REVIEW)
+        meta.input_tokens += reply.usage.input_tokens
+        meta.output_tokens += reply.usage.output_tokens
+        meta.cache_read_tokens += reply.usage.cache_read_tokens
+        meta.cache_write_tokens += reply.usage.cache_write_tokens
+        meta.latency_ms += int((time.perf_counter() - t0) * 1000)
+        try:
+            args = {k: v for k, v in (reply.args or {}).items() if k not in ("rounds", "skipped")}
+            review = Review.model_validate(args) if reply.args is not None else Review(skipped="unusable")
+        except ValidationError:
+            review = Review(skipped="unusable")
+        if stage == "wiring":
+            review.coverage = []
+        out = {f"{stage}_review_meta": meta.model_dump(), f"{stage}_feedback": ""}
+        if review.wants_changes and rnd < deps.max_review_rounds:
+            review.rounds = rnd + 1
+            out.update({f"{stage}_feedback": prompts.review_message(review.issues, tool),
+                        f"{stage}_review_round": rnd + 1})
+        else:
+            review.rounds = rnd
+        out[f"{stage}_review"] = review.model_dump()
+        return out
+
+    node.__name__ = f"{stage}_reviewer"
+    return node
+
+
+def bom_approval(state: PlanState) -> dict:
+    """Approval 2: pause until the user approves the parts. Resume value {"bom": dict | None}; None keeps it."""
+    answer = interrupt({"stage": "bom"}) or {}
+    edited = answer.get("bom") if isinstance(answer, dict) else None
+    if edited is None:
+        return {"bom_edited": False}
+    return {"bom": Bom.model_validate(edited).model_dump(mode="json", by_alias=True), "bom_edited": True}
 
 
 def research_search(deps: Deps) -> Callable[[PlanState], dict]:
@@ -352,6 +451,9 @@ def build_graph(deps: Deps, checkpointer: Any = None):
         g.add_edge(f"{step.name}_designer", f"{step.name}_checks")
     g.add_node("spec_approval", spec_approval)
     g.add_node("research_search", research_search(deps))
+    g.add_node("bom_reviewer", reviewer("bom", deps))
+    g.add_node("wiring_reviewer", reviewer("wiring", deps))
+    g.add_node("bom_approval", bom_approval)
     # A request that already carries a BOM (the user edited it) only needs the wiring.
     g.add_conditional_edges(START, lambda s: "wiring_designer" if s.get("bom") else "spec_designer",
                             ["spec_designer", "wiring_designer"])
@@ -362,6 +464,11 @@ def build_graph(deps: Deps, checkpointer: Any = None):
     g.add_edge("research_search", "research_designer")
     g.add_conditional_edges("research_checks", _again(RESEARCH_STEP, "bom_designer"),
                             ["research_designer", "bom_designer"])
-    g.add_conditional_edges("bom_checks", _again(BOM_STEP, "wiring_designer"), ["bom_designer", "wiring_designer"])
-    g.add_conditional_edges("wiring_checks", _again(WIRING_STEP, END), ["wiring_designer", END])
+    g.add_conditional_edges("bom_checks", _again(BOM_STEP, "bom_reviewer"), ["bom_designer", "bom_reviewer"])
+    after_bom = lambda s: "bom_approval" if "bom" in (s.get("approve") or []) else "wiring_designer"  # noqa: E731
+    g.add_conditional_edges("bom_reviewer", _again(BOM_STEP, after_bom),
+                            ["bom_designer", "bom_approval", "wiring_designer"])
+    g.add_edge("bom_approval", "wiring_designer")
+    g.add_conditional_edges("wiring_checks", _again(WIRING_STEP, "wiring_reviewer"), ["wiring_designer", "wiring_reviewer"])
+    g.add_conditional_edges("wiring_reviewer", _again(WIRING_STEP, END), ["wiring_designer", END])
     return g.compile(checkpointer=checkpointer)

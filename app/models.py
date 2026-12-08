@@ -256,6 +256,33 @@ class Research(BaseModel):
     skipped: str = Field("", description="Why no research ran: no_search_key, no_results, search_failed: ...")
 
 
+class ReviewIssue(BaseModel):
+    severity: Literal["major", "minor"]
+    message: str
+    instance_ids: list[str] = []
+
+
+class FeatureCoverage(BaseModel):
+    feature: str
+    status: Literal["covered", "missing", "not_needed"]
+    instance_ids: list[str] = []
+
+
+class Review(BaseModel):
+    """A reviewer node's verdict (Phase 12). `revise` sends the step back to its designer."""
+    verdict: Literal["approve", "revise"] = "approve"
+    summary: str = ""
+    issues: list[ReviewIssue] = []
+    coverage: list[FeatureCoverage] = Field(default_factory=list, description="BOM review: must-have features.")
+    rounds: int = Field(0, description="How many times this reviewer sent the step back.")
+    skipped: str = Field("", description="Why no review ran: offline, allocator, checks_failed, unusable, no_board.")
+
+    @property
+    def wants_changes(self) -> bool:
+        """Only a `revise` verdict with at least one major issue sends the step back."""
+        return self.verdict == "revise" and any(i.severity == "major" for i in self.issues)
+
+
 def spec_constraints(constraints: Constraints, spec: ProductSpec | None) -> Constraints:
     """The form's constraints, with gaps filled from the spec (the form always wins)."""
     if spec is None:
@@ -385,22 +412,26 @@ class RecommendRequest(BaseModel):
 
 class PlanRequest(RecommendRequest):
     # Steps that pause for the user's approval before the graph goes on.
-    approve: list[Literal["spec"]] = ["spec"]
+    approve: list[Literal["spec", "bom"]] = ["spec"]
 
 
 class ResumeRequest(BaseModel):
-    spec: ProductSpec | None = Field(None, description="The approved (possibly edited) spec; null keeps it.")
+    spec: ProductSpec | None = Field(None, description="Stage spec: the approved (possibly edited) spec; null keeps it.")
+    bom: Bom | None = Field(None, description="Stage bom: the approved (possibly edited) BOM; null keeps it.")
 
     @model_validator(mode="after")
     def _size(self) -> ResumeRequest:
         if self.spec is not None and len(self.spec.model_dump_json()) > 8000:
             raise ValueError("The edited spec is too long (max 8000 characters).")
+        if self.bom is not None and len(self.bom.components) > 60:
+            raise ValueError("The edited BOM has too many parts (max 60).")
         return self
 
 
 class RecommendResponse(BaseModel):
     spec: ProductSpec | None = None
     research: Research | None = None
+    reviews: dict[str, Review] = Field(default_factory=dict, description="'bom' and 'wiring' reviewer verdicts.")
     bom: Bom
     wiring: Wiring
     validation: dict[str, ValidationResult]
