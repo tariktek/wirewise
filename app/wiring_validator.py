@@ -468,8 +468,16 @@ def _voltage(ctx: _Ctx):
     for n in sorted(ctx.connected):
         p = ctx.comp_pin(n)
         if p and p.type == "power_in" and p.voltage:
+            bridge = "amplifier" in ctx.parts[n[0]].needs
             for src, v in ctx.sources(ctx.net(n)):
-                if not _in_range(v, p.voltage):
+                if bridge and not _in_range(v, p.voltage) and max(v) <= max(p.voltage) * (1 + VOLTAGE_TOLERANCE):
+                    # A bare bridge (load cell, strain gauge) gives a smaller signal at a lower excitation; it
+                    # does not fail. Its range is the recommended one (HX711 modules give it about 4.3 V).
+                    ctx.issues.append(_issue("warning", "LOW_EXCITATION",
+                                             f"{_fmt(n)} is excited with {_vtext(v)} from {_fmt(src)}, below its "
+                                             f"recommended {_vtext(p.voltage)}: the signal is smaller (calibrate "
+                                             "after wiring).", [n, src]))
+                elif not _in_range(v, p.voltage):
                     ctx.issues.append(_issue("error", "VOLTAGE_MISMATCH",
                                              f"{_fmt(n)} accepts {_vtext(p.voltage)} but is fed {_vtext(v)} "
                                              f"from {_fmt(src)}.", [n, src]))
@@ -542,9 +550,17 @@ def _supply_hint(ctx: _Ctx, iid: str, pins: list[ComponentPin]) -> str:
     """The supplies this plan has, so a small model knows what to wire the pin to (it tends to invent
     jumpers otherwise). Board rails and the power outputs of BOM parts, matched to the pin's voltage."""
     want = {v for p in pins for v in (p.voltage or [])}
-    rails = [(f"board.{r.pin}", [r.voltage]) for r in (ctx.pinout.power_rails if ctx.pinout else []) if r.voltage]
+    # What this part feeds is not its supply (seen with Haiku: a buck converter whose output feeds board.5V
+    # was told to take its input from board.5V). When it powers the board, every board rail is downstream.
+    own: set[Node] = set()
+    for p in ctx.parts[iid].pins:
+        if p.type == "power_out" and (iid, p.name) in ctx.connected:
+            own |= ctx.net((iid, p.name))
+    feeds_board = any(ctx.is_board(n) and ctx.board_role(n) == "power" for n in own)
+    rails = [(f"board.{r.pin}", [r.voltage]) for r in (ctx.pinout.power_rails if ctx.pinout and not feeds_board else [])
+             if r.voltage]
     outs = [(f"{i}.{p.name}", p.voltage) for i, c in ctx.parts.items() if i != iid for p in c.pins
-            if p.type == "power_out" and p.voltage]
+            if p.type == "power_out" and p.voltage and (i, p.name) not in own]
     fits = [(n, v) for n, v in rails + outs if not want or _in_range(v, sorted(want))]
     if not fits:
         return (" No supply in this plan fits it: add one to the BOM." if want else "")

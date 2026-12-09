@@ -1,0 +1,821 @@
+{
+ "spec": {
+  "product_type": "Hareket algılamalı koridor lambası",
+  "summary": "Koridorda hareket algılandığında LED'leri 30 saniye boyunca yakan, süre dolunca kendiliğinden kapanan bir lamba.",
+  "use": "Koridor, merdiven boşluğu veya benzeri geçiş alanlarında duvara ya da tavana sabitlenir. Kişi bu alana girdiğinde lamba otomatik yanar; kullanıcının bir şeye dokunmasına gerek yoktur.",
+  "environment": "İç mekân, kuru ortam; sabit montaj. Özel bir su, toz veya titreşim koşulu belirtilmedi.</environment>\n<parameter name=\"inputs\">[\"PIR hareket sensörü (kızılötesi, insan hareketini algılar)\"]",
+  "inputs": [],
+  "outputs": [
+   "LED aydınlatma (hareket anında yanar, 30 saniye sonra söner)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Lamba sabit olarak duvara veya tavana monte edilir, bu yüzden güç kaynağı adaptörlüdür.",
+   "Hareket algılanınca 30 saniyelik süre baştan başlar (hareket devam ederse lamba açık kalır).",
+   "Sistem yalnızca kendi içinde çalışır; kablosuz bağlantı, uygulama veya uzaktan kumanda yoktur.",
+   "Gündüz de dahil her hareketde lamba yanar; ışık seviyesi sensörü eklenmedi.",
+   "Yerleşik durum göstergesi veya buton eklenmedi; cihaz bunlar olmadan da kullanılabilir.",
+   "LED'ler için basit, sabit parlaklıkta bir sürücü kullanılır; kısılabilir (dimmer) özellik yoktur."
+  ],
+  "clarifying_questions": [
+   "Lamba gündüz ışık var iken de yanmalı mı, yoksa sadece karanlıkta mı yanmalı? (Karanlıkta çalışması için ışık sensörü gerekir.)",
+   "Lamba mevcut duvar anahtarı veya şebeke hattına mı bağlanacak (şebeke gerilimi, 220 V), yoksa düşük gerilimli (ör. 12 V) bir adaptörle mi çalışacak?",
+   "Tavan mı yoksa duvar mı montajı planlanıyor, ve kaç metre uzunluğunda bir koridor kapsanacak? Bu, sensör sayısını ve LED miktarını belirler."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "PIR hareket sensörü (kızılötesi)",
+    "why": "Lambanın insan hareketini algılayıp yanmasını sağlayan temel giriş; sensör olmadan cihaz işlevsiz kalır.",
+    "sources": [
+     "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi",
+     "https://www.instagram.com/reel/DFa89MJMaTe"
+    ]
+   },
+   {
+    "feature": "30 saniyelik zamanlayıcı devresi",
+    "why": "Hareket kesildikten sonra ışığı belirli bir süre açık tutup sonra söndürmek için gereklidir; süre dolunca kapanmazsa lamba sürekli yanar.",
+    "sources": [
+     "https://www.tiktok.com/discover/sensorl%C3%BC-koridor-lambas%C4%B1"
+    ]
+   },
+   {
+    "feature": "LED sürücü (sabit akım devresi)",
+    "why": "Şebeke veya adaptör gerilimini LED'lere uygun, sabit akıma çevirir; LED'ler doğrudan bağlanırsa zarar görür.",
+    "sources": []
+   },
+   {
+    "feature": "LED aydınlatma modülü",
+    "why": "Işığı sağlayan ana çıkış; hareket anında yanıp 30 saniye sonra söner.",
+    "sources": [
+     "https://www.viraelektrik.com/sensorlu-koridor-lambasi-kullanmak-neden-avantajlidir",
+     "https://www.trendyol.com/sensorlu-merdiven-lambasi-y-s45413"
+    ]
+   },
+   {
+    "feature": "Güç girişi (adaptör bağlantısı, faz/nötr veya DC giriş)",
+    "why": "Cihazın enerjisini alması için giriş klemensi veya jak gerekir; sabit montajda kablolu bağlantı kullanılır.",
+    "sources": [
+     "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi"
+    ]
+   },
+   {
+    "feature": "Aşırı akım ve kısa devre koruması",
+    "why": "Şebekeden beslenen bir lambada kısa devre veya aşırı yükte yangın ve elektrik çarpması riskini önlemek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Montaj gövdesi (kasa ve sabitleme)",
+    "why": "Lambayı duvara veya tavana sabit ve güvenli şekilde monte etmek için kasa ve vida delikleri gerekir.",
+    "sources": [
+     "https://www.viraelektrik.com/sensorlu-koridor-lambasi-kullanmak-neden-avantajlidir"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Işık seviyesi (fotosel/LDR) sensörü",
+    "why": "Lambanın yalnızca karanlıkta yanmasını sağlar ve gündüz israfını önler; spec'te eklenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi"
+    ]
+   },
+   {
+    "feature": "Geniş algılama alanı için mercek (Fresnel lens)",
+    "why": "Sensörün koridor boyunca hareketi kapsamasını sağlar; sensörün yerleşimi algılama alanını belirler.",
+    "sources": [
+     "https://www.hepsiburada.com/hareket-sensorlu-lamba-x-s58273"
+    ]
+   },
+   {
+    "feature": "Sürekli açık / manuel anahtar modu",
+    "why": "Gerektiğinde sensörü devre dışı bırakıp lambayı sürekli açık tutmak için bir anahtar eklenebilir.",
+    "sources": [
+     "https://www.instagram.com/popular/sens%C3%B6rl%C3%BC-koridor-ayd%C4%B1nlatmas%C4%B1"
+    ]
+   },
+   {
+    "feature": "Durum göstergesi LED'i",
+    "why": "Sensörün algılama veya güç durumunu göstermek için küçük bir LED eklenebilir; spec'te yoktur.",
+    "sources": []
+   },
+   {
+    "feature": "Süre ayar potansiyometresi",
+    "why": "Açık kalma süresini 30 saniyeden farklı değerlere ayarlamak için kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Aydınlatma yönü veya açı ayarı",
+    "why": "Montajdan sonra sensörün ve ışığın hedef alana doğru yönlendirilmesini sağlar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "sensörlü koridor aydınlatması",
+    "url": "https://www.instagram.com/popular/sens%C3%B6rl%C3%BC-koridor-ayd%C4%B1nlatmas%C4%B1"
+   },
+   {
+    "title": "Ev inşaatım on Instagram: \"Hareket sensörlü koridor lambası💡Genellikle koridorda kullanılan bu küçük lambalar hareket algıladığ…\"",
+    "url": "https://www.instagram.com/reel/DFa89MJMaTe"
+   },
+   {
+    "title": "Sensörlü Koridor Lambası Kullanmak Neden Avantajlıdır?",
+    "url": "https://www.viraelektrik.com/sensorlu-koridor-lambasi-kullanmak-neden-avantajlidir"
+   },
+   {
+    "title": "Sensorlü Koridor Lambası | TikTok",
+    "url": "https://www.tiktok.com/discover/sensorl%C3%BC-koridor-lambas%C4%B1"
+   },
+   {
+    "title": "Trendyol'da sensörlü merdiven lambası Satın Al",
+    "url": "https://www.trendyol.com/sensorlu-merdiven-lambasi-y-s45413"
+   },
+   {
+    "title": "Sensörlü Lamba ve Hareket Sensörü Seçim Rehberi | Levent Elektrik",
+    "url": "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi"
+   },
+   {
+    "title": "Hareket Sensörlü Lamba Fiyatları, Modelleri 10000 Ürün",
+    "url": "https://www.hepsiburada.com/hareket-sensorlu-lamba-x-s58273"
+   },
+   {
+    "title": "Amazon.com.tr : hareket sensörlü koridor lambası",
+    "url": "https://www.amazon.com.tr/hareket-sens%C3%B6rl%C3%BC-koridor-lambas%C4%B1/s?k=hareket+sens%C3%B6rl%C3%BC+koridor+lambas%C4%B1&page=3"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, 12 V adaptörle beslenen, PIR tetiklemeli ve Nano'da yazılım zamanlamalı bir koridor lambasını karşılıyor. Eksik kalan iki özellik (aşırı akım koruması ve kasa) katalogda yok ve missing_from_catalog altında belirtilmiş.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"strip_bulk_cap (1000 uF) 10 V derecesinde; 12 V hatta yeterli pay yok. Notta belirtildiği gibi 16 V veya üstü derece seçilmeli.\",\"instance_ids\":[\"strip_bulk_cap\"]},{\"severity\":\"minor\",\"message\":\"Nano'nun VIN girişi 7-12 V kabul ettiğinden, MP1584 buck olmadan doğrudan 12 V'tan beslenebilir. Buck ve kapasitör bu yüzden isteğe bağlı; sadeleştirme için kaldırılabilir. Buck kullanılırsa çıkışın 5 V'a ayarlandığı montajda doğrulanmalı.\",\"instance_ids\":[\"buck_5v\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Gate pulldown parçası resistor_10k_pullup olarak seçilmiş; katalogdaki bu parça pull-up/pull-down için genel bir 10k direnç olduğundan işlevi uygundur, ancak adı pull-down olarak not edilmeli.\",\"instance_ids\":[\"gate_pulldown\"]},{\"severity\":\"minor\",\"message\":\"Aşırı akım ve kısa devre koruması (PTC sigorta) katalogda yok; missing_from_catalog altında listelendiği için kabul edilebilir. Sigorta değeri şerit akımına göre (en fazla yaklaşık 2.4 A) sonradan seçilmeli.\",\"instance_ids\":[\"adapter_12v\"]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "PIR hareket sensörü (kızılötesi)",
+     "status": "covered",
+     "instance_ids": [
+      "pir_sensor"
+     ]
+    },
+    {
+     "feature": "30 saniyelik zamanlayıcı devresi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "LED sürücü (sabit akım devresi)",
+     "status": "covered",
+     "instance_ids": [
+      "led_switch",
+      "gate_resistor",
+      "gate_pulldown"
+     ]
+    },
+    {
+     "feature": "LED aydınlatma modülü",
+     "status": "covered",
+     "instance_ids": [
+      "led_strip"
+     ]
+    },
+    {
+     "feature": "Güç girişi (adaptör bağlantısı, faz/nötr veya DC giriş)",
+     "status": "covered",
+     "instance_ids": [
+      "adapter_12v"
+     ]
+    },
+    {
+     "feature": "Aşırı akım ve kısa devre koruması",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Montaj gövdesi (kasa ve sabitleme)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır durumda: PIR D2'ye, MOSFET kapısı D9'a (330 Ω seri ve 10 kΩ pull-down ile), şerit LED- MOSFET drenajına, kaynak ortak GND'ye bağlı ve firmware_pin_map bu pinlerle eşleşiyor. Düzeltilmesi gereken küçük tutarsızlıklar ve bir eksik güvenlik parçası var, ama bunlar planı geçersiz kılmıyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "12 V ana hatta önerilen PTC resetlenebilir sigorta wiring'de hiç bağlantı olarak yer almıyor; yalnızca notlarda ve power_connections açıklamasında geçiyor. Adaptör +12V çıkışı ile buck IN+ / PIR VCC / LED+ arasına sigortanın nerede takılacağı açıkça eklenmeli.",
+     "instance_ids": [
+      "adapter_12v",
+      "buck_5v",
+      "led_strip"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "gate_pulldown örneğinin id'si 'resistor_10k_pullup' ama rolü ve notu 10 kΩ pull-down. Bir yeni başlayan bu adı görünce pull-up sanabilir; id'yi pull-down olarak değiştirin ya da en azından not ekleyin.",
+     "instance_ids": [
+      "gate_pulldown"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Nano GND'si hem adaptör GND'sine doğrudan hem de buck OUT- üzerinden bağlanıyor; ayrıca adaptör GND'si buck IN-'e gidiyor. Ortak GND tek noktada toplanabilir; bu hâli de çalışır, ama kafa karıştırabilir. Notlarda 'tüm GND ortak' ifadesi yeterli.",
+     "instance_ids": [
+      "adapter_12v",
+      "buck_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "HC-SR501 süre potansiyometresi en kısa değerde bile birkaç saniye HIGH tutar; 30 saniyelik süre yazılımda uzatılır. Notlarda bu ayrım (donanım süresi ile yazılım süresi) bir cümleyle açıklanmalı ki kullanıcı sensör süresini yazılım süresi sanmasın. Ayrıca HC-SR501 tekrar tetikleme jumper'ının durumu belirtilmeli.",
+     "instance_ids": [
+      "pir_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Hareket algılandığında LED şeridini 30 saniye yakan, süre dolunca kendiliğinden sönen, 12 V adaptörle beslenen sabit montajlı bir koridor lambası. Zamanlama Arduino Nano'da yazılımla yapılır; PIR sensör hareketi bildirir.</project_summary>\n<parameter name=\"assumptions\">[\"Zamanlama için Arduino Nano kullanıldı: PIR çıkışı bir dijital pine bağlanır, yazılım her hareket sinyalinde 30 saniyelik sayacı baştan başlatır (tekrar tetikleme). HC-SR501'in süre potansiyometresi en kısa değere alınmalı. Basit bir zamanlayıcı IC'si de düşünülebilir ama katalogda yok; Nano ve buck bu nedenle eklendi (biraz fazla tasarım).\",\"Sürücü sabit akım regülatörü değil: 12 V şerit sabit gerilimli olduğu için IRLZ44N bir düşük taraf anahtar olarak sabit parlaklıkta çalışır. Spec'in kabul ettiği basit sürücü budur; akım regülasyonu yoktur.\",\"Nano 5 V ile çalışır; 12 V adaptörden MP1584 buck ile 5 V'a düşürülür. Buck çıkışı Nano'ya bağlanmadan önce 5 V'a ayarlanmalı.\",\"HC-SR501 12 V ile doğrudan beslenir (5-12 V kabul eder); çıkışı 3.3 V TTL olduğu için Nano dijital girişine ek devre gerekmez.\",\"Nano'nun 5 V çıkış pini MOSFET kapısını tam açar; bu yüzden IRLZ44N güvenle çalışır.\",\"Bulk kapasitör için katalogdaki 10 V+ parça kullanıldı; 12 V hattında pay bırakmak için 16 V veya üstü derecelisi tercih edilmeli.\",\"Aşırı akım koruması için 12 V hattına yaklaşık 3 A'lik bir PTC resetlenebilir sigorta eklenmeli; katalogda yok, parça isteği olarak belirtildi.\",\"Gündüz de yanma varsayıldı; karanlıkta çalışma için LDR ışık sensörü (ky018_ldr_lm393_light_sensor) isteğe bağlı olarak eklenebilir.\",\"Opsiyonel: durum LED'i, süre ayar potansiyometresi, manuel anahtar ve sürekli açık modu eklenmedi.\",\"Kasa, montaj vidaları ve kablo klemensi mekanik/isteğe bağlı parçalar olarak düşünüldü; adaptörün 220 V tarafını yetkili bir kişi bağlamalıdır.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Lamba gündüz ışık varken de yanmalı mı, yoksa sadece karanlıkta mı? Karanlıkta çalışacaksa LDR ışık sensörü eklenir.",
+   "LED şeridinin uzunluğu ve türü (5050 mi 2835 mi, metre başına W) nedir? Bu, adaptör akımını, sigorta değerini ve MOSFET ısınmasını etkiler."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Zamanlayıcı: PIR çıkışını okur, 30 saniyelik açık kalma süresini yazılımla tutar ve MOSFET'i sürer.",
+    "interface": "gpio",
+    "why": "Küçük ve ucuz 5 V kart; 30 saniyelik süreyi kesin ve ayarlanabilir yapar, 5 V kapı sürüşü sağlar.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pir_sensor",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "Koridordaki insan hareketini algılayan PIR sensör.",
+    "interface": "gpio",
+    "why": "Spec'teki PIR girişi; 12 V ile beslenebilir ve 3.3 V TTL çıkışı Nano dijital girişine uygundur.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "12 V adaptör gerilimini Nano için 5 V'a düşürür.",
+    "interface": "power",
+    "why": "Nano'nun 5 V girişi için gerekli regülatör; çıkışı 5 V'a ayarlanmalı.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "led_strip_12v",
+    "quantity": 1,
+    "role": "Koridoru aydınlatan tek renkli 12 V LED şeridi.",
+    "interface": "power",
+    "why": "Spec'teki LED aydınlatma çıkışı; basit, sabit parlaklıklı ve doğrudan 12 V ile çalışır.",
+    "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_switch",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Nano'nun dijital pininden sürülen, LED şeridinin - tarafını anahtarlayan düşük taraf anahtarı.",
+    "interface": "gpio",
+    "why": "Şerit akımını (0.4-1.2 A) taşıyabilen logic-level MOSFET; 5 V kapı sürüşüyle tam açılır.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "gate_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Nano pini ile MOSFET kapısı arasında seri direnç.",
+    "interface": "gpio",
+    "why": "Kapı girişini koruyan ve salınımı sınırlayan seri direnç.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gate_pulldown",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Kapı ile kaynak arasında 10 kΩ pull-down; açılışta MOSFET kapalı kalır.",
+    "interface": "gpio",
+    "why": "Nano açılırken lambanın yanlışlıkla yanmasını önler.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "strip_bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LED şeridi besleme hattında, şeride yakın bulk kapasitör.",
+    "interface": "power",
+    "why": "Ani akım dalgalanmalarını yumuşatır; LED şeridi için önerilen bileşen (16 V+ derece tercih edilmeli).",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "LED şeridini, PIR sensörü ve buck regülatörünü besleyen 12 V DC adaptör.",
+    "interface": "power",
+    "why": "Şerit (en fazla yaklaşık 2.4 A) ve diğer yükler için yeterli akım.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "irlz44n_mosfet",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "Daha ucuz ve 5 V pinle sürülebilir, ancak yalnızca yaklaşık 600 mA'ya kadar güvenli; kısa ve hafif şeritler için uygundur."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Kablosuz bağlantı ve daha fazla bellek sağlar, ancak 3.3 V mantık ve daha yüksek güç tüketimi getirir; bu proje için gerekli değildir."
+   }
+  ],
+  "power_plan": "Tek 12 V DC, 3 A adaptör. Adaptör çıkışındaki 12 V hattına PTC resetlenebilir sigorta (yaklaşık 3 A) takılır. LED şeridi ve HC-SR501 PIR doğrudan 12 V'tan beslenir. MP1584 buck (5 V'a ayarlı) Nano'nun 5 V girişini besler. Şerit akımı MOSFET'in drain-source yolundan geçer; kaynak, Nano ve PIR GND'si ortak tutulur. 1000 µF bulk kapasitör (16 V+ tercih edilir) şerit besleme hattına yakın takılır. Şebeke tarafı (220 V) bu BOM'da yoktur; adaptörün AC girişini yetkili bir kişi bağlamalıdır.",
+  "missing_from_catalog": [
+   "Lamba kasası / montaj gövdesi, vida delikleri ve duvar/tavan sabitleme aparatı (mekanik parça)",
+   "Kablo klemensi ve kablo rakorları (sabit montaj bağlantısı için)",
+   "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole) (The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pir_sensor",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR501 3.3 V TTL çıkışı doğrudan Nano D2 dijital girişine. Hareket sinyali yüksek olur."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "gate_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Nano D9 çıkışı 330 Ω seri kapı direncine. Yazılımda HIGH = lamba açık."
+   },
+   {
+    "from": {
+     "instance_id": "gate_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_switch",
+     "pin": "Gate (G)"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Seri dirençin diğer ucu MOSFET kapısına. Nano 5 V mantığı MOSFET'i tam açar."
+   },
+   {
+    "from": {
+     "instance_id": "gate_pulldown",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "led_switch",
+     "pin": "Gate (G)"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "10 kΩ pull-down'un bir ucu kapıya; açılışta MOSFET kapalı kalır."
+   },
+   {
+    "from": {
+     "instance_id": "gate_pulldown",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_switch",
+     "pin": "Source (S)"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "10 kΩ pull-down'un diğer ucu kaynaağa (GND)."
+   },
+   {
+    "from": {
+     "instance_id": "led_strip",
+     "pin": "LED-"
+    },
+    "to": {
+     "instance_id": "led_switch",
+     "pin": "Drain (D)"
+    },
+    "signal": "load_switched",
+    "via": [],
+    "wire_color": "black",
+    "note": "Şeridin eksi ucu MOSFET drenajına; düşük taraf anahtar. Şerit akımı bu yoldan geçer."
+   },
+   {
+    "from": {
+     "instance_id": "led_switch",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET kaynağı Nano GND ile ortak tutulur."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "12 V ana hat buck girişine. Hat üzerinde önerilen PTC sigorta (~3 A) katalogda yok; adaptör çıkışına eklenmeli."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Adaptör GND buck giriş eksisine."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "VCC"
+    },
+    "note": "HC-SR501 12 V ile beslenir (5-12 V kabul eder)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "GND"
+    },
+    "note": "PIR GND adaptör GND'sine."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED+"
+    },
+    "note": "Şerit artı ucu doğrudan 12 V'tan; 1000 µF kapasitör bu hatta paralel."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "strip_bulk_cap",
+     "pin": "+"
+    },
+    "note": "Kapasitör artı ucu 12 V hattına, şeride yakın. Kutupluluğa dikkat."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "strip_bulk_cap",
+     "pin": "-"
+    },
+    "note": "Kapasitör eksi ucu GND'ye (şerit tarafı)."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Buck çıkışı 5 V'a ayarlanmış olmalı (multimetre ile) Nano'ya bağlanmadan önce."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck çıkış eksi Nano GND'sine."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: adaptör, buck, PIR, kapasitör ve MOSFET kaynağı aynı referans."
+   }
+  ],
+  "firmware_pin_map": {
+   "PIR_PIN": "D2",
+   "LAMP_GATE_PIN": "D9"
+  },
+  "wiring_notes": [
+   "Önce buck modülünün çıkış gerilimini multimetre ile 5.0 V'a ayarlayın; Nano'ya ancak bundan sonra bağlayın.",
+   "Adaptörü 12 V hattına bağlamadan önce tüm GND bağlantılarının ortak olduğunu kontrol edin.",
+   "12 V ana hatta PTC resetlenebilir sigorta (~3 A) ekleyin; bu parça katalogda yok.",
+   "HC-SR501 üzerindeki süre potansiyometresini en kısa değere alın; Nano yazılımı 30 saniyelik sayacı kendisi tutar ve her hareket sinyalinde sayacı yeniden başlatır.",
+   "HC-SR501 açılışta yaklaşık 1 dakika ısınma süresine ihtiyaç duyar; bu süre boyunca hareket sinyali güvenilir değildir.",
+   "Şerit MOSFET'in drenaj-kaynak yolundan geçer; MOSFET kaynağı GND'ye, kapı D9'a 330 Ω ile bağlanır.",
+   "Şeridi yalnızca kesim çizgilerinden kesin; LED+ ve LED- kutbiyetini doğrulayın.",
+   "İsteğe bağlı LDR ışık sensörü eklenmediği için lamba gündüz de yanabilir; yalnızca karanlıkta çalışması isteniyorsa sonradan eklenmelidir."
+  ],
+  "safety_warnings": [
+   "Adaptörün 220 V AC giriş tarafı şebeke gerilimidir; bu bağlantı yalnızca yetkili bir kişi tarafından, uygun kutu ve topraklama ile yapılmalıdır.",
+   "Şerit akımı en fazla yaklaşık 1.2 A/m (5050) olabilir; 3 A adaptör ve sigorta bu yük için boyutlanmalıdır, aşırı akımda PTC sigorta eklenmeden çalıştırmayın.",
+   "Bu BOM'da Li-ion hücre yoktur.",
+   "Buck çıkışı 5 V'a ayarlanmadan Nano'ya bağlanmamalıdır; aksi halde kart zarar görebilir.",
+   "Elektrolitik kapasitörü ters takmayın; 12 V hattında 16 V veya üstü derecelisini tercih edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1746,
+    "output_tokens": 1302,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7958,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5547,
+    "output_tokens": 2473,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 12182,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 42274,
+    "output_tokens": 17118,
+    "cache_read_tokens": 111032,
+    "cache_write_tokens": 0,
+    "latency_ms": 69718,
+    "initial_error_codes": [
+     "NO_BOARD"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 13004,
+    "output_tokens": 1230,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 11182,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8733,
+    "output_tokens": 5060,
+    "cache_read_tokens": 9806,
+    "cache_write_tokens": 0,
+    "latency_ms": 23632,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 20820,
+    "output_tokens": 8983,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 35820,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6234,
+    "output_tokens": 2445,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 12359,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 175844,
+  "est_cost_usd": 0.030452
+ },
+ "sourcing": [
+  {
+   "request": "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog."
+  }
+ ]
+}

@@ -1,0 +1,3421 @@
+{
+  "mode": "llm",
+  "depth": "detailed",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "max_repair_rounds": 2,
+  "date": "2026-12-09T15:26:19",
+  "summary": {
+    "cases": 21,
+    "not_run": 0,
+    "passed": 20,
+    "pass_rate": 0.952,
+    "first_try_pass_rate": 0.619,
+    "wiring_valid_rate": 1.0,
+    "avg_repair_rounds": 0.52,
+    "avg_calls": 7.67,
+    "top_initial_error_codes": [
+      [
+        "UNKNOWN_INSTANCE",
+        14
+      ],
+      [
+        "UNCONNECTED_REQUIRED_PIN",
+        13
+      ],
+      [
+        "MISSING_POWER",
+        4
+      ],
+      [
+        "MISSING_GROUND",
+        4
+      ],
+      [
+        "PART_REQUEST_INVALID",
+        1
+      ],
+      [
+        "UNKNOWN_COMPONENT",
+        1
+      ],
+      [
+        "PART_NOT_REQUESTED",
+        1
+      ]
+    ],
+    "top_final_error_codes": [],
+    "total_cost_usd": 0.2787,
+    "avg_cost_usd": 0.01327,
+    "avg_latency_ms": 85604,
+    "tokens": {
+      "input_tokens": 856491,
+      "output_tokens": 367828,
+      "cache_read_tokens": 912685,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "e01_button_led",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "Toggle an LED on and off each time I press a push button.",
+      "expect": "Any board; push button (internal pull-up or 10k resistor); LED with a 220-330 ohm series resistor.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "push_button",
+        "led_5mm",
+        "resistor_330r"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 11996,
+        "output_tokens": 7394,
+        "cache_read_tokens": 36705,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 40243,
+      "cost_usd": 0.005264,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Push-button LED toggle",
+        "summary": "A desk toggle: each press of one momentary push button switches a single LED on or off, powered over USB. The board reads the button in software, debounces it, and flips the LED state on each press.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "btn",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [],
+        "sourcing": [],
+        "power_plan": "USB cable powers the Arduino Nano at 5V through its USB port. The board's 5V and GND supply the LED and button circuit. Total current is only a few mA, so no extra supply is needed.",
+        "assumptions": [
+          "Arduino Nano chosen as the board: it is small, 5V, USB-powered and cheap, and it has plenty of digital pins for one button and one LED.",
+          "The button uses the Nano's internal pull-up (INPUT_PULLUP), so no external pull-up resistor is needed. The button wires between the input pin and GND.",
+          "The LED with its 330 ohm resistor is wired from a digital output pin to GND, with the resistor in series.",
+          "Power comes from the USB cable into the Nano, so no battery, charger or separate supply is added.",
+          "Optional: a breadboard and jumper wires (breadboard_kit) can be used to wire the parts together. They are not required for the circuit itself.",
+          "Optional: the state could be saved in EEPROM so the LED keeps its last state after power-off. This needs no extra parts, but it is not included in the spec's default (LED starts off)."
+        ],
+        "questions": [
+          "Should the LED stay in its last state after the device is unplugged and plugged back in (this only changes the firmware, not the parts)?"
+        ],
+        "signal_wires": 4,
+        "power_wires": 0,
+        "wires": [
+          "btn.1 -> board.D2",
+          "btn.2 -> board.GND",
+          "board.D4 -> led.A via led_resistor",
+          "led.K -> board.GND"
+        ],
+        "safety_warnings": [
+          "Only USB power at 5V is used. No mains voltage, Li-ion cells or high currents are involved.",
+          "Check LED polarity: the long leg (anode) goes to the resistor side, the flat-side short leg (cathode) goes to GND."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM matches the spec: an Arduino Nano reads one momentary push button, debounces it in software, and toggles a 5 mm LED through a 330 ohm resistor, all powered over USB. Only minor points remain, mainly an optional breadboard listed without need.",
+            "issues": [
+              "minor: breadboard_kit is listed as optional, but the spec does not require it. Keep it only if the user needs a way to wire the parts; otherwise drop it to avoid an unneeded purchase.",
+              "minor: The Nano's USB port supplies power, but the catalog has no USB cable part. Confirm the user has a USB cable to connect the Nano to a computer or USB charger.",
+              "minor: The spec's clarifying question on keeping the LED state after power-off is left to firmware (EEPROM) and does not change the parts. Confirm the user's answer before the firmware is written."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for a beginner. The button is wired D2 to GND with INPUT_PULLUP in firmware, and the LED is wired D4 through 330 ohm to the anode with the cathode to GND. The firmware pin map matches the connections, and the safety notes fit a 5V USB-only build.",
+            "issues": []
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e02_gece_lambasi_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Ortam karardığında otomatik olarak yanan bir gece lambası yapmak istiyorum.",
+      "expect": "Light sensor (BH1750 or an LDR with a resistor) on an ADC/I2C pin; LED(s) or LED strip as the lamp.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "ky018_ldr_lm393_light_sensor",
+        "led_5mm",
+        "resistor_330r",
+        "2n2222_npn_transistor_to92",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 31047,
+        "output_tokens": 23115,
+        "cache_read_tokens": 66950,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 117836,
+      "cost_usd": 0.015332,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Otomatik gece lambası (karanlıkta açılan ışık)",
+        "summary": "Karanlıkta kendiliğinden yanan, aydınlıkta sönen USB beslemeli bir gece lambası. Bir LDR ışık sensörü ortamın karardığını algılar, Arduino Nano bir transistör üzerinden LED'i açar veya kapatır.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "light_sensor",
+            "id": "ky018_ldr_lm393_light_sensor",
+            "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "led_light",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "switch_transistor",
+            "id": "2n2222_npn_transistor_to92",
+            "name": "2N2222 NPN Transistor (TO-92)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "base_resistor",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "base_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Lamba kasası ve ışık difüzörü (mekanik; prize veya rafa sabitlenecek gövde, LED'i yumuşatmak ve sensörü korumak için)"
+        ],
+        "sourcing": [],
+        "power_plan": "Kullanıcının 5 V USB şarj adaptörü Nano'nun mini-USB portuna bağlanır. Nano'nun 5 V pininden KY-018 modülü ve LED hattı beslenir. Toplam akım yaklaşık 30 mA (Nano ~20 mA, sensör ~1 mA, LED ~9 mA), bu bir USB adaptörü için fazlasıyla yeterlidir. Ayrı güç kaynağı, pil veya şarj devresi gerekmez. Tüm bileşenler ortak GND kullanır.",
+        "assumptions": [
+          "Denetleyici olarak Arduino Nano kullanıldı; sensör çıkışı (DO) dijital olarak okunuyor. Eşik, KY-018 modülündeki mavi potansiyometre ile bir kez ayarlanacak ve sabit kalacak (spec'e uygun). Eşik bölücü ayrı bir parça değil, modülün kendi LDR ve potansiyometre bölücüsüdür.",
+          "Güç: kullanıcının 5 V USB şarj adaptörü Nano'nun mini-USB portuna takılır. Adaptörün kablo ucunun Nano'nun mini-USB girişine uyması gerekir; ayrı USB-C veya mikro USB konnektörü eklenmedi.",
+          "LED, 2N2222 NPN transistörle açılıp kapanıyor: 5 V -> 330 ohm -> LED -> kollektör, emiter GND. Taban, Nano pininden 10k direnç ile sürülür; 10k'lık bir pull-down direnci taban ile GND arasında, açılış sırasında transistörün yanlışlıkla açılmasını önler. Transistör TO-92 pinout'u (E-B-C veya C-B-E) parça işaretine göre kontrol edilmeli.",
+          "Yaklaşık 5 V'ta 330 ohm ile LED akımı yaklaşık 9 mA; bu yeterli. Sıcak beyaz bir 5 mm LED seçilmeli; katalogdaki led_5mm genel bir LED'dir.",
+          "Histerezis (titreme önleme) ve ters kutup koruması eklenmedi. Titreme olursa 1000 uF kondansatör veya küçük bir histerezis eklenebilir; bunlar isteğe bağlı.",
+          "Kablosuz bağlantı, durum göstergesi, zamanlayıcı ve parlaklık ayarı yok (spec gereği)."
+        ],
+        "questions": [
+          "Lamba prize doğrudan takılacak mı, yoksa rafa konup USB kablosuyla mı beslenecek? Bu kasa ve kablo tasarımını etkiler.",
+          "Karanlık eşiği sabit mi kalsın, yoksa kullanıcı potansiyometreyle sonradan ayarlayabilsin mi?"
+        ],
+        "signal_wires": 7,
+        "power_wires": 3,
+        "wires": [
+          "board.D2 -> light_sensor.D0",
+          "led_resistor.2 -> led_light.A",
+          "led_light.K -> switch_transistor.C",
+          "board.D4 -> switch_transistor.B via base_resistor",
+          "base_pulldown.1 -> switch_transistor.B",
+          "base_pulldown.2 -> board.GND",
+          "switch_transistor.E -> board.GND",
+          "board.5V -> light_sensor.VCC (power)",
+          "board.GND -> light_sensor.GND (power)",
+          "board.5V -> led_resistor.1 (power)"
+        ],
+        "safety_warnings": [
+          "Mains şebeke voltajı kullanılmıyor; lamba prize takılırsa güç yalnızca 5 V USB adaptöründen gelmelidir. Adaptörü ve kablo uçlarını kontrol edin, kısa devre yapmayın.",
+          "Li-ion pil veya şarj devresi yok.",
+          "Toplam akım yaklaşık 30 mA; USB adaptörü için düşük yük, yüksek akım riski yok. Transistör kollektör akımı 600 mA'nın çok altında kalır."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, spec ve zorunlu özelliklerin tamamını karşılıyor: LDR tabanlı KY-018 sensör, 2N2222 transistör ile LED sürümü, 330 ohm LED direnci ve USB 5 V beslemesi. Küçük iyileştirmeler (USB konnektörü tipi, MCU gereksinimi, sıcak beyaz LED seçimi) öneriliyor ama tasarım bunlarsız da çalışır.",
+            "issues": [
+              "minor: Güç girişi Arduino Nano'nun mini-USB portu üzerinden. Zorunlu özellik mikro USB veya USB-C konnektörü istiyor. Modern şarj adaptörleriyle uyum için katalogdaki usb_c_female_breakout_geekworm_yg003 eklenip Nano'ya 5 V/GND hattıyla bağlanabilir.",
+              "minor: Basit bir gece-aç/kapa işi için Arduino Nano gereksiz güçlü olabilir. KY-018 DO çıkışı (5 V) 10k taban direnci üzerinden transistörü doğrudan sürebilir; bu durumda MCU ve iki 10k direnç yerine tek bir direnç yeterli olur. Mevcut çözüm de çalışır, sadece maliyet ve karmaşıklık fazlalığı.",
+              "minor: Spec sıcak beyaz LED istiyor, ancak led_5mm genel bir LED. Sıcak beyaz 5 mm LED seçildiğini sipariş notunda belirtin.",
+              "minor: Transistörün TO-92 pinout'u (E-B-C) sipariş öncesi kontrol edilmeli; yanlış bağlanırsa LED çalışmaz."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır: D2 sensör DO'yu okuyor, D4 taban direnci üzerinden 2N2222'yi sürüyor, LED 5 V'tan 330 ohm ile seri ve transistör kollektöründe düşük taraf anahtarı olarak bağlı, emiter GND'de. Aşağıdaki iyileştirmeler zorunlu değil, ama bir acemiyi yanıltabilecek noktaları düzeltir.",
+            "issues": [
+              "minor: Sıcak beyaz LED'lerin ileri gerilimi genellikle yaklaşık 3 V'tur. Bu durumda akım (5 - 3 - 0,2) / 330 ≈ 5 mA olur, 9 mA değil. LED yine yanar ama daha loş olur. Wiring notları ve BOM'daki 9 mA hesabı bu varsayımla düzeltilmeli ya da direnç 220 ohm'a çekilmeli.",
+              "minor: Taban sürüşü zayıf. D4 yüksekken 10k taban direnci ile 10k pull-down bir bölücü oluşturur, taban yaklaşık 2,5 V'a iner ve taban akımı yaklaşık 0,18 mA olur. Bu, 9 mA için hFE'nin en az yaklaşık 50 olmasını gerektirir. Wiring notundaki 1k önerisi doğru; BOM'da da taban direnci için 1k (veya pull-down'ı 100k'ya çıkarmak) önerilmeli.",
+              "minor: KY-018 DO çıkış mantığı belirtilmemiş. Birçok modülde karanlıkta DO HIGH, aydınlıkta LOW olur, ama bu modülden modüle değişebilir. Firmware'in hangi seviyede LED'i açacağı (D4 HIGH = LED açık) netleştirilmeli ve potansiyometre ayarı bu seviyeye göre anlatılmalı.",
+              "minor: İki direnç de aynı katalog kimliği olan 'resistor_10k_pullup' ile tanımlanmış. Taban direnci ile pull-down'ın adlarını ayırmak, malzeme listesinde karışıklığı önler (örneğin 'resistor_10k_base' ve 'resistor_10k_pulldown').",
+              "minor: Nano'nun mini-USB girişi ile USB adaptör kablosunun uyumu belirsiz; yeni Nano sürümleri USB-C kullanır. Kart sürümünü ve gerekli kabloyu belirtmek acemiyi bağlantı sorunundan korur."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e03_desk_thermometer",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "A desk thermometer that shows room temperature and humidity on a small OLED screen.",
+      "expect": "DHT22 / SHT31 / BME280 + SSD1306 OLED on the default I2C pins.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "sht31",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 15034,
+        "output_tokens": 9635,
+        "cache_read_tokens": 36705,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 47117,
+      "cost_usd": 0.006688,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Desk temperature and humidity display",
+        "summary": "A USB-powered desk device that reads room temperature and relative humidity from a digital SHT31 sensor and shows both values on a 0.96-inch I2C OLED, updating every few seconds with no wireless link.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "th_sensor",
+            "id": "sht31",
+            "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure or desk case with ventilation openings for the SHT31 (mechanical, optional)"
+        ],
+        "sourcing": [],
+        "power_plan": "USB 5 V (phone charger or computer) goes into the ESP32-DevKitC's USB port. The board's 3V3 rail powers the SHT31 (about 1 mA) and the SSD1306 OLED (about 20 mA typical, 30 mA peak). The total draw is about 100 mA, well within a USB port's rating. No battery or regulator is needed. Grounds are shared on the board's GND.",
+        "assumptions": [
+          "Used as a standalone desk device powered by USB (5 V from a phone charger or computer), so no battery, charger or boost converter is included.",
+          "No Wi-Fi, BLE or app is used, so the ESP32 radio stays off. The ESP32-DevKitC was chosen because it is cheap, has a 5 V pin for USB power and a 3.3 V rail for the sensor and OLED.",
+          "The SHT31 is chosen over the DHT22 because it is more accurate for humidity, reads quickly over I2C and has on-board pull-ups. Its address 0x44 and the OLED's 0x3C do not conflict, so both share one I2C bus.",
+          "Both the SHT31 and the SSD1306 modules are assumed to have on-board I2C pull-ups, so no extra resistors are added.",
+          "Optional extras left out per the spec: an enclosure or case (a mechanical part, so it is only named here), sensor ventilation openings in that case, a power LED, a buzzer, a Fahrenheit or comfort-level display feature and a mode button. Each can be added later if wanted.",
+          "Reverse-polarity or overcurrent protection on the USB input is optional and not included."
+        ],
+        "questions": [
+          "Should the screen show Fahrenheit as well as Celsius? This only changes the firmware, but a mode button would need one extra part.",
+          "Do you want a case or enclosure? It is a mechanical item, so it is not in the parts list, but its ventilation openings should be planned so the sensor gets room air."
+        ],
+        "signal_wires": 8,
+        "power_wires": 2,
+        "wires": [
+          "board.3V3 -> th_sensor.VIN",
+          "board.GND -> th_sensor.GND",
+          "board.GPIO22 -> th_sensor.SCL",
+          "board.GPIO21 -> th_sensor.SDA",
+          "board.3V3 -> oled.VCC",
+          "board.GND -> oled.GND",
+          "board.GPIO22 -> oled.SCL",
+          "board.GPIO21 -> oled.SDA",
+          "board.3V3 -> th_sensor.VIN (power)",
+          "board.3V3 -> oled.VCC (power)"
+        ],
+        "safety_warnings": [
+          "USB-powered, low-voltage build only (5 V in, 3.3 V logic). No mains voltage is involved.",
+          "Total load is about 100 mA from the USB port; a standard USB port or charger supplies this. Do not connect 5 V directly to the SHT31 or the 3.3 V-only pins of the ESP32."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the spec: a USB-powered ESP32-DevKitC reads an SHT31 over I2C and drives a 0.96-inch SSD1306 OLED, with no battery or wireless part, which fits a plugged-in desk device. The one loose end is the I2C pull-ups, which the BOM assumes come on the modules rather than adding them.",
+            "issues": [
+              "minor: The must-have calls for pull-up resistors on the sensor and display wiring. The BOM relies on on-board pull-ups on the SHT31 and SSD1306 modules, which is unverified (verified is false). To make this explicit, add two resistor_4k7_pullup parts (SDA and SCL to 3V3). Parallel pull-ups are harmless if the modules already have them, and this removes the risk of a bus that is too weak or missing pull-ups.",
+              "minor: The USB 5 V input is the ESP32-DevKitC's own micro-USB port, so no separate power-input part is needed. Confirm the chosen devkit's USB connector is a usable 5 V input for the desk."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for a USB-powered temperature and humidity display. Both I2C modules share GPIO21/GPIO22 with on-board pull-ups, the firmware pin map matches the wiring, and the power and ground paths are complete. The remaining points are wording and wire-colour clarity.",
+            "issues": [
+              "minor: The wiring notes say to avoid the strapping pins for I2C, which could make a beginner think GPIO21 and GPIO22 are strapping pins. They are not. Reword it to say these two pins are general-purpose and the strapping pins are a separate concern.",
+              "minor: Both SDA and SCL wires are coloured blue, so a beginner may mix them up. Use a different colour for SCL (for example yellow) and state the colour pairing in the notes.",
+              "minor: The note that extra pull-ups would 'lower the bus impedance' is confusing. Say instead that extra pull-ups are unnecessary and can make the bus misbehave if stacked with the modules' own pull-ups."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e04_servo_pot_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Potansiyometreyi çevirdikçe servo motorun açısı değişsin.",
+      "expect": "10k potentiometer wiper on an ADC pin; SG90 signal on a PWM pin; servo powered from 5V.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "potentiometer_10k",
+        "sg90_servo",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 17740,
+        "output_tokens": 11655,
+        "cache_read_tokens": 36705,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 62006,
+      "cost_usd": 0.007969,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Potansiyometre ile kontrol edilen servo motor düzeneği",
+        "summary": "Bir potansiyometre çevrildikçe SG90 sınıfı servo motorun mil açısı orantılı olarak değişen, kendi başına çalışan bir devre. Kontrol kartı potansiyometreyi ADC ile okur ve servoya 20 ms periyotlu, 1–2 ms darbeli PWM sinyali üretir.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pot",
+            "id": "potentiometer_10k",
+            "name": "10k Potentiometer",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Potansiyometre için döndürmeli plastik kol (knob)",
+          "Elektroniği ve potansiyometreyi barındıran kapalı kutu (kablolar sabitlenmiş şekilde)"
+        ],
+        "sourcing": [],
+        "power_plan": "Harici 5V 2A adaptör (barrel jack → vida terminali) ile beslenir. Adaptörün 5V ve GND hatları servoya ve ESP32-DevKitC'nin 5V/GND pinlerine paralel bağlanır; servo stall akımı ~650 mA olduğu için 2A yeterli marjı sağlar. Potansiyometre kartın 3V3 çıkışından beslenir (~mA seviyesinde). Tüm GND hatları ortaktır.",
+        "assumptions": [
+          "Servo, 0–180 derece çalışan standart bir hobi servosu (SG90 sınıfı) ve hafif bir yük (boş kol veya küçük gösterge) taşıyor.",
+          "Kontrol kartı olarak ESP32-DevKitC seçildi: ADC ve PWM pinleri yeterli, ek bir kablosuz bağlantı gerekmiyor. Kablosuz özellik kullanılmadığı için connectivity boş bırakıldı.",
+          "Potansiyometre kartın 3V3 hattından beslenir; orta uç (wiper) ADC1 pinine (GPIO34) bağlanır. ADC1 pinleri WiFi açık olsa da analog okumaya uygundur.",
+          "Servo sinyali GPIO18 (PWM) üzerinden gider. SG90 3.3V sinyal seviyesini genellikle kabul eder; sorun olursa bir seviye dönüştürücü eklenebilir.",
+          "Servo için 5V 2A adaptör kullanılır. Adaptörün 5V çıkışı hem servoya hem kartın 5V pinine verilir; tüm GND hatları ortaktır.",
+          "Ekran, LED, buzzer, güç anahtarı ve dekuplaj kondansatörü eklenmedi. Servo besleme hattına 0,1 µF veya 1000 µF bir kondansatör, servo titreşim yaparsa isteğe bağlı olarak eklenebilir.",
+          "Kutu ve potansiyometre kolu (knob) elektronik parça değildir; kapalı kutu ve kablo sabitleme mekanik iştir."
+        ],
+        "questions": [
+          "Servo hangi yükü çevirecek (boş kol mu, mekanizma mı, ağırlık ne kadar)? Ağır yük için adaptör ve servo seçimi değişir.",
+          "Açı için bir gösterge (ekran, LED) istiyor musunuz, yoksa servonun hareketi yeterli mi?"
+        ],
+        "signal_wires": 2,
+        "power_wires": 6,
+        "wires": [
+          "board.GPIO34 -> pot.W",
+          "board.GPIO18 -> servo.PWM",
+          "psu.+5V -> servo.VCC (power)",
+          "psu.GND -> servo.GND (power)",
+          "psu.+5V -> board.5V (power)",
+          "psu.GND -> board.GND (power)",
+          "board.3V3 -> pot.VCC (power)",
+          "board.GND -> pot.GND (power)"
+        ],
+        "safety_warnings": [
+          "5V 2A adaptör şebeke gerilimine bağlıdır; adaptörün kendisi kapalı ve yalıtımlı kutuda olmalı, şebeke kısmına dokunmadan önce fişi çekin.",
+          "Servo stall akımı ~650 mA; kısa devre ve aşırı yükten kaçının, kabloları kısa ve doğru kesitte tutun.",
+          "Kart 5V pini 5V tolerans dışı mantık pinlerine zarar verebilir; GPIO pinlerine 5V uygulamayın (ESP32 3,3 V mantık)."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, potansiyometreyle servo açısını kontrol eden tasarımın tüm must-have özelliklerini karşılıyor: ESP32-DevKitC analog okuma ve PWM üretir, SG90 servo 0–180 derece hareket eder, 5 V adaptör servo ve kartı besler. Küçük notlar var, ama bunlar siparişi engellemiyor.",
+            "issues": [
+              "minor: Potansiyometre 5 V yerine 3V3 hattından besleniyor. Must-have metni 5 V tanımı istiyor, ancak ESP32 ADC'si 3.3 V tam ölçek olduğu için 5 V'a bağlamak ADC pinine zarar verir. Mevcut 3V3 tercihi doğru; yalnızca must-have ifadesinden sapma olarak not edilmeli.",
+              "minor: Servo sinyali 3.3 V ile sürülüyor. SG90 genellikle bunu kabul eder; sorun çıkarsa BSS138 seviye dönüştürücü eklenebilir. Şu an gerekli değil.",
+              "minor: Ortak GND bağlantısı BOM'da bir parça olarak değil, yalnızca güç planı metninde tanımlı. Üretimde adaptör GND, kart GND, servo GND ve potansiyometre GND hatlarının bağlandığı açıkça belgelenmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır: potansiyometre 3V3/GND'den besleniyor, orta uç ADC pini GPIO34'e, servo PWM GPIO18'e gidiyor ve tüm GND'ler ortak. Aşağıdaki küçük netleştirmeler yeterli.",
+            "issues": [
+              "minor: wiring_notes son maddesi (USB ile adaptörün aynı anda beslenmesi) ile power_plan (adaptör 5V'u kartın 5V pinine verir) çelişkili görünüyor. Acemi kullanıcı için net yazın: kart ya USB'den ya adaptörden beslensin; ikisi aynı anda 5V hattına bağlanmasın veya USB fişi çıkarılsın.",
+              "minor: Servo titreme riski için kondansatör 'isteğe bağlı' olarak geçiyor. Kablolamaya servo VCC ve GND arasına 100 nF (ve gerekirse 1000 µF) kondansatörün yerini kısaca not edin; böylece ilk denemede titreme olursa kullanıcı nereye takacağını bilir.",
+              "minor: Ayrı 5V kaynağından beslenen servo ile kart arasında ortak GND zaten var; bu bağlantının kesilmemesi gerektiği, servo hareket ederken kartın resetlenmesi durumunda ilk kontrol edilecek nokta olduğu wiring_notes içinde vurgulanabilir."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e05_ultrasonic_serial",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "Measure the distance to an object with an ultrasonic sensor and print it to the serial monitor.",
+      "expect": "HC-SR04; on a 3.3V board the ECHO line needs a voltage divider or level shifter.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "hc_sr04"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 12026,
+        "output_tokens": 8076,
+        "cache_read_tokens": 36705,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 41141,
+      "cost_usd": 0.005608,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Ultrasonic distance meter with serial output",
+        "summary": "A desk ultrasonic distance meter: an HC-SR04 sensor is timed by an Arduino Nano, which prints the distance in centimeters to the PC serial monitor over USB, about twice per second.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "sonar",
+            "id": "hc_sr04",
+            "name": "HC-SR04 Ultrasonic Distance Sensor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Fixed sensor mount or bracket to hold the HC-SR04 facing forward on the desk"
+        ],
+        "sourcing": [],
+        "power_plan": "Powered from the PC USB port through the Nano's USB connector (5V). The HC-SR04 draws about 15 mA from the Nano 5V pin. Grounds are shared. No battery or external adapter.",
+        "assumptions": [
+          "Arduino Nano chosen: 5V logic matches the HC-SR04 ECHO output, so no level shifter or divider is needed, and its USB port gives the serial link and 5V power.",
+          "Sensor is powered from the Nano 5V pin, which comes from the PC USB port.",
+          "Trigger on one digital pin and echo on another; the sketch converts echo pulse width to cm (about 58 us per cm round trip) and prints out-of-range or no-echo as a text message.",
+          "No display, buzzer or LED, as the spec says; the serial monitor is the only output.",
+          "A fixed mount for the sensor (bracket or base) is needed to keep it facing forward; it is mechanical and listed under missing_from_catalog.",
+          "Optional extras not added: a 3-digit display for local readout, and inch output in software (the spec does not require them)."
+        ],
+        "questions": [
+          "Do you want a local readout on a display, or is the serial monitor enough?",
+          "Will the device ever run on battery or away from the PC? That would change the power choice.",
+          "Should it trigger an alarm (LED or buzzer) when the distance drops below a limit?"
+        ],
+        "signal_wires": 2,
+        "power_wires": 2,
+        "wires": [
+          "board.D9 -> sonar.TRIG",
+          "sonar.ECHO -> board.D10",
+          "board.5V -> sonar.VCC (power)",
+          "board.GND -> sonar.GND (power)"
+        ],
+        "safety_warnings": [
+          "No mains voltage is involved; the device runs from the PC USB port (5V, 500 mA limit).",
+          "Keep the sensor's 5V supply and the USB cable within the PC port's current limit. The HC-SR04 draws about 15 mA, so this is well within limits."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM is a sound, minimal design: an HC-SR04 timed by an Arduino Nano, powered and linked over the Nano's USB port to the PC serial monitor. All must-have features are covered except the sensor mount, which is correctly listed as missing from the catalog.",
+            "issues": [
+              "minor: The fixed sensor mount is only listed under missing_from_catalog. Make sure the user sources a bracket or base so the HC-SR04 stays facing forward, as the spec requires.",
+              "minor: The spec's clarifying questions (inch or mm units, display, battery use, alarm) are still open. The BOM correctly adds none of these extras, so no change is needed unless the user answers them."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring is complete and works for the HC-SR04 distance meter: TRIG goes to D9, ECHO to D10 (no level shifter needed at 5V), and VCC and GND are powered from the Nano. The firmware pin map matches the wiring. Only minor clarity fixes to the notes are suggested.",
+            "issues": [
+              "minor: wiring_notes says D9 and D10 are not 'boot-sensitive or strapping pins'. That is ESP32 terminology and does not apply to the Nano. Replace it with a plain statement that D9 and D10 are free digital pins not used by USB serial.",
+              "minor: The wiring_notes line 'Do not connect the sensor to 3V3, which is weak at 50 mA' is confusing for a beginner. Say simply that the HC-SR04 must use the 5V pin, not 3V3, because it needs 5V to operate.",
+              "minor: TRIG and ECHO are both drawn as green wires. Use two different colours (for example yellow for TRIG and green for ECHO) so a beginner can tell the signal lines apart when building."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e08_gaz_alarmi_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Mutfak için gaz kaçağını algılayıp sesli alarm veren bir dedektör.",
+      "expect": "MQ-2 (5V heater; AOUT to an ADC through a divider on 3.3V boards) + buzzer.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "mq2",
+        "ky_012_active_buzzer",
+        "2n2222_npn_transistor_to92",
+        "resistor_330r",
+        "push_button",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 11,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "MISSING_POWER",
+          "MISSING_GROUND",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 78943,
+        "output_tokens": 37304,
+        "cache_read_tokens": 46464,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 176406,
+      "cost_usd": 0.027011,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Mutfak gaz kaçağı dedektörü (sesli alarmlı)",
+        "summary": "Mutfakta doğalgaz/LPG kaçağını algılayıp yüksek sesli alarm veren, şebeke adaptörüyle çalışan sabit bir dedektör. Test düğmesi alarm devresini kontrol eder.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gas_sensor",
+            "id": "mq2",
+            "name": "MQ-2 Gas/Smoke Sensor (module)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buzzer",
+            "id": "ky_012_active_buzzer",
+            "name": "KY-012 Active Buzzer Module",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "buzzer_driver",
+            "id": "2n2222_npn_transistor_to92",
+            "name": "2N2222 NPN Transistor (TO-92)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "base_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "test_button",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Duvar/tavan montaj kutusu (gaz girişi ve ses çıkışı delikli plastik muhafaza)"
+        ],
+        "sourcing": [],
+        "power_plan": "5V 2A şebeke adaptörü (barel jak - vida terminal adaptörüyle) doğrudan 5V hattına bağlanır; Nano, MQ-2 ısıtıcısı (~150 mA) ve buzzer (~25 mA) bu hattan beslenir. Tüm GND'ler ortaktır. Yedek pil yoktur; elektrik kesilirse cihaz çalışmaz.",
+        "assumptions": [
+          "Arduino Nano seçildi: sensör (MQ-2) ve buzzer 5V mantık ile çalıştığı için seviye dönüştürücü gerekmez; kablosuz bağlantı istenmediği için Nano yeterli.",
+          "MQ-2 analog çıkışı (AO) Nano'nun A0 girişine bağlanır; alarm eşiği yazılımda sabit bir değer olarak ayarlanır ve sensör ~3 dakika ısındıktan sonra ölçüm yapılır (ısınma süresi yazılımda beklenir).",
+          "MQ-2 modülünün kendi DO eşik potansiyometresi yerine yazılımsal eşik kullanıldı; eşik değeri gerçek gazla kalibre edilmelidir.",
+          "Test düğmesi, Nano'nun dahili pull-up'ı ile okunur; basılınca buzzer çalışır ve alarm devresi test edilmiş olur.",
+          "KY-012 buzzer, 2N2222 transistörle sürülür (330 ohm baz direnci); Nano pinini aşırı yüklememek için. Modülünüzde dahili transistör varsa harici transistör gereksizdir ve orta pin ayrıca kontrol edilmelidir.",
+          "Sadece adaptörle beslenir; pil yedeklemesi, gaz vanası rölesi, Wi-Fi/Bluetooth ve durum LED'i eklenmedi (isteğe bağlı). Sertifikalı bir güvenlik cihazı yerine kullanılmamalıdır.",
+          "Gaz sensörü 5V adaptörden beslenir ve sensör ısıtıcısı yaklaşık 150 mA çeker; toplam yük adaptörün 2A kapasitesi içindedir."
+        ],
+        "questions": [
+          "Elektrik kesildiğinde de alarm çalsın mı? Öyleyse 5V'lik bir yedek pil ve şarj devresi eklenmeli.",
+          "Alarm anında gaz vanasını kapatmak için bir röle/motor çıkışı istenir mi?"
+        ],
+        "signal_wires": 7,
+        "power_wires": 5,
+        "wires": [
+          "gas_sensor.AOUT -> board.A0",
+          "board.D8 -> buzzer_driver.B via base_resistor",
+          "buzzer_driver.C -> buzzer.-",
+          "buzzer_driver.E -> board.GND",
+          "psu.+5V -> buzzer.S",
+          "test_button.1 -> board.D2",
+          "test_button.2 -> board.GND",
+          "psu.+5V -> gas_sensor.VCC (power)",
+          "psu.+5V -> board.5V (power)",
+          "psu.+5V -> buzzer.Middle (power)",
+          "psu.GND -> board.GND (power)",
+          "psu.GND -> gas_sensor.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptör şebeke gerilimi (230 V AC) taşır; kurulum yapmadan önce enerjiyi kesin ve yalıtımlı bağlantı kullanın.",
+          "Bu cihaz sertifikalı bir gaz güvenlik cihazı değildir; birincil güvenlik yerine kullanılmamalıdır.",
+          "Elektrik kesintisinde alarm çalışmaz; yedek pil eklenmemiştir.",
+          "Adaptör 2A kapasiteli olsa da toplam yük (~180 mA sensör + buzzer) düşüktür; yine de adaptörün ısınmasını kontrol edin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Plan, mutfak gaz dedektörü için uygun: MQ-2 sensörü, Nano kontrolcüsü, buzzer, test düğmesi ve 5V şebeke adaptörü istenen işlevleri karşılıyor. Kalan notlar eşik karşılaştırıcısı ve yan parçalarla ilgili küçük iyileştirmeler.",
+            "issues": [
+              "minor: Must-have 'sabit eşik karşılaştırıcısı' şu an yalnızca yazılımsal eşikle (A0 okuma) karşılanıyor. MQ-2 modülünün üzerindeki LM393 karşılaştırıcısının DO çıkışı ve eşik potansiyometresi de kullanılabilir; DO pini bir Nano dijital pinine bağlanırsa donanımsal eşik de sağlanır. Bu değişiklik zorunlu değil, ama spec'teki karşılaştırıcı ifadesine daha uygun olur.",
+              "minor: KY-012 modülü çoğu zaman kendi transistörünü içerir. Modül dahili transistörlüyse 2N2222 ve 330 ohm baz direnci gereksiz parça olur (BOM bunu zaten not ediyor). Modülü kontrol edip gereksiz parçaları çıkarmak maliyeti düşürür.",
+              "minor: Sensör ısıtıcısı ve ısınma süresi MQ-2 modülü ile Nano yazılımındaki bekleme ile karşılanıyor; bu yeterli. Isınma süresi için yazılımda kalkış bekleme süresi kodlanmalı."
+            ]
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "The core alarm path works: MQ-2 AOUT goes to A0, the test button uses D2 with INPUT_PULLUP, and D8 drives a 2N2222 low-side switch through 330 ohm. The buzzer connection is contradictory, though, and a beginner cannot tell which way to wire it. Fix that before building.",
+            "issues": [
+              "major: The buzzer wiring is self-contradictory. The S pin is tied permanently to 5V, the '+'/Middle pin is also tied to 5V, and '-' goes to the 2N2222 collector. The wiring_notes then say that if the module has an onboard transistor, '-' goes to GND and D8 goes to S. If the module does have an onboard driver, tying S to 5V keeps it sounding whenever power is on, so the firmware cannot silence it. Pick one variant. Check the physical module first: for a 2-pin passive/active buzzer, remove the S connection and use the external 2N2222 low-side switch. For a 3-pin module with an onboard driver, remove the 2N2222 and 330 ohm resistor, connect D8 to S, and connect '-' to GND. Rewrite the connection list and notes to match the chosen variant only.",
+              "minor: The wiring_notes contain misleading text and typos. 'Buzzer modlünü' should be 'buzzer modülünü', and 'kart regaktörü' should be 'kart regülatörü'. The note about the Nano 5V pin should say that feeding 5V there bypasses the onboard regulator, and that the Nano must not also be powered over USB at the same time.",
+              "minor: The MQ-2 warm-up is described as software 'waiting' only. The alarm should also be ignored, or show a warm-up state, during the first ~3 minutes so the beginner does not think the sensor is broken when readings are unstable."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e09_rainbow_strip",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "Control a 60-LED WS2812B strip with a rainbow animation.",
+      "expect": "WS2812B strip; 60 LEDs can draw up to 3.6 A, so an external 5V supply (or a brightness limit noted), 300-500 ohm resistor on DIN, a bulk capacitor; level shift on 3.3V boards is recommended.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "adafruit_5v_4a_psu_1466",
+        "ws2812b_strip",
+        "resistor_330r",
+        "capacitor_1000uf"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 14,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 101126,
+        "output_tokens": 27553,
+        "cache_read_tokens": 94790,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 132536,
+      "cost_usd": 0.024837,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Addressable LED strip controller (rainbow light show)",
+        "summary": "A mains-powered controller that drives a 60-LED WS2812B strip with a continuous rainbow animation that starts automatically at power-on. An ESP32 DevKit generates the data signal, and one 5 V adapter powers both the board and the strip.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adafruit_5v_4a_psu_1466",
+            "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "strip",
+            "id": "ws2812b_strip",
+            "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "data_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "strip_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure or housing for the controller (optional, mechanical, not electronic)"
+        ],
+        "sourcing": [
+          {
+            "request": "Adafruit 5V 4A (4000mA) switching power supply, product 1466, with 2.1 mm barrel plug (centre positive)",
+            "status": "found",
+            "id": "adafruit_5v_4a_psu_1466",
+            "reason": ""
+          }
+        ],
+        "power_plan": "The Adafruit 5V 4A supply (adafruit_5v_4a_psu_1466) feeds the strip's +5V and GND directly, with the 1000 uF bulk capacitor across them, and also feeds the ESP32 DevKit 5V/VIN pin. The adapter's GND is shared with the board GND and the strip GND. At the 20-30 % brightness cap the strip draws about 1 A, and the 4 A rating leaves headroom. The board draws about 80 mA.",
+        "assumptions": [
+          "ESP32-DevKitC chosen as the simplest board with a 5 V input and a free GPIO. No wireless is used, since the spec has no app or remote.",
+          "The data line uses GPIO5 through a 330 ohm series resistor. The strip's 5 V input is fed directly from the adapter, and the board's 5V/VIN pin is powered from the same adapter.",
+          "Firmware runs the rainbow with a brightness cap of about 20-30 % so the current stays well below the 3.6 A worst case. The 4 A adapter follows the spec.",
+          "Optional, not included: a barrel jack with reverse-polarity protection, an inline fuse, and a 3-pin JST connector for the strip. An enclosure is also optional for a shelf or desk display.",
+          "Grounds of the adapter, board and strip are common."
+        ],
+        "questions": [
+          "Do you want any control, such as an on/off button, brightness knob, speed change or remote, or should it just run the rainbow forever?",
+          "Will the strip run at full brightness, or is a dimmed rainbow acceptable? Full brightness needs a larger power supply than the 4 A requested here.",
+          "Is the strip indoors only, or will it be exposed to moisture or outdoors? This decides whether an IP-rated strip is needed."
+        ],
+        "signal_wires": 1,
+        "power_wires": 5,
+        "wires": [
+          "board.GPIO13 -> strip.DIN via data_resistor",
+          "psu.5V -> board.5V (power)",
+          "psu.5V -> strip.5V (power)",
+          "strip_cap.+ -> strip.5V (power)",
+          "strip_cap.- -> strip.GND (power)",
+          "board.GND -> strip.GND (power)"
+        ],
+        "safety_warnings": [
+          "Mains voltage: the adapter AC input (100-240 VAC) must be wired and plugged in by a qualified person. Do not open the adapter case.",
+          "High current: the adapter can supply up to 4 A. Use wire sized for at least 4 A and consider an inline fuse on the 5 V output.",
+          "Do not connect USB power and the 5 V adapter to the DevKit at the same time. Two 5 V sources on the 5V pin can back-feed each other and damage the board or the supply.",
+          "The adapter gets warm under load, so keep it ventilated.",
+          "The 1000 uF electrolytic is polarized. Reversed polarity can rupture it.",
+          "Never power the strip from a GPIO pin. Keep brightness capped to limit current draw."
+        ],
+        "bom_issues": [
+          "warning:HIGH_CURRENT_LOAD: WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board."
+        ],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have for a 60-LED WS2812B rainbow controller: a 5 V 4 A adapter, an ESP32 data pin, a series resistor on the data line, a bulk capacitor, and firmware with autostart. The high-current warning is handled by powering the strip from the adapter rather than the board. Only minor wiring and documentation points remain.",
+            "issues": [
+              "minor: The connectivity list is empty. Add explicit nets: GPIO5 to data_resistor to strip DIN; the PSU +5V to the strip +5V, the strip_cap and the board 5V/VIN; and a common GND across the PSU, board and strip. This makes the wiring unambiguous.",
+              "minor: The must-have calls for a barrel-jack 5 V input. The ESP32 DevKit has no barrel jack, so the design relies on the PSU's DC output reaching the board's 5V/VIN pin and the strip's power pads. Confirm the chosen PSU's output connector suits this, or add a barrel-jack or terminal breakout if it does not.",
+              "minor: The ESP32 DevKitC is more board than this single-purpose controller needs. It works, but a smaller 5 V board could cut cost and size. This is optional and not a blocker."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan works: GPIO13 drives the strip DIN through the 330 ohm resistor, the strip and board share the 5 V adapter with the bulk cap on the strip, and the firmware pin map matches the wiring. The main gap is that the adapter return (GND) is not in the netlist, so it depends on a hand joint, and the resistor is described as fixing the logic level, which it does not.",
+            "issues": [
+              "minor: The adapter negative (GND return) has no entry in power_connections, so the 1 A strip return and the board return are not in the netlist. The wiring notes say to join it by hand, but a beginner could miss it and the strip would not light. If the catalog ever gives the adapter a GND pin, add an explicit psu GND to board GND and strip GND connection. Until then, keep the hand-joint warning prominent and have them check continuity before power-up.",
+              "minor: The data_resistor note says the 330 ohm resistor helps the 3.3 V signal read reliably by the 5 V strip. A series resistor does not shift levels. WS2812B wants about 3.5 V high at 5 V VDD, so 3.3 V is marginal. Reword the note to say the resistor only limits ringing, and that a level shifter (the listed alternative) is the reliable fix if the first LEDs flicker or show wrong colours.",
+              "minor: The BOM assumptions still say the data line uses GPIO5, which is a strapping pin. The wiring and firmware_pin_map correctly use GPIO13. Update the assumptions text to GPIO13 so the beginner does not wire GPIO5 by mistake."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e11_lux_meter",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "A lux meter that reads ambient light and shows the value on an OLED.",
+      "expect": "BH1750 + SSD1306 on one I2C bus (different addresses).",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "bh1750",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 14797,
+        "output_tokens": 9093,
+        "cache_read_tokens": 36705,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 46562,
+      "cost_usd": 0.006393,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Ambient light meter (lux meter) with OLED display",
+        "summary": "A USB-powered desk lux meter: a BH1750 light sensor is read by an ESP32 DevKitC once per second, and the lux value with a \"lux\" label is shown on an SSD1306 OLED. No buttons, no wireless.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "light_sensor",
+            "id": "bh1750",
+            "name": "BH1750 Ambient Light Sensor (GY-302)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled_display",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure or case with a front window for the BH1750 and OLED (mechanical, optional but useful for a stable desk device)"
+        ],
+        "sourcing": [],
+        "power_plan": "Powered from the ESP32-DevKitC's USB port (5 V). The board's onboard regulator provides 3.3 V to the BH1750 and SSD1306 (about 30 mA total). No battery, charger or external supply is needed for USB use.",
+        "assumptions": [
+          "Used the ESP32-DevKitC as the controller: it is the general-purpose board in the catalog, runs on USB 5 V, and has the 3.3 V rail the sensor and OLED need. Its own USB port is the power input, so no separate USB connector part is needed.",
+          "Used the BH1750 (GY-302) module for lux measurement. Its breakout has onboard I2C pull-ups, so no extra pull-up resistors were added to SDA/SCL.",
+          "Used the SSD1306 0.96\" 128x64 I2C OLED, which also has onboard I2C pull-ups. Both devices share the same I2C bus on the board's default SDA/SCL pins; their addresses (0x23 and 0x3C) do not conflict.",
+          "Powered from the board's 3V3 rail, which is fed from the USB 5 V; total load is about 30 mA, well within the board's supply, so no separate regulator is needed.",
+          "Optional extras left out per the spec: a power status LED, a push button for hold or unit switching, a battery with charger for portable use, an enclosure for the sensor window, and Wi-Fi/BLE logging. Add a battery and charger only if you want to carry it.",
+          "Sensor faces the same way as the OLED, as the spec asks; mount the BH1750 window on the front panel or as the case design allows."
+        ],
+        "questions": [
+          "Will you hold it in your hand or carry it around? If so, it needs a battery and charger instead of USB power only.",
+          "Do you need a button to hold a reading, or is an always-on display enough?"
+        ],
+        "signal_wires": 8,
+        "power_wires": 4,
+        "wires": [
+          "board.3V3 -> light_sensor.VCC",
+          "board.GND -> light_sensor.GND",
+          "board.GPIO21 -> light_sensor.SDA",
+          "board.GPIO22 -> light_sensor.SCL",
+          "board.3V3 -> oled_display.VCC",
+          "board.GND -> oled_display.GND",
+          "board.GPIO21 -> oled_display.SDA",
+          "board.GPIO22 -> oled_display.SCL",
+          "board.3V3 -> light_sensor.VCC (power)",
+          "board.3V3 -> oled_display.VCC (power)",
+          "board.GND -> light_sensor.GND (power)",
+          "board.GND -> oled_display.GND (power)"
+        ],
+        "safety_warnings": [
+          "USB-powered 5 V only; no mains voltage is involved.",
+          "No battery is included. If one is added later, use a protected Li-ion cell with a proper charger and never short the cell."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have for a USB-powered desk lux meter: an ESP32-DevKitC controller, a BH1750 light sensor and an SSD1306 OLED showing the value and a \"lux\" label. Power comes from USB with the board's onboard 3.3 V regulator, and no battery is included, which matches the spec. Only minor points remain.",
+            "issues": [
+              "minor: The I2C pull-ups are assumed to come from the BH1750 and SSD1306 breakouts' onboard resistors. Confirm those modules actually carry pull-ups on SDA/SCL. If they do not, add two resistor_4k7_pullup parts.",
+              "minor: The USB power feature relies on the DevKit's onboard USB port, but no USB cable is listed. Add a USB cable to the parts list or note it as user-supplied.",
+              "minor: The enclosure is listed as missing from the catalog. This is acceptable because it is optional, but the sensor window placement should be checked when the case is designed."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan works: the BH1750 and SSD1306 share the I2C bus on GPIO21/GPIO22, both get 3.3 V and GND, and the firmware pin map matches the wiring. The only issue is a minor one about leaving the BH1750 ADDR pin floating.",
+            "issues": [
+              "minor: The BH1750 ADDR pin is left floating. Floating pins are unreliable for a beginner, so tie ADDR to GND explicitly for a fixed 0x23 address. Update the wiring note to say that, rather than relying on floating.",
+              "minor: The 'Sensor faces the same way as the OLED' note in the BOM is vague about how to mount the sensor window. Consider saying the sensor should point toward the light source being measured and away from the OLED glare."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e12_kapi_zili_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Butona basınca buzzer çalan basit bir kapı zili.",
+      "expect": "Push button + buzzer (active buzzer module or passive buzzer with a transistor).",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "push_button",
+        "ky_012_active_buzzer",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 41980,
+        "output_tokens": 10967,
+        "cache_read_tokens": 11106,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 58306,
+      "cost_usd": 0.009793,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Basit kablolu kapı zili",
+        "summary": "Butona basınca buzzer'dan kısa bir zil sesi çalan basit kablolu kapı zili. Buton kapı tarafında, Arduino Nano ve buzzer ise iç mekânda; adaptörle beslenir.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "push_button_door",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buzzer_chime",
+            "id": "ky_012_active_buzzer",
+            "name": "KY-012 Active Buzzer Module",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "adapter_5v",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Dış mekân için hava koşullarına dayanıklı (IP65 benzeri) buton kutusu ve iç mekân için zil kutusu",
+          "Buton ile Nano arasındaki düşük gerilimli iki damarlı kablo ve kablo tespit klipsleri / duvar montaj aparatı"
+        ],
+        "sourcing": [],
+        "power_plan": "5V adaptör (adapter_5v_2a) Nano'nun 5V pinine bağlanır; GND ortak. Nano ve KY-012 buzzer toplam birkaç on mA çeker, adaptör bunu rahatça karşılar. Buton ve buzzer için ek regülatör gerekmez. Adaptörün şebeke tarafı yetkili kişi tarafından bağlanmalıdır.",
+        "assumptions": [
+          "Adaptörle (5V) beslenen sabit kurulum varsayıldı; pil, şarj devresi ve kablosuz bağlantı eklenmedi (isteğe bağlı).",
+          "Buton kapı dışında, Nano ve buzzer iç mekânda; buton ile Nano arasında düşük gerilimli kablo çekildiği varsayıldı.",
+          "Buton Nano'nun D2 pinine bağlanır, dahili pull-up kullanılır ve yazılımda debounce yapılır.",
+          "Buzzer olarak KY-012 aktif buzzer modülü seçildi; S pini D3'e bağlanır, her basışta yaklaşık 1-2 saniye sabit ton çalar. Modülün orta pini VCC ise 5V'a, değilse boş bırakılır (modül kataloğu belirsiz).",
+          "Nano 5V pinine 5V adaptörden beslenir (Nano'nun barrel jack girişi kullanılmaz). GND ortak.",
+          "İsteğe bağlı: ses seviyesi ayarı, LED göstergesi, ikinci buton/zil, pil yedeği eklenmedi."
+        ],
+        "questions": [
+          "Buton ile zil arasındaki mesafe kaç metre? Uzun kablo gerekiyorsa kablo uzunluğuna göre kablo ve montaj planı netleşir.",
+          "Buton dışarıda (yağmur, nem, soğuk) mı kullanılacak? Evet ise hava koşullarına dayanıklı bir kutu gerekir.",
+          "Tek bir kapı zili mi yeterli, yoksa birden fazla buton ya da iç mekânda birden fazla zil mi olacak?"
+        ],
+        "signal_wires": 3,
+        "power_wires": 4,
+        "wires": [
+          "push_button_door.1 -> board.D2",
+          "push_button_door.2 -> board.GND",
+          "buzzer_chime.S -> board.D3",
+          "adapter_5v.+5V -> board.5V (power)",
+          "adapter_5v.GND -> board.GND (power)",
+          "buzzer_chime.Middle -> board.5V (power)",
+          "buzzer_chime.- -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün şebeke (230V AC) tarafı yetkili bir kişi tarafından bağlanmalı; şebeke kablosu açıkta bırakılmamalı.",
+          "Buton ile Nano arasındaki kablo yalnızca düşük gerilim (5V) taşımalı; şebeke gerilimi bu kabloya asla bağlanmamalı.",
+          "Yağmur ve neme maruz kalan buton kutusu IP65 benzeri olmalı; nemli ortamda açık kontak bırakılmamalı.",
+          "Nano'nun 5V pini adaptörden beslenirken USB bağlantısı aynı anda kullanılmamalı (ters besleme riski)."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Tek buton, KY-012 aktif buzzer, Arduino Nano ve 5V adaptörden oluşan BOM, kablolu kapı zili için çalışır ve gereksiz parça içermiyor. Kablo ve dış mekân kutusu katalogda olmadığı için missing_from_catalog'da doğru belirtilmiş.",
+            "issues": [
+              "minor: Spec, buton ile buzzer'ın aynı cihazda birleşik olduğunu ve ayrı kablolama varsayılmadığını söylüyor; BOM ise buton kapı dışında, Nano ve buzzer içeride varsayıyor ve buton-Nano arası düşük gerilimli kablo ekliyor. Bu varsayım spec ile çelişiyor. Kullanıcı yanıtlanana kadar assumptions kısmında bu farkı açıkça 'spec ile farklı, kullanıcı onayı bekleniyor' diye işaretleyin.",
+              "minor: Dış mekân kullanımı kullanıcı tarafından henüz yanıtlanmadı, ama must-have listesi hava koşullarına dayanıklı kutu istiyor. Kutu katalogda yok; sipariş öncesi bu kutuyu ayrıca temin edilecek kalem olarak planlayın."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Plan works: the button has a valid INPUT_PULLUP path to GND on D2, the active buzzer is driven from D3 with a shared ground, and the firmware pin map matches the wiring. The remaining points are minor: the buzzer current is near the GPIO limit, the adapter must be regulated 5V, and the cable length is still unknown.",
+            "issues": [
+              "minor: KY-012 buzzer draws about 25-30 mA directly from D3, which is close to the Nano pin's recommended limit. Consider a small NPN transistor (with a base resistor) between D3 and the buzzer, as the plan's own note suggests, rather than leaving it as an optional fallback.",
+              "minor: Feeding 5V into the Nano's 5V pin bypasses its regulator. Specify that adapter_5v_2a must be a regulated 5V output, not an unregulated 9-12V supply, and state this in the wiring notes.",
+              "minor: The button cable runs from the door to the Nano, but its length is unknown. For a long run, add a note on wire gauge and on keeping the cable away from mains wiring. Also note that a long cable may need a debounce or noise check."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e14_egim_uyari_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Masam eğildiğinde uyarı veren bir eğim sensörü; MPU6050 kullanabilirsin, uyarı için LED yeterli.",
+      "expect": "MPU6050 on I2C + LED with series resistor.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "pico_w",
+      "has_board": true,
+      "bom_ids": [
+        "pico_w",
+        "mpu6050",
+        "led_5mm",
+        "resistor_330r",
+        "battery_18650",
+        "tp4056_charger",
+        "usb_c_female_breakout_geekworm_yg003",
+        "mts102_toggle_switch"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 2,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 49768,
+        "output_tokens": 23406,
+        "cache_read_tokens": 41988,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 106472,
+      "cost_usd": 0.0171,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Giyilebilir eğim (duruş) uyarı cihazı",
+        "summary": "Sırta takılan, MPU6050 ile gövde eğimini ölçen ve eğilme eşiği aşılıp birkaç saniye sürerse tek bir LED ile uyaran pilli bir duruş cihazı. Pil USB-C'den TP4056 ile şarj edilir.</project_summary>\n<parameter name=\"assumptions\">[\"Pico W, sensör okuma, eşik ve süre kontrolünü yapar; kablosuz bağlantı kullanılmadığı için connectivity boş bırakıldı.\", \"Pil 18650 Li-ion hücre, Pico W'nin VSYS girişine doğrudan bağlanır (3.0-4.2 V kabul eder); ayrı bir boost veya LDO gerekmez. MPU6050 ve LED Pico W'nin 3V3 pininden beslenir.\", \"Eğilme eşiği yaklaşık 25 derece ve uyarı için yaklaşık 3 saniye süre yazılımda ayarlanabilir varsayıldı.\", \"Açma/kapama için MTS-102 anahtarı pil hattına seri bağlandı (araştırmada must-have).\", \"Sırt klipsi veya elastik bant ve kutu mekanik parça olduğu için missing_from_catalog'da belirtildi.\", \"Opsiyonel (eklenmedi): titreşim motoru, buzzer ve kalibrasyon düğmesi; isterseniz eklenebilir, ama mevcut katalogda titreşim motoru için uygun bir ürün yok.\", \"MPU6050 GY-521 modülünde I2C pull-up dirençleri üzerinde olduğu varsayıldı, ek direnç konmadı.\", \"Pil hattı: pil -> anahtar -> TP4056 (koruma dahil) -> Pico W VSYS. USB-C girişi TP4056'nın IN girişine bağlanır.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "pico_w",
+            "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "imu",
+            "id": "mpu6050",
+            "name": "MPU6050 6-Axis Accelerometer/Gyroscope (GY-521)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_warn",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "battery",
+            "id": "battery_18650",
+            "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "charger",
+            "id": "tp4056_charger",
+            "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "usb_in",
+            "id": "usb_c_female_breakout_geekworm_yg003",
+            "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "power_switch",
+            "id": "mts102_toggle_switch",
+            "name": "MTS-102 SPDT Toggle Switch",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "Sırta takma aparatı: kıyafet klipsi veya elastik bant (mekanik)",
+          "Cihaz kutusu / muhafaza (mekanik, ter ve titreşime karşı koruyucu)"
+        ],
+        "sourcing": [],
+        "power_plan": "USB-C girişi (5 V) -> TP4056 (1 hücre, 1 A şarj, koruma) -> 18650 pil. Pil -> MTS-102 anahtarı -> Pico W VSYS (3.0-4.2 V). Pico W dahili 3V3 regülatörü MPU6050 ve LED devresini besler. Şarj sırasında TP4056 pili korur. Ortalama tüketim yaklaşık 45-50 mA olduğundan 2600 mAh pil yaklaşık 2 gün sürekli kullanım sağlar; kullanımda ve uyku modu ile daha uzun olabilir. Ortak GND tüm parçalarda paylaşılır.",
+        "assumptions": [],
+        "questions": [
+          "Sırt klipsi mi yoksa elastik bant mı kullanılsın? Bu mekanik parça ayrıca temin edilmeli.",
+          "Titreşim motoru veya buzzer eklensin mi? Katalogda uygun bir titreşim motoru bulunmadığı için bunu ayrıca araştırabilirim.",
+          "Pil bir şarjla kaç saat yetsin? Bu, pil kapasitesini ve Pico W'nin uyku modunu etkiler."
+        ],
+        "signal_wires": 6,
+        "power_wires": 11,
+        "wires": [
+          "board.GP4 -> imu.SDA",
+          "board.GP5 -> imu.SCL",
+          "board.GP15 -> led_resistor.1",
+          "led_resistor.2 -> led_warn.A",
+          "usb_in.D+ -> board.GP20",
+          "usb_in.D- -> board.GP21",
+          "battery.BAT+ -> charger.B+ (power)",
+          "battery.BAT- -> charger.B- (power)",
+          "usb_in.VBUS -> charger.IN+ (power)",
+          "usb_in.GND -> charger.IN- (power)",
+          "charger.OUT+ -> power_switch.COM (power)",
+          "power_switch.NO -> board.VSYS (power)",
+          "charger.OUT- -> board.GND (power)",
+          "board.3V3 -> imu.VCC (power)",
+          "imu.GND -> board.GND (power)",
+          "led_warn.K -> board.GND (power)",
+          "usb_in.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "18650 Li-ion hücre: kısa devre, delme, ezme veya doğrudan lehimleme yapmayın; korumalı TP4056 modülü kullanın.",
+          "Şarj sırasında pil ısınırsa şarjı durdurun ve hücreyi çıkarın.",
+          "Pil ve yük hattında yüksek akım yoktur (ortalama ~45-50 mA), ancak anahtar ve kablolar yalıtımlı olmalıdır.",
+          "Şarj ederken cihazı vücuda takmayın; USB-C kaynağı ile pil aynı anda bağlı kalmamalıdır."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the request: a Pico W reads an MPU6050 and drives one LED, powered by a 18650 cell that is charged over USB-C through a protected TP4056 module, with a toggle switch. The clip/band and enclosure are correctly listed as mechanical parts missing from the catalog.",
+            "issues": [
+              "minor: The power switch sits between the battery and the TP4056 B+ input. With the switch off, the battery is disconnected from the charger too, so USB charging only works with the device switched on. Consider noting this for the user, or placing the switch on the TP4056 OUT (load) side so charging works while the device is off.",
+              "minor: The battery-life estimate (~2 days continuous) is a rough calculation from average current. Treat it as approximate until the firmware sleep behaviour is known."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır durumda: MPU6050 I2C (GP4/GP5) ile doğru bağlı, LED GP15 üzerinden 330 ohm dirençle sürülüyor, pil-şarj-anahtar-VSYS zinciri ve ortak GND tutarlı. Firmware pin haritası bağlantılarla eşleşiyor. Aşağıdaki iki nokta netleştirilmeli, ancak plan bunlar olmadan da çalışır.",
+            "issues": [
+              "minor: USB-C breakout'un D+ ve D- hatları GP20 ve GP21'e bağlanmış. Bu hatlar yalnızca şarj için gerekli, firmware ile hiçbir ilgisi yok ve bağlantı bir işe yaramıyor. Bir acemi bunu USB veri bağlantısı sanabilir. Bu iki kabloyu kaldırın; USB-C breakout'ta yalnızca VBUS ve GND kullanılsın. GP20 ve GP21 boş kalsın.",
+              "minor: wiring_notes içindeki 'USB D+ ve D- hatları yalnızca doğrulama için ... bağlıdır' cümlesi kafa karıştırıcı ve bir önceki maddeyle çelişiyor. Bu not kaldırılmalı ya da 'USB veri hatları bağlanmaz' şeklinde değiştirilmeli.",
+              "minor: wiring_notes içindeki 'şarj sırasında anahtar kapalı olsa bile TP4056 pili korur' ifadesi kısmen yanıltıcı. Şarj yolu B+/B- üzerinden çalışır ve anahtardan bağımsızdır, ancak bu açıkça 'şarj anahtardan bağımsız çalışır' diye yazılmalı. Ayrıca MPU6050 INT pini bağlı değil; firmware kesme kullanmıyorsa bu not yeterli, kullanacaksa eklenmeli."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e15_reaction_game",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "A reaction time game: an LED lights at a random moment and I press a button as fast as possible; show my time on an OLED.",
+      "expect": "LED + resistor, push button, SSD1306 OLED.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ssd1306_oled",
+        "push_button",
+        "led_5mm",
+        "resistor_330r",
+        "battery_18650",
+        "tp4056_charger",
+        "usb_c_female_breakout_geekworm_yg003",
+        "mt3608_boost",
+        "mts102_toggle_switch"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 2,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "MISSING_POWER",
+          "MISSING_GROUND",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "MISSING_POWER",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 49474,
+        "output_tokens": 21990,
+        "cache_read_tokens": 41988,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 95475,
+      "cost_usd": 0.016362,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Handheld reaction time game",
+        "summary": "A standalone handheld reaction time game: after a random 2-5 s pause an LED lights, the player presses a button, and the reaction time in milliseconds (or a false-start message) is shown on an OLED. Powered by a single 18650 cell with an on/off switch and USB-C charging.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "btn_press",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "reaction_led",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "cell",
+            "id": "battery_18650",
+            "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "charger",
+            "id": "tp4056_charger",
+            "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "usb_in",
+            "id": "usb_c_female_breakout_geekworm_yg003",
+            "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "boost",
+            "id": "mt3608_boost",
+            "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "power_switch",
+            "id": "mts102_toggle_switch",
+            "name": "MTS-102 SPDT Toggle Switch",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "Handheld enclosure with a window for the OLED and a panel-mount button hole"
+        ],
+        "sourcing": [],
+        "power_plan": "Li-ion 18650 cell (3.0-4.2 V) -> MTS-102 toggle switch -> MT3608 boost set to 5.0 V -> ESP32 DevKit 5V pin (board regulates 3V3 for OLED, button and LED resistor). TP4056 charges the cell from a USB-C charger through the USB-C breakout (TP4056 input 5V) and provides cell protection. All grounds common. Current is low (about 80 mA board plus 20 mA OLED plus LED ~10 mA), so a 2600 mAh cell gives roughly a day or more of play; exact runtime depends on the boost efficiency.",
+        "assumptions": [
+          "Assumed a rechargeable 18650 cell with USB-C charging (TP4056 with protection), since the spec allows rechargeable or replaceable cells; swap for a holder with replaceable cells if preferred.",
+          "Battery voltage (3.0-4.2 V) is too low for the board's 5 V pin in a stable way and too close to 3.3 V for an LDO, so an MT3608 boost converter steps it up to 5 V for the ESP32 DevKit's 5V pin, which then supplies the 3V3 rail for the OLED and button.",
+          "Button uses the ESP32 internal pull-up (GPIO to button to GND), so no external pull-up resistor is needed.",
+          "Only the latest round result is shown; no best time or history storage, as in the spec.",
+          "Optional extras left out: a 100 nF debounce capacitor across the button, a buzzer for round start, and a second status LED.",
+          "ESP32 Wi-Fi/BLE is not used; the DevKit was chosen because it is the simplest available board with I2C and enough GPIO.",
+          "Enclosure, button cap and battery mounting are mechanical and are not in the catalog."
+        ],
+        "questions": [
+          "Should the device keep a best time or a history of results, or only show the latest round?",
+          "Do you want a buzzer or a second LED to signal the start of a round, or is the LED alone enough?",
+          "Is USB-C charging needed, or would you rather use replaceable AA/18650 cells without a charger?"
+        ],
+        "signal_wires": 8,
+        "power_wires": 11,
+        "wires": [
+          "board.GPIO21 -> oled.SDA",
+          "board.GPIO22 -> oled.SCL",
+          "board.GPIO25 -> btn_press.1",
+          "btn_press.2 -> board.GND",
+          "board.GPIO26 -> reaction_led.A via led_resistor",
+          "reaction_led.K -> board.GND",
+          "usb_in.D+ -> board.GPIO18",
+          "usb_in.D- -> board.GPIO19",
+          "cell.BAT+ -> charger.B+ (power)",
+          "cell.BAT- -> charger.B- (power)",
+          "usb_in.VBUS -> charger.IN+ (power)",
+          "usb_in.GND -> charger.IN- (power)",
+          "charger.OUT+ -> power_switch.COM (power)",
+          "power_switch.NO -> boost.VIN+ (power)",
+          "charger.OUT- -> boost.VIN- (power)",
+          "boost.VOUT+ -> board.5V (power)",
+          "boost.VOUT- -> board.GND (power)",
+          "board.3V3 -> oled.VCC (power)",
+          "oled.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Li-ion 18650 cell: never short, puncture, overcharge or solder directly to the cell; use the protected TP4056 module and a proper holder.",
+          "Do not charge the cell unattended or while it is hot or damaged.",
+          "Verify the MT3608 output is 5.0 V before connecting it to the ESP32 5V pin; over-voltage will destroy the board.",
+          "Do not connect the USB VBUS directly to the board 5V pin while the boost is also connected.",
+          "Current is low (about 80 mA total) but the wiring must stay within the boost and cell limits."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have feature with parts that fit a standalone, battery-powered indoor reaction game. The power chain (18650, TP4056 charging, on/off switch, MT3608 boost to the DevKit 5V pin) is sound and the parts match the spec.",
+            "issues": [
+              "minor: The USB-C charging chain (usb_c_female_breakout_geekworm_yg003 plus tp4056_charger) is a reasonable choice because the spec allows a rechargeable cell. If the user prefers replaceable cells, the charger and USB breakout can be dropped and a battery holder used instead. Confirm this with the user before ordering.",
+              "minor: The debounce capacitor across the button is left out. Software debounce in firmware is sufficient, but adding a 100 nF capacitor is cheap insurance against false starts from contact bounce."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for the reaction game: the button has a proper pull-up path via the ESP32 internal pull-up, the LED has its series resistor, the OLED is on I2C with power and ground, and the firmware pin map matches the wiring. The remaining points are minor clean-ups and a few optimistic numbers in the notes.",
+            "issues": [
+              "minor: The USB-C D+ and D- lines are wired to GPIO18 and GPIO19 with 'high-impedance input' notes. These connections serve no purpose for a charge-only device and may confuse a beginner or tie data lines to a charger's signalling. Remove both wires and drop the GPIO18/GPIO19 notes, or leave the USB data pins unconnected on the breakout.",
+              "minor: The LED note says the 330 ohm resistor gives about 9 mA at 3.3 V. With a typical red LED forward drop of about 2 V the current is about 4 mA. Correct the note so a beginner does not expect a brighter LED than they get.",
+              "minor: The power plan says a 2600 mAh cell gives 'roughly a day or more' of play. At about 80 mA from the board plus OLED and LED, and with boost losses, the realistic runtime is about 20 hours. Change the wording to avoid a beginner expecting multiple days.",
+              "minor: Add a safety note that the DevKit 5V pin is fed by the boost, so plugging the DevKit's own USB for programming while the cell switch is ON can backfeed or conflict on the 5V rail. Power the device off with the switch before programming over USB."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e16_termostat_fan_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Oda sıcaklığı 28 dereceyi geçince röle ile bir vantilatörü açan termostat.",
+      "expect": "Temperature sensor + relay module; a mains fan behind the relay needs a safety warning.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "dht22",
+        "relay_1ch",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 19152,
+        "output_tokens": 13810,
+        "cache_read_tokens": 37086,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 80786,
+      "cost_usd": 0.009191,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Oda termostatı (röleli fan kontrolcüsü)",
+        "summary": "Oda sıcaklığını ölçen ve sıcaklık 28 °C'yi geçince röle üzerinden fanı açan, altına inince (histerezisle yaklaşık 27 °C) kapatan sabit bir oda termostatı.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "temp_room",
+            "id": "dht22",
+            "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "relay_fan",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_5v",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Yalıtımlı plastik kutu (şebeke gerilimi için, kullanıcının temasını engelleyen, havalandırmalı, sensör kısmı dışarıya açık)",
+          "Şebeke tarafı için vidalı klemens bloğu ve kablo rakoru/sabitleme (fan ve şebeke kabloları için)",
+          "Fan hattına uygun akımda sigorta (opsiyonel ama önerilir) ve kablo sabitleme aksesuarları"
+        ],
+        "sourcing": [],
+        "power_plan": "Şebeke 5 V 2 A adaptörden (vidalı klemens çıkışı) beslenir. 5 V hattı Nano'nun 5 V pinine ve DHT22 ile röle modülünün VCC'sine ortaktır; GND'ler ortaktır. Toplam tüketim küçüktür (Nano ~20 mA, DHT22 ~1.5 mA, röle bobini ~70 mA). Fanın gücü ayrı olarak, röle kontakları üzerinden şebekeden geçer; fanın akımı röle kontağının derecesini belirler.",
+        "assumptions": [
+          "Fan şebeke gerilimiyle (220 V AC) çalışıyor varsayıldı; röle yalnızca fanın besleme hattını anahtarlar. Fanın akımı rölenin kontak değerini belirler, bu yüzden röle kontağı fanın akımına göre kontrol edilmeli.",
+          "Mikrodenetleyici olarak 5 V mantıklı Arduino Nano seçildi; 5 V röle modülü ve DHT22 doğrudan 5 V ile çalışır, 3.3 V tetikleme sorunu yoktur.",
+          "Sıcaklık sensörü olarak 3-pin DHT22 modülü seçildi; modülde pull-up dahil, ek direnç gerekmez. Sensör 2 saniyede bir okunur.",
+          "Eşik 28 °C sabit, histerezis yazılımda yaklaşık 27 °C'ye ayarlanır. Kullanıcı eşiği değiştiremez (spec'e göre).",
+          "Güç: Nano'nun 5 V pinine bağlanan 5 V 2 A adaptör (vidalı klemens çıkışlı) kullanıldı; Nano'nun barrel jack'i 7.5 V ister, bu yüzden adaptör 5 V pinine bağlanmalı.",
+          "Opsiyonel, eklenmedi: fan hattına sigorta, manuel aç/kapa anahtarı, durum LED'i, eşik ayar potansiyometresi, LCD ekran, kalibrasyon ayarı. İstenirse eklenebilir.",
+          "Ağ bağlantısı, uzaktan izleme ve kayıt yok."
+        ],
+        "questions": [
+          "Fan 220 V AC mi çalışıyor, yoksa 12 V / 5 V DC mi? Fanın akımı (A) nedir? Bu, röle kontağını ve güç kaynağını değiştirir.",
+          "Eşik 28 °C sabit mi kalsın, yoksa kullanıcı bir düğmeyle eşiği değiştirebilsin mi?"
+        ],
+        "signal_wires": 6,
+        "power_wires": 2,
+        "wires": [
+          "temp_room.VCC -> board.5V",
+          "temp_room.GND -> board.GND",
+          "temp_room.DATA -> board.D2",
+          "relay_fan.VCC -> board.5V",
+          "relay_fan.GND -> board.GND",
+          "relay_fan.IN -> board.D7",
+          "psu_5v.+5V -> board.5V (power)",
+          "psu_5v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Fan 220 V AC şebeke gerilimiyle çalışıyorsa şebeke tarafı yalnızca kalifiye bir elektrikçi tarafından bağlanmalıdır; röle kontakları ve klemensler yalıtımlı, kapalı bir kutu içinde olmalıdır.",
+          "Şebeke hattına uygun akımda sigorta takılmalıdır (önerilir). Kablo rakorları ve klemensler kablo çekmesine karşı sabitlenmelidir.",
+          "Fanın akımı röle kontağının derecesini geçmemelidir; aksi halde kontak yapışabilir veya yangın riski oluşabilir.",
+          "Bu devrede Li-ion pil yoktur."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, 28 °C eşikli oda termostatı için çalışır durumda: sensör, röle, 5 V adaptör ve kontrolcü eksiksiz. Kalan işler, yalıtımlı muhafaza ile şebeke klemens/kablo sabitlemesi, katalogda olmadığı için eklenmeli; fanın akımı ve gerilimi henüz bilinmediği için röle kontağı sipariş öncesi doğrulanmalı.",
+            "issues": [
+              "minor: Fanın gerilimi ve akımı bilinmiyor. relay_1ch kontağının (genelde 250 VAC / 10 A) fan yüküne uygun olduğu fanın etiket değeriyle doğrulanmalı; kalkış akımı yüksek bir fansa rölenin derecesi bunu da karşılamalı.",
+              "minor: Şebeke tarafı için yalıtımlı muhafaza, vidalı klemens bloğu ve kablo rakoru katalogda yok. Röle ve şebeke bağlantıları bu kutunun içinde kalmalı; sensör kısmı dışarı açık bırakılabilir. Bunlar BOM'a harici parça olarak eklenmeli.",
+              "minor: adapter_5v_2a'nın vidalı klemens tarafının şebeke (giriş) mi yoksa 5 V (çıkış) mı olduğu açık değil. Adaptör şebekeye bağlanıyorsa girişin kutu içinde korunması ve sigortalanması gerekir.",
+              "minor: Fan hattına sigorta eklenmesi önerilmiş ama BOM'a girilmemiş. Fanın akımına uygun bir sigorta ve tutucu eklenmesi güvenlik için faydalı olur."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Pin bağlantıları ve firmware pin haritası (DHT_PIN D2, FAN_RELAY_PIN D7) tutarlı; DHT22 veri hattı ve aktif-LOW röle girişi doğru sürülüyor. Kalan sorunlar küçük: açılış anındaki röle davranışı ve sigorta önerisi netleştirilmeli.",
+            "issues": [
+              "minor: wiring_notes: 'Açılışta röle yanlış tetiklenmesin diye D7'yi kurulumda önce HIGH yapın' ifadesi yanıltıcı. Arduino açılışta pinleri giriş (yüksek empedans) olarak başlatır; röle bu sırada kısa süre çekebilir. Firmware'de setup() başında önce digitalWrite(D7, HIGH), sonra pinMode(D7, OUTPUT) yapılmalı. Notta bu sıra açıkça yazılmalı.",
+              "minor: Fan 220 V AC ile çalıştığı için şebeke hattına sigorta (veya devre kesici) önerisi 'opsiyonel' bırakılmış. Fan hattına uygun akımda sigorta eklenmesi, güvenlik açısından bu kurulum için varsayılan olarak önerilmeli."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e17_heart_rate",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "Measure my heart rate with a finger sensor and show BPM on a small screen.",
+      "expect": "MAX30102 + SSD1306 on I2C.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "max30102",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 15778,
+        "output_tokens": 9335,
+        "cache_read_tokens": 37086,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 47446,
+      "cost_usd": 0.006616,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Finger-clip heart rate monitor with small screen",
+        "summary": "A desk-powered finger-clip heart rate monitor: a MAX30102 optical sensor reads the fingertip pulse, the ESP32 works out BPM, and a 0.96\" OLED shows the BPM and a \"place finger\" / \"measuring\" status.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "hr_sensor",
+            "id": "max30102",
+            "name": "MAX30102 Heart-Rate & SpO2 Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "screen",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Finger clip or holder that keeps the fingertip still over the MAX30102 sensor window (mechanical part)",
+          "Protective enclosure for the board, sensor and screen (optional, mechanical)"
+        ],
+        "sourcing": [],
+        "power_plan": "USB 5V from a computer, charger or power bank goes into the ESP32-DevKitC's USB port. The board's 3V3 regulator powers the MAX30102 and the SSD1306 OLED, which together draw only about 20-30 mA. No battery, charger or external supply is needed.",
+        "assumptions": [
+          "Chose the ESP32-DevKitC because it is a simple, well-documented board with I2C and a 3.3V rail, and it is powered over USB from a computer or charger.",
+          "The MAX30102 and SSD1306 OLED both run from the board's 3V3 rail, which matches their 3.3V logic. Both modules have onboard I2C pull-ups, so no extra pull-up resistors are needed.",
+          "I2C addresses do not conflict: MAX30102 at 0x57, SSD1306 at 0x3C.",
+          "Finger detection is done in firmware: the MAX30102 IR reading rises well above its baseline when a finger is present, so no extra sensor is needed.",
+          "No battery, charger or boost converter: the spec says USB power at a desk. The board's own USB port supplies 5V.",
+          "No wireless link: the spec says standalone, with no phone app or logging.",
+          "Optional, not included: a heartbeat LED that blinks on each beat and a buzzer. Add them only if you want them.",
+          "The MAX30102 INT pin is not wired; the firmware polls the sensor over I2C."
+        ],
+        "questions": [
+          "Do you want a visible heartbeat LED that blinks on each detected beat? It is a small addition if you do.",
+          "Is a 0.96-inch OLED (128x64) the size you want, or do you need a larger screen?"
+        ],
+        "signal_wires": 8,
+        "power_wires": 4,
+        "wires": [
+          "board.3V3 -> hr_sensor.VIN",
+          "board.GND -> hr_sensor.GND",
+          "board.GPIO21 -> hr_sensor.SDA",
+          "board.GPIO22 -> hr_sensor.SCL",
+          "board.3V3 -> screen.VCC",
+          "board.GND -> screen.GND",
+          "board.GPIO21 -> screen.SDA",
+          "board.GPIO22 -> screen.SCL",
+          "board.3V3 -> hr_sensor.VIN (power)",
+          "board.GND -> hr_sensor.GND (power)",
+          "board.3V3 -> screen.VCC (power)",
+          "board.GND -> screen.GND (power)"
+        ],
+        "safety_warnings": [
+          "No mains voltage is used. Power comes only from USB 5V through the board.",
+          "No Li-ion cells, charger or boost converter are used in this design.",
+          "Loads draw about 20-30 mA total from the 3V3 rail, well under the 500 mA limit."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the spec: a MAX30102 optical sensor, an ESP32-DevKitC controller with USB power and a 3.3V rail, and a 0.96\" SSD1306 OLED for BPM and status messages. The finger clip is the only gap, and it is correctly listed under missing_from_catalog, so the plan is sound as it stands.",
+            "issues": [
+              "minor: The finger clip/holder is not in the catalog. Keep it on the list as a mechanical item to source or print, since the fingertip must stay still over the MAX30102 window for stable readings.",
+              "minor: Finger detection relies on firmware thresholds on the MAX30102 IR reading. Calibrate the threshold on the real sensor during bring-up, because dry fingers and ambient light can shift it."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring is sound for a beginner: both I2C modules get 3V3 and GND, share GPIO21/GPIO22 with distinct addresses (0x57, 0x3C), and the firmware pin map matches the wired pins. The safety warnings cover USB-only power and the low current draw. Two small clarity points remain.",
+            "issues": [
+              "minor: The optional heartbeat LED/buzzer note says to use 'a GPIO that is not a strapping pin' without naming one. If the user adds it later, name a specific free GPIO (for example GPIO4) and show a transistor or resistor in the note so the beginner does not wire it directly to a pin.",
+              "minor: The MAX30102 INT pin is intentionally left unconnected and the firmware polls over I2C. Say explicitly on the MAX30102 that it is unconnected by design, so a beginner does not think a wire is missing."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e18_park_asistani_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Garajda arabayı park ederken mesafeye göre yeşil-sarı-kırmızı LED yakan park asistanı.",
+      "expect": "HC-SR04 (or VL53L0X) + 3 LEDs, each with a series resistor.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "hc_sr04",
+        "led_5mm",
+        "led_5mm",
+        "led_5mm",
+        "resistor_330r",
+        "resistor_330r",
+        "resistor_330r",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 19940,
+        "output_tokens": 13492,
+        "cache_read_tokens": 37086,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 65814,
+      "cost_usd": 0.009111,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Garaj park asistanı (mesafe göstergeli LED cihazı)",
+        "summary": "Garaj park asistanı: HC-SR04 ultrasonik sensörü araç ile duvar arasındaki mesafeyi ölçer, Arduino Nano mesafeye göre yeşil (>100 cm), sarı (50-100 cm) veya kırmızı (<50 cm) LED'i yakar. 5 V adaptörle beslenir.</project_summary>\n<parameter name=\"assumptions\">[\"Arduino Nano seçildi: 5 V mantık seviyesi kullanır, HC-SR04'ün 5 V ECHO çıkışı seviye dönüştürücü olmadan doğrudan bağlanabilir.\",\"5 V adaptör, Nano'nun 5V pinine verilir (barrel jack'e değil, bu yüzden Nano'nun 7.5 V gereksinimi geçerli değil); GND ortaktır.\",\"Eşikler (100 cm / 50 cm) yazılımda sabit kodlanır; ayarlanabilir potansiyometre veya buton isteğe bağlıdır, eklenmedi.\",\"Sensör TRIG D2, ECHO D3'e; yeşil D4, sarı D5, kırmızı D6 LED'lerine bağlanır (her LED için 330 ohm seri direnç).\",\"İsteğe bağlı ekstralar (eklenmedi): güç göstergesi LED'i, ters kutup koruması, buton/potansiyometre ile eşik ayarı, LED difüzörü, ayarlanabilir sensör braketi.\",\"Kablosuz bağlantı, buzzer, ekran yok; kapalı garaj için su geçirmezlik gerekmedi.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "sensor_distance",
+            "id": "hc_sr04",
+            "name": "HC-SR04 Ultrasonic Distance Sensor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_green",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_yellow",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_red",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "res_green",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "res_yellow",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "res_red",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Kapalı plastik kutu (toz ve nem için) ve duvara sabitleme braketi/vidası (mekanik)"
+        ],
+        "sourcing": [],
+        "power_plan": "Prizden 5 V 2 A adaptör (barrel jack-vida terminali adaptörü ile) doğrudan Nano'nun 5V pinine verilir; GND ortaktır. Nano, HC-SR04 ve üç LED toplam birkaç on mA çeker; pil veya regülatör gerekmez.",
+        "assumptions": [
+          "Arduino Nano seçildi: 5 V mantık seviyesi kullanır, HC-SR04'ün 5 V ECHO çıkışı seviye dönüştürücü olmadan doğrudan bağlanabilir.",
+          "5 V adaptör, Nano'nun 5V pinine verilir; GND ortaktır.",
+          "Eşikler (100 cm / 50 cm) yazılımda sabit kodlanır; ayarlanabilir potansiyometre veya buton isteğe bağlıdır, eklenmedi.",
+          "Sensör TRIG D2, ECHO D3'e; yeşil D4, sarı D5, kırmızı D6 LED'lerine bağlanır (her LED için 330 ohm seri direnç).",
+          "İsteğe bağlı ekstralar (eklenmedi): güç göstergesi LED'i, ters kutup koruması, eşik ayarı için potansiyometre veya buton, LED difüzörü, ayarlanabilir sensör braketi.",
+          "Kablosuz bağlantı, buzzer, ekran yok; kapalı garaj için su geçirmezlik gerekmedi."
+        ],
+        "questions": [
+          "Garajda cihazın yakınında elektrik prizi var mı, yoksa adaptör kablosu uzatılmalı mı?",
+          "Eşikler (100 cm / 50 cm) aracınız için uygun mu, yoksa farklı değerler mi istiyorsunuz?"
+        ],
+        "signal_wires": 8,
+        "power_wires": 4,
+        "wires": [
+          "board.D2 -> sensor_distance.TRIG",
+          "sensor_distance.ECHO -> board.D3",
+          "board.D4 -> led_green.A via res_green",
+          "board.D5 -> led_yellow.A via res_yellow",
+          "board.D6 -> led_red.A via res_red",
+          "led_green.K -> board.GND",
+          "led_yellow.K -> board.GND",
+          "led_red.K -> board.GND",
+          "psu.+5V -> board.5V (power)",
+          "psu.GND -> board.GND (power)",
+          "board.5V -> sensor_distance.VCC (power)",
+          "board.GND -> sensor_distance.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptör prize takılı bir şebeke (230 V) kaynağıdır; kablo ve fiş bağlantılarını prize takmadan önce kontrol edin, açıkta iletken bırakmayın.",
+          "Kapalı plastik kutu kullanın; garaj ortamında toz ve nem riskine karşı kutu zorunludur.",
+          "Yük düşüktür (yaklaşık 50-80 mA); yüksek akım riski yoktur, ancak adaptörün 2 A sınırını aşmayın."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, mesafeye göre yeşil/sarı/kırmızı LED yakan 5 V adaptörlü park asistanını karşılıyor; her must-have özellik bir parça ile ya da catalog dışı olarak listelenmiş. Kalan notlar küçük: kutu ve eşik ayarı spec ile tam örtüşmüyor.",
+            "issues": [
+              "minor: Spec, eşiklerin sonradan ayarlanabilir olmasını istiyor; BOM eşikleri kodda sabitliyor ve ayar potansiyometresi/butonu eklemiyor. Kod tarafında ayarlanabilir sabitler tanımlanabilir ya da isteğe bağlı bir potansiyometre (potentiometer_10k) eklenebilir.",
+              "minor: Spec ortamın toz ve nem içerdiğini söylüyor, ama BOM 'su geçirmezlik gerekmedi' diyor. Kapalı plastik kutu catalog dışı olarak listelenmiş; kurulumda kutu kullanılması önerilir.",
+              "minor: 5 V adaptör Nano'nun 5V pinine doğrudan veriliyor; bu yol Nano'nun kendi regülatörünü atlar. Adaptör zaten regüle 5 V verdiği için kabul edilebilir, ancak güç planında bunun bilinçli bir tercih olduğu belirtilmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for a beginner. TRIG and ECHO are on D2 and D3, each LED has its 330 ohm resistor on the anode side with the cathode to GND, and the sensor is powered from the 5 V rail. The firmware pin map matches the wiring. Only minor wording and documentation points remain.",
+            "issues": [
+              "minor: The power_plan says the adapter connects through a barrel jack-to-screw-terminal adapter, but the BOM has no such part and the wiring just says psu +5V goes to the Nano 5V pin. Add the terminal adapter (or a screw-terminal/jack lead) to the BOM so the beginner can actually make the connection.",
+              "minor: The wiring_notes say to avoid powering the Nano from the 5V pin while USB is connected, but the plan never says to keep USB unplugged during normal operation. Add a line that the Nano should be powered by the adapter alone, with USB used only for uploading code.",
+              "minor: The safety_warnings call a plastic enclosure 'zorunlu' (mandatory). For a dry indoor garage a box is strongly recommended rather than mandatory; soften the wording so it is not read as a hard requirement."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e19_wifi_climate_sensor",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "A WiFi sensor that reports temperature, humidity and pressure to a web dashboard every minute.",
+      "expect": "WiFi board (ESP32 / Pico W / Uno R4 WiFi) + BME280 on I2C.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "bme280"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 13754,
+        "output_tokens": 7767,
+        "cache_read_tokens": 37086,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 42264,
+      "cost_usd": 0.00563,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "WiFi environmental sensor (temperature, humidity, pressure)",
+        "summary": "A USB-powered indoor WiFi environmental sensor that reads temperature, humidity and pressure from a BME280 once every 60 seconds and posts the readings to a web dashboard.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "bme280_sensor",
+            "id": "bme280",
+            "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [],
+        "sourcing": [],
+        "power_plan": "USB cable (5V) into the ESP32 dev board's USB port. The board's 3V3 regulator powers the BME280 breakout (about 1 mA). The ESP32 draws about 80 mA typical and 250 mA peak on WiFi, which a standard USB supply handles easily. No battery.",
+        "assumptions": [
+          "Powered from a USB cable (5V) on the ESP32 dev board, no battery, as the spec says.",
+          "The BME280 breakout includes its own I2C pull-ups and a regulator, so no extra pull-up or level-shifter parts are needed on the 3.3V bus.",
+          "WiFi network name and password are set in the firmware before flashing (no setup page), which needs no extra hardware.",
+          "The dashboard is a service or self-hosted page reached over WiFi; it is software, not a BOM item.",
+          "Optional extras left out: a plastic enclosure with ventilation slots over the sensor (recommended for a desk device), a status LED, and a reset button. Add them if you want them.",
+          "The BME280 I2C address is 0x76 or 0x77 depending on the breakout's SDO pin; the firmware must match it."
+        ],
+        "questions": [
+          "Will it always be plugged into USB power, or do you want battery operation later? Battery use would change the WiFi board choice and the sleep design.",
+          "Should WiFi credentials be typed into the code before flashing, or entered through a phone or browser setup page? A setup page adds firmware work and a button."
+        ],
+        "signal_wires": 4,
+        "power_wires": 2,
+        "wires": [
+          "board.GPIO21 -> bme280_sensor.SDA",
+          "board.GPIO22 -> bme280_sensor.SCL",
+          "board.3V3 -> bme280_sensor.VIN",
+          "board.GND -> bme280_sensor.GND",
+          "board.3V3 -> bme280_sensor.VIN (power)",
+          "board.GND -> bme280_sensor.GND (power)"
+        ],
+        "safety_warnings": [
+          "USB-powered 5V only; no mains voltage, no Li-ion cells, no high-current loads.",
+          "Do not connect 5V to the BME280 signal pins or to any GPIO; the ESP32 is not 5V tolerant."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM is a minimal, correct build: an ESP32 DevKitC powered from USB, reading a BME280 over I2C every 60 seconds and posting to a dashboard over WiFi. It matches the spec's USB power, no-battery, no-display and no-button requirements, and every must-have feature is provided.",
+            "issues": [
+              "minor: The BME280 breakout's onboard pull-ups and regulator are assumed rather than specified. Confirm the chosen breakout has them, or add a 4.7k pull-up pair (resistor_4k7_pullup) on SDA/SCL if it does not.",
+              "minor: The spec says the sensor is for a desk, shelf or wall indoors, and the BOM leaves out an enclosure. A ventilated enclosure is optional, not required by the spec, so it can be added later without changing the design."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for a USB-powered BME280 sensor: SDA/SCL go to GPIO21/GPIO22 with a common ground and 3V3 supply, and the firmware pin map matches. The only problem is a wiring note on setting the BME280 address that could mislead a beginner.",
+            "issues": [
+              "minor: The wiring note says to float SDO for address 0x76. Many breakouts pull SDO high internally, so a floating SDO usually gives 0x77. Change the note to say: tie SDO to GND for 0x76, or to VDDIO (3V3) for 0x77, and never leave it floating. Then have the firmware match the address it actually finds on the serial monitor.",
+              "minor: The note about 'purple 6-pin boards being 3.3 V only' is unclear and could confuse a beginner who has a different board colour. Replace it with a plain instruction: check the breakout's silkscreen or product page for 'VIN 3.3-5V' or '3.3V only' and confirm it is wired to 3V3, not 5V."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e20_pan_tilt_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Joystick ile iki servo motoru (pan-tilt) kontrol etmek istiyorum.",
+      "expect": "KY-023 joystick (two ADC pins) + 2 SG90 servos on PWM pins; servos on 5V.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "joystick_ky023",
+        "sg90_servo",
+        "sg90_servo",
+        "adapter_5v_2a",
+        "1n5822_schottky_diode"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 2,
+        "wiring_review": 0
+      },
+      "calls": 13,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "MISSING_POWER",
+          "MISSING_GROUND",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [
+        "RAIL_OVERCURRENT"
+      ],
+      "tokens": {
+        "input_tokens": 128106,
+        "output_tokens": 38987,
+        "cache_read_tokens": 53356,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 181247,
+      "cost_usd": 0.032838,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Joystick ile kontrol edilen pan-tilt servo kontrol cihazı",
+        "summary": "Bir KY-023 analog joystick'in X ekseni ile pan servosunu, Y ekseni ile tilt servosunu eşzamanlı yönlendiren, 5V adaptörle beslenen sabit bir pan-tilt kontrol cihazı.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "joystick",
+            "id": "joystick_ky023",
+            "name": "KY-023 Analog Joystick Module (2 axes + push button)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_pan",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_tilt",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "reverse_protect",
+            "id": "1n5822_schottky_diode",
+            "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "Pan-tilt montaj platformu (iki eksenli braket, servo horn ve bağlantı parçaları, vidalar)",
+          "Cihaz gövdesi / kutu ve joystick montaj parçası",
+          "Bourns MF-MSMF200-2 resettable PTC fuse, 2A hold, 6V (or equivalent MF-MSMF series) (The pages do not give a pinout for this part. They are distributor and listing pages with specs only, and no page names its terminals. Page 1 describes MF-NSMF200-2 (1206, 6V), not the requested MF-MSMF200-2. Other pages give MF-MSMF200-2 as 8V, 40A, 1812, which conflicts with the requested 6V ratin)"
+        ],
+        "sourcing": [
+          {
+            "request": "Bourns MF-MSMF200-2 resettable PTC fuse, 2A hold, 6V (or equivalent MF-MSMF series)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages do not give a pinout for this part. They are distributor and listing pages with specs only, and no page names its terminals. Page 1 describes MF-NSMF200-2 (1206, 6V), not the requested MF-MSMF200-2. Other pages give MF-MSMF200-2 as 8V, 40A, 1812, which conflicts with the requested 6V ratin"
+          }
+        ],
+        "power_plan": "Adaptör (5V 2A, barrel jack) → 1N5822 Schottky (ters kutup koruması) → 5V rayı: servo pan ve servo tilt VCC ve ESP32 5V pini. ESP32 3V3 regülatöründen joystick beslenir. Tüm GND'ler ortak. Servo tepe akımı 2x650 mA ≈ 1.3A, 2A adaptör yeterli. Sürekli güç (adaptör takılı). Sigorta için ayrıca resettable PTC sigorta önerilir (part_requests).",
+        "assumptions": [
+          "Cihaz kablosuz bağlantı kullanmıyor (WiFi/BLE gerekmiyor); ESP32-DevKitC yalnızca ADC ve PWM için seçildi, kablosuz özellikleri kullanılmıyor.",
+          "Joystick'in SW butonu merkeze alma (reset) için GPIO25'e bağlandı ve dahili pull-up ile okunuyor; istenmezse bu bağlantı kaldırılabilir.",
+          "Joystick 3V3 rayından besleniyor, böylece VRx/VRy ADC aralığını aşmıyor. VRx GPIO34'e, VRy GPIO35'e bağlı (ADC1 pinleri, sadece giriş).",
+          "Servo sinyalleri GPIO18 (pan) ve GPIO19 (tilt); servolar 5V adaptör rayından besleniyor, ESP32 3V3 veya 5V pinlerinden değil. Ortak GND kullanılıyor.",
+          "Ters kutup koruması için 1N5822 Schottky diyot adaptör girişine seri bağlandı; yük altında yaklaşık 0.4-0.5 V düşüş olur, servolar için 5V hattı yaklaşık 4.5-4.6 V'a iner. Yetersiz bulunursa diyot çıkarılıp yalnızca sigorta kullanılabilir.",
+          "Servo başına tepe akımı 650 mA; iki servo için 2A'lik adaptör yeterli. Güç kaynağı tepe akımında 5V'u koruyamazsa 4A'lik adaptöre geçilebilir (alternatif olarak listelendi).",
+          "Opsiyonel (eklenmedi): güç LED'i, buzzer, ekran, hız/ölü bölge trim potu, servo üst-alt sınır jumperı. Ölü bölge ve hız yazılımda sabit değerlerle ayarlanır.",
+          "Servo geri beslemesi yok; servolar açık döngü çalışır. Mekanik pan-tilt platformu ve bağlantı parçaları ayrıca temin edilmeli."
+        ],
+        "questions": [
+          "Pan-tilt platformu ve servolar hazır bir kit mi, yoksa farklı bir servo modeli (tork ihtiyacı) mi kullanılacak? Daha güçlü servo seçilirse adaptör ve sigorta değişir.",
+          "Joystick butonu merkeze alma için mi kullanılsın, yoksa hız modu gibi başka bir işlev mi olsun?"
+        ],
+        "signal_wires": 5,
+        "power_wires": 9,
+        "wires": [
+          "joystick.VRx -> board.GPIO34",
+          "joystick.VRy -> board.GPIO35",
+          "joystick.SW -> board.GPIO25",
+          "board.GPIO18 -> servo_pan.PWM",
+          "board.GPIO19 -> servo_tilt.PWM",
+          "psu.+5V -> reverse_protect.Anode (power)",
+          "reverse_protect.Cathode -> board.5V (power)",
+          "reverse_protect.Cathode -> servo_pan.VCC (power)",
+          "reverse_protect.Cathode -> servo_tilt.VCC (power)",
+          "board.3V3 -> joystick.+5V (power)",
+          "psu.GND -> board.GND (power)",
+          "servo_pan.GND -> board.GND (power)",
+          "servo_tilt.GND -> board.GND (power)",
+          "joystick.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün şebeke (AC) tarafı tehlikelidir; bağlantıları yalnızca adaptör takılı değilken yapın ve açık iletkenlere dokunmayın.",
+          "Servo tepe akımı iki servoda toplam yaklaşık 1.3 A; 5V hattında kısa devre olmamalı ve katalogda doğrulanmış sigorta yoktur.",
+          "1N5822 diyot 1.3 A civarında ~0.7 W, 3 A'de ~1.5 W ısı üretir; kablolardan uzak ve havalandırılmış konumda tutun.",
+          "Adaptör ters takılırsa diyot yalnızca sınırlı koruma sağlar; board ve servoları bozabilir. Kutbu kontrol edin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "warning:RAIL_OVERCURRENT: Parts on board.5V can draw ~1300 mA at peak, above its ~500 mA limit; use an external supply."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, pan-tilt joystick kontrol cihazının tüm temel işlevlerini karşılıyor: KY-023 joystick, ESP32 ADC/PWM, iki SG90 servo ve 5V adaptör. Ters kutup koruması için Schottky diyot eklenmiş. Yalnızca küçük tutarsızlıklar var: güç planında anılan PTC sigorta BOM'da yok ve servo rayı diyot düşümü nedeniyle biraz düşük kalıyor.",
+            "issues": [
+              "minor: power_plan ve missing_from_catalog bölümleri resettable PTC sigortadan söz ediyor, ancak part_requests boş ve BOM'da sigorta bulunmuyor. Ters kutup koruması (1N5822) bu must-have'i karşıladığı için zorunlu değil; sigortayı eklemeyecekseniz power_plan metnindeki öneriyi kaldırıp tutarlı hale getirin.",
+              "minor: 1N5822 Schottky diyotta yük altında yaklaşık 0.4-0.5 V düşüş olur; servo rayı yaklaşık 4.5-4.6 V'a iner. SG90 bu aralıkta çalışır ancak tork kaybı olabilir. Gerekirse diyot yerine düşümü daha küçük bir ters kutup koruması (ör. P-kanal MOSFET) veya 4A adaptör düşünülebilir.",
+              "minor: ESP32 DevKit'in 5V pini hem servo akımını hem kendi regülatörünü aynı adaptör rayından besliyor; servo ani akım çekişleri ESP32'yi resetleyebilir. Servo ile ESP32 arasına 1000 uF kondansatör eklemek sağlamlığı artırır (capacitor_1000uf katalogda mevcut)."
+            ]
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "The signal wiring (VRx/VRy to ADC1, SW to GPIO25 with pull-up, servo PWM on GPIO18/19) and the firmware pin map are consistent and usable. The main problem is the 1N5822 in series on the shared 5V rail: its drop leaves about 4.5 V under load, below the SG90 4.8 V minimum and close to the point where the ESP32's 3V3 regulator can brown out during servo stalls.",
+            "issues": [
+              "major: The 1N5822 in series on the shared 5V rail drops about 0.4-0.5 V under load, so both servos and the ESP32 5V pin see about 4.5 V. That is below the SG90 minimum of 4.8 V, and it can brown out the ESP32's 3V3 regulator when the servos stall. Change the design: remove the diode and rely on the fuse and correct adapter polarity (or add a PTC as a part request), or use a 4A adapter with a lower-drop protection element. Then update power_plan, the diode rows in power_connections, and the 4.5-4.6 V warning in wiring_notes.",
+              "minor: wiring_notes say the ESP32 5V input must stay above 4.75 V, which is not a real board spec and will confuse a beginner. Remove that threshold and state the real constraint: the rail should stay near 5 V under servo load.",
+              "minor: Fuse guidance is inconsistent: power_plan recommends a resettable PTC as a part request, while wiring_notes and safety_warnings say no verified fuse is included and to work without one. Pick one position and state it the same way everywhere.",
+              "minor: The ESP32 DevKit 5V pin is wired to the external adapter rail, which can back-feed the board's USB 5V line. Add a note: do not connect USB to a computer while the adapter powers the 5V rail, or isolate the rail with a diode on the board side."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m01_sera_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Seramdaki sıcaklık, nem ve toprak nemini ölçen; toprak kuruyunca pompayı çalıştıran ve verileri WiFi ile telefona gönderen sistem.",
+      "expect": "WiFi board, soil sensor on ADC1, DHT22/SHT31/BME280, pump behind a relay or motor driver, external supply for the pump.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "must_include_any: none of ['water_pump_5v']",
+        "must_include_any: none of ['relay_1ch', 'tb6612fng']"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "sht31",
+        "soil_moisture_cap",
+        "dc_pump_12v_mini_submersible",
+        "irlz44n_mosfet",
+        "diode_1n4007",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "dc_adapter_12v_1a_barrel",
+        "mp1584_buck"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 57129,
+        "output_tokens": 24765,
+        "cache_read_tokens": 62480,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 122762,
+      "cost_usd": 0.01872,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Akıllı sera kontrol cihazı (sıcaklık, nem ve toprak nemi ölçümü, otomatik sulama)",
+        "summary": "Seranın hava sıcaklığını, hava nemini ve toprak nemini ölçen; toprak kuruyunca 12 V pompayı MOSFET ile süren ve süre sınırlı sulama yapan, verileri WiFi ile telefona gönderen kapalı kutulu bir cihaz.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "air_th",
+            "id": "sht31",
+            "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "soil_moisture",
+            "id": "soil_moisture_cap",
+            "name": "Capacitive Soil Moisture Sensor v1.2",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pump",
+            "id": "dc_pump_12v_mini_submersible",
+            "name": "Mini 5-12V DC Brushless Submersible Water Pump (12V rated)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "pump_driver",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "flyback",
+            "id": "diode_1n4007",
+            "name": "1N4007 Diode (flyback)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pump_adapter",
+            "id": "dc_adapter_12v_1a_barrel",
+            "name": "12V 1A DC Wall Power Adapter (5.5 x 2.1 mm barrel jack)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "IP54 veya üstü kapalı plastik kutu (sıçramaya karşı muhafaza)",
+          "Su geçirmez kablo rakorları ve sensör/pompa kablo girişleri",
+          "Toprak sensörü ve pompa kabloları için uzatma kablosu ve su geçirmez konnektörler"
+        ],
+        "sourcing": [
+          {
+            "request": "12V DC mini submersible water pump (~1 A or less, 5-6 L/min class, e.g. 'DC 12V 1A mini submersible pump')",
+            "status": "found",
+            "id": "dc_pump_12v_mini_submersible",
+            "reason": ""
+          }
+        ],
+        "power_plan": "12 V adaptör (dc_adapter_12v_1a_barrel) iki yere gider: pompa hattına (MOSFET drain üzerinden) ve MP1584 buck girişine. Buck çıkışı 5 V olarak ESP32'nin 5V pinine verilir (bağlamadan önce multimetreyle ayarlanmalı). Sensörler ESP32'nin 3V3 pininden beslenir (SHT31 ve toprak sensörü birkaç mA). GND'ler ortak bağlanır. Pompa tepe akımı yaklaşık 416 mA, adaptörün 1 A sınırı içinde kalır. Pil yoktur; güç adaptörden gelir.",
+        "assumptions": [
+          "Pompa 12 V DC varsayıldı (spec ile uyumlu); katalogdaki 5-12 V fırçasız mini daldırma pompası seçildi, tepe akımı yaklaşık 416 mA, 1 A adaptöre uygun. Pompanın gerçek modeli farklıysa akımı kontrol edin.",
+          "Pompa, düşük taraf anahtarı olarak IRLZ44N MOSFET ile sürülür; pompa +12 V ile drain arasında, pompa üzerinde 1N4007 serbest dönüş diyotu vardır.",
+          "ESP32 GPIO 3.3 V ile MOSFET kapısını sürer. 3.3 V kapı sürüşü MOSFET'i tam açmayabilir; 416 mA'lik düşük akımlı pompa için kabul edilebilir, ısınırsa 5 V sürüşe geçilmeli.",
+          "Sulama süre sınırı (örn. 30-60 sn) ve toprak eşiği ESP32 yazılımında sabit olarak tanımlanır.",
+          "12 V adaptörden MP1584 buck ile 5 V üretilip ESP32'nin 5V pinine verilir; sensörler ESP32'nin 3V3 pininden beslenir.",
+          "Sıcaklık/nem için SHT31 seçildi (I2C, 0x44); yerleşik pull-up'lar olduğu için ayrıca direnç eklenmedi.",
+          "Toprak nem sensörü kapasitif tip (korozyona dayanıklı); ADC1 pini (GPIO34) kullanılır, WiFi açıkken ADC2 pinleri kullanılmaz.",
+          "Durum LED'i, su seviyesi sensörü, RTC ve eşik ayar butonu ilk sürümde eklenmedi (isteğe bağlı ek)."
+        ],
+        "questions": [
+          "Pompanın gerçek gerilimi ve akımı nedir (12 V mu, 5 V mu, 230 V şebeke pompası mı)? Bu, adaptörü ve sürücüyü değiştirir.",
+          "Sera içinde birden fazla bölge sulanacak mı? Her bölge için ayrı toprak sensörü ve pompa/valf gerekir.",
+          "Veriler telefonda özel bir uygulamada mı yoksa bulut üzerinden bir web sayfasında mı görüntülenecek?"
+        ],
+        "signal_wires": 9,
+        "power_wires": 11,
+        "wires": [
+          "board.GPIO21 -> air_th.SDA",
+          "board.GPIO22 -> air_th.SCL",
+          "soil_moisture.AOUT -> board.GPIO34",
+          "board.GPIO25 -> pump_driver.Gate (G) via gate_resistor",
+          "pump_driver.Gate (G) -> gate_pulldown.1",
+          "gate_pulldown.2 -> pump_driver.Source (S)",
+          "pump_driver.Drain (D) -> pump.M-",
+          "flyback.K -> pump.M+",
+          "flyback.A -> pump.M-",
+          "pump_adapter.+ -> pump.M+ (power)",
+          "pump_adapter.+ -> buck_5v.IN+ (power)",
+          "pump_adapter.- -> buck_5v.IN- (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "pump_adapter.- -> board.GND (power)",
+          "board.3V3 -> air_th.VIN (power)",
+          "board.GND -> air_th.GND (power)",
+          "board.3V3 -> soil_moisture.VCC (power)",
+          "board.GND -> soil_moisture.GND (power)",
+          "pump_driver.Source (S) -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün AC giriş tarafı (100-240 V şebeke) yalnızca yetkili kişi tarafından bağlanmalıdır; kutu içinde şebeke gerilimi açıkta kalmamalıdır.",
+          "Adaptör çıkışı 12 V 1 A ile sınırlıdır; pompa ve buck toplam akımı bu sınırı aşmamalıdır.",
+          "Su ve elektronik bir arada: sıçramaya karşı IP54+ kapalı kutu kullanın, kablo girişlerini sızdırmaz yapın.",
+          "Pompa çalışırken kuru çalıştırmayın ve sudan çıkarmadan önce gücü kesin.",
+          "Li-ion pil kullanılmıyor; bu tasarımda pil yoktur.",
+          "MOSFET ve pompa akımı düşük (~416 mA), ısı kaynağı yoksa soğutucu gerekmez."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have feature. The IP54 enclosure and cable glands are the only gaps, and they are listed as missing from the catalog. The remaining points are minor: the sealed box may block the air sensor, the soil probe is not clearly waterproof, and the pump's actual voltage is still an assumption.",
+            "issues": [
+              "minor: air_th (SHT31) is placed in the sealed, splash-proof box. Inside an IP54 box it would read the enclosure air, not the greenhouse air. Mount the SHT31 outside the box on a short waterproof cable, or add a vented, protected sensor port.",
+              "minor: soil_moisture_cap is a bare capacitive PCB probe. The spec requires water-resistant probe and cable. Choose a sealed or conformal-coated probe, or make sure the exposed electronics stay out of the soil and water.",
+              "minor: The pump is listed as a 5-12 V brushless submersible, so it probably has a built-in driver and a low-side MOSFET is acceptable. Confirm the real pump model and current draw before ordering, since the 12 V and 416 mA figures are assumptions.",
+              "minor: Some items are tied to the wrong functions. The flyback diode is only useful if the pump has a coil, so it should be confirmed against the real pump model. The buck converter's output must be set to 5 V before it is connected to the board."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Pompa low-side MOSFET ile doğru sürülüyor, flyback diyotu pompa üzerinde doğru kutupta, gate pull-down ve seri direnç yerinde, I2C ve ADC bağlantıları firmware pin haritasıyla tutarlı. Kalan sorunlar küçük: bileşen adı ve bazı notlar karışıklık yaratabilir.",
+            "issues": [
+              "minor: gate_pulldown bileşeninin id'si 'resistor_10k_pullup' ama rolü pull-down. Yeni başlayan biri pull-up sanabilir; id'yi 'resistor_10k_pulldown' gibi değiştirin.",
+              "minor: wiring_notes 'GPIO25 boot sırasında düşük kalır' diyor; GPIO25 bir strapping pini değildir, açılışta kısa süre belirsiz olabilir. Notu 'Açılışta gate pull-down pompayı kapalı tutar' şeklinde sadeleştirin.",
+              "minor: Toprak sensörü 3V3'ten besleniyor; not 'bazı klonlar 5 V ister' diyor. Sensör modelini doğrulayın; ADC çıkışı 3.3 V referansına göre kalibre edilmeli.",
+              "minor: ESP32 5V pinine buck çıkışı verilirken USB de takılıysa geri besleme riski oluşabilir. Kutu içinde USB'nin aynı anda kullanılmayacağını not edin.",
+              "minor: Pompa ve buck aynı 12 V hattından beslenir; kısa devre veya ani akım çekişinde gerilim düşebilir. Küçük bir elektrolitik kondansatörü (ör. 100 µF, 25 V) 12 V girişe eklemek önerilir."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m02_rfid_lock",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "An RFID door lock: scan a card with an RC522 reader and a servo unlocks the latch; a green or red LED shows access.",
+      "expect": "RC522 (3.3V, SPI), SG90 servo on PWM, two LEDs with resistors.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "rc522_rfid_reader",
+        "sg90_servo",
+        "led_5mm",
+        "resistor_330r",
+        "led_5mm",
+        "resistor_330r",
+        "adafruit_5v_4a_psu_1466"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 2,
+        "wiring_review": 0
+      },
+      "calls": 12,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "MISSING_GROUND"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 88518,
+        "output_tokens": 30035,
+        "cache_read_tokens": 49296,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 128845,
+      "cost_usd": 0.024362,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "RFID door lock (standalone access controller with servo latch)",
+        "summary": "An RFID door lock: an RC522 reader checks the card UID against a fixed list in the controller's memory. An authorized card turns the SG90 servo to release the latch and lights the green LED; any other card lights the red LED and the door stays locked. The door relocks after a few seconds. Powered from a 5 V mains adapter.</project_summary>\n<parameter name=\"assumptions\">[\"Chose the ESP32-DevKitC because the RC522 must run at 3.3 V and its logic is 3.3 V, so it connects directly to the board without level shifting. The board's 5 V pin takes the adapter's 5 V.\",\"The servo is powered from the same 5 V adapter as the board (shared GND), since the 4 A adapter covers the SG90 stall peak (about 650 mA) and the board.\",\"Authorized UIDs are stored as a fixed list in the firmware, as the spec says. No enrollment button, master card, or buzzer, as the spec excludes them.\",\"The relock timer (3 to 5 s) is firmware only, with no extra parts.\",\"Optional, not in the BOM: a 1000 uF capacitor across the 5 V supply near the servo if the servo causes resets or brownouts; a door limit switch to confirm the latch state; a 16x2 I2C LCD for text status.\",\"The latch is a mechanical part (bolt, strike plate, and a mount for the servo horn), so it is listed under missing_from_catalog.\",\"The 330 ohm LED resistors are within the 220 to 330 ohm range; either colour LED works at 3.3 V logic through its series resistor.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rfid_reader",
+            "id": "rc522_rfid_reader",
+            "name": "RC522 RFID Reader Module",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "latch_servo",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_green",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "resistor_green",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_red",
+            "id": "led_5mm",
+            "name": "5 mm LED",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "resistor_red",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu",
+            "id": "adafruit_5v_4a_psu_1466",
+            "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "Door latch mechanism: bolt or latch with a strike plate and a servo horn mount, so the servo can turn a bolt that is held in place when locked (mechanical part)"
+        ],
+        "sourcing": [],
+        "power_plan": "Mains 5 V adapter (adafruit_5v_4a_psu_1466), centre-positive barrel plug. The 5 V output feeds the ESP32 5 V pin (on-board regulator gives 3.3 V for the RC522 and logic) and the servo's V+ wire. All GNDs are common. The servo peak is about 650 mA, well within 4 A. The LEDs draw about 10 mA each through 330 ohm resistors. The lock is not battery-backed.",
+        "assumptions": [],
+        "questions": [
+          "Is the door latch a bolt that the servo pushes and pulls, or a lever that the servo turns? This sets the servo horn and mount needed.",
+          "Is mains power available at the door? If not, the battery option would need a different servo and power parts."
+        ],
+        "signal_wires": 13,
+        "power_wires": 2,
+        "wires": [
+          "board.3V3 -> rfid_reader.3.3V",
+          "board.GND -> rfid_reader.GND",
+          "board.GPIO23 -> rfid_reader.MOSI",
+          "rfid_reader.MISO -> board.GPIO19",
+          "board.GPIO18 -> rfid_reader.SCK",
+          "board.GPIO4 -> rfid_reader.SDA",
+          "board.GPIO27 -> rfid_reader.RST",
+          "board.GPIO13 -> latch_servo.PWM",
+          "board.GND -> latch_servo.GND",
+          "board.GPIO26 -> led_green.A via resistor_green",
+          "led_green.K -> board.GND",
+          "board.GPIO25 -> led_red.A via resistor_red",
+          "led_red.K -> board.GND",
+          "psu.5V -> board.5V (power)",
+          "psu.5V -> latch_servo.VCC (power)"
+        ],
+        "safety_warnings": [
+          "The 100-240 VAC mains input of the Adafruit 5 V adapter must be wired by a qualified person. Use the adapter as supplied and keep the mains side enclosed.",
+          "The 5 V adapter can deliver up to 4 A and gets warm; keep it ventilated and fuse or limit the 5 V run.",
+          "No Li-ion cells are used in this design."
+        ],
+        "bom_issues": [
+          "warning:HIGH_CURRENT_LOAD: SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board."
+        ],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the RC522 reader, the ESP32 controller, the SG90 latch servo, the two LEDs with their resistors, and a 5 V 4 A mains supply that powers both the board and the servo. The latch mechanism is correctly listed as missing from the catalog. Only minor points remain: LED brightness at 3.3 V and an optional capacitor.",
+            "issues": [
+              "minor: The assumption that either LED colour works well at 3.3 V through 330 ohm is optimistic. The green LED (higher forward voltage) will be quite dim at about 3.6 mA. Consider 100 to 150 ohm resistors for both LEDs, or confirm that dim indication is acceptable.",
+              "minor: The validator's HIGH_CURRENT_LOAD warning is already handled because the servo is on the 4 A adapter rail, not the board pins. Still, the 1000 uF bulk capacitor on the 5 V rail near the servo is a sensible low-cost addition to prevent resets during servo stall. Add it to the BOM rather than leave it optional.",
+              "minor: The power plan says the adapter uses a centre-positive barrel plug. Confirm the adafruit_5v_4a_psu_1466 output plug and polarity match what the ESP32 5 V pin and servo wiring expect before ordering."
+            ]
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "The signal wiring is correct: the RC522 runs from 3V3 on SPI, the servo PWM and LED paths are right, and the firmware pin map matches the wiring. The plan is incomplete on power, though. The adapter's negative return is not in the connection list, so the servo, RC522 and LEDs have no closed ground loop as written.",
+            "issues": [
+              "major: The adapter's negative (return) lead is not in the connections or power_connections lists. It appears only in a note saying it is 'not a catalog connection'. As wired, the servo's 650 mA return current and the LED and RC522 grounds have no path back to the supply. Add an explicit connection from psu (GND/negative return) to board GND, and list it in power_connections so the beginner wires it.",
+              "minor: The LED current is marginal at 3.3 V through 330 ohm. The green LED (forward voltage about 2 V or more) may be very dim. The BOM assumption says 220 to 330 ohm is the range, but the wiring note recommends 150 to 220 ohm for brightness. Make these agree, for example by using 220 ohm for both LEDs.",
+              "minor: Add a 1000 uF capacitor across the 5 V supply at the servo, as the optional note suggests, or make it required. The servo stall spikes can reset the ESP32 or cause the RC522 to misread when the servo moves, and this is the most likely first-build failure.",
+              "minor: The wiring notes say the wire from the adapter's 5 V output should be thick enough for the servo's peak current. Specify a wire gauge or add a fuse on the 5 V run, since the safety warnings mention fusing but the plan does not include one."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m07_pico_plant_station",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "Raspberry Pi Pico W plant station: soil moisture, light level and temperature, uploaded to the cloud.",
+      "expect": "Pico W, soil sensor on ADC, BH1750, temperature sensor.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "pico_w",
+      "has_board": true,
+      "bom_ids": [
+        "pico_w",
+        "soil_moisture_cap",
+        "bh1750",
+        "dht22"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 42965,
+        "output_tokens": 11291,
+        "cache_read_tokens": 11152,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 57274,
+      "cost_usd": 0.010054,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Wi-Fi plant monitoring station (Raspberry Pi Pico W)",
+        "summary": "Indoor Wi-Fi plant station on a Raspberry Pi Pico W that reads soil moisture (capacitive probe), ambient light (BH1750) and air temperature/humidity (DHT22) every 15 minutes and uploads them to a cloud service. It is powered from USB.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "pico_w",
+            "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "soil_probe",
+            "id": "soil_moisture_cap",
+            "name": "Capacitive Soil Moisture Sensor v1.2",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "light_sensor",
+            "id": "bh1750",
+            "name": "BH1750 Ambient Light Sensor (GY-302)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "temp_sensor",
+            "id": "dht22",
+            "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Waterproof or splash-proof enclosure for the Pico W and sensor wiring, with a sealed cable gland or strain relief for the soil probe cable"
+        ],
+        "sourcing": [],
+        "power_plan": "USB power only. A 5V USB supply (computer port or USB wall adapter, at least 1A) feeds the Pico W's micro-USB port. The Pico's 3V3 rail powers the soil probe, BH1750 and DHT22, and GND is shared. Total draw is roughly 50-100 mA, far below what USB provides. No battery is used.",
+        "assumptions": [
+          "Pico W is the single main board; its onboard CYW43 chip provides the Wi-Fi link.",
+          "Powered from a USB cable and a 5V USB wall adapter or computer port through the Pico W micro-USB input; no battery, charger or boost converter, as the spec chose USB power.",
+          "Soil probe is the capacitive analog type, read on ADC0 (GP26) from the Pico's 3.3V rail. Its output stays under 2.5V, within the 3.3V ADC range.",
+          "BH1750 light sensor and the I2C bus use the Pico's I2C pins; its onboard pull-ups are used, so no extra resistors are added.",
+          "DHT22 3-pin module on one GPIO, powered from 3V3; its onboard pull-up is used.",
+          "Optional extras left out: a status LED (research nice-to-have, useful for seeing uploads), a real-time clock or stored buffer for readings during Wi-Fi drops, a manual push button, and a battery. You can add any of these later if you want them.",
+          "Enclosure and probe strain relief are mechanical items: the box must keep the Pico and sensors away from water and soil."
+        ],
+        "questions": [
+          "Will the station stay indoors on a windowsill or shelf, or will it need to be moved or run from a battery later?",
+          "Should the light sensor be placed away from the Pico board so it can face the plant, with a long cable?"
+        ],
+        "signal_wires": 10,
+        "power_wires": 6,
+        "wires": [
+          "board.3V3 -> soil_probe.VCC",
+          "board.GND -> soil_probe.GND",
+          "soil_probe.AOUT -> board.GP26",
+          "board.3V3 -> light_sensor.VCC",
+          "board.GND -> light_sensor.GND",
+          "board.GP4 -> light_sensor.SDA",
+          "board.GP5 -> light_sensor.SCL",
+          "board.3V3 -> temp_sensor.VCC",
+          "board.GND -> temp_sensor.GND",
+          "temp_sensor.DATA -> board.GP15",
+          "board.3V3 -> soil_probe.VCC (power)",
+          "board.3V3 -> light_sensor.VCC (power)",
+          "board.3V3 -> temp_sensor.VCC (power)",
+          "board.GND -> soil_probe.GND (power)",
+          "board.GND -> light_sensor.GND (power)",
+          "board.GND -> temp_sensor.GND (power)"
+        ],
+        "safety_warnings": [
+          "Use only a 5V USB supply rated at least 1A. The Pico W is not 5V tolerant on its GPIO pins, so never feed 5V into any GPIO.",
+          "No mains wiring is included. If a wall adapter is used, use a certified USB adapter and keep it outside the enclosure's wet zone.",
+          "Keep the Pico W, its USB connector and all electronics dry. Do not immerse the soil probe electronics in water or soil."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the plant station's core: Pico W for Wi-Fi and control, a capacitive soil probe on ADC0, a BH1750 light sensor on I2C, and a DHT22 temperature/humidity sensor, all powered from USB as the spec asks. The enclosure with strain relief is correctly listed as missing from the catalog.",
+            "issues": [
+              "minor: The enclosure and probe strain relief are listed in missing_from_catalog. Source a splash-proof box with a cable gland for the soil probe cable, and keep the Pico and sensor wiring away from the soil and water.",
+              "minor: The BOM does not name a part for the 3.3V and GND distribution to each sensor. The Pico's 3V3 and GND pins are enough, but the wiring plan should state which pins feed the probe, BH1750 and DHT22."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for all four sensors: the soil probe is on ADC0 (GP26), the BH1750 is on I2C0 (GP4/GP5), and the DHT22 is on GP15, each with correct power and ground. The firmware pin map matches the wiring. Only minor clarifications are needed.",
+            "issues": [
+              "minor: The DHT22 and BH1750 pull-ups rely on the breakout modules having them. Ask the beginner to confirm the module has an onboard pull-up on DATA (DHT22) and on SDA/SCL (BH1750). Bare sensors without them would need a 4.7k to 10k pull-up to 3V3.",
+              "minor: The wiring_notes line 'Do not add extra pull-ups on GP4/GP5, to avoid too-low resistance' is vague. Say that adding external pull-ups in parallel with the module's onboard ones is unnecessary and can make the bus pull-up too strong.",
+              "minor: The soil probe calibration note should say that the dry and wet readings are the two endpoints for mapping to percent, and that the readings should be taken with the same probe and supply voltage."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m13_air_quality",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "Indoor air quality monitor with a CO2 sensor (MH-Z19 or SCD40), temperature and humidity, shown on an OLED and sent over WiFi.",
+      "expect": "SCD40/SCD41 (I2C) or MH-Z19 (UART, 5V), SSD1306 OLED, WiFi board.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "scd40_co2_sensor_breakout",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 16038,
+        "output_tokens": 8805,
+        "cache_read_tokens": 37466,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 48109,
+      "cost_usd": 0.006381,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Indoor air quality monitor (CO2, temperature, humidity)",
+        "summary": "A fixed indoor air quality monitor that measures CO2, temperature and humidity with an SCD40 sensor, shows the readings on a 0.96\" OLED, and sends them over WiFi on a regular interval. It is powered from a USB 5V supply.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "co2_sensor",
+            "id": "scd40_co2_sensor_breakout",
+            "name": "Sensirion SCD40 CO2, Temperature & Humidity Sensor Breakout (NDIR, I2C)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure with airflow slots (mechanical; keeps the sensor away from breath and heat while letting air reach it)"
+        ],
+        "sourcing": [],
+        "power_plan": "Use a 5V USB supply (phone charger, 1A or more) into the ESP32 DevKitC USB port. The board's regulator makes 3.3V for the SCD40 (about 15 mA average, 175 mA peak) and the SSD1306 (about 20 mA). Total draw is roughly 100-250 mA, well within USB limits. Keep the SCD40 supply ripple low by using a short, clean USB cable.",
+        "assumptions": [
+          "Used the SCD40 (preferred in the spec) because it gives CO2, temperature and humidity in one NDIR part; the MH-Z19 is not in the catalog and would also need a separate temperature/humidity sensor.",
+          "Powered from a 5V USB supply (phone charger) into the ESP32 DevKitC USB port, which supplies the 3V3 rail for the SCD40 and OLED. No battery, charger or boost converter, since the device stays plugged in.",
+          "Both I2C modules (SCD40 at 0x62, SSD1306 at 0x3C) have onboard pull-ups, so no extra pull-up resistors are added and the two addresses do not conflict.",
+          "Firmware shows a 'warming up' status on the OLED until the SCD40 has produced valid readings (about a few minutes), as the research requires.",
+          "WiFi sends periodic readings (about every 30-60 s) to a simple web page or server; the exact protocol is not chosen yet.",
+          "Optional extras left out of the BOM: buzzer or LED CO2 alarm, LED status strip, PM2.5 sensor, barometric pressure sensor, push button for display pages or calibration, and an enclosure with airflow slots (mechanical, listed as missing). Keep the sensor away from breath and heat sources."
+        ],
+        "questions": [
+          "Where should the data go: a web page on your home network, a cloud service, or a phone app? This decides the WiFi firmware and any server needed.",
+          "Do you want a buzzer or LED warning when CO2 is high, or is the OLED enough?"
+        ],
+        "signal_wires": 4,
+        "power_wires": 4,
+        "wires": [
+          "board.GPIO21 -> co2_sensor.SDA",
+          "board.GPIO21 -> oled.SDA",
+          "board.GPIO22 -> co2_sensor.SCL",
+          "board.GPIO22 -> oled.SCL",
+          "board.3V3 -> co2_sensor.VDD (power)",
+          "board.3V3 -> oled.VCC (power)",
+          "board.GND -> co2_sensor.GND (power)",
+          "board.GND -> oled.GND (power)"
+        ],
+        "safety_warnings": [
+          "Power comes from a 5V USB supply only. No mains wiring is involved in this build. Use a 1 A or larger USB charger with a short, clean cable.",
+          "Total draw is about 100-250 mA, well within USB limits. Do not power the SCD40 or OLED from GPIO pins.",
+          "No Li-ion cells are used. If a battery is added later, add a proper charger and protection circuit."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have feature for a USB-powered, WiFi-connected indoor CO2, temperature and humidity monitor with an OLED, using the SCD40 the spec prefers. The one non-part item, warm-up status, is handled in firmware on the OLED, and the enclosure is correctly listed as missing from the catalog.",
+            "issues": [
+              "minor: Warm-up handling is firmware on the ESP32 driving the OLED, not a hardware part. Make sure the firmware actually shows the 'warming up' message until the SCD40 reports valid data, as the BOM assumptions describe."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring is sound: both I2C devices share GPIO21/GPIO22 with onboard pull-ups, each gets 3V3 and GND, and the firmware pin map matches the bus. I found no major issues; the notes below are small clarity fixes.",
+            "issues": [
+              "minor: Wiring note on the sensor placement says to keep it away from 'direct airflow from the board regulator'. A beginner may read this as a hazard. Reword it to say the DevKitC regulator gets warm, so mount the sensor away from it and the enclosure's heat.",
+              "minor: The SCD40 breakout is wired to 3V3 through a single VDD pin. Add a note to check the breakout's own regulator and voltage pins (VDD/VIN) and that its I2C lines are 3.3 V tolerant, so a beginner does not assume a 5 V module.",
+              "minor: The firmware_pin_map lists only I2C_SDA and I2C_SCL. This is enough for the sensor and display, but a beginner building the WiFi part may need a status LED or reset pin named here if one is added later. Leave it as is for now."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m16_lazer_bariyer_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Lazer ve ışık sensörüyle yapılan bir güvenlik bariyeri; ışın kesilince alarm çalsın ve WiFi ile bildirim gelsin.",
+      "expect": "Laser module (KY-008), LDR / light sensor module, buzzer, WiFi board.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ky018_ldr_lm393_light_sensor",
+        "ky_008_laser_transmitter",
+        "ky_012_active_buzzer",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 7,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "UNKNOWN_COMPONENT",
+          "PART_NOT_REQUESTED"
+        ],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 31180,
+        "output_tokens": 19353,
+        "cache_read_tokens": 63780,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 99054,
+      "cost_usd": 0.013432,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Lazer ışın güvenlik bariyeri (kapı/pencere/koridor için)",
+        "summary": "Lazer ışın güvenlik bariyeri: karşıdaki lazer ışını LDR modülüne düşer, ışın kesilince cihazdaki buzzer alarm verir ve ESP32 WiFi üzerinden bildirim gönderir. Sabit montajlı, şebeke adaptörüyle beslenen iç mekân cihazı.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ldr_sensor",
+            "id": "ky018_ldr_lm393_light_sensor",
+            "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "laser_module",
+            "id": "ky_008_laser_transmitter",
+            "name": "KY-008 650nm 5mW Laser Transmitter Module (5V)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "alarm_buzzer",
+            "id": "ky_012_active_buzzer",
+            "name": "KY-012 Active Buzzer Module",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "psu",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Siyah iç yüzeyli dar açılı tüp (mekanik ışık kalkanı; LDR önüne, dış ve ortam ışığını azaltmak için)",
+          "Lazer uyarı etiketi (sınıf 2 lazer için görünür uyarı işareti)",
+          "Montaj braketleri ve hizalama yuvası (lazer ile LDR'nin karşılıklı hizalanması için)"
+        ],
+        "sourcing": [],
+        "power_plan": "Şebeke → 5V 2A adaptör (barrel jack-vidalı terminal adaptörü) → 5V ray: ESP32 5V/VIN pini, KY-008 lazer (S pini de 5V'a), KY-012 buzzer. KY-018 LDR modülü ESP32 3V3 pininden beslenir. Tüm GND'ler ortak bağlanır. Toplam yük yaklaşık 80 mA tipik, 300 mA tepe; 2A bolca yeterli. Yedek pil bu BOM'da yok (isteğe bağlı).",
+        "assumptions": [
+          "Kontrol birimi ESP32-DevKitC; WiFi bildirimi için yeterli ve kolay bulunur.",
+          "Işın kesilme algılaması için KY-018 LDR modülünün DO (dijital) çıkışı kullanıldı; eşik mavi potansiyometreyle ayarlanır. Parlaklık değeri gerekirse AO pini ADC ile okunabilir.",
+          "Ortam ışığı etkisini azaltmak için LDR önüne siyah iç yüzeyli dar açılı tüp eklenmesi önerilir; bu mekanik bir parçadır ve eksik listesinde.",
+          "Kısa titreşim/yansımaya karşı birkaç yüz ms'lik gecikme filtresi yazılımda (firmware) uygulanır; ek donanım gerekmez.",
+          "Lazer modülü (KY-008, 5 mW, sınıf 2) sürekli açık kabul edildi; S pini 5V rayına bağlanır. Pin etiketleri bazı partilerde yanlış olabileceğinden kablolamadan önce multimetreyle kontrol edilmelidir.",
+          "Lazer, sensörün karşısındaki uçta olduğu için 5V ve GND kablosunun o uca uzatılması gerekir; bu kablo uzunluğu kurulum planını etkiler.",
+          "Güç: 5V 2A adaptör, barrel jack-vidalı terminal adaptörüyle beslenir. ESP32 5V pinine ve lazer/buzzer'a 5V verilir; LDR modülü ESP32 3V3 pininden beslenir (DO çıkışı 3.3V ile sınırlı kalır).",
+          "Pil, durum LED'i, uzaktan alarm ve ekran isteğe bağlı ek özelliklerdir; BOM'a eklenmedi. Pil eklenirse TP4056 + 18650 + yükseltici gerekir.",
+          "Buzzer (KY-012) GPIO'dan doğrudan sürüldü; bazı varyantlar 25-30 mA çeker, sorun çıkarsa 2N2222 transistörle sürülebilir."
+        ],
+        "questions": [
+          "Lazer ile LDR arasındaki mesafe ve lazer ucuna kablo uzunluğu ne kadar olacak (ör. 2 m mi, 10 m mi)? Uzun kablo için kablo kesiti ve gerilim düşümü hesaba katılmalı.",
+          "Bildirim nereye gitsin: telefon uygulaması, Telegram gibi bir mesajlaşma servisi veya e-posta? Bu, yazılımdaki bulut/sunucu bağlantısını belirler."
+        ],
+        "signal_wires": 3,
+        "power_wires": 8,
+        "wires": [
+          "ldr_sensor.D0 -> board.GPIO27",
+          "alarm_buzzer.S -> board.GPIO26",
+          "laser_module.S -> board.5V",
+          "psu.+5V -> board.5V (power)",
+          "psu.GND -> board.GND (power)",
+          "psu.+5V -> laser_module.VCC (power)",
+          "psu.GND -> laser_module.GND (power)",
+          "psu.+5V -> alarm_buzzer.Middle (power)",
+          "psu.GND -> alarm_buzzer.- (power)",
+          "board.3V3 -> ldr_sensor.VCC (power)",
+          "board.GND -> ldr_sensor.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptör şebeke gerilimi (230V AC) taşır; kurulum sırasında fişi çekili tutun ve yalıtımlı kutu kullanın.",
+          "Lazer sınıf 2 (5 mW, 650 nm): ışına doğrudan bakmayın, insan ve hayvanlara doğrultmayın; uyarı etiketi ekleyin.",
+          "5V 2A adaptör yaklaşık 300 mA tepe yük için yeterlidir; kısa devre yapmayın.",
+          "ESP32 GPIO pinleri 5V toleranslı değildir; 5V sinyal doğrudan GPIO'ya bağlanmamalıdır.",
+          "Li-ion pil bu BOM'da yoktur; pil eklenirse TP4056 ve koruma devresi kullanılmalıdır."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Parça listesi lazer ışın bariyerinin ana işlevlerini karşılıyor: LDR algılama, KY-008 lazer, KY-012 buzzer, ESP32 ile karar, gecikme filtresi ve WiFi bildirimi, adaptörlü güç. Eksik kalan ortam ışığı kalkanı ve lazer uyarı etiketi katalogda yok ve eksik listesinde belirtilmiş; bunlar mekanik/etiket işleri olarak eklenmeli.",
+            "issues": [
+              "minor: Ortam ışığı filtresi (dar açılı siyah tüp / mahfaza) için katalogda parça yok; eksik listesinde var. LDR önüne eklenmesi ve montajda planlanması gerekir.",
+              "minor: Lazer güvenlik uyarısı (sınıf 2 etiketi ve göze bakılmayacak montaj notu) için katalogda parça yok; eksik listesinde var. Etiket ve montaj talimatı eklenmeli.",
+              "minor: Spec'e göre lazer ve sensör karşılıklı iki uçta; lazer ucuna 5V ve GND kablosu uzatılması gerekiyor. Uzun kablo için gerilim düşümü ve kablo kesiti netleştirilmeli; mesafe kullanıcı tarafından henüz belirtilmedi.",
+              "minor: Bildirim kanalı (telefon uygulaması, Telegram, e-posta) kullanıcı tarafından yanıtlanmadı; BOM bulut/sunucu bağlantısını varsayıyor. Kanal seçimi yazılımı etkiler, netleştirilmeli.",
+              "minor: KY-012 buzzer GPIO'dan doğrudan sürülüyor; bazı varyantlar 25-30 mA çektiği için 2N2222 sürücü ile korunması önerilebilir (zaten BOM'da mevcut parça)."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır: LDR DO çıkışı GPIO27'ye, buzzer S pini GPIO26'ya bağlı, lazer 5V ile sürekli açık ve tüm GND'ler ortak. Firmware pin haritası (LDR_DO_PIN=GPIO27, BUZZER_PIN=GPIO26) bağlantılarla eşleşiyor. Aşağıdaki iyileştirmeler kurulumu kolaylaştırır ama planı değiştirmek zorunda değildir.",
+            "issues": [
+              "minor: Lazer S pinini doğrudan ESP32 5V rayına bağlamak 'laser_enable' sinyali gibi etiketlenmiş; bu bir kontrol hattı değil, sürekli açık tutma bağlantısıdır. Beginner'ın kafasını karıştırmamak için not metnini 'lazer sürekli açık (S pini 5V'ye bağlı)' olarak netleştirin ve bu bağlantının GPIO ile kontrol edilemeyeceğini belirtin.",
+              "minor: Buzzer tarafında 'Middle' pininin VCC olup olmadığı belirsiz (varyanta göre değişiyor). Kurulumdan önce pin etiketini multimetreyle doğrulayın; Middle bağlı değilse buzzer 5V almaz. Transistörlü/transistörsüz ayrımını da tek cümlede netleştirin.",
+              "minor: LDR DO çıkışının mantığı (eşik altında/üstünde LOW veya HIGH) modül ve potansiyometre konumuna göre değişir. Yazılımda ışın kesildiğinde hangi seviyenin alarm olduğu, test adımıyla birlikte kısaca yazılmalı.",
+              "minor: Lazer ve LDR arasındaki kablo uzunluğu henüz belli değil; uzun 5V/GND kablosunda gerilim düşümü ve gürültü olabilir. Kurulum öncesi mesafe netleştirilmeli (açık soru olarak zaten var)."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    }
+  ]
+}

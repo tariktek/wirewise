@@ -1,0 +1,1140 @@
+{
+ "spec": {
+  "product_type": "IR-remote-controlled desk lamp and RGB LED strip switch",
+  "summary": "A small box that receives commands from an old TV infrared remote. The remote switches a mains desk lamp on and off through a relay and changes the colour and brightness of an RGB LED strip.",
+  "use": "Someone at a desk or in a room points the old TV remote at the device to turn the lamp on or off and to change the LED strip colour. It works on its own with no phone or computer.",
+  "environment": "Indoor, dry room. Keep the mains relay section enclosed and away from anyone touching live parts.",
+  "inputs": [
+   "Infrared receiver that reads the old TV remote's button presses"
+  ],
+  "outputs": [
+   "Relay that switches the mains desk lamp on and off",
+   "Three PWM channels (red, green, blue) that drive the RGB LED strip for colour and brightness"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "The device is powered from a mains adapter because the lamp is mains-powered and the device stays in one place.",
+   "The RGB LED strip runs from the same supply through a DC converter sized for the strip's current draw.",
+   "The old TV remote uses a common IR protocol such as NEC; each button is mapped to one function (lamp on/off, colour, brightness).",
+   "The relay is a mains-rated relay with an enclosure or insulated terminals, and the mains wiring is isolated from the low-voltage logic.",
+   "No status LED or display is added; the lamp and LED strip state show the device's feedback."
+  ],
+  "clarifying_questions": [
+   "What mains voltage do you use (for example 230 V or 120 V), and what wattage is the desk lamp?",
+   "What is the RGB LED strip: 12 V or 24 V, analog (common-anode, three colour channels) or addressable (WS2812-type), and how many metres long?",
+   "Which buttons on the TV remote should do what (for example power for lamp, colour buttons for strip colour, volume for brightness), and do you know the remote's brand or model?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "IR receiver module (demodulating, 38 kHz)",
+    "why": "The device takes its commands from the old TV remote's infrared presses, so it needs an IR receiver to read them.",
+    "sources": [
+     "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip",
+     "https://www.hackster.io/k-gray/ir-controlled-individually-addressable-rgb-led-strip-376f1e",
+     "https://www.homemade-circuits.com/rgb-light-strip-controller-circuits?replytocom=140654"
+    ]
+   },
+   {
+    "feature": "Microcontroller to decode IR commands and drive outputs",
+    "why": "Something has to decode the remote's button codes and map each button to lamp on/off, colour and brightness.",
+    "sources": [
+     "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip",
+     "https://www.engineersgarage.com/how-to-build-an-ir-remote-operated-rgb-led-strip-using-arduino"
+    ]
+   },
+   {
+    "feature": "Relay driver transistor with flyback diode",
+    "why": "A microcontroller pin cannot drive a relay coil directly, and the transistor and flyback diode protect the driver from the coil's voltage spike.",
+    "sources": []
+   },
+   {
+    "feature": "Mains-rated relay with isolated, enclosed mains section",
+    "why": "The relay switches mains to the desk lamp, so it must be rated for the lamp load and kept enclosed with insulated terminals away from the low-voltage logic.",
+    "sources": [
+     "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip"
+    ]
+   },
+   {
+    "feature": "N-channel MOSFET PWM stage for each RGB channel",
+    "why": "The LED strip draws more current than a microcontroller pin can supply, and a MOSFET driven by PWM gives colour and brightness control that a relay cannot.",
+    "sources": [
+     "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip",
+     "https://www.homemade-circuits.com/rgb-light-strip-controller-circuits?replytocom=140654"
+    ]
+   },
+   {
+    "feature": "Regulated DC power supply sized for the LED strip load",
+    "why": "The LED strip needs a steady DC supply rated above its full-colour current draw, and the controller and strip must share a suitable voltage such as 12 V or 24 V.",
+    "sources": [
+     "https://www.hackster.io/k-gray/ir-controlled-individually-addressable-rgb-led-strip-376f1e",
+     "https://www.ledlightsworld.com/products/24key-ir-remote-controller-for-rgb-led-strip-lights-4-pin-dc12v-24v-led-strip-controller"
+    ]
+   },
+   {
+    "feature": "Mains input protection (fuse) and safe mains wiring",
+    "why": "A fuse limits fault current on the mains side and protects the wiring and the relay from overload.",
+    "sources": []
+   },
+   {
+    "feature": "Capacitor across the LED strip supply",
+    "why": "A bulk capacitor smooths supply transients when the PWM switches the LED strip current on and off.",
+    "sources": [
+     "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Status LED",
+    "why": "A small indicator shows power or that an IR command was received, though the spec relies on the lamp and strip for feedback.",
+    "sources": []
+   },
+   {
+    "feature": "Addressable LED strip support (WS2812-type)",
+    "why": "If the strip is addressable rather than analog, the controller needs a data line and different output hardware.",
+    "sources": [
+     "https://www.hackster.io/k-gray/ir-controlled-individually-addressable-rgb-led-strip-376f1e"
+    ]
+   },
+   {
+    "feature": "Manual override button",
+    "why": "A physical button lets someone switch the lamp or strip without the remote or when the remote is lost.",
+    "sources": []
+   },
+   {
+    "feature": "IR receiver shield or lens for ambient light rejection",
+    "why": "A shielded receiver reduces false triggers from sunlight and other IR sources in the room.",
+    "sources": []
+   },
+   {
+    "feature": "Screw terminal block for mains and LED connections",
+    "why": "Terminal blocks make the mains and DC wiring secure and easy to service inside the enclosure.",
+    "sources": []
+   },
+   {
+    "feature": "Enclosure for the whole device",
+    "why": "A closed case keeps mains parts away from touch and protects the electronics in a desk environment.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "LED Desk Lamp with Clamp, 18W Architect Desk Lamp with Dual Light, Flexible 3 Sections Swing Arm, with RGB Light, with Remote, with Sensor Switch, Stepless Dimming, 4 Color Mode & 5 Brightness - Neweg",
+    "url": "https://www.newegg.com/p/0X6-0FA5-01JW0"
+   },
+   {
+    "title": "DIY Ir Remote Controlled Led Strip : 10 Steps (with Pictures) - Instructables",
+    "url": "https://www.instructables.com/DIY-Ir-Remote-Controlled-Led-Strip"
+   },
+   {
+    "title": "TRUDO RGB Neon LED Strip for Gaming Room Desk and Wall Lighting Light Strip Price in India - Buy TRUDO RGB Neon LED Strip for Gaming Room Desk and Wall Lighting Light Strip online at Flipkart.com",
+    "url": "https://www.flipkart.com/trudo-rgb-neon-led-strip-gaming-room-desk-wall-lighting-light/p/itm271525de09b3a?pid=LLSHQPS6JMZWGRAK&lid=LSTLLSHQPS6JMZWGRAKN23MO4&hl_lid=&marketplace=FLIPKART&fm=eyJ3dHAiOiJyZWNvIiwicHJwdCI6InBwIiwibWlkIjoicHJvZHVjdFJlY29tbWVuZGF0aW9uL3NpbWlsYXIifQ%3D%3D"
+   },
+   {
+    "title": "How to build an IR remote-operated RGB LED strip using Arduino",
+    "url": "https://www.engineersgarage.com/how-to-build-an-ir-remote-operated-rgb-led-strip-using-arduino"
+   },
+   {
+    "title": "IR Remote RGB/RGBW LED Strip Controller – DC12V-24V | 24-Key / 40-Key",
+    "url": "https://www.ledlightsworld.com/products/24key-ir-remote-controller-for-rgb-led-strip-lights-4-pin-dc12v-24v-led-strip-controller"
+   },
+   {
+    "title": "IR Controlled Individually Addressable RGB LED Strip - Hackster.io",
+    "url": "https://www.hackster.io/k-gray/ir-controlled-individually-addressable-rgb-led-strip-376f1e"
+   },
+   {
+    "title": "40 Keys RGBW LED Strip IR Remote Controller",
+    "url": "https://www.ledlightinghut.com/40-keys-rgbw-led-strip-ir-remote-controller.html"
+   },
+   {
+    "title": "RGB Light Strip Controller Circuits – Homemade Circuit Projects",
+    "url": "https://www.homemade-circuits.com/rgb-light-strip-controller-circuits?replytocom=140654"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the IR-controlled lamp and RGB strip design with an ESP32, VS1838B receiver, relay module, three logic-level MOSFETs and a 12 V supply with buck converter. The remaining gaps are the mains fuse and enclosure, which the catalog cannot supply and which are already listed in missing_from_catalog, plus the unconfirmed mains voltage and strip type.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The relay driver transistor and flyback diode are assumed to be inside the relay_1ch module. Check the module's datasheet before ordering. If it has no driver or flyback diode, add a 2n2222_npn_transistor_to92 with a diode_1n4007 across the coil.",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The mains fuse, fuse holder, lamp cable and insulated terminal block are not in the catalog. They are listed under missing_from_catalog and must be sourced separately; the mains side must not be wired without them.",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The mains voltage, lamp wattage, strip voltage and strip type are still unconfirmed. The BOM assumes 12 V analog RGB and a 230 V or 120 V lamp under the relay's contact rating. Confirm these answers before ordering, since an addressable strip would need a different driver stage.",
+     "instance_ids": [
+      "rgb_strip",
+      "psu_12v",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The three gate pull-downs use the resistor_10k_pullup part. It is a plain 10k resistor, so the label is misleading but the part works as a pull-down.",
+     "instance_ids": [
+      "pd_r",
+      "pd_g",
+      "pd_b"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "IR receiver module (demodulating, 38 kHz)",
+     "status": "covered",
+     "instance_ids": [
+      "ir_rx"
+     ]
+    },
+    {
+     "feature": "Microcontroller to decode IR commands and drive outputs",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Relay driver transistor with flyback diode",
+     "status": "covered",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "feature": "Mains-rated relay with isolated, enclosed mains section",
+     "status": "covered",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "feature": "N-channel MOSFET PWM stage for each RGB channel",
+     "status": "covered",
+     "instance_ids": [
+      "mosfet_r",
+      "mosfet_g",
+      "mosfet_b"
+     ]
+    },
+    {
+     "feature": "Regulated DC power supply sized for the LED strip load",
+     "status": "covered",
+     "instance_ids": [
+      "psu_12v",
+      "buck_5v"
+     ]
+    },
+    {
+     "feature": "Mains input protection (fuse) and safe mains wiring",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Capacitor across the LED strip supply",
+     "status": "covered",
+     "instance_ids": [
+      "strip_cap"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works as wired: the IR receiver, relay, three PWM low-side MOSFET channels, pull-downs, power rails and grounds all have a valid path, and the firmware pin map matches the connections. The remaining points are minor clarity and documentation fixes, mainly about the IR receiver's output pull-up and a few labels and notes that contradict each other.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "ir_rx OUT depends on a pull-up that is not in the BOM. Most VS1838B modules have one onboard, but a bare part needs a 10k pull-up from OUT to 3V3. Confirm the module has it, or add a 10k resistor from GPIO13 to 3V3 so beginners do not get a dead receiver.",
+     "instance_ids": [
+      "ir_rx"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notes say the relay's mains contacts are 'not in the BOM', but relay_1ch is listed as a mains-rated relay module. Reword the note so it refers to the missing lamp cable, socket, fuse holder and terminal block, not the relay itself.",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The three gate-to-source pull-down resistors use the part id 'resistor_10k_pullup', while they are wired as pull-downs. Rename the part or its description so a beginner does not buy or fit the wrong resistor type. A 10k value is fine either way.",
+     "instance_ids": [
+      "pd_r",
+      "pd_g",
+      "pd_b"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The relay trigger is 5 V logic driven from a 3.3 V GPIO, and the IRLZ44N gates get only 3.3 V. Both are already flagged in the notes. Consider a 5 V-tolerant relay check or an optional level shifter as a fallback, and confirm the strip MOSFETs stay cool at full white.",
+     "instance_ids": [
+      "relay",
+      "mosfet_r",
+      "mosfet_g",
+      "mosfet_b"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An IR-controlled box: an old TV remote switches a mains desk lamp through a relay and sets the colour and brightness of a 12 V RGB LED strip. It runs on its own from a 12 V adapter, with no phone or computer.",
+  "assumptions": [
+   "Assumed a 12 V analog common-anode RGB strip (about 1 m, 5050 type, roughly 1.2 A at full white) driven by three low-side MOSFETs from PWM pins. If the strip is addressable (WS2812), the MOSFET stage must be replaced.",
+   "Assumed the TV remote sends a common IR protocol such as NEC, decoded with the IRremote library. Each button is mapped to lamp on/off, colour and brightness in firmware.",
+   "Power: one 12 V 3 A adapter feeds the LED strip directly and, through an MP1584 buck set to 5 V, the board's 5V pin and the relay module. Board GND, strip GND and adapter GND are shared.",
+   "The 1-channel relay module is assumed to include its own driver transistor and flyback diode, so no extra transistor or diode is added for the relay coil.",
+   "Mains (lamp side) wiring, the relay's mains terminals and the fuse must be insulated and enclosed; the mains side is kept isolated from the low-voltage logic.",
+   "Optional extras, not included: a status LED, a manual override push button, and a shielded IR receiver lens. The enclosure is listed as missing below.",
+   "Assumed a 230 V or 120 V lamp load under the relay's contact rating (typically 10 A); the mains voltage and wattage are not yet confirmed."
+  ],
+  "clarifying_questions": [
+   "What mains voltage do you use (230 V or 120 V) and what is the desk lamp's wattage?",
+   "Is the RGB strip analog 12 V (common anode, three channels) or addressable WS2812-type, and how many metres long is it?",
+   "Which remote buttons should do what (power for lamp, colour buttons, volume or brightness for dimming), and what is the remote's brand or model?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: decodes the IR remote codes, drives the relay and three PWM channels for the RGB strip",
+    "interface": "gpio",
+    "why": "Cheap, many free GPIOs, LEDC PWM on any pin and an on-board 5V pin for the relay. Wireless is not used.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ir_rx",
+    "id": "vs1838b_ir_receiver",
+    "quantity": 1,
+    "role": "Reads the TV remote's infrared presses (38 kHz demodulated OUT line)",
+    "interface": "gpio",
+    "why": "Standard demodulating receiver that works with the IRremote library. Powered from the 3.3 V pin, so OUT matches the board's logic level.",
+    "name": "VS1838B 38kHz IR Receiver Module (3-pin OUT, GND, VCC)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://componentindex.net/components/ir-receiver"
+   },
+   {
+    "instance_id": "relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the mains desk lamp on and off through its contacts",
+    "interface": "gpio",
+    "why": "Opto-isolated module with mains-rated contacts. It isolates the low-voltage logic from the mains side and includes its own driver.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps 12 V down to 5 V for the board's 5V pin and the relay module",
+    "interface": "power",
+    "why": "Adjustable buck with enough current for the board and relay. Set to 5 V with a multimeter before connecting.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "12 V DC supply for the LED strip and, via the buck, for the controller",
+    "interface": "power",
+    "why": "3 A covers the strip's full-white current (about 1.2 A) with margin.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rgb_strip",
+    "id": "led_strip_rgb_12v",
+    "quantity": 1,
+    "role": "RGB LED strip that the remote changes in colour and brightness",
+    "interface": "power",
+    "why": "Analog 12 V RGB strip is driven directly by the PWM MOSFETs, with no addressable protocol needed.",
+    "name": "12V RGB LED Strip (analog 5050, common anode, 1 m)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mosfet_r",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Low-side switch for the red channel of the strip (PWM on gate)",
+    "interface": "pwm",
+    "why": "Logic-level MOSFET that handles the strip current with low dissipation.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "mosfet_g",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Low-side switch for the green channel of the strip (PWM on gate)",
+    "interface": "pwm",
+    "why": "Same as the red channel, one per colour so each channel can be dimmed separately.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "mosfet_b",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Low-side switch for the blue channel of the strip (PWM on gate)",
+    "interface": "pwm",
+    "why": "Same as the red channel, one per colour so each channel can be dimmed separately.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "gate_r_res",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series gate resistor for the red MOSFET",
+    "interface": "gpio",
+    "why": "Limits gate ringing and inrush from the PWM pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gate_g_res",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series gate resistor for the green MOSFET",
+    "interface": "gpio",
+    "why": "Limits gate ringing and inrush from the PWM pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gate_b_res",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series gate resistor for the blue MOSFET",
+    "interface": "gpio",
+    "why": "Limits gate ringing and inrush from the PWM pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pd_r",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-to-source pull-down for the red MOSFET so it stays off during boot",
+    "interface": "gpio",
+    "why": "Keeps the strip off while the board boots or the pin floats.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pd_g",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-to-source pull-down for the green MOSFET so it stays off during boot",
+    "interface": "gpio",
+    "why": "Keeps the strip off while the board boots or the pin floats.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pd_b",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-to-source pull-down for the blue MOSFET so it stays off during boot",
+    "interface": "gpio",
+    "why": "Keeps the strip off while the board boots or the pin floats.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "strip_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the LED strip supply",
+    "interface": "power",
+    "why": "Smooths supply transients when the PWM switches the strip current.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W also has IR-capable GPIO, PWM and WiFi/BLE, but it has a 3.3 V logic level and needs MicroPython or C; the ESP32 DevKit is the more common choice for this IR-remote project."
+   }
+  ],
+  "power_plan": "A 12 V 3 A barrel-jack adapter (mains side wired by a qualified person) feeds the LED strip directly and an MP1584 buck converter set to 5 V. The 5 V output powers the ESP32 board's 5V pin and the relay module (about 70 mA). The board's 3.3 V pin powers the IR receiver. The strip draws about 1.2 A at full white, well within the 3 A supply. Ground is common to the adapter, buck, board, MOSFET sources and strip. The lamp is switched on mains through the relay contacts only, and the mains side must be insulated and enclosed.",
+  "missing_from_catalog": [
+   "Enclosure with insulated mains compartment, cable glands and a panel for the DC barrel jack and LED strip terminals",
+   "Fuse holder and mains lamp cable, socket or plug, plus an insulated screw terminal block for the relay's mains contacts",
+   "5x20 mm 250 V 2 A slow-blow glass fuse (The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ir_rx",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "IR receiver powered from 3.3 V so OUT matches board logic level"
+   },
+   {
+    "from": {
+     "instance_id": "ir_rx",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "ir_rx",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Active LOW IR demodulated output; GPIO13 is not a strapping pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Relay trigger; module is usually active LOW, so firmware must invert"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "mosfet_r",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "gate_r_res",
+      "note": "330 ohm series gate resistor"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "PWM red channel"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "mosfet_g",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "gate_g_res",
+      "note": "330 ohm series gate resistor"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "PWM green channel"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "mosfet_b",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "gate_b_res",
+      "note": "330 ohm series gate resistor"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "PWM blue channel"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_r",
+     "pin": "Gate (G)"
+    },
+    "to": {
+     "instance_id": "pd_r",
+     "pin": "1"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "10k gate-to-source pull-down keeps red off during boot"
+   },
+   {
+    "from": {
+     "instance_id": "pd_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "mosfet_r",
+     "pin": "Source (S)"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pull-down return to source"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_g",
+     "pin": "Gate (G)"
+    },
+    "to": {
+     "instance_id": "pd_g",
+     "pin": "1"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "10k gate-to-source pull-down keeps green off during boot"
+   },
+   {
+    "from": {
+     "instance_id": "pd_g",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "mosfet_g",
+     "pin": "Source (S)"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pull-down return to source"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_b",
+     "pin": "Gate (G)"
+    },
+    "to": {
+     "instance_id": "pd_b",
+     "pin": "1"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "10k gate-to-source pull-down keeps blue off during boot"
+   },
+   {
+    "from": {
+     "instance_id": "pd_b",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "mosfet_b",
+     "pin": "Source (S)"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pull-down return to source"
+   },
+   {
+    "from": {
+     "instance_id": "rgb_strip",
+     "pin": "R"
+    },
+    "to": {
+     "instance_id": "mosfet_r",
+     "pin": "Drain (D)"
+    },
+    "signal": "pwm_switched_load",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Red channel low-side switched to strip cathode/pad"
+   },
+   {
+    "from": {
+     "instance_id": "rgb_strip",
+     "pin": "G"
+    },
+    "to": {
+     "instance_id": "mosfet_g",
+     "pin": "Drain (D)"
+    },
+    "signal": "pwm_switched_load",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Green channel low-side switched"
+   },
+   {
+    "from": {
+     "instance_id": "rgb_strip",
+     "pin": "B"
+    },
+    "to": {
+     "instance_id": "mosfet_b",
+     "pin": "Drain (D)"
+    },
+    "signal": "pwm_switched_load",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Blue channel low-side switched"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_r",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET source to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_g",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET source to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_b",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET source to common ground"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "12 V feed to MP1584 input (set output to 5.0 V before connecting)"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Adapter ground to buck input ground"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "rgb_strip",
+     "pin": "+12V"
+    },
+    "note": "12 V feed to strip common anode"
+   },
+   {
+    "from": {
+     "instance_id": "strip_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "note": "Bulk cap across strip supply, + to 12 V"
+   },
+   {
+    "from": {
+     "instance_id": "strip_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "note": "Bulk cap - to ground (stripe side)"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V rail to ESP32 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "VCC"
+    },
+    "note": "5 V rail to relay module coil and logic"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck output ground to board ground"
+   },
+   {
+    "from": {
+     "instance_id": "relay",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay ground to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground: adapter, buck, board, MOSFET sources and strip"
+   }
+  ],
+  "firmware_pin_map": {
+   "IR_RECV_PIN": "GPIO13",
+   "RELAY_PIN": "GPIO26",
+   "PWM_RED_PIN": "GPIO25",
+   "PWM_GREEN_PIN": "GPIO33",
+   "PWM_BLUE_PIN": "GPIO32"
+  },
+  "wiring_notes": [
+   "Set the MP1584 output to 5.0 V with a multimeter before connecting it to the board or relay.",
+   "Do not power the board from USB and the buck 5V pin at the same time.",
+   "Relay mains contacts are not in the BOM: the lamp's live wire goes to relay COM and the switched live goes from NO to the lamp, with the fuse in the live line. NC stays unconnected. Insulate all mains connections.",
+   "Relay IN is 5 V logic driven from a 3.3 V pin. Check that the module switches reliably at 3.3 V; if not, a level shifter must be added.",
+   "IRLZ44N gates are driven from 3.3 V PWM, so they may not fully turn on. Verify the MOSFETs stay cool at full white; otherwise add a 5 V gate driver.",
+   "VS1838B: check that the module has an onboard pull-up from OUT to VCC. A bare part needs a 10k pull-up from OUT to 3V3, which is not in the BOM.",
+   "Identify the strip pads by print (R, G, B, +12V order varies) before soldering to the MOSFET drains.",
+   "Mount the 1000 uF capacitor across the strip supply with the stripe side to ground.",
+   "Decode IR with IRremote 4.x and call resume() after each decode. Map the remote buttons to lamp on/off, colour and brightness in firmware.",
+   "Power order: connect the 12 V adapter, verify 5 V, then connect the board and relay, and only then attach the mains lamp."
+  ],
+  "safety_warnings": [
+   "Mains voltage (230 V or 120 V) is present at the relay contacts and the lamp. Use a qualified person, a fuse in the live line (5x20 mm 250 V 2 A slow-blow), and an insulated, enclosed mains compartment separated from the low-voltage logic.",
+   "The relay contacts are mains-rated only. Keep the low-voltage side isolated from mains wiring and use insulated screw terminals.",
+   "The 12 V adapter and LED strip can deliver up to about 3 A. Use wire sized for 3 A and keep the strip connections secure.",
+   "The IRLZ44N tab is its drain and must not touch other metal. Heatsink if the MOSFETs run hot at full white.",
+   "No Li-ion cells are used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 150,
+    "output_tokens": 1172,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6372,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3713,
+    "output_tokens": 2055,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9655,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9895,
+    "output_tokens": 8970,
+    "cache_read_tokens": 55516,
+    "cache_write_tokens": 0,
+    "latency_ms": 35877,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8544,
+    "output_tokens": 1238,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 10394,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4298,
+    "output_tokens": 2198,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 9476,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8816,
+    "output_tokens": 6256,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 26074,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7044,
+    "output_tokens": 2557,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 12416,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 111810,
+  "est_cost_usd": 0.017179
+ },
+ "sourcing": [
+  {
+   "request": "5x20 mm 250 V 2 A slow-blow glass fuse",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced."
+  }
+ ]
+}

@@ -1,0 +1,550 @@
+{
+ "spec": {
+  "product_type": "WiFi environmental sensor (temperature, humidity, pressure)",
+  "summary": "A small device that measures temperature, humidity and air pressure and sends the readings over WiFi to a web dashboard once every minute.",
+  "use": "Placed on a desk, shelf or wall indoors. The user views the readings as graphs and current values on a web dashboard in a browser.",
+  "environment": "Indoor, dry or normal room conditions, stationary, room temperature range. No water or vibration exposure assumed.",
+  "inputs": [
+   "Combined environmental sensor measuring temperature, relative humidity and barometric pressure"
+  ],
+  "outputs": [
+   "Temperature, humidity and pressure readings sent over WiFi to a web dashboard every 60 seconds"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Device is stationary indoors and powered from a USB supply, not a battery",
+   "Readings are sent to a dashboard the user hosts or subscribes to, reached over the local WiFi network and internet",
+   "Sampling interval is 60 seconds, with each reading sent as it is taken",
+   "WiFi network name and password are entered once during setup",
+   "No local display, buttons or status LED; the dashboard is the only interface",
+   "Sensor accuracy is typical hobby-grade, not calibrated laboratory grade"
+  ],
+  "clarifying_questions": [
+   "Will it run on batteries, or always be plugged into USB power? Battery life would change the choice of WiFi hardware and sleep behaviour.",
+   "Will it be used only indoors, or outdoors or in a damp place (e.g. greenhouse, basement)? Outdoor use needs a weatherproof enclosure and a different humidity sensor.",
+   "How will the WiFi credentials be set: typed into the code before flashing, or entered through a phone or browser setup page? A setup page adds some hardware and firmware work."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "combined temperature/humidity/pressure sensor (e.g. BME280)",
+    "why": "The device must measure temperature, relative humidity and barometric pressure, which a single combined environmental sensor provides over I2C.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html",
+     "https://diysmartlab.com/iot-weather-monitoring-system-by-esp8266-complete-diy-guide"
+    ]
+   },
+   {
+    "feature": "WiFi microcontroller module (e.g. ESP32 or ESP8266)",
+    "why": "The device needs a WiFi-capable microcontroller to run firmware and send readings to the dashboard.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html",
+     "https://github.com/DIY-Sensors/How-to-Build-a-Temperature---Humidity-Sensor-with-DHT22-and-ESP8266",
+     "https://diysmartlab.com/iot-weather-monitoring-system-by-esp8266-complete-diy-guide"
+    ]
+   },
+   {
+    "feature": "USB power input with regulated 3.3V supply",
+    "why": "A USB-powered device needs a USB connector and voltage regulation so the sensor and WiFi module get stable 3.3V.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   },
+   {
+    "feature": "I2C wiring between sensor and microcontroller (pull-up resistors usually on breakout)",
+    "why": "The combined sensor talks to the microcontroller over a single I2C bus, which needs SDA and SCL connections and power/ground.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   },
+   {
+    "feature": "WiFi credentials storage and setup method",
+    "why": "The device must store the network name and password to join WiFi after being set up once.",
+    "sources": [
+     "https://trakkitgps.com/how-to-monitor-temperature-remotely"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "protective enclosure with airflow to sensor",
+    "why": "Protects electronics from dust and damage while letting air reach the sensor for accurate readings.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   },
+   {
+    "feature": "status LED",
+    "why": "Shows power and WiFi connection state, helpful for troubleshooting even though the spec excludes it.",
+    "sources": []
+   },
+   {
+    "feature": "reset/boot button",
+    "why": "Allows re-entering WiFi settings or re-flashing the board without reconnecting over USB.",
+    "sources": []
+   },
+   {
+    "feature": "local OLED display",
+    "why": "Common in DIY weather stations to show readings locally, though the spec excludes it.",
+    "sources": [
+     "https://diysmartlab.com/iot-weather-monitoring-system-by-esp8266-complete-diy-guide",
+     "https://www.ampheo.com/blog/how-to-build-a-diy-temperature-and-humidity-sensor-to-monitor-your-home-in-real-time"
+    ]
+   },
+   {
+    "feature": "graphs and data logging on dashboard",
+    "why": "Remote monitoring products commonly provide graphs of temperature and humidity over time.",
+    "sources": [
+     "https://trakkitgps.com/how-to-monitor-temperature-remotely"
+    ]
+   },
+   {
+    "feature": "adjustable update interval",
+    "why": "Users often want to change how often readings are sent, a trade-off with power use and network traffic.",
+    "sources": [
+     "https://trakkitgps.com/how-to-monitor-temperature-remotely"
+    ]
+   },
+   {
+    "feature": "decoupling capacitors and pull-up resistors on I2C bus",
+    "why": "Stabilize power and signal lines for reliable sensor readings on bare boards.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Best WiFi Temperature Sensor to Monitor Temperature Remotely",
+    "url": "https://trakkitgps.com/how-to-monitor-temperature-remotely"
+   },
+   {
+    "title": "How I Built a $40 DIY Weather Station with Home Assistant | WiredAndBuilt",
+    "url": "https://wiredandbuilt.com/blog/article1.html"
+   },
+   {
+    "title": "7 in 1 Professional WiFi Smart Weather Station with APP Remote Control and 3 Sensors, Indoor and Outdoor Temperature Thermometer/Air Pressure/Snooze Function/Weather Forecast : Amazon.com.be: Garden",
+    "url": "https://www.amazon.com.be/-/en/Professional-Temperature-Thermometer-Pressure-Function/dp/B0CMJWMKG7"
+   },
+   {
+    "title": "IoT Weather Monitoring System by ESP8266 | Complete DIY Guide",
+    "url": "https://diysmartlab.com/iot-weather-monitoring-system-by-esp8266-complete-diy-guide"
+   },
+   {
+    "title": "WiFi Temperature & Humidity Sensor, Battery Powered | Macnman",
+    "url": "https://www.macnman.com/wifi/sensors/wifi-industrial-temperature-humidity-sensor"
+   },
+   {
+    "title": "How to Build a DIY Temperature and Humidity Sensor to Monitor Your Home in Real Time? - Blog - Ampheo",
+    "url": "https://www.ampheo.com/blog/how-to-build-a-diy-temperature-and-humidity-sensor-to-monitor-your-home-in-real-time"
+   },
+   {
+    "title": "Wifi Temperature and Humidity Sensor: Buying Guide",
+    "url": "https://sensorware.org/best-wifi-temperature-humidity-sensors"
+   },
+   {
+    "title": "GitHub - DIY-Sensors/How-to-Build-a-Temperature---Humidity-Sensor-with-DHT22-and-ESP8266: How to Build a Temperature & Humidity Sensor with DHT22 and ESP8266 · GitHub",
+    "url": "https://github.com/DIY-Sensors/How-to-Build-a-Temperature---Humidity-Sensor-with-DHT22-and-ESP8266"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM is a minimal, correct build: an ESP32 DevKitC powered from USB, reading a BME280 over I2C every 60 seconds and posting to a dashboard over WiFi. It matches the spec's USB power, no-battery, no-display and no-button requirements, and every must-have feature is provided.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The BME280 breakout's onboard pull-ups and regulator are assumed rather than specified. Confirm the chosen breakout has them, or add a 4.7k pull-up pair (resistor_4k7_pullup) on SDA/SCL if it does not.",
+     "instance_ids": [
+      "bme280_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec says the sensor is for a desk, shelf or wall indoors, and the BOM leaves out an enclosure. A ventilated enclosure is optional, not required by the spec, so it can be added later without changing the design.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "combined temperature/humidity/pressure sensor (e.g. BME280)",
+     "status": "covered",
+     "instance_ids": [
+      "bme280_sensor"
+     ]
+    },
+    {
+     "feature": "WiFi microcontroller module (e.g. ESP32 or ESP8266)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB power input with regulated 3.3V supply",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "I2C wiring between sensor and microcontroller (pull-up resistors usually on breakout)",
+     "status": "covered",
+     "instance_ids": [
+      "bme280_sensor",
+      "board"
+     ]
+    },
+    {
+     "feature": "WiFi credentials storage and setup method",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a USB-powered BME280 sensor: SDA/SCL go to GPIO21/GPIO22 with a common ground and 3V3 supply, and the firmware pin map matches. The only problem is a wiring note on setting the BME280 address that could mislead a beginner.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The wiring note says to float SDO for address 0x76. Many breakouts pull SDO high internally, so a floating SDO usually gives 0x77. Change the note to say: tie SDO to GND for 0x76, or to VDDIO (3V3) for 0x77, and never leave it floating. Then have the firmware match the address it actually finds on the serial monitor.",
+     "instance_ids": [
+      "bme280_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note about 'purple 6-pin boards being 3.3 V only' is unclear and could confuse a beginner who has a different board colour. Replace it with a plain instruction: check the breakout's silkscreen or product page for 'VIN 3.3-5V' or '3.3V only' and confirm it is wired to 3V3, not 5V.",
+     "instance_ids": [
+      "bme280_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered indoor WiFi environmental sensor that reads temperature, humidity and pressure from a BME280 once every 60 seconds and posts the readings to a web dashboard.",
+  "assumptions": [
+   "Powered from a USB cable (5V) on the ESP32 dev board, no battery, as the spec says.",
+   "The BME280 breakout includes its own I2C pull-ups and a regulator, so no extra pull-up or level-shifter parts are needed on the 3.3V bus.",
+   "WiFi network name and password are set in the firmware before flashing (no setup page), which needs no extra hardware.",
+   "The dashboard is a service or self-hosted page reached over WiFi; it is software, not a BOM item.",
+   "Optional extras left out: a plastic enclosure with ventilation slots over the sensor (recommended for a desk device), a status LED, and a reset button. Add them if you want them.",
+   "The BME280 I2C address is 0x76 or 0x77 depending on the breakout's SDO pin; the firmware must match it."
+  ],
+  "clarifying_questions": [
+   "Will it always be plugged into USB power, or do you want battery operation later? Battery use would change the WiFi board choice and the sleep design.",
+   "Should WiFi credentials be typed into the code before flashing, or entered through a phone or browser setup page? A setup page adds firmware work and a button."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the sensor every 60 s and sends readings over WiFi to the dashboard. Powered from USB 5V.",
+    "interface": "i2c",
+    "why": "Cheap, well-documented WiFi board with I2C and a 3.3V rail for the sensor. The USB 5V input gives the power source the spec asks for.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bme280_sensor",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Measures temperature, relative humidity and barometric pressure, read over I2C.",
+    "interface": "i2c",
+    "why": "Single part that provides all three required measurements, with onboard pull-ups and a regulator on most breakouts.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and native USB, useful if you later add a display or a setup web page. Costs more and is more than this sensor needs."
+   }
+  ],
+  "power_plan": "USB cable (5V) into the ESP32 dev board's USB port. The board's 3V3 regulator powers the BME280 breakout (about 1 mA). The ESP32 draws about 80 mA typical and 250 mA peak on WiFi, which a standard USB supply handles easily. No battery.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default SDA pin. BME280 breakout has onboard pull-ups."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on the default SCL pin. BME280 breakout has onboard pull-ups."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "VIN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3V supply for the BME280 breakout (about 1 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground between board and sensor."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "sensor_i2c",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "bme280_sensor"
+    ],
+    "pullups": "Onboard pull-ups on the BME280 breakout; no extra resistors"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "VIN"
+    },
+    "note": "Board 3V3 regulator powers the sensor (about 1 mA, well under the 500 mA rail limit)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280_sensor",
+     "pin": "GND"
+    },
+    "note": "Shared ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Power the ESP32 DevKitC from USB 5V on its USB port. No battery and no external supply are needed.",
+   "Wire the BME280 breakout VIN to 3V3 and GND to GND, then SDA to GPIO21 and SCL to GPIO22.",
+   "Check the breakout's SDO pin before flashing: float or tie to GND for address 0x76, tie to VDDIO for 0x77. Set the matching address in firmware.",
+   "Use only GPIO21 and GPIO22 for the sensor bus. Do not use GPIO6 to GPIO11, which are tied to the SPI flash.",
+   "Confirm the breakout is 3.3V-compatible (VIN accepts 3.3 V). Some purple 6-pin boards are 3.3 V only, which is fine here.",
+   "Power on and check the serial monitor for the sensor address and readings before enabling the 60 s upload to the dashboard.",
+   "Consider a ventilated enclosure so the board's heat does not skew temperature readings."
+  ],
+  "safety_warnings": [
+   "USB-powered 5V only; no mains voltage, no Li-ion cells, no high-current loads.",
+   "Do not connect 5V to the BME280 signal pins or to any GPIO; the ESP32 is not 5V tolerant."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 150,
+    "output_tokens": 1023,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6361,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3720,
+    "output_tokens": 1254,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 5728,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1680,
+    "output_tokens": 1611,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 8110,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1965,
+    "output_tokens": 1153,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 5085,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3930,
+    "output_tokens": 1646,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 9708,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2309,
+    "output_tokens": 1080,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 5679,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 42264,
+  "est_cost_usd": 0.00563
+ },
+ "sourcing": []
+}

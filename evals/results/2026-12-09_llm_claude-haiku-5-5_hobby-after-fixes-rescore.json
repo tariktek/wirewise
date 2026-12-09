@@ -1,0 +1,538 @@
+{
+  "mode": "llm",
+  "depth": "detailed",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "max_repair_rounds": 2,
+  "date": "2026-12-09T15:53:34",
+  "summary": {
+    "cases": 2,
+    "not_run": 0,
+    "passed": 2,
+    "pass_rate": 1.0,
+    "first_try_pass_rate": 0.0,
+    "wiring_valid_rate": 1.0,
+    "avg_repair_rounds": 2.0,
+    "avg_calls": 10.0,
+    "top_initial_error_codes": [
+      [
+        "UNCONNECTED_REQUIRED_PIN",
+        8
+      ],
+      [
+        "UNKNOWN_INSTANCE",
+        7
+      ],
+      [
+        "NO_BOARD",
+        1
+      ],
+      [
+        "PART_REQUEST_INVALID",
+        1
+      ]
+    ],
+    "top_final_error_codes": [],
+    "total_cost_usd": 0.0476,
+    "avg_cost_usd": 0.02382,
+    "avg_latency_ms": 143827,
+    "tokens": {
+      "input_tokens": 140818,
+      "output_tokens": 63057,
+      "cache_read_tokens": 202082,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "e06_koridor_lambasi_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Hareket algılandığında 30 saniye boyunca LED yakan bir koridor lambası.",
+      "expect": "HC-SR501 PIR (5V supply, 3.3V output) + LED with series resistor or an LED strip.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "hc_sr501",
+        "mp1584_buck",
+        "led_strip_12v",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "capacitor_1000uf",
+        "adapter_12v_3a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 2,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 12,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "NO_BOARD"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 98358,
+        "output_tokens": 38611,
+        "cache_read_tokens": 131063,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 175844,
+      "cost_usd": 0.030452,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Hareket algılamalı koridor lambası",
+        "summary": "Hareket algılandığında LED şeridini 30 saniye yakan, süre dolunca kendiliğinden sönen, 12 V adaptörle beslenen sabit montajlı bir koridor lambası. Zamanlama Arduino Nano'da yazılımla yapılır; PIR sensör hareketi bildirir.</project_summary>\n<parameter name=\"assumptions\">[\"Zamanlama için Arduino Nano kullanıldı: PIR çıkışı bir dijital pine bağlanır, yazılım her hareket sinyalinde 30 saniyelik sayacı baştan başlatır (tekrar tetikleme). HC-SR501'in süre potansiyometresi en kısa değere alınmalı. Basit bir zamanlayıcı IC'si de düşünülebilir ama katalogda yok; Nano ve buck bu nedenle eklendi (biraz fazla tasarım).\",\"Sürücü sabit akım regülatörü değil: 12 V şerit sabit gerilimli olduğu için IRLZ44N bir düşük taraf anahtar olarak sabit parlaklıkta çalışır. Spec'in kabul ettiği basit sürücü budur; akım regülasyonu yoktur.\",\"Nano 5 V ile çalışır; 12 V adaptörden MP1584 buck ile 5 V'a düşürülür. Buck çıkışı Nano'ya bağlanmadan önce 5 V'a ayarlanmalı.\",\"HC-SR501 12 V ile doğrudan beslenir (5-12 V kabul eder); çıkışı 3.3 V TTL olduğu için Nano dijital girişine ek devre gerekmez.\",\"Nano'nun 5 V çıkış pini MOSFET kapısını tam açar; bu yüzden IRLZ44N güvenle çalışır.\",\"Bulk kapasitör için katalogdaki 10 V+ parça kullanıldı; 12 V hattında pay bırakmak için 16 V veya üstü derecelisi tercih edilmeli.\",\"Aşırı akım koruması için 12 V hattına yaklaşık 3 A'lik bir PTC resetlenebilir sigorta eklenmeli; katalogda yok, parça isteği olarak belirtildi.\",\"Gündüz de yanma varsayıldı; karanlıkta çalışma için LDR ışık sensörü (ky018_ldr_lm393_light_sensor) isteğe bağlı olarak eklenebilir.\",\"Opsiyonel: durum LED'i, süre ayar potansiyometresi, manuel anahtar ve sürekli açık modu eklenmedi.\",\"Kasa, montaj vidaları ve kablo klemensi mekanik/isteğe bağlı parçalar olarak düşünüldü; adaptörün 220 V tarafını yetkili bir kişi bağlamalıdır.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pir_sensor",
+            "id": "hc_sr501",
+            "name": "HC-SR501 PIR Motion Sensor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_strip",
+            "id": "led_strip_12v",
+            "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_switch",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "gate_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "strip_bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "adapter_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Lamba kasası / montaj gövdesi, vida delikleri ve duvar/tavan sabitleme aparatı (mekanik parça)",
+          "Kablo klemensi ve kablo rakorları (sabit montaj bağlantısı için)",
+          "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole) (The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog.)"
+        ],
+        "sourcing": [
+          {
+            "request": "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog."
+          }
+        ],
+        "power_plan": "Tek 12 V DC, 3 A adaptör. Adaptör çıkışındaki 12 V hattına PTC resetlenebilir sigorta (yaklaşık 3 A) takılır. LED şeridi ve HC-SR501 PIR doğrudan 12 V'tan beslenir. MP1584 buck (5 V'a ayarlı) Nano'nun 5 V girişini besler. Şerit akımı MOSFET'in drain-source yolundan geçer; kaynak, Nano ve PIR GND'si ortak tutulur. 1000 µF bulk kapasitör (16 V+ tercih edilir) şerit besleme hattına yakın takılır. Şebeke tarafı (220 V) bu BOM'da yoktur; adaptörün AC girişini yetkili bir kişi bağlamalıdır.",
+        "assumptions": [],
+        "questions": [
+          "Lamba gündüz ışık varken de yanmalı mı, yoksa sadece karanlıkta mı? Karanlıkta çalışacaksa LDR ışık sensörü eklenir.",
+          "LED şeridinin uzunluğu ve türü (5050 mi 2835 mi, metre başına W) nedir? Bu, adaptör akımını, sigorta değerini ve MOSFET ısınmasını etkiler."
+        ],
+        "signal_wires": 7,
+        "power_wires": 10,
+        "wires": [
+          "pir_sensor.OUT -> board.D2",
+          "board.D9 -> gate_resistor.1",
+          "gate_resistor.2 -> led_switch.Gate (G)",
+          "gate_pulldown.1 -> led_switch.Gate (G)",
+          "gate_pulldown.2 -> led_switch.Source (S)",
+          "led_strip.LED- -> led_switch.Drain (D)",
+          "led_switch.Source (S) -> board.GND",
+          "adapter_12v.+12V -> buck_5v.IN+ (power)",
+          "adapter_12v.GND -> buck_5v.IN- (power)",
+          "adapter_12v.+12V -> pir_sensor.VCC (power)",
+          "adapter_12v.GND -> pir_sensor.GND (power)",
+          "adapter_12v.+12V -> led_strip.LED+ (power)",
+          "adapter_12v.+12V -> strip_bulk_cap.+ (power)",
+          "adapter_12v.GND -> strip_bulk_cap.- (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "adapter_12v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün 220 V AC giriş tarafı şebeke gerilimidir; bu bağlantı yalnızca yetkili bir kişi tarafından, uygun kutu ve topraklama ile yapılmalıdır.",
+          "Şerit akımı en fazla yaklaşık 1.2 A/m (5050) olabilir; 3 A adaptör ve sigorta bu yük için boyutlanmalıdır, aşırı akımda PTC sigorta eklenmeden çalıştırmayın.",
+          "Bu BOM'da Li-ion hücre yoktur.",
+          "Buck çıkışı 5 V'a ayarlanmadan Nano'ya bağlanmamalıdır; aksi halde kart zarar görebilir.",
+          "Elektrolitik kapasitörü ters takmayın; 12 V hattında 16 V veya üstü derecelisini tercih edin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, 12 V adaptörle beslenen, PIR tetiklemeli ve Nano'da yazılım zamanlamalı bir koridor lambasını karşılıyor. Eksik kalan iki özellik (aşırı akım koruması ve kasa) katalogda yok ve missing_from_catalog altında belirtilmiş.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"strip_bulk_cap (1000 uF) 10 V derecesinde; 12 V hatta yeterli pay yok. Notta belirtildiği gibi 16 V veya üstü derece seçilmeli.\",\"instance_ids\":[\"strip_bulk_cap\"]},{\"severity\":\"minor\",\"message\":\"Nano'nun VIN girişi 7-12 V kabul ettiğinden, MP1584 buck olmadan doğrudan 12 V'tan beslenebilir. Buck ve kapasitör bu yüzden isteğe bağlı; sadeleştirme için kaldırılabilir. Buck kullanılırsa çıkışın 5 V'a ayarlandığı montajda doğrulanmalı.\",\"instance_ids\":[\"buck_5v\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Gate pulldown parçası resistor_10k_pullup olarak seçilmiş; katalogdaki bu parça pull-up/pull-down için genel bir 10k direnç olduğundan işlevi uygundur, ancak adı pull-down olarak not edilmeli.\",\"instance_ids\":[\"gate_pulldown\"]},{\"severity\":\"minor\",\"message\":\"Aşırı akım ve kısa devre koruması (PTC sigorta) katalogda yok; missing_from_catalog altında listelendiği için kabul edilebilir. Sigorta değeri şerit akımına göre (en fazla yaklaşık 2.4 A) sonradan seçilmeli.\",\"instance_ids\":[\"adapter_12v\"]}]",
+            "issues": []
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır durumda: PIR D2'ye, MOSFET kapısı D9'a (330 Ω seri ve 10 kΩ pull-down ile), şerit LED- MOSFET drenajına, kaynak ortak GND'ye bağlı ve firmware_pin_map bu pinlerle eşleşiyor. Düzeltilmesi gereken küçük tutarsızlıklar ve bir eksik güvenlik parçası var, ama bunlar planı geçersiz kılmıyor.",
+            "issues": [
+              "minor: 12 V ana hatta önerilen PTC resetlenebilir sigorta wiring'de hiç bağlantı olarak yer almıyor; yalnızca notlarda ve power_connections açıklamasında geçiyor. Adaptör +12V çıkışı ile buck IN+ / PIR VCC / LED+ arasına sigortanın nerede takılacağı açıkça eklenmeli.",
+              "minor: gate_pulldown örneğinin id'si 'resistor_10k_pullup' ama rolü ve notu 10 kΩ pull-down. Bir yeni başlayan bu adı görünce pull-up sanabilir; id'yi pull-down olarak değiştirin ya da en azından not ekleyin.",
+              "minor: Nano GND'si hem adaptör GND'sine doğrudan hem de buck OUT- üzerinden bağlanıyor; ayrıca adaptör GND'si buck IN-'e gidiyor. Ortak GND tek noktada toplanabilir; bu hâli de çalışır, ama kafa karıştırabilir. Notlarda 'tüm GND ortak' ifadesi yeterli.",
+              "minor: HC-SR501 süre potansiyometresi en kısa değerde bile birkaç saniye HIGH tutar; 30 saniyelik süre yazılımda uzatılır. Notlarda bu ayrım (donanım süresi ile yazılım süresi) bir cümleyle açıklanmalı ki kullanıcı sensör süresini yazılım süresi sanmasın. Ayrıca HC-SR501 tekrar tetikleme jumper'ının durumu belirtilmeli."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m19_ir_remote",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "Control a relay-switched desk lamp and an RGB LED strip with an old TV infrared remote.",
+      "expect": "IR receiver (VS1838B/TSOP), relay (mains warning), WS2812B with a 5V supply.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "vs1838b_ir_receiver",
+        "relay_1ch",
+        "mp1584_buck",
+        "adapter_12v_3a",
+        "led_strip_rgb_12v",
+        "irlz44n_mosfet",
+        "irlz44n_mosfet",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_330r",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "capacitor_1000uf"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 42460,
+        "output_tokens": 24446,
+        "cache_read_tokens": 71019,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 111810,
+      "cost_usd": 0.017179,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "IR-remote-controlled desk lamp and RGB LED strip switch",
+        "summary": "An IR-controlled box: an old TV remote switches a mains desk lamp through a relay and sets the colour and brightness of a 12 V RGB LED strip. It runs on its own from a 12 V adapter, with no phone or computer.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ir_rx",
+            "id": "vs1838b_ir_receiver",
+            "name": "VS1838B 38kHz IR Receiver Module (3-pin OUT, GND, VCC)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "relay",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rgb_strip",
+            "id": "led_strip_rgb_12v",
+            "name": "12V RGB LED Strip (analog 5050, common anode, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "mosfet_r",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "mosfet_g",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "mosfet_b",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "gate_r_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_g_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_b_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_r",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_g",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_b",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "strip_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure with insulated mains compartment, cable glands and a panel for the DC barrel jack and LED strip terminals",
+          "Fuse holder and mains lamp cable, socket or plug, plus an insulated screw terminal block for the relay's mains contacts",
+          "5x20 mm 250 V 2 A slow-blow glass fuse (The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced.)"
+        ],
+        "sourcing": [
+          {
+            "request": "5x20 mm 250 V 2 A slow-blow glass fuse",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced."
+          }
+        ],
+        "power_plan": "A 12 V 3 A barrel-jack adapter (mains side wired by a qualified person) feeds the LED strip directly and an MP1584 buck converter set to 5 V. The 5 V output powers the ESP32 board's 5V pin and the relay module (about 70 mA). The board's 3.3 V pin powers the IR receiver. The strip draws about 1.2 A at full white, well within the 3 A supply. Ground is common to the adapter, buck, board, MOSFET sources and strip. The lamp is switched on mains through the relay contacts only, and the mains side must be insulated and enclosed.",
+        "assumptions": [
+          "Assumed a 12 V analog common-anode RGB strip (about 1 m, 5050 type, roughly 1.2 A at full white) driven by three low-side MOSFETs from PWM pins. If the strip is addressable (WS2812), the MOSFET stage must be replaced.",
+          "Assumed the TV remote sends a common IR protocol such as NEC, decoded with the IRremote library. Each button is mapped to lamp on/off, colour and brightness in firmware.",
+          "Power: one 12 V 3 A adapter feeds the LED strip directly and, through an MP1584 buck set to 5 V, the board's 5V pin and the relay module. Board GND, strip GND and adapter GND are shared.",
+          "The 1-channel relay module is assumed to include its own driver transistor and flyback diode, so no extra transistor or diode is added for the relay coil.",
+          "Mains (lamp side) wiring, the relay's mains terminals and the fuse must be insulated and enclosed; the mains side is kept isolated from the low-voltage logic.",
+          "Optional extras, not included: a status LED, a manual override push button, and a shielded IR receiver lens. The enclosure is listed as missing below.",
+          "Assumed a 230 V or 120 V lamp load under the relay's contact rating (typically 10 A); the mains voltage and wattage are not yet confirmed."
+        ],
+        "questions": [
+          "What mains voltage do you use (230 V or 120 V) and what is the desk lamp's wattage?",
+          "Is the RGB strip analog 12 V (common anode, three channels) or addressable WS2812-type, and how many metres long is it?",
+          "Which remote buttons should do what (power for lamp, colour buttons, volume or brightness for dimming), and what is the remote's brand or model?"
+        ],
+        "signal_wires": 19,
+        "power_wires": 10,
+        "wires": [
+          "board.3V3 -> ir_rx.VCC",
+          "ir_rx.GND -> board.GND",
+          "ir_rx.OUT -> board.GPIO13",
+          "board.GPIO26 -> relay.IN",
+          "board.GPIO25 -> mosfet_r.Gate (G) via gate_r_res",
+          "board.GPIO33 -> mosfet_g.Gate (G) via gate_g_res",
+          "board.GPIO32 -> mosfet_b.Gate (G) via gate_b_res",
+          "mosfet_r.Gate (G) -> pd_r.1",
+          "pd_r.2 -> mosfet_r.Source (S)",
+          "mosfet_g.Gate (G) -> pd_g.1",
+          "pd_g.2 -> mosfet_g.Source (S)",
+          "mosfet_b.Gate (G) -> pd_b.1",
+          "pd_b.2 -> mosfet_b.Source (S)",
+          "rgb_strip.R -> mosfet_r.Drain (D)",
+          "rgb_strip.G -> mosfet_g.Drain (D)",
+          "rgb_strip.B -> mosfet_b.Drain (D)",
+          "mosfet_r.Source (S) -> board.GND",
+          "mosfet_g.Source (S) -> board.GND",
+          "mosfet_b.Source (S) -> board.GND",
+          "psu_12v.+12V -> buck_5v.IN+ (power)",
+          "psu_12v.GND -> buck_5v.IN- (power)",
+          "psu_12v.+12V -> rgb_strip.+12V (power)",
+          "strip_cap.+ -> psu_12v.+12V (power)",
+          "strip_cap.- -> psu_12v.GND (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT+ -> relay.VCC (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "relay.GND -> board.GND (power)",
+          "psu_12v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Mains voltage (230 V or 120 V) is present at the relay contacts and the lamp. Use a qualified person, a fuse in the live line (5x20 mm 250 V 2 A slow-blow), and an insulated, enclosed mains compartment separated from the low-voltage logic.",
+          "The relay contacts are mains-rated only. Keep the low-voltage side isolated from mains wiring and use insulated screw terminals.",
+          "The 12 V adapter and LED strip can deliver up to about 3 A. Use wire sized for 3 A and keep the strip connections secure.",
+          "The IRLZ44N tab is its drain and must not touch other metal. Heatsink if the MOSFETs run hot at full white.",
+          "No Li-ion cells are used in this design."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the IR-controlled lamp and RGB strip design with an ESP32, VS1838B receiver, relay module, three logic-level MOSFETs and a 12 V supply with buck converter. The remaining gaps are the mains fuse and enclosure, which the catalog cannot supply and which are already listed in missing_from_catalog, plus the unconfirmed mains voltage and strip type.",
+            "issues": [
+              "minor: The relay driver transistor and flyback diode are assumed to be inside the relay_1ch module. Check the module's datasheet before ordering. If it has no driver or flyback diode, add a 2n2222_npn_transistor_to92 with a diode_1n4007 across the coil.",
+              "minor: The mains fuse, fuse holder, lamp cable and insulated terminal block are not in the catalog. They are listed under missing_from_catalog and must be sourced separately; the mains side must not be wired without them.",
+              "minor: The mains voltage, lamp wattage, strip voltage and strip type are still unconfirmed. The BOM assumes 12 V analog RGB and a 230 V or 120 V lamp under the relay's contact rating. Confirm these answers before ordering, since an addressable strip would need a different driver stage.",
+              "minor: The three gate pull-downs use the resistor_10k_pullup part. It is a plain 10k resistor, so the label is misleading but the part works as a pull-down."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan works as wired: the IR receiver, relay, three PWM low-side MOSFET channels, pull-downs, power rails and grounds all have a valid path, and the firmware pin map matches the connections. The remaining points are minor clarity and documentation fixes, mainly about the IR receiver's output pull-up and a few labels and notes that contradict each other.",
+            "issues": [
+              "minor: ir_rx OUT depends on a pull-up that is not in the BOM. Most VS1838B modules have one onboard, but a bare part needs a 10k pull-up from OUT to 3V3. Confirm the module has it, or add a 10k resistor from GPIO13 to 3V3 so beginners do not get a dead receiver.",
+              "minor: Wiring notes say the relay's mains contacts are 'not in the BOM', but relay_1ch is listed as a mains-rated relay module. Reword the note so it refers to the missing lamp cable, socket, fuse holder and terminal block, not the relay itself.",
+              "minor: The three gate-to-source pull-down resistors use the part id 'resistor_10k_pullup', while they are wired as pull-downs. Rename the part or its description so a beginner does not buy or fit the wrong resistor type. A 10k value is fine either way.",
+              "minor: The relay trigger is 5 V logic driven from a 3.3 V GPIO, and the IRLZ44N gates get only 3.3 V. Both are already flagged in the notes. Consider a 5 V-tolerant relay check or an optional level shifter as a fallback, and confirm the strip MOSFETs stay cool at full white."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    }
+  ]
+}

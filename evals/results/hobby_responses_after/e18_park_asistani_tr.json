@@ -1,0 +1,768 @@
+{
+ "spec": {
+  "product_type": "Garaj park asistanı (mesafe göstergeli LED cihazı)",
+  "summary": "Araba garaja park ederken aracın ön/arka tarafı ile duvar arasındaki mesafeyi ölçer ve mesafeye göre yeşil, sarı veya kırmızı LED yakar. Sürücü LED'lere bakarak aracı ne zaman durduracağını anlar.",
+  "use": "Araç sahibi garaja girerken sürücü koltuğundan veya aracın dışından bakarak kullanır. Cihaz garaj duvarına sabitlenir ve aracın park edeceği yöne bakar; sürücünün göz hizasında görünen bir yerde durur.",
+  "environment": "Kapalı alan (garaj). Toz ve nem olabilir, sıcaklık gece-gündüz ve mevsime göre değişebilir. Suya doğrudan maruz kalmaz, titreşim beklenmez.</environment>\n<parameter name=\"inputs\">[\"Ultrasonik mesafe sensörü (aracın ön/arka tarafı ile duvar arasındaki mesafeyi ölçer)\"]",
+  "inputs": [
+   "Ultrasonik mesafe sensörü (aracın ön/arka tarafı ile duvar arasındaki mesafeyi ölçer)"
+  ],
+  "outputs": [
+   "Yeşil LED (uzak mesafe, güvenli)",
+   "Sarı LED (orta mesafe, yavaşla)",
+   "Kırmızı LED (yakın mesafe, dur)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz garaj duvarına sabit olarak monte edilir ve araç bu sensöre doğru park eder; sensör aracın burnu hizasında, yaklaşık 30-50 cm yükseklikte bakar.",
+   "Eşik değerleri: yeşil > 100 cm, sarı 50-100 cm, kırmızı < 50 cm. Bu değerler sonradan ayarlanabilir olmalı.",
+   "Yalnızca üç LED var; buzzer, ekran, uygulama veya kablosuz bağlantı yok, çünkü istenen işlev LED ile mesafe göstergesidir.",
+   "Güç, garajdaki bir prizden 5 V adaptör ile sağlanır; pil gerekmez.",
+   "Tek bir sensör ve tek bir park yönü varsayılmıştır.",
+   "Cihaz kapalı garaj içinde kullanılır; dış hava, su geçirmezlik veya kılıf gereksinimi yok varsayılmıştır."
+  ],
+  "clarifying_questions": [
+   "Sensör nereye monte edilecek: garaj duvarının önüne (araç burnunu gösterir) mi yoksa tavana mı? Bu, sensörün açısını ve kurulumunu değiştirir.",
+   "Garajda sensör yakınında elektrik prizi var mı? Yoksa cihazın pilli veya güneş panelli olması mı gerekir?",
+   "Mesafe eşikleri (100 cm / 50 cm) sizin aracınız için uygun mu, yoksa farklı değerler mi istiyorsunuz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ultrasonic distance sensor",
+    "why": "Measures the distance between the car front and the garage wall, which is the core function of a parking assistant.",
+    "sources": [
+     "https://www.wired4signsusa.com/products/garage-parking-assist-and-occupancy-sensor-parkingsensor-by-blebox",
+     "https://www.circuits-diy.com?p=73754",
+     "https://www.youtube.com/watch?v=LgVrQ1vDkV8"
+    ]
+   },
+   {
+    "feature": "microcontroller with distance-to-LED logic",
+    "why": "Needs a controller to read the sensor and turn the green, yellow or red LED on the right distance threshold.",
+    "sources": [
+     "https://the-diy-life.com/arduino-parking-assistant-small-garage",
+     "https://www.circuits-diy.com?p=73754"
+    ]
+   },
+   {
+    "feature": "green, yellow and red indicator LEDs",
+    "why": "The driver reads the stop position from the traffic-light style LEDs, so all three colors are required.",
+    "sources": [
+     "https://www.youtube.com/watch?v=LgVrQ1vDkV8",
+     "https://www.amazon.ca/garage-park-sensor-light-indicator/s?k=garage+park+sensor+light+indicator",
+     "https://the-diy-life.com/arduino-parking-assistant-small-garage"
+    ]
+   },
+   {
+    "feature": "5 V DC power input with adapter and regulation",
+    "why": "The device is mains-powered through a 5 V adapter, so it needs a suitable DC input and regulation for the sensor and LEDs.",
+    "sources": [
+     "https://www.youtube.com/watch?v=HqqlY4_3kQ8"
+    ]
+   },
+   {
+    "feature": "current-limiting resistors for LEDs",
+    "why": "Each LED needs a series resistor so it does not draw excess current and burn out.",
+    "sources": [
+     "https://www.circuits-diy.com?p=73754"
+    ]
+   },
+   {
+    "feature": "wall mounting provision",
+    "why": "The unit is fixed to the garage wall facing the parking direction, so it needs a mounting method such as holes or tape.",
+    "sources": [
+     "https://www.wired4signsusa.com/products/garage-parking-assist-and-occupancy-sensor-parkingsensor-by-blebox",
+     "https://www.youtube.com/watch?v=HqqlY4_3kQ8"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "threshold adjustment (potentiometer or buttons)",
+    "why": "The spec says distance thresholds should be adjustable later, so a tuning input helps fit different cars.",
+    "sources": []
+   },
+   {
+    "feature": "buzzer",
+    "why": "Some parking aids add a sound alert, but the spec excludes it so it is optional.",
+    "sources": [
+     "https://www.circuits-diy.com?p=73754",
+     "https://www.hepsiburada.com/vebu-arac-qr-kod-cam-etiketi-dijital-numarator-plaka-uzerinden-ulasilabilir-ol-pm-HBC0000M7MM7V"
+    ]
+   },
+   {
+    "feature": "power on indicator LED",
+    "why": "A small LED shows the unit is powered, which helps during installation.",
+    "sources": []
+   },
+   {
+    "feature": "reverse-polarity or overcurrent protection on power input",
+    "why": "Protects the board if the adapter is wired or fails incorrectly.",
+    "sources": []
+   },
+   {
+    "feature": "enclosure with dust protection",
+    "why": "The garage has dust and humidity, so a closed case protects the electronics.",
+    "sources": [
+     "https://www.youtube.com/watch?v=HqqlY4_3kQ8"
+    ]
+   },
+   {
+    "feature": "sensor mounting bracket with adjustable angle",
+    "why": "Lets the installer aim the sensor at the front of the car at the right height and angle.",
+    "sources": [
+     "https://www.wired4signsusa.com/products/garage-parking-assist-and-occupancy-sensor-parkingsensor-by-blebox"
+    ]
+   },
+   {
+    "feature": "LED diffuser or bezel for daytime visibility",
+    "why": "Helps the driver see the colors clearly from the driver seat in a bright or dim garage.",
+    "sources": [
+     "https://the-diy-life.com/arduino-parking-assistant-small-garage"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Garage Parking Distance Sensor by BleBox For Sale | Best Prices",
+    "url": "https://www.wired4signsusa.com/products/garage-parking-assist-and-occupancy-sensor-parkingsensor-by-blebox"
+   },
+   {
+    "title": "Arduino Parking Assistant, Perfect For A Small Garage - The DIY Life",
+    "url": "https://the-diy-life.com/arduino-parking-assistant-small-garage"
+   },
+   {
+    "title": "Top 5 Best Garage Parking Sensor 2026!",
+    "url": "https://www.youtube.com/watch?v=LgVrQ1vDkV8"
+   },
+   {
+    "title": "A New Parking Assistant using ESP8266 and WS2812b LEDs",
+    "url": "https://www.youtube.com/watch?v=HqqlY4_3kQ8"
+   },
+   {
+    "title": "Garage Park Sensor Light Indicator - Amazon.ca",
+    "url": "https://www.amazon.ca/garage-park-sensor-light-indicator/s?k=garage+park+sensor+light+indicator"
+   },
+   {
+    "title": "Arduino Car Parking Assistant",
+    "url": "https://www.circuits-diy.com?p=73754"
+   },
+   {
+    "title": "Araç Arka Park Sensörü & Fiyatları & %29 indirim",
+    "url": "https://www.hepsiburada.com/vebu-arac-qr-kod-cam-etiketi-dijital-numarator-plaka-uzerinden-ulasilabilir-ol-pm-HBC0000M7MM7V"
+   },
+   {
+    "title": "How to Build the Parking Assistant - Jaycar Electronics - Facebook",
+    "url": "https://www.facebook.com/jaycarelectronics/videos/how-to-build-the-parking-assistant/637986820400542"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, mesafeye göre yeşil/sarı/kırmızı LED yakan 5 V adaptörlü park asistanını karşılıyor; her must-have özellik bir parça ile ya da catalog dışı olarak listelenmiş. Kalan notlar küçük: kutu ve eşik ayarı spec ile tam örtüşmüyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Spec, eşiklerin sonradan ayarlanabilir olmasını istiyor; BOM eşikleri kodda sabitliyor ve ayar potansiyometresi/butonu eklemiyor. Kod tarafında ayarlanabilir sabitler tanımlanabilir ya da isteğe bağlı bir potansiyometre (potentiometer_10k) eklenebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec ortamın toz ve nem içerdiğini söylüyor, ama BOM 'su geçirmezlik gerekmedi' diyor. Kapalı plastik kutu catalog dışı olarak listelenmiş; kurulumda kutu kullanılması önerilir.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "5 V adaptör Nano'nun 5V pinine doğrudan veriliyor; bu yol Nano'nun kendi regülatörünü atlar. Adaptör zaten regüle 5 V verdiği için kabul edilebilir, ancak güç planında bunun bilinçli bir tercih olduğu belirtilmeli.",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ultrasonic distance sensor",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_distance"
+     ]
+    },
+    {
+     "feature": "microcontroller with distance-to-LED logic",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "green, yellow and red indicator LEDs",
+     "status": "covered",
+     "instance_ids": [
+      "led_green",
+      "led_yellow",
+      "led_red"
+     ]
+    },
+    {
+     "feature": "5 V DC power input with adapter and regulation",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "current-limiting resistors for LEDs",
+     "status": "covered",
+     "instance_ids": [
+      "res_green",
+      "res_yellow",
+      "res_red"
+     ]
+    },
+    {
+     "feature": "wall mounting provision",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a beginner. TRIG and ECHO are on D2 and D3, each LED has its 330 ohm resistor on the anode side with the cathode to GND, and the sensor is powered from the 5 V rail. The firmware pin map matches the wiring. Only minor wording and documentation points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The power_plan says the adapter connects through a barrel jack-to-screw-terminal adapter, but the BOM has no such part and the wiring just says psu +5V goes to the Nano 5V pin. Add the terminal adapter (or a screw-terminal/jack lead) to the BOM so the beginner can actually make the connection.",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring_notes say to avoid powering the Nano from the 5V pin while USB is connected, but the plan never says to keep USB unplugged during normal operation. Add a line that the Nano should be powered by the adapter alone, with USB used only for uploading code.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The safety_warnings call a plastic enclosure 'zorunlu' (mandatory). For a dry indoor garage a box is strongly recommended rather than mandatory; soften the wording so it is not read as a hard requirement.",
+     "instance_ids": [
+      "psu"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Garaj park asistanı: HC-SR04 ultrasonik sensörü araç ile duvar arasındaki mesafeyi ölçer, Arduino Nano mesafeye göre yeşil (>100 cm), sarı (50-100 cm) veya kırmızı (<50 cm) LED'i yakar. 5 V adaptörle beslenir.</project_summary>\n<parameter name=\"assumptions\">[\"Arduino Nano seçildi: 5 V mantık seviyesi kullanır, HC-SR04'ün 5 V ECHO çıkışı seviye dönüştürücü olmadan doğrudan bağlanabilir.\",\"5 V adaptör, Nano'nun 5V pinine verilir (barrel jack'e değil, bu yüzden Nano'nun 7.5 V gereksinimi geçerli değil); GND ortaktır.\",\"Eşikler (100 cm / 50 cm) yazılımda sabit kodlanır; ayarlanabilir potansiyometre veya buton isteğe bağlıdır, eklenmedi.\",\"Sensör TRIG D2, ECHO D3'e; yeşil D4, sarı D5, kırmızı D6 LED'lerine bağlanır (her LED için 330 ohm seri direnç).\",\"İsteğe bağlı ekstralar (eklenmedi): güç göstergesi LED'i, ters kutup koruması, buton/potansiyometre ile eşik ayarı, LED difüzörü, ayarlanabilir sensör braketi.\",\"Kablosuz bağlantı, buzzer, ekran yok; kapalı garaj için su geçirmezlik gerekmedi.\"]",
+  "assumptions": [
+   "Arduino Nano seçildi: 5 V mantık seviyesi kullanır, HC-SR04'ün 5 V ECHO çıkışı seviye dönüştürücü olmadan doğrudan bağlanabilir.",
+   "5 V adaptör, Nano'nun 5V pinine verilir; GND ortaktır.",
+   "Eşikler (100 cm / 50 cm) yazılımda sabit kodlanır; ayarlanabilir potansiyometre veya buton isteğe bağlıdır, eklenmedi.",
+   "Sensör TRIG D2, ECHO D3'e; yeşil D4, sarı D5, kırmızı D6 LED'lerine bağlanır (her LED için 330 ohm seri direnç).",
+   "İsteğe bağlı ekstralar (eklenmedi): güç göstergesi LED'i, ters kutup koruması, eşik ayarı için potansiyometre veya buton, LED difüzörü, ayarlanabilir sensör braketi.",
+   "Kablosuz bağlantı, buzzer, ekran yok; kapalı garaj için su geçirmezlik gerekmedi."
+  ],
+  "clarifying_questions": [
+   "Garajda cihazın yakınında elektrik prizi var mı, yoksa adaptör kablosu uzatılmalı mı?",
+   "Eşikler (100 cm / 50 cm) aracınız için uygun mu, yoksa farklı değerler mi istiyorsunuz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana kontrolcü: mesafeyi okur ve LED'leri sürer",
+    "interface": "gpio",
+    "why": "5 V mantık seviyesi HC-SR04 ile doğrudan uyumlu; seviye dönüştürücü gerektirmez, küçük ve ucuz.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_distance",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Aracın burnu ile garaj duvarı arasındaki mesafeyi ölçer",
+    "interface": "gpio",
+    "why": "Ucuz ve yaygın ultrasonik sensör; 2-400 cm aralığı park mesafeleri için yeterli.",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_green",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Yeşil LED: uzak mesafe, güvenli",
+    "interface": "gpio",
+    "why": "Trafik ışığı tarzı gösterge için standart 5 mm LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_yellow",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Sarı LED: orta mesafe, yavaşla",
+    "interface": "gpio",
+    "why": "Trafik ışığı tarzı gösterge için standart 5 mm LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_red",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Kırmızı LED: yakın mesafe, dur",
+    "interface": "gpio",
+    "why": "Trafik ışığı tarzı gösterge için standart 5 mm LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_green",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Yeşil LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_yellow",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Sarı LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_red",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kırmızı LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Prizden 5 V DC güç kaynağı (sensör ve LED'ler dahil tüm cihaz)",
+    "interface": "power",
+    "why": "Cihaz sabit kurulur ve prize bağlanır; 2 A bu yük için fazlasıyla yeterli.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "WiFi/BLE eklenebilir, ancak 3.3 V mantık olduğu için HC-SR04 ECHO hattına 1k/2k gerilim bölücü gerekir; ayrıca 5 V pinine adaptör bağlanabilir."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "5 V mantık ve daha fazla bellek, ancak Nano'dan daha pahalı ve büyük."
+   },
+   {
+    "replace_id": "psu",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım kapasitesi (4 A) ve UL onaylı, ama bu yük için gereksiz derecede büyük ve pahalı."
+   }
+  ],
+  "power_plan": "Prizden 5 V 2 A adaptör (barrel jack-vida terminali adaptörü ile) doğrudan Nano'nun 5V pinine verilir; GND ortaktır. Nano, HC-SR04 ve üç LED toplam birkaç on mA çeker; pil veya regülatör gerekmez.",
+  "missing_from_catalog": [
+   "Kapalı plastik kutu (toz ve nem için) ve duvara sabitleme braketi/vidası (mekanik)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "sensor_distance",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Ultrasonik tetik (TRIG) çıkışı; 5 V sensör 3.3 V tetiği kabul eder."
+   },
+   {
+    "from": {
+     "instance_id": "sensor_distance",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR04 ECHO 5 V çıkar; Nano 5 V toleranslı olduğu için seviye bölücü gerekmez. Doğrudan bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "led_green",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_green",
+      "note": "330 ohm seri direnç; LED akımını sınırlar"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Yeşil LED (uzak mesafe). Direnç D4 ile LED anodu arasında."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "to": {
+     "instance_id": "led_yellow",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_yellow",
+      "note": "330 ohm seri direnç; LED akımını sınırlar"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sarı LED (orta mesafe). Direnç D5 ile LED anodu arasında."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "to": {
+     "instance_id": "led_red",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_red",
+      "note": "330 ohm seri direnç; LED akımını sınırlar"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Kırmızı LED (yakın mesafe). Direnç D6 ile LED anodu arasında."
+   },
+   {
+    "from": {
+     "instance_id": "led_green",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Yeşil LED katodu ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "led_yellow",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sarı LED katodu ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "led_red",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kırmızı LED katodu ortak GND'ye."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adaptör (vida terminali adaptörü ile) Nano'nun 5V pinine verilir; toplam akım 500 mA sınırının çok altında."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si Nano GND'sine bağlanır (ortak toprak)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "sensor_distance",
+     "pin": "VCC"
+    },
+    "note": "HC-SR04 5 V ile beslenir (yaklaşık 15 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_distance",
+     "pin": "GND"
+    },
+    "note": "HC-SR04 GND ortak toprağa bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "TRIG_PIN": "D2",
+   "ECHO_PIN": "D3",
+   "LED_GREEN_PIN": "D4",
+   "LED_YELLOW_PIN": "D5",
+   "LED_RED_PIN": "D6"
+  },
+  "wiring_notes": [
+   "Önce adaptörü prize takmadan tüm kabloları kontrol edin; kutup ve kısa devre olmadığından emin olun.",
+   "Nano'yu breadboard veya perfboard üzerine yerleştirin; 5V ve GND hatlarını ortak raylara dağıtın.",
+   "Her LED için direnç ile anot arasındaki bağlantıyı yapın; katotlar GND'ye gider. LED'lerin uzun bacağı anot (A), düz kenar katot (K) tarafıdır.",
+   "HC-SR04 VCC ve GND'yi Nano 5V ve GND'ye bağlayın; TRIG D2, ECHO D3.",
+   "Yazılımda mesafeyi ölçüp >100 cm için yeşil, 50-100 cm için sarı, <50 cm için kırmızı LED'i yakın; eşikler sabit kodlanır.",
+   "Sensör uzun kablolarda parazit yapabilir; kablo uzunluğunu kısa tutun.",
+   "Gerçek Nano'da 5V pinine dışarıdan güç verilirken USB bağlantısını aynı anda kullanmayın (geri besleme riski)."
+  ],
+  "safety_warnings": [
+   "Adaptör prize takılı bir şebeke (230 V) kaynağıdır; kablo ve fiş bağlantılarını prize takmadan önce kontrol edin, açıkta iletken bırakmayın.",
+   "Kapalı plastik kutu kullanın; garaj ortamında toz ve nem riskine karşı kutu zorunludur.",
+   "Yük düşüktür (yaklaşık 50-80 mA); yüksek akım riski yoktur, ancak adaptörün 2 A sınırını aşmayın."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 161,
+    "output_tokens": 1788,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 9491,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3519,
+    "output_tokens": 1406,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6348,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2167,
+    "output_tokens": 3609,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 15771,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4142,
+    "output_tokens": 1995,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 9566,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5031,
+    "output_tokens": 3217,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 14014,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4920,
+    "output_tokens": 1477,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 7214,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 65814,
+  "est_cost_usd": 0.009111
+ },
+ "sourcing": []
+}

@@ -1,0 +1,794 @@
+{
+ "spec": {
+  "product_type": "El tipi elektronik zar",
+  "summary": "Butona basıldığında 1 ile 6 arasında rastgele bir sayı üretip sonucu OLED ekranda gösteren taşınabilir bir zar. Bağımsız çalışır, bilgisayara ya da telefona bağlanmaz.",
+  "use": "Masa oyunlarında veya şans oyunlarında bir kişi tarafından elde tutularak kullanılır. Her basışta yeni bir sonuç gösterir.",
+  "environment": "Kapalı alan, oda sıcaklığı. Özel bir çevre koşulu yok; ancak elde taşınacağı için darbelere karşı makul dayanıklılık gerekir.</environment>\n<parameter name=\"inputs\">[\"1 adet basma butonu (zarı atmak için)\"]",
+  "inputs": [
+   "1 adet basma butonu (zarı atmak için)"
+  ],
+  "outputs": [
+   "OLED ekran üzerinde 1-6 arası sonuç (büyük rakam)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Zar elde taşındığı için pil ile çalışır; şarj için USB kullanılabilir.",
+   "Haberleşme yok: cihaz tek başına çalışır.",
+   "Her basışta yeni rastgele sayı üretilir ve önceki sonuç ekranda kalmaz.",
+   "Açılış ekranı veya zar atma animasyonu yoktur; sonuç doğrudan gösterilir.",
+   "Rastgele sayı, mikrodenetleyicinin kendi donanım tabanlı rastgele sayı üretecinden veya boşta kalan analog girişten alınır.",
+   "Durum LED'i veya buzzer gibi ek geri bildirim eklenmez; cihaz ekran olmadan da bu işlevi bozulmadan yerine getirir.",
+   "Kutu, zarın yüzeyi ve boyutu kullanıcı tarafından belirtilmediği için serbest bırakılmıştır."
+  ],
+  "clarifying_questions": [
+   "Pil ile mi çalışsın, yoksa sadece USB kablosuyla mı (şarjlı pil ya da bilgisayar/adaptör)? Pil ömrü beklentiniz nedir?",
+   "OLED ekranın boyutu nasıl olsun? Sonuç sadece rakam mı görünsün, yoksa zar yüzü gibi bir çizim mi?",
+   "Zar atıldıktan sonra sonuç ne kadar ekranda kalsın: sürekli mi, yoksa belirli bir süre sonra kapansın mı (uyku modu)?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "basma butonu (zar atma girişi)",
+    "why": "Her basışta yeni sonucu tetikleyen tek giriş olduğu için cihazın temel işlevi buna bağlıdır; donanım debounce gerektirir.",
+    "sources": []
+   },
+   {
+    "feature": "mikrodenetleyici ve donanım rastgele sayı üretecini destekleyen çip",
+    "why": "1-6 arası sonucu üretmek ve ekranı sürmek için bir işlemci gerekir; donanım RNG kullanmak sonucun tutarlı rastgele olmasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "OLED ekran (I2C/SPI bağlantılı)",
+    "why": "Sonucun büyük rakam olarak gösterilmesi için ekran zorunludur ve OLED sürücü arayüzü gerektirir.",
+    "sources": []
+   },
+   {
+    "feature": "şarj edilebilir pil (Li-ion/LiPo)",
+    "why": "Cihaz elde taşınacak ve bağımsız çalışacağı için enerji kaynağı pildir.",
+    "sources": []
+   },
+   {
+    "feature": "pil şarj ve koruma devresi (USB şarj entegresi, aşırı şarj/deşarj koruması)",
+    "why": "Lityum pillerin güvenli şarj edilmesi ve aşırı deşarjdan korunması için koruma devresi zorunludur.",
+    "sources": []
+   },
+   {
+    "feature": "güç anahtarı veya düşük güç/uyku modu",
+    "why": "Pil ömrünün korunması ve cihazın kapatılabilmesi için güç yönetimi gerekir; uyku modu ekranın açık kalmasını sınırlar.",
+    "sources": []
+   },
+   {
+    "feature": "3.3V regülatör (LDO/buck)",
+    "why": "Pil gerilimi değişirken mikrodenetleyici ve OLED için kararlı besleme gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "USB-C veya micro-USB şarj konektörü",
+    "why": "Spec USB ile şarjı öngördüğü için şarj girişi konektörü gerekir; tip kullanıcı tercihine göre seçilebilir.",
+    "sources": []
+   },
+   {
+    "feature": "pil seviyesi ölçümü (ADC bölücü)",
+    "why": "Düşük pil durumunun kullanıcıya gösterilmesini sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "şarj durumu LED'i",
+    "why": "Şarj olup olmadığını göstermek için yaygın bir ekstradır; spec ek LED istemiyor.",
+    "sources": []
+   },
+   {
+    "feature": "darbe dayanımı için sabitleme ve koruyucu kılıf",
+    "why": "Elde taşınan cihazlar düşmelere karşı korunmalıdır; kutu serbest bırakıldığı için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "boşta kalan analog girişten tohumlama kondansatörü",
+    "why": "Ek entropi kaynağı olarak rastgeleliği artırır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Z-Wave: 9 Features That Make It Awesome – Qubino",
+    "url": "https://qubino.com/z-wave-9-features-that-make-it-awesome"
+   },
+   {
+    "title": "DIY Electronics Ultimate Starter Kit Review",
+    "url": "https://www.youtube.com/watch?v=sVRf1QD4GnU"
+   },
+   {
+    "title": "Features",
+    "url": "https://docs.zebra.com/us/en/mobile-computers/handheld/tc5-series/tc53e-tc58e-prg/getting-started/features.html"
+   },
+   {
+    "title": "2 Simple DIY Electronics Projects Anyone Can Build",
+    "url": "https://www.youtube.com/watch?v=kuafuS_UW6A"
+   },
+   {
+    "title": "What shopping at Zara will be like in 2025: No stops at cash registers to remove alarms from clothing | Economy and Business | EL PAÍS English",
+    "url": "https://english.elpais.com/economy-and-business/2023-09-16/what-shopping-at-zara-will-be-like-in-2025-no-stops-at-cash-registers-to-remove-alarms-from-clothing.html"
+   },
+   {
+    "title": "Circuits DIY – Electronic Circuits, Projects & Tutorials",
+    "url": "https://www.circuits-diy.com"
+   },
+   {
+    "title": "The Tipi Company Information",
+    "url": "https://rocketreach.co/the-tipi-company-profile_b411434bff7c0355"
+   },
+   {
+    "title": "Electronics Kits for Makers | Maker Shed",
+    "url": "https://www.makershed.com/collections/all-electronics-kits"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, tüm zorunlu özellikleri karşılıyor: buton, donanım RNG'li ESP32, I2C OLED, 18650 Li-ion pil, TP4056 şarj/koruma, anahtar ve derin uyku. Yalnızca küçük notlar var; değişiklik zorunlu değil.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "3.3V regülatör ayrı bir parça olarak yok; ESP32-DevKitC'nin kendi üzerindeki 3.3V regülatörü OLED'i besliyor. Bu yeterli, ek LDO gerekmiyor. Yine de BOM'da bunun board tarafından sağlandığı açıkça belirtilebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Derin uyku ile uyandırma için buton, RTC destekli bir GPIO'ya bağlanmalı. Bu yazılım/pin seçimi konusu; BOM değişikliği gerektirmez ama pin planında not edilmeli.",
+     "instance_ids": [
+      "board",
+      "roll_button"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "ESP32-DevKitC'nin kendi micro-USB portu kutu içinde erişilemez hale gelir; firmware yüklemek için kutu tasarımında bu porta erişim veya ayrı programlama bağlantısı düşünülmeli. USB-C breakout yalnızca şarj içindir.",
+     "instance_ids": [
+      "board",
+      "usb_in"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kutu ve zar gövdesi serbest bırakıldığı için muhafaza listede eksik olarak kalıyor; bu kullanıcı kararı olduğundan kabul edilebilir.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "basma butonu (zar atma girişi)",
+     "status": "covered",
+     "instance_ids": [
+      "roll_button"
+     ]
+    },
+    {
+     "feature": "mikrodenetleyici ve donanım rastgele sayı üretecini destekleyen çip",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED ekran (I2C/SPI bağlantılı)",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "şarj edilebilir pil (Li-ion/LiPo)",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "pil şarj ve koruma devresi (USB şarj entegresi, aşırı şarj/deşarj koruması)",
+     "status": "covered",
+     "instance_ids": [
+      "charger",
+      "usb_in"
+     ]
+    },
+    {
+     "feature": "güç anahtarı veya düşük güç/uyku modu",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch",
+      "board"
+     ]
+    },
+    {
+     "feature": "3.3V regülatör (LDO/buck)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Plan çalışır: OLED I2C'ye (GPIO21/22) ve buton GPIO33'e doğru bağlanmış, buton GND'ye basınca LOW olacak şekilde dahili pull-up ile okunuyor. Güç zinciri hücre -> TP4056 -> anahtar -> MT3608 -> 5V pini şeklinde tutarlı. Aşağıdaki küçük düzeltmeler öğreticiyi netleştirir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "USB D+ ve D- hatlarının GPIO25/GPIO26'ya bağlanması gereksiz. Şarj için veri hatları kullanılmıyor; 'zorunlu pin bağlantısı' ifadesi yanıltıcı. Bu iki bağlantıyı kaldırın, D+ ve D- boş bırakılsın; firmware de bu pinleri hiç okumasın.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Derin uyku uyandırma için GPIO33 (ext0, LOW) kullanılıyor. Uyku sırasında pull-up'ın korunması için firmware'de rtc_gpio_pullup_en / gpio_pullup_en ve gerekirse gpio_hold_en çağrısı gerektiğini belirtin; aksi halde uyanma güvenilmez olabilir.",
+     "instance_ids": [
+      "roll_button",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "MT3608 boost, derin uyku sırasında da açık kalır (güç anahtarı kapalı değilken). Uyku pil tüketimi için yalnızca yazılım uykusuna güvenmek yerine, boost'un boşta akımını ve anahtar kullanımını wiring_notes'ta vurgulayın; pil ömrü beklentisi bu duruma göre yeniden değerlendirilmeli.",
+     "instance_ids": [
+      "boost_5v",
+      "power_switch"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes'ta 'güç anahtarı kapalıyken bağlantıyı yapın' ve 'sırayla bağlayın' adımları iyi, ancak TP4056 çıkışının (OUT+) anahtarın COM ucuna gittiğini ve NC ucunun boş kaldığını bir kez daha açıkça yazmak yeterli olur. Yanlış uç seçimi (NO yerine NC) yükselticiyi hiç beslemez.",
+     "instance_ids": [
+      "power_switch"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Butona basınca 1-6 arasında donanım rastgele sayı üretip sonucu OLED ekranda gösteren, pilli ve USB ile şarj edilen el tipi elektronik zar.",
+  "assumptions": [
+   "Kart olarak ESP32-DevKitC seçildi: donanım RNG'si var ve basit, ucuz bir çözüm. Kablosuz özellikler (WiFi/BLE) kullanılmıyor.",
+   "Sonuç büyük rakam olarak 0.96\" SSD1306 OLED'de gösteriliyor; daha büyük ekran isteniyorsa değiştirilebilir.",
+   "Buton dahili pull-up ile bağlanır, harici direnç gerekmez; debounce yazılımda yapılır.",
+   "Pil 18650 Li-ion hücre; TP4056 (koruma dahil) ile USB-C'den şarj edilir. Hücre gerilimi MT3608 ile 5V'a yükseltilip ESP32 5V pinine verilir.",
+   "Aç/kapa için MTS-102 anahtar, pil ile yükseltici arasına eklendi. Bu, güç anahtarı isteği için bir varsayım; istenmiyorsa çıkarılabilir.",
+   "Uyku modu ESP32'nin yazılımsal derin uyku özelliğiyle sağlanır, ek parça gerekmez.",
+   "Pil seviyesi ölçümü (ADC bölücü), durum LED'i ve buzzer eklenmedi; isteğe bağlı eklemeler olarak düşünülebilir.",
+   "Kutu ve zar gövdesi kullanıcıya bırakıldı; mekanik parça olarak listelendi."
+  ],
+  "clarifying_questions": [
+   "Şarj girişi için USB-C mi yoksa micro-USB mi tercih edersiniz? Seçim, şarj konektörünün parçasını değiştirir.",
+   "OLED'de sadece rakam mı görünsün, yoksa zar yüzü çizimi de mi olsun? Daha büyük bir ekran gerekirse parça değişir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: butonu okur, donanım RNG ile 1-6 sayı üretir, OLED'i sürer, uyku modunu yönetir",
+    "interface": "i2c",
+    "why": "Donanım rastgele sayı üreteci içerir, ucuz ve bol GPIO'lu. Pil ile çalışmak için derin uyku desteği yeterli.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Zar sonucunu büyük rakam olarak gösteren ekran",
+    "interface": "i2c",
+    "why": "I2C ile tek hat üzerinden bağlanır, düşük güç tüketir ve dahili pull-up'ı vardır.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "roll_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Zarı atan basma butonu",
+    "interface": "gpio",
+    "why": "Her basışta yeni sonucu tetikleyen tek giriş.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Taşınabilir enerji kaynağı (Li-ion hücre)",
+    "interface": "power",
+    "why": "Elde taşınan cihaz için şarj edilebilir, uygun enerji yoğunluğunda hücre.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "USB'den pili şarj eder ve aşırı şarj/deşarjdan korur",
+    "interface": "power",
+    "why": "Lityum pil için koruma devresi dahil, 1A şarj ile basit çözüm.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "Şarj için USB-C giriş konektörü",
+    "interface": "power",
+    "why": "USB ile şarj isteğini karşılar; CC dirençleri üzerinde hazır olduğu için ek parça gerektirmez.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Pil ile yükseltici arasında ana güç anahtarı",
+    "interface": "power",
+    "why": "Zarı kapatıp pil tüketimini sıfırlamak için gerekli.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pil gerilimini (3.0-4.2V) ESP32'nin 5V girişine yükseltir",
+    "interface": "power",
+    "why": "Li-ion hücre 3.3V regülatör için yetersiz kaldığından 5V'a yükseltme gerekir; ESP32 DevKit 5V pinden besleniyor.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "18650 Li-ion hücre (3.0-4.2V) -> SPDT güç anahtarı (MTS-102) -> MT3608 boost (5V'a ayarlı, çıkış ESP32 DevKit 5V pinine gider). ESP32 DevKit'in kendi 3.3V regülatörü OLED'e de 3V3 pininden besleme sağlar. Şarj: USB-C breakout (5V VBUS) -> TP4056 -> hücre; TP4056 koruma devresi hücreyi korur. Derin uyku ile pil tüketimi düşük tutulur. Boost ve TP4056 çıkış gerilimleri kullanmadan önce multimetre ile kontrol edilmeli. Pil ömrü kullanım sıklığına bağlıdır; 2600 mAh hücre ile uyku modunda günler, aktif kullanımda saatler mertebesinde beklenebilir.\",\"missing_from_catalog\":[\"Kutu / zar gövdesi (mekanik muhafaza, kullanıcı tarafından serbest bırakıldı)\"],\"part_requests\":[],\"connectivity\":[]",
+  "missing_from_catalog": [
+   "Kutu / zar gövdesi (mekanik muhafaza, kullanıcı tarafından serbest bırakıldı)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı, varsayılan SDA pini. OLED üzerindeki pull-up'lar kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı, varsayılan SCL pini."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "roll_button",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buton girişi; RTC destekli pin, derin uykudan uyandırma için kullanılır. Dahili pull-up etkinleştirilir, yazılımda debounce yapılır."
+   },
+   {
+    "from": {
+     "instance_id": "roll_button",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Butonun diğer ucu GND'ye; buton basılınca pin LOW olur."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "white",
+    "note": "Zorunlu pin bağlantısı; yalnızca şarj kullanımında USB veri hattı kullanılmaz. GPIO25 yazılımında sürülmez, giriş olarak bırakılır."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "white",
+    "note": "Zorunlu pin bağlantısı; yalnızca şarj kullanımında USB veri hattı kullanılmaz. GPIO26 yazılımında sürülmez, giriş olarak bırakılır."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED kartındaki dahili pull-up dirençleri (ek direnç yok)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Hücre pozitifi şarj/koruma kartının B+ girişine."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Hücre negatifi B- girişine."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB-C 5V VBUS, TP4056 girişine (şarj için)."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB-C GND, TP4056 girişine."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Korumalı hücre çıkışı anahtarın ortak ucuna."
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "Anahtar açıkken (NO) yükseltici girişine. NC ucu boş bırakılır."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "note": "Negatif dönüş yükseltici girişine."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V (ölçülerek 5.0V ayarlanmış olmalı) ESP32 DevKit 5V pinine."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Yükseltici çıkış GND'si kart GND'sine ortak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3.3V besleme (tipik 20 mA, kart 3V3 pininden)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED GND kart GND'sine."
+   }
+  ],
+  "firmware_pin_map": {
+   "OLED_SDA_PIN": "GPIO21",
+   "OLED_SCL_PIN": "GPIO22",
+   "ROLL_BUTTON_PIN": "GPIO33"
+  },
+  "wiring_notes": [
+   "Önce MT3608 çıkışını multimetre ile 5.0V'a ayarlayın; yüke bağlamadan önce kontrol edin. TP4056 ve USB-C çıkışını da kontrol edin.",
+   "Sırayla bağlayın: önce şarj devresi (hücre -> TP4056), sonra anahtar ve yükseltici, en son ESP32 5V pini. Güç anahtarı kapalıyken bağlantıyı yapın.",
+   "USB-C breakout'un başlıklarını kendiniz lehimleyin; CC pinleri bağlanmaz, kartın üzerindeki 5.1k dirençler yeterlidir.",
+   "Ortak GND: TP4056 OUT-, yükseltici VIN-/VOUT- ve kart GND hepsi tek GND'de birleşmelidir.",
+   "OLED VCC/GND ve SDA/SCL bağlantılarını kontrol edin; bazı modüllerde VCC ve GND yer değiştirmiş olabilir.",
+   "Buton GPIO33 ile GND arasında; firmware'de GPIO33 için dahili pull-up etkinleştirin ve yazılımda debounce uygulayın. Derin uyku uyandırma için GPIO33 RTC pini olarak (ext0, LOW) kullanılır.",
+   "USB D+/D- hatları GPIO25/GPIO26'ya yalnızca giriş olarak bağlıdır; firmware bu pinleri sürmemelidir.",
+   "GPIO6-11 flash'a, strapping pinleri ise boot işlemine bağlı olduğu için kullanılmaz."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 hücre: kısa devre, delme, ezme ve doğrudan lehimleme yapmayın; yalnızca koruma devreli TP4056 ile şarj edin.",
+   "TP4056 şarj akımı 1A'dır; şarj sırasında hücreyi gözetimsiz bırakmayın ve ısınma olursa bağlantıyı kesin.",
+   "MT3608 çıkışı 5V'a ayarlanmadan kart bağlanmamalıdır; yanlış gerilim ESP32'yi kalıcı olarak bozabilir.",
+   "Yükseltici tek hücreden yaklaşık 1A verebilir; kısa devre riskine karşı sigorta veya akım sınırlı kaynak düşünülebilir.",
+   "Şebeke gerilimi kullanılmıyor; USB-C kaynağı 5V/ yeterli akım sağlamalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~21 h (2600 mAh at ~101 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1743,
+    "output_tokens": 1304,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8219,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4764,
+    "output_tokens": 1525,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8821,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 23282,
+    "output_tokens": 3794,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 19476,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3675,
+    "output_tokens": 2259,
+    "cache_read_tokens": 4008,
+    "cache_write_tokens": 0,
+    "latency_ms": 10609,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 60372,
+    "output_tokens": 17341,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 65742,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 10547,
+    "output_tokens": 4742,
+    "cache_read_tokens": 2406,
+    "cache_write_tokens": 0,
+    "latency_ms": 24158,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 140152,
+  "est_cost_usd": 0.026058
+ },
+ "sourcing": []
+}

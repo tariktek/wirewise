@@ -1,0 +1,894 @@
+{
+ "spec": {
+  "product_type": "Duvara asılı e-paper hava istasyonu (iç ortam)",
+  "summary": "Odanın iç sıcaklığını, nemini ve basıncını ölçüp e-paper ekranda gösteren, pille aylarca çalışan duvar cihazı. Ekran yalnızca ara sıra güncellenerek enerji tasarrufu sağlanır.",
+  "use": "Ev veya ofiste bir duvara asılır ve bakılarak okunur. Kullanıcı bir şey yapmaz; cihaz ölçümleri periyodik olarak alıp ekranı günceller.",
+  "environment": "Kapalı mekân, kuru ve sıçramasız ortam. Sıcaklık yaklaşık 0 ile 40 °C arasında. Nemli banyo veya dış hava ile doğrudan temas beklenmez.</environment>\n<parameter name=\"inputs\">[\"Sıcaklık, nem ve basınç ölçen tek bir ortam sensörü (I2C veya SPI arayüzlü)\"]",
+  "inputs": [],
+  "outputs": [
+   "E-paper ekran: sıcaklık, nem ve basınç değerleri",
+   "Ekran güncelleme periyodu: yaklaşık 10-15 dakikada bir"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Cihaz tek başına çalışır; telefon, bilgisayar veya internet bağlantısı yoktur.",
+   "Düğme veya dokunmatik giriş yoktur; cihaz otomatik çalışır.",
+   "Pil ile aylarca çalışma hedeflenir; ekran sadece güncellenirken çalışır ve kalan zamanda uyku modunda beklenir.",
+   "Ekranda son ölçüm zamanı ve pil durumu gösterilmez; yalnızca üç ölçüm değeri gösterilir.",
+   "Kalibrasyon gerekmez; sensör fabrika değerleriyle kullanılır.",
+   "Ekran durumu göstergesi (LED) veya buzzer eklenmez; cihaz kullanılmak için bunlara ihtiyaç duymaz."
+  ],
+  "clarifying_questions": [
+   "Ölçümler telefona veya internete gönderilsin mi (Bluetooth, Wi-Fi)? Bu, kablosuz modül ve pil ömrünü doğrudan etkiler.",
+   "Ekran boyutu ne olsun ve son 24 saatlik sıcaklık grafiği gibi ek bilgi istenir mi?",
+   "Pil türü ve değişim şekli nasıl olsun: standart AA/AAA pil mi, yoksa şarj edilebilir pil mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Sıcaklık, nem ve basınç sensörü (I2C veya SPI)",
+    "why": "Cihazın ana işi bu üç ortam değerini ölçmek; sensör olmadan ekranda gösterilecek veri yoktur.",
+    "sources": [
+     "https://www.amazon.com.tr/SIUKE-Meteoroloji-istasyonu-%C4%B0stasyonu-Barometrik/dp/B0CSYMSZTP",
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu"
+    ]
+   },
+   {
+    "feature": "E-paper ekran sürücüsü ve ekran paneli",
+    "why": "Pilde uzun süre çalışmak ve yalnızca ara sıra güncellemek için e-paper ekran kullanılır; ekran bağlantısı olmadan cihaz değerleri gösteremez.",
+    "sources": [
+     "https://myembeddedstuff.com/diy-13-3-spectra-e-ink-photo-frame",
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (düşük güç uyku modu ile periyodik uyandırma)",
+    "why": "Cihaz ölçümü ve ekran güncellemesini 10-15 dakikada bir yapmalı, aralarda uyuyarak pil ömrünü uzatmalıdır; bunu yönetecek bir işlemci gerekir.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Pil yuvası veya pil bağlantı konnektörü",
+    "why": "Cihaz pille çalıştığı için pilin güvenli takılması ve değiştirilmesi için bir yuva veya konnektör gerekir.",
+    "sources": [
+     "https://myembeddedstuff.com/diy-13-3-spectra-e-ink-photo-frame",
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Güç yönetimi ve voltaj regülatörü",
+    "why": "Pil voltajını mikrodenetleyici, sensör ve e-paper için uygun seviyeye düşürmek ve uyku akımını düşük tutmak gerekir.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Duvar montaj parçaları (kanca veya asma delikleri)",
+    "why": "Cihazın duvara asılı kullanılması gerektiği için montaj mekanizması olmadan ürün kullanılamaz.",
+    "sources": [
+     "https://www.amazon.com.tr/SIUKE-Meteoroloji-istasyonu-%C4%B0stasyonu-Barometrik/dp/B0CSYMSZTP",
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu"
+    ]
+   },
+   {
+    "feature": "Ekran için mekanik koruma ve sabitleme (ekran çerçevesi veya basınç plakası)",
+    "why": "E-paper panelin esnek kablosu ve camı bozulmadan tutulması için ekranın gövdeye sabitlenmesi gerekir.",
+    "sources": [
+     "https://myembeddedstuff.com/diy-13-3-spectra-e-ink-photo-frame"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "USB şarj portu",
+    "why": "Şarj edilebilir pil kullanılırsa pilin cihaz üzerinden şarj edilmesini sağlar.",
+    "sources": [
+     "https://www.amazon.com.tr/SIUKE-Meteoroloji-istasyonu-%C4%B0stasyonu-Barometrik/dp/B0CSYMSZTP"
+    ]
+   },
+   {
+    "feature": "Pil voltajı ölçümü (düşük pil koruması)",
+    "why": "Pil zayıfladığında ölçüm ve ekran bozulmasını önlemek için voltaj izlenebilir; spec pil durumunu göstermese de koruma sağlar.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Kablosuz bağlantı modülü (Wi-Fi veya Bluetooth)",
+    "why": "Ölçümleri telefona veya internete göndermek istenirse gerekir; spec bunu şu an dışlıyor ancak soru olarak açık.",
+    "sources": [
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu",
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Maks./min. değer hafızası",
+    "why": "Ürünlerde son 24 saate kadar en yüksek ve en düşük değerleri saklamak yaygın bir ekstradır; yazılım tabanlıdır ama veri depolama gerektirir.",
+    "sources": [
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu",
+     "https://www.amazon.com.tr/SIUKE-Meteoroloji-istasyonu-%C4%B0stasyonu-Barometrik/dp/B0CSYMSZTP"
+    ]
+   },
+   {
+    "feature": "Harici veya ayrı iç ortam sensörü modülü",
+    "why": "Sensörü ana gövdeden ayırmak, ısınan elektronikten etkilenmeden daha doğru sıcaklık ölçümü sağlayabilir.",
+    "sources": [
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu"
+    ]
+   },
+   {
+    "feature": "Eğilim (trend) göstergesi",
+    "why": "Basınç ve sıcaklık değişim yönünü göstermek hava istasyonlarında yaygın bir ekstradır; ekranda ek bir simge gerektirir.",
+    "sources": [
+     "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "SIUKE Meteoroloji istasyonu,Hava İstasyonu Kablosuz İç Mekan Dış Mekan si 6 İnç Renkli LED Ekran Barometrik Basınçlı Sıcaklık Nem Monitörü USB Şarj Portu Ay Fazı Konfor Çubuğu 4 Seviye Parlaklık : Ama",
+    "url": "https://www.amazon.com.tr/SIUKE-Meteoroloji-istasyonu-%C4%B0stasyonu-Barometrik/dp/B0CSYMSZTP"
+   },
+   {
+    "title": "Ev termometreleri – Çin'den teslimatlı ürün fiyatları Joom çevrimiçi mağazasında",
+    "url": "https://www.joom.com/tr/search/c.1672130881260007541-201-2-25607-1007104058"
+   },
+   {
+    "title": "Bresser 7'si 1 Arada Wi-Fi Hava Durumu Merkezi",
+    "url": "https://www.labor.com.tr/urun/bresser-r-7si-1-arada-wifi-gelismis-profesyonel-hava-istasyonu"
+   },
+   {
+    "title": "Cheapest DIY E-Paper picture frame. Ikea Hack",
+    "url": "https://myembeddedstuff.com/diy-13-3-spectra-e-ink-photo-frame"
+   },
+   {
+    "title": "Statik Kağıt Yazı Tahtası Duvara Nasıl Yapıştırılır? - Pi Papers - Akıllı Kağıtlar",
+    "url": "https://www.pipapers.com/statik-kagit-blog/statik-kagit-yazi-tahtasi-duvara-nasil-yapistirilir"
+   },
+   {
+    "title": "Hava Verme (ERV) | Samsung TR Kurumsal",
+    "url": "https://samsung.com/tr/business/system-air-conditioners/ventilation-erv"
+   },
+   {
+    "title": "M5Stack on Facebook: \"#M5StackNew 🎉 PaperDIY Assembly & Complete Kit Released PaperDIY Assembly & Complete Kit are DIY e-p…\"",
+    "url": "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-releasedpaperdiy-assembly-complete-kit/1448093650536345"
+   },
+   {
+    "title": "Isıtma ve Soğutma Ürünleri – Çin'den teslimatlı ürün fiyatları Ayzeze çevrimiçi mağazasında",
+    "url": "https://www.ayzeze.com/tr/search/c.1672130879793019235-187-2-25607-2093489951"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan fits the request: a BME280 measures temperature, humidity and pressure, a 2.9\" SPI e-paper shows them, and a Pico W sleeps between 10-15 minute updates on a 18650 cell. The only gaps are mechanical parts that the catalog cannot supply, which the BOM already lists.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB-C input (usb_c_female_breakout_geekworm_yg003) and the TP4056 charger are only needed if the user chooses a rechargeable cell. Keep them while the battery question is open, and remove them if AA/AAA is chosen.",
+     "instance_ids": [
+      "usb_in",
+      "charger"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The Pico W's Wi-Fi/BLE radio is unused because the spec rules out connectivity. It is still the only low-power RP2040 option in the catalog, so keep it, but make sure the firmware disables the radio during sleep.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 3.3 V rail comes from the Pico W's onboard regulator, not a separate regulator. The BOM does not show this explicitly, so state it in the power plan and confirm the sleep current with the regulator in the loop.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Sıcaklık, nem ve basınç sensörü (I2C veya SPI)",
+     "status": "covered",
+     "instance_ids": [
+      "bme280"
+     ]
+    },
+    {
+     "feature": "E-paper ekran sürücüsü ve ekran paneli",
+     "status": "covered",
+     "instance_ids": [
+      "epaper"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (düşük güç uyku modu ile periyodik uyandırma)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Pil yuvası veya pil bağlantı konnektörü",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "Güç yönetimi ve voltaj regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "charger",
+      "board"
+     ]
+    },
+    {
+     "feature": "Duvar montaj parçaları (kanca veya asma delikleri)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Ekran için mekanik koruma ve sabitleme (ekran çerçevesi veya basınç plakası)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The power chain, I2C and SPI wiring, and e-paper control lines are sound and match the firmware pin map. The main fixes are to remove the unnecessary USB D+/D- connections and to state the BME280 CSB/SDO handling, plus a few clarity points.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "USB D+ is tied to GND and D- to GP14. The charging-only USB-C breakout does not need either data line. Tying D+ to GND is non-standard and could confuse a beginner. Leave D+ and D- unconnected, and remove the GP14 wire and the 'unused' entry. If GP14 stays, add it to firmware_pin_map and the wiring notes, since it is currently undocumented in the map.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BME280 CSB pin is not connected. The bare module needs CSB held high (to 3V3) to select I2C mode, and SDO sets the address (0x76/0x77). Many breakouts pull CSB up, but the plan should state this explicitly so the user checks the board or ties CSB to 3V3.",
+     "instance_ids": [
+      "bme280"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note 'VSYS'in 1.8-5.5V aralığında olduğunu doğrulayın' cannot be checked before connection. Replace it with a note that the 18650 output is 3.0-4.2V, which is within the Pico W VSYS range, and measure the voltage with the battery connected and before the Pico is plugged in.",
+     "instance_ids": [
+      "charger",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The e-paper BUSY polarity (active high or low) and the RST pulse timing depend on the specific module. Add a note to confirm them against the module's datasheet in firmware.",
+     "instance_ids": [
+      "epaper"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Duvara asılı, pille çalışan iç ortam hava istasyonu: BME280 ile sıcaklık, nem ve basıncı ölçer, 2.9\" e-paper ekranda gösterir ve 10-15 dakikada bir uyanıp güncelleyerek aralarda uyur. Spec kablosuz bağlantı istemediği için Wi-Fi/BLE kullanılmaz.",
+  "assumptions": [
+   "Spec'e göre kablosuz bağlantı yok; Pico W'nin Wi-Fi/BLE özellikleri kullanılmaz, yalnızca düşük güç ve pilden doğrudan besleme için seçildi.",
+   "Pil olarak şarj edilebilir 18650 Li-ion hücre varsayıldı (TP4056 koruma/şarj kartı ile). Spec'teki AA/AAA sorusu açık; AA tercih edilirse TP4056 ve USB-C girişi çıkarılır, pil yuvası değişir.",
+   "USB-C şarj girişi varsayıldı (lehim gerektirir). Pil değişimi tercih edilirse bu parça ve TP4056 gereksiz kalır.",
+   "Pico W, pili TP4056 çıkışından VSYS pinine doğrudan alır; boost veya ayrı regülatör kullanılmaz.",
+   "2.9\" 296x128 SPI e-paper varsayıldı; boyut sorusu açık.",
+   "Pil voltajı ölçümü, anahtar, LED ve buzzer eklenmedi: spec bunları istemiyor. Pil voltajı ölçümü istenirse Pico W'nin ADC pini ile eklenebilir (isteğe bağlı).",
+   "Kalibrasyon yok; BME280 fabrika değerleriyle kullanılır. BME280 kartının dahili pull-up dirençleri olduğu için ayrı pull-up eklenmedi.",
+   "Mekanik parçalar (kasa, duvar kancası/asma delikleri, panel sabitleme çerçevesi, vidalar) katalogda yok; ayrı üretilmeli veya satın alınmalı.",
+   "Pil ömrü: uyku akımı Pico W'nin dormant/uyku modunda ölçülerek doğrulanmalı; aylık çalışma için düşük uyku akımı hedeflenmeli."
+  ],
+  "clarifying_questions": [
+   "Ölçümler telefona veya internete gönderilsin mi (Wi-Fi/Bluetooth)? Evetse kart ve pil ömrü değişir.",
+   "Pil standart AA/AAA mı olsun, yoksa şarj edilebilir 18650 mi? Şarj edilebilirse USB-C girişi kalır.",
+   "Ekran boyutu 2.9\" mi olsun, yoksa daha büyük bir e-paper mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Ana denetleyici: ölçümü okur, e-paper'ı sürer, periyodik olarak uyanıp uyur",
+    "interface": "power",
+    "why": "1.8-5.5V aralığında pilden doğrudan beslenebilir, boost gerektirmez; düşük typ akım; SPI ve I2C yeterli.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bme280",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Sıcaklık, nem ve basınç ölçümü (I2C, adres 0x76 veya 0x77)",
+    "interface": "i2c",
+    "why": "Spec'in istediği üç değeri tek sensörde ölçer; 3.3V ile çalışır, düşük akım çeker.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "epaper",
+    "id": "epaper_29",
+    "quantity": 1,
+    "role": "Ölçüm değerlerini gösteren 2.9\" e-paper (SPI)",
+    "interface": "spi",
+    "why": "Görüntüyü enerji harcamadan saklar; yalnızca güncellenirken güç çeker, pil hedefine uyar.",
+    "name": "2.9\" E-Paper Display Module (SPI, 296x128)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Ana güç kaynağı (Li-ion hücre, tutucu ile)",
+    "interface": "power",
+    "why": "Yüksek enerji yoğunluğu ve tutucu sayesinde pilin güvenli takılıp değiştirilmesini sağlar.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Li-ion hücrenin USB'den şarjı ve aşırı şarj/deşarj koruması",
+    "interface": "power",
+    "why": "Korumalı şarj kartı; 18650 hücreyi güvenli şarj eder ve korur.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "Şarj için USB-C giriş soketi",
+    "interface": "power",
+    "why": "Şarj için cihazın dışından 5V giriş sağlar; CC dirençleri kartta hazır.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "ESP32 DevKit'te derin uyku daha olgun ve Wi-Fi/BLE hazır; ancak 5V giriş için MT3608 boost gerekir ve kartın regülatörü/USB-UART çipi uyku akımını yükseltir, aylık pil ömrü zorlaşır."
+   }
+  ],
+  "power_plan": "18650 Li-ion hücre (3.0-4.2V) -> TP4056 koruma kartı (USB-C'den şarj) -> Pico W VSYS pini (doğrudan, boost yok). Pico W'nin 3V3 çıkışı BME280 ve e-paper'ı besler. Ortak GND. Pil ömrü: ölçüm ve güncelleme aralığı 10-15 dk; aylık süre, uyku akımı ölçülerek prototipte doğrulanmalı.",
+  "missing_from_catalog": [
+   "Duvar montajı için kanca veya asma delikli kasa (mekanik)",
+   "Panel sabitleme çerçevesi veya basınç plakası (mekanik kasa parçası)",
+   "Kasa kapağı ve sabitleme vidaları (mekanik)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "bme280",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SDA varsayılan pini. BME280 kartındaki dahili pull-up dirençleri kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "bme280",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C0 SCL varsayılan pini. BME280 adresi 0x76 veya 0x77 (kart SDO durumuna göre)."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "DIN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP19"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI0 TX (MOSI) varsayılan pini."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "CLK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP18"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI0 SCK varsayılan pini."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "CS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP17"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "SPI0 CSn varsayılan pini."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "DC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP20"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Veri/komut seçimi, GPIO çıkış."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "RST"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP21"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "E-paper sıfırlama, aktif düşük, GPIO çıkış."
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "BUSY"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP22"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "E-paper meşgul durumu, GPIO girişi (ekran çıkışı)."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "unused",
+    "via": [],
+    "wire_color": "black",
+    "note": "Yalnızca şarj için; veri kullanılmaz. D+ GND'ye sabitlenir."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "signal": "unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "Yalnızca şarj için; veri kullanılmaz. GP14 boş giriş olarak yazılımında pull-down ile tanımlanmalı."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "bme280"
+    ],
+    "pullups": "BME280 kartındaki dahili pull-up dirençleri"
+   },
+   {
+    "type": "spi",
+    "name": "SPI0",
+    "sda": null,
+    "scl": null,
+    "mosi": "GP19",
+    "miso": null,
+    "sck": "GP18",
+    "members": [
+     "epaper"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Li-ion hücre pozitifi TP4056 B+ girişine (kırmızı)."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Li-ion hücre negatifi TP4056 B- girişine (siyah)."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB-C'den 5V şarj girişi, TP4056 IN+ (5V kabul eder)."
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB-C şarj GND."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "Korumalı pil çıkışı doğrudan Pico W VSYS pinine (boost yok, 3.0-4.2V)."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Güç GND'si ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "VIN"
+    },
+    "note": "BME280 3.3V ile beslenir (~1 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "GND"
+    },
+    "note": "BME280 toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "VCC"
+    },
+    "note": "E-paper 3.3V ile beslenir (tipik 8 mA, tepe 20 mA; 3V3 hattı 300 mA sınırı içinde)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "GND"
+    },
+    "note": "E-paper toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GP4",
+   "I2C_SCL": "GP5",
+   "SPI_MOSI": "GP19",
+   "SPI_SCK": "GP18",
+   "EPD_CS": "GP17",
+   "EPD_DC": "GP20",
+   "EPD_RST": "GP21",
+   "EPD_BUSY": "GP22"
+  },
+  "wiring_notes": [
+   "Pili takılmadan önce pil tutucu kutuplarını multimetre ile kontrol edin; TP4056 B+/B- bağlantısını kutuplara dikkat ederek yapın.",
+   "TP4056 OUT+ -> VSYS ve OUT- -> GND hattını bağlamadan önce VSYS'in 1.8-5.5V aralığında olduğunu doğrulayın.",
+   "USB-C breakout headerları kendiniz lehimlenmeli; CC dirençleri kartta hazır olduğu için ek direnç gerekmez.",
+   "I2C ve SPI hatlarını kısa tutun; BME280 breakout kartındaki pull-up dirençleri yeterli, ayrıca direnç eklemeyin.",
+   "Pico W'nin GND pinleri birden fazla; herhangi birini kullanabilirsiniz, hepsi ortak toprağa bağlıdır.",
+   "USB D+/D- yalnızca şarj için kullanılır; veri hattı olarak kullanılmaz. D+ GND'ye, D- GP14'e ayrı net olarak bağlanmıştır; GP14 yazılımda giriş + pull-down olarak tanımlanmalıdır.",
+   "Yazılımda uyku modunda (dormant) akım ölçülerek pil ömrü doğrulanmalı; e-paper güncellemesi sırasında BUSY bekleyin.",
+   "Mekanik kasa, duvar kancası, panel çerçevesi ve vidalar katalogda yok; ayrıca temin edilmeli."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 hücre: kısa devre, delme, lehimleme veya ters takma yapmayın; TP4056 koruma kartı olmadan doğrudan bağlamayın.",
+   "Şarj sırasında USB-C kaynağı 5V ve TP4056 1A şarj akımı ile çalışır; şarj sırasında pili yanıcı malzemelerden uzak tutun ve gözetimsiz bırakmayın.",
+   "Pico W 3V3 çıkışı yaklaşık 300 mA ile sınırlıdır; bu tasarımdaki yük (BME280 + e-paper, tepe ~20 mA) bu sınırın çok altındadır.",
+   "Şebeke gerilimi kullanılmıyor; USB-C kaynağı yalnızca 5V şarj içindir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~39 h (2600 mAh at ~54 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 174,
+    "output_tokens": 1430,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8221,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4762,
+    "output_tokens": 3025,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 13524,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 41834,
+    "output_tokens": 13136,
+    "cache_read_tokens": 84156,
+    "cache_write_tokens": 0,
+    "latency_ms": 53934,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 7606,
+    "output_tokens": 4149,
+    "cache_read_tokens": 8016,
+    "cache_write_tokens": 0,
+    "latency_ms": 20003,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 39135,
+    "output_tokens": 14598,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 55003,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5524,
+    "output_tokens": 2449,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 12785,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 165944,
+  "est_cost_usd": 0.030332
+ },
+ "sourcing": []
+}

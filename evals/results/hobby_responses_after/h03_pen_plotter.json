@@ -1,0 +1,1159 @@
+{
+ "spec": {
+  "product_type": "2-axis pen plotter (desktop XY drawing machine)",
+  "summary": "A desktop machine that moves a pen across paper on two axes and lifts or lowers it with a servo to draw vector drawings. Two stepper motors drive the X and Y axes through A4988 drivers, and limit switches stop each axis at its end of travel.",
+  "use": "A hobbyist or student places it on a desk next to a computer, sends it a drawing, and watches it draw on A4 paper. It is operated by one person and is not moved while running.",
+  "environment": "Indoor, dry, on a desk at room temperature. No water, dust or vibration concerns beyond normal desk use.",
+  "inputs": [
+   "2 limit switches, one per axis (X and Y end-of-travel stops)",
+   "Commands and drawing data received from the computer over USB"
+  ],
+  "outputs": [
+   "2 NEMA17 stepper motors on X and Y via A4988 drivers",
+   "1 servo that lifts and lowers the pen",
+   "Status messages sent back to the computer over USB"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Drawings are sent from a computer over USB serial (G-code style commands); no standalone SD-card or app control.",
+   "One limit switch per axis (2 total) used as homing/end-stop switches.",
+   "Powered by a 12 V mains adapter (the 12 V supply named in the project), since it is a fixed desktop device driving motors.",
+   "The A4988 drivers and the servo are powered from the 12 V supply, with logic running from USB or a regulator.",
+   "Drawing area is about A4 size, and the pen is a standard felt-tip or ballpoint.",
+   "No user buttons, display or LEDs; status is shown through the computer software.",
+   "Motion is open-loop stepper motion with no encoders."
+  ],
+  "clarifying_questions": [
+   "Do you have two limit switches per axis (4 total), or one per axis? Two per axis would change the wiring.",
+   "How will drawings reach the plotter: from a PC over USB, from an SD card, or from a phone over Bluetooth or Wi-Fi? This decides whether it needs a storage slot or a wireless link.",
+   "What is the maximum drawing area (for example A4 or a larger size)? This sets the belt and rail length and how many steps each axis needs."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "A4988 stepper motor drivers for X and Y axes",
+    "why": "Each NEMA17 stepper needs a driver to convert step and direction signals into coil current, so without them neither axis can move.",
+    "sources": [
+     "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter",
+     "https://github.com/DAguirreAg/CNC-pen-plotter"
+    ]
+   },
+   {
+    "feature": "Limit (end-stop) switch on each axis",
+    "why": "End-stop switches tell the controller where each axis ends its travel so it can home and avoid driving the carriage into the frame.",
+    "sources": [
+     "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter"
+    ]
+   },
+   {
+    "feature": "Servo for pen lift and lower",
+    "why": "A small servo raises and lowers the pen between drawing and travel moves, and a plotter cannot draw cleanly without this pen-up/pen-down action.",
+    "sources": [
+     "https://pcbway.com/project/shareproject/2_Axis_Servo_Based_CNC_Pen_Plotter_Fully_Hand_Crafted_e38454bc.html",
+     "https://store.bantamtools.com/products/bantam-tools-nextdraw-1117"
+    ]
+   },
+   {
+    "feature": "12 V power supply adapter",
+    "why": "The stepper drivers and motors draw more current than USB can supply, so a separate 12 V adapter (about 3 A in the examples) powers the motion system.",
+    "sources": [
+     "https://pcbway.com/project/shareproject/2_Axis_Servo_Based_CNC_Pen_Plotter_Fully_Hand_Crafted_e38454bc.html",
+     "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter"
+    ]
+   },
+   {
+    "feature": "USB serial link to the computer",
+    "why": "The plotter receives G-code style commands and drawing data from the computer over USB and sends status back, so a USB serial interface is required.",
+    "sources": [
+     "https://pcbway.com/project/shareproject/2_Axis_Servo_Based_CNC_Pen_Plotter_Fully_Hand_Crafted_e38454bc.html",
+     "https://store.bantamtools.com/products/bantam-tools-nextdraw-1117",
+     "https://www.youtube.com/watch?v=vaLZn-fHw48"
+    ]
+   },
+   {
+    "feature": "Microcontroller board with CNC shield",
+    "why": "An Arduino-type controller running motion firmware, mounted on a CNC shield, generates the step, direction and servo signals and carries the driver sockets and end-stop inputs.",
+    "sources": [
+     "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter",
+     "https://github.com/DAguirreAg/CNC-pen-plotter"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Hardware pause and reset buttons",
+    "why": "Physical pause and reset buttons let the user stop a drawing safely without going to the computer.",
+    "sources": [
+     "https://store.bantamtools.com/products/bantam-tools-nextdraw-1117"
+    ]
+   },
+   {
+    "feature": "Enclosure with cable strain relief and on-off switch",
+    "why": "A closed electronics housing with an accessible power switch and strain-relieved cables keeps wiring safe and tidy on a desk.",
+    "sources": [
+     "https://store.bantamtools.com/products/bantam-tools-nextdraw-1117"
+    ]
+   },
+   {
+    "feature": "Spring-loaded pen holder",
+    "why": "Springs on the pen holder add steady pressure so the pen contacts paper consistently and gives bolder lines.",
+    "sources": [
+     "https://www.youtube.com/watch?v=fqpWZjY9s4k"
+    ]
+   },
+   {
+    "feature": "Second limit switch per axis",
+    "why": "A second normally closed end-stop per axis gives redundant end-of-travel detection, as some builders wire two per axis for safety.",
+    "sources": [
+     "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter"
+    ]
+   },
+   {
+    "feature": "Driver heatsinks or cooling",
+    "why": "A4988 drivers run warm at higher motor current, so heatsinks or airflow help avoid overheating during long plots.",
+    "sources": []
+   },
+   {
+    "feature": "Fuse or overcurrent protection on the 12 V input",
+    "why": "A fuse or protected input limits damage from a wiring fault or a short on the motor power rail.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bantam Tools NextDraw™ 1117 | XY Pen Plotter Drawing Machine – Bantam Tools",
+    "url": "https://store.bantamtools.com/products/bantam-tools-nextdraw-1117"
+   },
+   {
+    "title": "2-Axis Servo-Based CNC Pen Plotter (Fully Hand Crafted). - Share Project - PCBWay",
+    "url": "https://pcbway.com/project/shareproject/2_Axis_Servo_Based_CNC_Pen_Plotter_Fully_Hand_Crafted_e38454bc.html"
+   },
+   {
+    "title": "REVIEW - iDraw A3 Drawing Machine by UUNA TEK® (XY Pen Plotter)",
+    "url": "https://www.youtube.com/watch?v=fqpWZjY9s4k"
+   },
+   {
+    "title": "Szymon Kaliski — Building a DIY Pen Plotter",
+    "url": "https://szymonkaliski.com/writing/2023-10-02-building-a-diy-pen-plotter"
+   },
+   {
+    "title": "Badafaci XY Plotter Review: A Desktop Drawing Robot for DIY Projects",
+    "url": "https://www.youtube.com/watch?v=vaLZn-fHw48"
+   },
+   {
+    "title": "DIY Arduino XY Plotter Guide | PDF | Screw | Manufactured Goods",
+    "url": "https://www.scribd.com/document/866466010/Xy-Plotter-Study"
+   },
+   {
+    "title": "2 Axis DIY CNC XY Plotter Pen Drawing Machine Robot Auto Writing Signature Draft for sale online | eBay",
+    "url": "https://www.ebay.com/p/3002947751"
+   },
+   {
+    "title": "GitHub - DAguirreAg/CNC-pen-plotter: A multi axis (XY) CNC pen plotter machine · GitHub",
+    "url": "https://github.com/DAguirreAg/CNC-pen-plotter"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the plotter's core: two A4988 drivers, two NEMA17 motors, one end-stop per axis, an SG90 pen servo on a 5 V buck, a 12 V adapter, and a 5 V Uno R4 WiFi controller with USB serial. The remaining issues are minor: the CNC shield gap is not declared, the bulk capacitor rating is ambiguous, and the power margin is tight.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The must-have 'Microcontroller board with CNC shield' is only partly met. The board is in the BOM, but no CNC shield exists in the catalog, and the BOM does not list it under missing_from_catalog. Add the shield to missing_from_catalog, or keep the direct-wiring note in the assumptions.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The bulk capacitors are specified as 16 V+ in the role and assumptions, but the catalog part capacitor_1000uf is a '10V+' electrolytic. Confirm the rating when buying, or choose a 16 V-rated part, because a 10 V cap on a 12 V rail is unsafe.",
+     "instance_ids": [
+      "cap_vmot_x",
+      "cap_vmot_y"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 12 V 3 A adapter has little margin. Two 1.7 A-rated motors at about 1 A per phase, plus the buck and servo, can approach or exceed 3 A at peak. Consider a higher-current 12 V supply if one is available, or keep Vref conservative.",
+     "instance_ids": [
+      "psu_12v",
+      "driver_x",
+      "driver_y"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "A generic tactile push button is used as the end-stop. A lever or microswitch end-stop is more reliable for mechanical homing, though the push button works for a first build.",
+     "instance_ids": [
+      "limit_x",
+      "limit_y"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The Uno R4 WiFi's wireless capability is unused in this design. This is harmless, and the Nano alternative is already listed.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "A4988 stepper motor drivers for X and Y axes",
+     "status": "covered",
+     "instance_ids": [
+      "driver_x",
+      "driver_y"
+     ]
+    },
+    {
+     "feature": "Limit (end-stop) switch on each axis",
+     "status": "covered",
+     "instance_ids": [
+      "limit_x",
+      "limit_y"
+     ]
+    },
+    {
+     "feature": "Servo for pen lift and lower",
+     "status": "covered",
+     "instance_ids": [
+      "pen_servo"
+     ]
+    },
+    {
+     "feature": "12 V power supply adapter",
+     "status": "covered",
+     "instance_ids": [
+      "psu_12v"
+     ]
+    },
+    {
+     "feature": "USB serial link to the computer",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Microcontroller board with CNC shield",
+     "status": "missing",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring gives each A4988 its STEP, DIR, enable-by-default, coil, VMOT and logic supplies, and the end-stops and servo are wired correctly with the firmware pin map matching the connections. The remaining points are minor: a misleading servo note, a tight 3 A power budget, and a few beginner clarifications.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The wire note on the servo signal says \"3.3 V-level compatible\", which is misleading. The Uno R4 WiFi drives D9 at 5 V, which is fine for an SG90. Change the note to say the servo signal is 5 V logic from D9.",
+     "instance_ids": [
+      "board",
+      "pen_servo"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 12 V 3 A adapter has little margin for two 1.7 A NEMA17 motors that can move together at full coil current, plus the buck and driver losses. Consider a 5 A or larger adapter, or state clearly that the plot speed and current must be limited, and add the fuse you already suggest.",
+     "instance_ids": [
+      "psu_12v",
+      "motor_x",
+      "motor_y"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "MS1-MS3 are left open, so the drivers run in full-step mode, which is coarse and noisy for a pen plotter. Add a note that the user can tie MS1-MS3 high (or use firmware microstepping) for smoother lines, or accept full-step as a known tradeoff.",
+     "instance_ids": [
+      "driver_x",
+      "driver_y"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wire colours are all green for both step/dir and coil wires, which makes it hard for a beginner to tell the signal lines apart. Use distinct colours for STEP, DIR, coil and ground, and note that the motor coil colours are unknown until checked with a multimeter.",
+     "instance_ids": [
+      "board",
+      "driver_x",
+      "driver_y",
+      "motor_x",
+      "motor_y"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desktop 2-axis pen plotter driven over USB serial. Two NEMA17 steppers move the X and Y axes through A4988 drivers, a servo lifts the pen, and one end-stop switch per axis homes the machine. Motion runs from a 12 V adapter, and the logic runs from the board's USB power.",
+  "assumptions": [
+   "Used the Arduino Uno R4 WiFi as the controller because it is 5 V logic, matching the A4988 logic inputs and the servo signal, so no level shifter is needed. USB provides the serial link and the logic power.",
+   "No CNC shield is in the catalog, so the two A4988 drivers are wired directly to the board's digital pins. A standard Uno CNC shield could be used instead to simplify wiring (optional).",
+   "Assumed one limit switch per axis (two push-button style switches), wired to GPIO with the internal pull-up and to GND, as the spec states.",
+   "The servo runs at 5 V from a MP1584 buck converter fed by the 12 V adapter, because an SG90 needs about 4.8-6 V and can draw up to 650 mA at stall. Set the buck to 5 V with a multimeter before connecting the servo.",
+   "Each A4988 has its VMOT fed from the 12 V adapter with the motor-side ground shared. A bulk capacitor across each VMOT and GND, close to the driver, is recommended: use a 1000 uF rated 16 V or higher (not 10 V) so it tolerates 12 V.",
+   "Set each A4988 Vref for about 1 A per phase and use heatsinks on the drivers for long plots (optional but recommended).",
+   "Optional extras left out: a fuse on the 12 V input, pause/reset buttons, an enclosure with a power switch, and a spring-loaded pen holder."
+  ],
+  "clarifying_questions": [
+   "Do you have one limit switch per axis (2 total) or two per axis (4 total)? Two per axis needs extra GPIO pins and wiring.",
+   "What is the maximum drawing area (A4 or larger)? This sets the rail and belt length and the steps per axis.",
+   "Do you want to use a standard Uno CNC shield to plug in the drivers instead of wiring them directly to the board?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_uno_r4_wifi",
+    "quantity": 1,
+    "role": "Motion controller: generates step, direction and servo signals and reads the end-stops, with USB serial to the computer",
+    "interface": "gpio",
+    "why": "5 V logic matches the A4988 and servo directly, has native USB for serial, and has enough digital pins for two STEP/DIR pairs, a servo and two end-stops",
+    "name": "Arduino Uno R4 WiFi",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "driver_x",
+    "id": "a4988_stepper_driver",
+    "quantity": 1,
+    "role": "Drives the X-axis NEMA17 stepper from STEP/DIR pins, with motor power from the 12 V adapter",
+    "interface": "gpio",
+    "why": "Pololu-style bipolar stepper driver named in the research, rated for 8-35 V motor supply and 5 V logic",
+    "name": "A4988 Stepper Motor Driver Module (Pololu-style breakout with Vref trimpot)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/a4988-stepper-driver"
+   },
+   {
+    "instance_id": "driver_y",
+    "id": "a4988_stepper_driver",
+    "quantity": 1,
+    "role": "Drives the Y-axis NEMA17 stepper from STEP/DIR pins, with motor power from the 12 V adapter",
+    "interface": "gpio",
+    "why": "Same driver for the second axis, one driver per motor",
+    "name": "A4988 Stepper Motor Driver Module (Pololu-style breakout with Vref trimpot)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/a4988-stepper-driver"
+   },
+   {
+    "instance_id": "motor_x",
+    "id": "nema17_17hs4401",
+    "quantity": 1,
+    "role": "X-axis carriage motor",
+    "interface": "power",
+    "why": "1.7 A, 4-wire bipolar NEMA17 for the X axis, as specified",
+    "name": "NEMA 17 Bipolar Stepper Motor (17HS4401, 1.7 A, 4-wire)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_y",
+    "id": "nema17_17hs4401",
+    "quantity": 1,
+    "role": "Y-axis carriage motor",
+    "interface": "power",
+    "why": "1.7 A, 4-wire bipolar NEMA17 for the Y axis, as specified",
+    "name": "NEMA 17 Bipolar Stepper Motor (17HS4401, 1.7 A, 4-wire)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "limit_x",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "X-axis end-of-travel switch, read as LOW when pressed",
+    "interface": "gpio",
+    "why": "Simple normally-open end-stop wired to a GPIO with the internal pull-up",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "limit_y",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Y-axis end-of-travel switch, read as LOW when pressed",
+    "interface": "gpio",
+    "why": "Simple end-stop for the second axis",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pen_servo",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Lifts and lowers the pen",
+    "interface": "pwm",
+    "why": "Small, cheap hobby servo that is enough to lift a felt-tip or ballpoint pen; powered from the 5 V buck, not the board",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps the 12 V adapter down to 5 V for the servo",
+    "interface": "power",
+    "why": "Adjustable buck converter gives a clean 5 V for the servo with enough current for stall peaks",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "Main 12 V supply for the two A4988 motor rails and the buck converter",
+    "interface": "power",
+    "why": "Two NEMA17 motors at up to 1.7 A each plus the servo need more than USB can supply; 3 A covers the peak with margin",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cap_vmot_x",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk decoupling across the X driver's VMOT and GND",
+    "interface": "power",
+    "why": "Absorbs motor current spikes close to the driver; must be rated 16 V or higher for 12 V",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cap_vmot_y",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk decoupling across the Y driver's VMOT and GND",
+    "interface": "power",
+    "why": "Same decoupling for the Y driver; must be rated 16 V or higher for 12 V",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_uno_r4_wifi",
+    "with_id": "arduino_nano",
+    "tradeoff": "Cheaper and smaller 5 V board with enough pins for this design, but it has no WiFi (not needed here) and only one serial port shared with USB."
+   }
+  ],
+  "power_plan": "A 12 V 3 A barrel-jack adapter powers the two A4988 motor supplies (VMOT) and the MP1584 buck converter. The buck is set to 5 V and powers the SG90 servo. The Uno R4 WiFi is powered over USB, which also carries the serial link, and its 5 V logic drives the A4988 logic inputs and the servo signal. Share GND between the adapter, buck, drivers and board. Keep the servo supply separate from the board's 5 V pin. Each driver's VMOT gets a 16 V+ bulk capacitor.",
+  "missing_from_catalog": [
+   "Pen holder, linear rails and bearings, GT2 belts and pulleys, plotter frame and drawing bed (mechanical)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "STEP"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "X-axis step pulse"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "DIR"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "X-axis direction"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "STEP"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Y-axis step pulse"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "DIR"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Y-axis direction"
+   },
+   {
+    "from": {
+     "instance_id": "driver_x",
+     "pin": "RESET"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "SLEEP"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tie RESET to SLEEP with a jumper so the driver steps"
+   },
+   {
+    "from": {
+     "instance_id": "driver_y",
+     "pin": "RESET"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "SLEEP"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tie RESET to SLEEP with a jumper so the driver steps"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "pen_servo",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Pen lift servo 50 Hz signal, 3.3 V-level compatible"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "to": {
+     "instance_id": "limit_x",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "X end-stop, read LOW when pressed, internal pull-up enabled"
+   },
+   {
+    "from": {
+     "instance_id": "limit_x",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "End-stop return to board GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "to": {
+     "instance_id": "limit_y",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Y end-stop, read LOW when pressed, internal pull-up enabled"
+   },
+   {
+    "from": {
+     "instance_id": "limit_y",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "End-stop return to board GND"
+   },
+   {
+    "from": {
+     "instance_id": "motor_x",
+     "pin": "A+"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "1A"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 1 plus; find coil pairs with a multimeter"
+   },
+   {
+    "from": {
+     "instance_id": "motor_x",
+     "pin": "A-"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "1B"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 1 minus"
+   },
+   {
+    "from": {
+     "instance_id": "motor_x",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "2A"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 2 plus"
+   },
+   {
+    "from": {
+     "instance_id": "motor_x",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "2B"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 2 minus"
+   },
+   {
+    "from": {
+     "instance_id": "motor_y",
+     "pin": "A+"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "1A"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 1 plus; find coil pairs with a multimeter"
+   },
+   {
+    "from": {
+     "instance_id": "motor_y",
+     "pin": "A-"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "1B"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 1 minus"
+   },
+   {
+    "from": {
+     "instance_id": "motor_y",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "2A"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 2 plus"
+   },
+   {
+    "from": {
+     "instance_id": "motor_y",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "2B"
+    },
+    "signal": "motor_coil",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 2 minus"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "VMOT"
+    },
+    "note": "12 V motor supply for X driver"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "VMOT"
+    },
+    "note": "12 V motor supply for Y driver"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "12 V input to the MP1584 buck (set to 5.0 V before connecting servo)"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between adapter and board"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "GND"
+    },
+    "note": "Motor-side ground of X driver"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "GND"
+    },
+    "note": "Motor-side ground of Y driver"
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Ground into buck input"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "pen_servo",
+     "pin": "VCC"
+    },
+    "note": "Separate 5 V servo supply, not the board 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "pen_servo",
+     "pin": "GND"
+    },
+    "note": "Servo ground from buck"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck output ground shared with board"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "VDD"
+    },
+    "note": "Logic supply for X driver from USB 5 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "VDD"
+    },
+    "note": "Logic supply for Y driver from USB 5 V"
+   },
+   {
+    "from": {
+     "instance_id": "driver_x",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Logic ground shared with MCU"
+   },
+   {
+    "from": {
+     "instance_id": "driver_y",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Logic ground shared with MCU"
+   },
+   {
+    "from": {
+     "instance_id": "cap_vmot_x",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "VMOT"
+    },
+    "note": "Bulk cap across X VMOT, close to driver; use 16 V+ rated part"
+   },
+   {
+    "from": {
+     "instance_id": "cap_vmot_x",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "driver_x",
+     "pin": "GND"
+    },
+    "note": "Cap minus to motor ground"
+   },
+   {
+    "from": {
+     "instance_id": "cap_vmot_y",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "VMOT"
+    },
+    "note": "Bulk cap across Y VMOT, close to driver; use 16 V+ rated part"
+   },
+   {
+    "from": {
+     "instance_id": "cap_vmot_y",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "driver_y",
+     "pin": "GND"
+    },
+    "note": "Cap minus to motor ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "STEP_X_PIN": "D2",
+   "DIR_X_PIN": "D3",
+   "STEP_Y_PIN": "D4",
+   "DIR_Y_PIN": "D5",
+   "LIMIT_X_PIN": "D6",
+   "LIMIT_Y_PIN": "D7",
+   "SERVO_PIN": "D9"
+  },
+  "wiring_notes": [
+   "Set the MP1584 buck output to 5.0 V with a multimeter before connecting the servo.",
+   "Set each A4988 Vref with the trimpot (about 1 A per phase: Vref = 1 A x 8 x RS) before connecting the motors; never connect or disconnect motor wires while powered.",
+   "Find each motor coil pair with a multimeter; if the motor only shakes, swap the two wires of one coil.",
+   "Jumper RESET to SLEEP on each A4988. MS1-MS3 and ENABLE are left open (full step, enabled by default pull-down).",
+   "Fit heatsinks on the A4988 drivers for long plots.",
+   "Use 16 V+ rated 1000 uF capacitors across each VMOT and GND (the BOM listed 10 V+, which is too low for 12 V); mount close to each driver.",
+   "Limit switches are read LOW when pressed; enable the internal pull-up in firmware and debounce in software.",
+   "Power the board over USB; the 12 V adapter powers only motors and the buck. Keep the servo off the board 5V pin."
+  ],
+  "safety_warnings": [
+   "12 V adapter is mains-powered: keep it on a dry, insulated surface and use a fuse on the 12 V input if possible.",
+   "Never hot-plug or unplug NEMA17 motor wires while the A4988 is powered; this can destroy the driver.",
+   "Stall current of the motors up to 1.7 A per phase and the A4988 can overheat: use heatsinks and do not exceed the Vref setting.",
+   "Verify the buck output is 5.0 V before connecting the SG90 servo to avoid damaging it.",
+   "Check the 1000 uF capacitor polarity (longer leg +) and voltage rating (16 V or higher) to avoid rupture."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 176,
+    "output_tokens": 1240,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6868,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3431,
+    "output_tokens": 2102,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9385,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 17740,
+    "output_tokens": 9938,
+    "cache_read_tokens": 83274,
+    "cache_write_tokens": 0,
+    "latency_ms": 40379,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3800,
+    "output_tokens": 2653,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 12817,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7227,
+    "output_tokens": 6943,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 27147,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6731,
+    "output_tokens": 2025,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 9876,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 109484,
+  "est_cost_usd": 0.017308
+ },
+ "sourcing": [
+  {
+   "request": "100 uF 25V radial aluminum electrolytic capacitor (for A4988 VMOT decoupling)",
+   "status": "known",
+   "id": "a4988_stepper_driver",
+   "name": "A4988 Stepper Motor Driver Module (Pololu-style breakout with Vref trimpot)",
+   "urls": [],
+   "reason": ""
+  }
+ ]
+}

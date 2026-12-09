@@ -153,8 +153,10 @@ def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0
     sourcing = [PartLookup.model_validate(x) for x in state.get("parts_lookups") or []]
     # Requests nobody looked up (offline, no search key, or asked again after the finder ran) are
     # shown as missing parts, like before Phase 16.
-    asked = {x.request for x in sourcing}
+    asked = {x.request: x for x in sourcing}
     for req in bom.part_requests:
+        if req.what in asked and asked[req.what].status in ("found", "known"):
+            continue  # in the catalog now (asked again by mistake): not a missing part
         if req.what not in asked:
             why = "the part finder needs a web search key (TAVILY_API_KEY)" if not state.get("parts_done") \
                 else "asked for after the part finder ran"

@@ -1,0 +1,712 @@
+{
+ "spec": {
+  "product_type": "Aquarium water temperature monitor",
+  "summary": "A small standalone device that reads the temperature of the fish tank water through a waterproof probe placed in the tank and shows the current reading on an OLED screen.",
+  "use": "The owner places the device on a desk, shelf or cabinet next to the fish tank. The waterproof probe stays submerged in the water, and the owner glances at the OLED to check the water temperature. No setup or interaction is needed beyond plugging it in.",
+  "environment": "Indoor, near an aquarium: humid air and occasional water splashes at the tank. Only the probe is in water; the electronics box must stay dry and away from splashes.",
+  "inputs": [
+   "Waterproof temperature probe placed in the aquarium water, on a cable"
+  ],
+  "outputs": [
+   "OLED display showing the current water temperature in degrees"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Powered from a USB cable (5 V) because it sits on a shelf or desk near the tank, not on battery",
+   "Works on its own: no phone app, no computer connection, no data logging",
+   "Displays temperature in degrees Celsius",
+   "Typical aquarium range is about 0 to 40 °C; the probe must cover at least this range",
+   "Display updates about once per second or every few seconds",
+   "Probe is a sealed stainless-steel type with a cable of roughly 1 to 2 m so the box can sit outside the splash zone",
+   "No alarms, buzzer or temperature limits; the owner just reads the number",
+   "No status LED added; the OLED shows the reading and any error such as a disconnected probe"
+  ],
+  "clarifying_questions": [
+   "Do you want the display in °C or °F, or should the owner be able to switch between them?",
+   "Do you need an alarm or warning when the water gets too hot or too cold, for example a buzzer or a flashing display?",
+   "How far is the device from the tank? That sets the probe cable length you need."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "waterproof temperature probe on cable",
+    "why": "The sensing element must sit submerged in the tank water, and a sealed probe on a cable keeps the electronics dry outside the splash zone.",
+    "sources": [
+     "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor",
+     "https://www.electroduino.com/aquarium-thermometer-with-water-temperature-controller"
+    ]
+   },
+   {
+    "feature": "digital temperature sensor (e.g. DS18B20) with microcontroller",
+    "why": "A digital sensor interfaced to a microcontroller converts the probe reading into a number for the display.",
+    "sources": [
+     "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor",
+     "https://www.electroduino.com/aquarium-thermometer-with-water-temperature-controller"
+    ]
+   },
+   {
+    "feature": "OLED display showing temperature readout",
+    "why": "The display is the only output, so the owner needs a readable screen to see the water temperature at a glance.",
+    "sources": [
+     "https://temppro.com/blogs/news/aquarium-thermometer"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input with regulation",
+    "why": "The device is USB-powered, so it needs a USB connector and a regulator or circuit that supplies the MCU, sensor and display safely.",
+    "sources": [
+     "https://www.r3uk.com/index.php/tech-tips/43-electrical-tomfoolery/177-the-aquarium-temperature-monitor"
+    ]
+   },
+   {
+    "feature": "probe cable connector and sensor pull-up resistor",
+    "why": "Without the pull-up resistor the one-wire sensor line will not communicate reliably, and the cable must connect the probe to the box.",
+    "sources": [
+     "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor"
+    ]
+   },
+   {
+    "feature": "probe disconnected / sensor error indication on display",
+    "why": "If the probe is unplugged or fails, the owner would otherwise read a false temperature, so the display must show an error.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Celsius/Fahrenheit switch button",
+    "why": "Some aquarium thermometers let the owner switch units, which the spec mentions as a possible question.",
+    "sources": [
+     "https://weapongenetics.com/best-aquarium-thermometer-for-salt-water-tank"
+    ]
+   },
+   {
+    "feature": "backlit display",
+    "why": "Backlit screens help reading in dim light or at night.",
+    "sources": [
+     "https://temppro.com/blogs/news/aquarium-thermometer"
+    ]
+   },
+   {
+    "feature": "high-or-low temperature alarm buzzer",
+    "why": "Alarms warn of overheating or chilling, though the spec excludes them for now.",
+    "sources": [
+     "https://monitorakwarium.org/en"
+    ]
+   },
+   {
+    "feature": "sleep or wake button",
+    "why": "Some models save power or reduce display wear with a sleep mode.",
+    "sources": [
+     "https://weapongenetics.com/best-aquarium-thermometer-for-salt-water-tank"
+    ]
+   },
+   {
+    "feature": "accuracy within ±1 °C calibration",
+    "why": "Accurate readings matter so the owner can trust the number.",
+    "sources": [
+     "https://temppro.com/blogs/news/aquarium-thermometer"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Why Every Fish Keeper Needs an Aquarium Thermometer – TempPro",
+    "url": "https://temppro.com/blogs/news/aquarium-thermometer"
+   },
+   {
+    "title": "Arduino Project 1a: Temperature Sensor - The DIY Aquarium",
+    "url": "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor"
+   },
+   {
+    "title": "Aquarium monitor: temperature, pH, CO2 and water level",
+    "url": "https://monitorakwarium.org/en"
+   },
+   {
+    "title": "DIY aquarium monitor system using Arduino (temperature and pH)",
+    "url": "https://www.youtube.com/watch?v=fEPJ3fJKXTU"
+   },
+   {
+    "title": "Intelligent Aquarium Water Quality and Temperature Monitoring Controller- Sensen Group Co., Ltd",
+    "url": "https://www.sunsun-china.com/news/intelligent-aquarium-water-quality-and-temperature-monitoring-controller.html"
+   },
+   {
+    "title": "The aquarium temperature monitor",
+    "url": "https://www.r3uk.com/index.php/tech-tips/43-electrical-tomfoolery/177-the-aquarium-temperature-monitor"
+   },
+   {
+    "title": "Top 12 Best Aquarium Thermometer for Salt Water Tank Revealed!",
+    "url": "https://weapongenetics.com/best-aquarium-thermometer-for-salt-water-tank"
+   },
+   {
+    "title": "Aquarium Thermometer with Water Temperature Controller » ElectroDuino",
+    "url": "https://www.electroduino.com/aquarium-thermometer-with-water-temperature-controller"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for a USB-powered DS18B20 water temperature monitor with an OLED readout. The ESP32 DevKitC's USB input and 3V3 regulator power the probe, pull-up and display, and the disconnected-probe message is handled in firmware. Only minor notes remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The probe cable connector (3-pin terminal block or header) is not in the catalog. It is correctly listed in missing_from_catalog, so source it separately when ordering.",
+     "instance_ids": [
+      "probe",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The disconnected-probe message depends on firmware reading the DS18B20 error value (no device found). Make sure the firmware is written to handle this, since no hardware detects it.",
+     "instance_ids": [
+      "board",
+      "probe"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ESP32's Wi-Fi and BLE are unused and the spec excludes connectivity. This is harmless over-design; a smaller MCU would also work, but the choice is reasonable.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "waterproof temperature probe on cable",
+     "status": "covered",
+     "instance_ids": [
+      "probe"
+     ]
+    },
+    {
+     "feature": "digital temperature sensor (e.g. DS18B20) with microcontroller",
+     "status": "covered",
+     "instance_ids": [
+      "probe",
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED display showing temperature readout",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "USB 5 V power input with regulation",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "probe cable connector and sensor pull-up resistor",
+     "status": "covered",
+     "instance_ids": [
+      "pullup_1w"
+     ]
+    },
+    {
+     "feature": "probe disconnected / sensor error indication on display",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works: the DS18B20 DATA line on GPIO4 has its 4.7k pull-up to 3V3 at the box end, and the OLED sits on I2C at GPIO21/GPIO22 with the firmware pin map matching. The remaining issues are a wire-colour mislabel and some confusing wording about the pull-up connection.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The DATA connection from probe to board GPIO4 is labelled wire_color 'green', but the probe's DATA wire is yellow (as the assumptions and wiring notes say). Change the wire_color on that connection to yellow, or make the colour labels consistent with the probe cable.",
+     "instance_ids": [
+      "probe",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The probe-to-GPIO4 connection lists the pull-up as a 'via' element, and the pull-up also has its own separate connections to 3V3 and to probe DATA. A beginner could read this as two wires to place. Simplify the wiring list to one DATA node: probe DATA, GPIO4, and the pull-up's two ends, all joined at the box end of the cable.",
+     "instance_ids": [
+      "probe",
+      "pullup_1w",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered aquarium water temperature monitor: a sealed DS18B20 waterproof probe on a cable reads the tank water, and an ESP32 shows the reading in °C on an I2C OLED, with an error message if the probe is disconnected.",
+  "assumptions": [
+   "The ESP32-DevKitC is powered from its USB port (5 V), and its 3V3 rail powers the probe, pull-up and OLED, so no extra regulator or battery is needed.",
+   "The probe is wired with its 3 wires (red VDD, black GND, yellow DATA) to a 3-pin connector or screw terminals in the box, with the cable length set by the owner's distance from the tank (1-2 m).",
+   "The 4.7k pull-up sits between DATA and 3V3 at the box end of the probe cable.",
+   "The display shows the temperature in °C and shows an error text (e.g. 'NO PROBE') when the DS18B20 is not found; this is done in firmware, no extra parts.",
+   "No buzzer, button, LED or Wi-Fi is included: the spec excludes alarms and says there is no app or logging. Optional extras, if wanted later: a Celsius/Fahrenheit button, a backlit OLED, or a buzzer for high/low temperature alarms.",
+   "The enclosure, probe mounting and cable glands are mechanical items and are not part of this BOM."
+  ],
+  "clarifying_questions": [
+   "Should the display also show °F, or should a button switch between °C and °F?",
+   "How far is the device from the tank? This sets the probe cable length (the spec suggests 1-2 m)."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the DS18B20 over one GPIO (1-Wire) and drives the OLED over I2C; powered from USB 5 V.",
+    "interface": "power",
+    "why": "Cheap, widely available, has a 3V3 rail for the sensor and display and a USB port for power. Wi-Fi/BLE are not used but come with the board at no extra cost.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "probe",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Stainless-steel sealed temperature probe placed in the aquarium water on its cable; measures water temperature from -55 to 125 °C.",
+    "interface": "onewire",
+    "why": "Waterproof probe on a cable, the right sensor for submerged liquid, and it is digital so no ADC calibration is needed.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pullup_1w",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "Pull-up resistor between the DS18B20 DATA line and 3V3 so the 1-Wire bus communicates reliably.",
+    "interface": "gpio",
+    "why": "The bare DS18B20 probe has no pull-up; 4.7k is the value the datasheet recommends.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "0.96-inch 128x64 OLED that shows the current water temperature in large digits and error messages.",
+    "interface": "i2c",
+    "why": "Simple I2C display, readable at a glance, 3.3 V compatible, and its onboard pull-ups mean no extra I2C resistors are needed.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Raspberry Pi Pico W also works from USB and has I2C and 1-Wire-capable GPIO; it is cheaper and MicroPython friendly, but it has less community material for this exact project than the ESP32."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Arduino Nano runs at 5 V, which suits the probe and OLED directly, and it is small and cheap; it has no wireless and only 2 KB RAM, which is enough for this single-reading display."
+   }
+  ],
+  "power_plan": "Powered from a USB 5 V cable (phone-style charger or USB port) into the ESP32-DevKitC USB connector. The board's 3V3 regulator supplies the DS18B20 probe, the 4.7k pull-up and the SSD1306 OLED, all of which draw under 30 mA together. No battery is needed.",
+  "missing_from_catalog": [
+   "Enclosure for the electronics box (kept away from splashes), with a cable gland for the probe cable and a window or opening for the OLED.",
+   "Probe cable connector or screw terminal block in the box (3-pin, to tie the probe cable to the board)."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "probe",
+     "pin": "VDD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Probe red wire to 3V3 rail."
+   },
+   {
+    "from": {
+     "instance_id": "probe",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Probe black wire to board GND."
+   },
+   {
+    "from": {
+     "instance_id": "probe",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "onewire",
+    "via": [
+     {
+      "instance_id": "pullup_1w",
+      "note": "4.7k pull-up from DATA to 3V3, placed at the box end of the probe cable"
+     }
+    ],
+    "wire_color": "green",
+    "note": "1-Wire data (probe yellow wire) on GPIO4 with 4.7k pull-up to 3V3."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_1w",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pull-up resistor pin 1 to 3V3."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_1w",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "probe",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-up resistor pin 2 on the DATA node, at the box end of the probe cable."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "OLED powered from 3V3 (about 20 mA typical)."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "OLED ground to board GND. Check module pin order, VCC and GND are sometimes swapped."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default SDA pin."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on the default SCL pin."
+   }
+  ],
+  "buses": [
+   {
+    "type": "onewire",
+    "name": "TEMP_1W",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "probe"
+    ],
+    "pullups": "4.7k pullup_1w from GPIO4 to 3V3"
+   },
+   {
+    "type": "i2c",
+    "name": "I2C_MAIN",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "onboard pull-ups on the SSD1306 module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "probe",
+     "pin": "VDD"
+    },
+    "note": "3V3 supplies the DS18B20 probe (about 1 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "3V3 supplies the SSD1306 OLED (about 20 mA typical, 30 mA peak)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "probe",
+     "pin": "GND"
+    },
+    "note": "Common ground for the probe."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Common ground for the OLED."
+   }
+  ],
+  "firmware_pin_map": {
+   "DS18B20_PIN": "GPIO4",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Power the ESP32-DevKitC from a 5 V USB cable. Total load is under 30 mA, so the 3V3 rail (500 mA max) is ample.",
+   "Assemble the box: mount the 3-pin terminal block or connector, then wire the probe cable (red VDD, black GND, yellow DATA) to it. Keep the probe sealed and out of the electronics.",
+   "Place the 4.7k pull-up between the DATA line and 3V3 at the box end of the probe cable, not at the probe.",
+   "Connect the OLED to GPIO21 (SDA) and GPIO22 (SCL). Verify the module's VCC and GND pin order before powering on.",
+   "GPIO4 is not a strapping or flash pin, so it is safe for the 1-Wire line. Avoid GPIO6-11 (flash pins).",
+   "Firmware: read the DS18B20 on GPIO4 and show the temperature in °C on the OLED. If no device is found on the bus, show an error such as 'NO PROBE'.",
+   "Cable length is 1-2 m, which is fine for 1-Wire with a 4.7k pull-up. Ask the owner for the exact distance before cutting the cable."
+  ],
+  "safety_warnings": [
+   "No mains voltage is used: the system runs only from a 5 V USB supply. Use a certified USB charger.",
+   "Keep the electronics box away from splashes and water. Only the sealed DS18B20 probe goes into the tank.",
+   "The DS18B20 probe must be a sealed waterproof type. Do not submerge the board, the terminal block or the OLED."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 148,
+    "output_tokens": 1023,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5701,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3489,
+    "output_tokens": 1136,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 5402,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1588,
+    "output_tokens": 2301,
+    "cache_read_tokens": 21039,
+    "cache_write_tokens": 0,
+    "latency_ms": 11126,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2590,
+    "output_tokens": 1347,
+    "cache_read_tokens": 4008,
+    "cache_write_tokens": 0,
+    "latency_ms": 6114,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13523,
+    "output_tokens": 5602,
+    "cache_read_tokens": 4902,
+    "cache_write_tokens": 0,
+    "latency_ms": 20338,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3822,
+    "output_tokens": 1378,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 6254,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 57740,
+  "est_cost_usd": 0.009249
+ },
+ "sourcing": []
+}

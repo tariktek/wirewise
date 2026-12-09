@@ -1,0 +1,877 @@
+{
+ "spec": {
+  "product_type": "Tuşlu şifreli kapı kilidi kontrol cihazı",
+  "summary": "Kapının yanına monte edilen bir tuş takımına doğru şifre girildiğinde, röle üzerinden elektromanyetik kilidi belirli bir süre açan cihaz. Yanlış şifrede kilit açılmaz.",
+  "use": "Bir kapının yanına sabit olarak monte edilir. Kişi tuş takımına şifresini girer, kapı kilidi kısa süreliğine açılır ve kapı itilip girilir.",
+  "environment": "",
+  "inputs": [
+   "4x4 matris tuş takımı (16 tuş)"
+  ],
+  "outputs": [
+   "Röle kontağı ile elektromanyetik kilidin sürülmesi"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz kapıya sabit monte edilir, bu yüzden güç kaynağı adaptör olarak varsayıldı; kilit de genellikle 12 V ile çalıştığı için ayrı bir kilit besleme kaynağı gerekebilir.",
+   "Ortam iç mekân varsayıldı (dış mekân, nem, yağmur yok).",
+   "Tek bir sabit şifre cihaz içinde saklanır; şifre değiştirme, birden fazla kullanıcı veya kayıt arayüzü yok.",
+   "Kilit açma süresi yaklaşık 3-5 saniye olarak varsayıldı ve sonra kilit tekrar kapanır.",
+   "Kilit, enerji verildiğinde açılan (elektromanyetik kilit tipik olarak enerjili iken kapalı tutar) düzende bağlanır; röle kilidi besler veya kesmek için kullanılır.",
+   "Tuş takımı dışında harici bağlantı (WiFi, Bluetooth, uzaktan açma) yok.",
+   "Yanlış şifre denemelerinde ek bir kilitlenme süresi veya uyarı yok.",
+   "Geri bildirim (LED veya buzzer) eklenmedi; kullanıcı kapı açıldığını kapının hareketinden anlar."
+  ],
+  "clarifying_questions": [
+   "Elektromanyetik kilit kaç volt (12 V mi, 24 V mu) ve akımı nedir? Bu, röle ve adaptör seçimini doğrudan etkiler.",
+   "Tuşa basıldığında ve kilit açıldığında/yanlış şifrede kullanıcıya geri bildirim (LED, buzzer veya ekran) istiyor musunuz?",
+   "Cihaz dış mekânda mı kullanılacak (yağmur, nem, güneş)? Dış mekân ise su geçirmez kutu ve farklı bileşenler gerekir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "4x4 matris tuş takımı arayüzü (satır/sütun tarama)",
+    "why": "Girilen şifrenin okunması için 16 tuşlu matris tuş takımının satır-sütun bağlantısı gerekir.",
+    "sources": [
+     "https://www.masotomasyonguvenlik.com/sifreli-gecis-sistemleri"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici ile şifre karşılaştırma",
+    "why": "Tuş girişini okuyup sabit şifreyle karşılaştıran, yanlış şifrede kilidi açmayan bir kontrol birimi gerekir.",
+    "sources": [
+     "https://www.masotomasyonguvenlik.com/sifreli-gecis-sistemleri"
+    ]
+   },
+   {
+    "feature": "Röle çıkış katı ve sürücü devresi",
+    "why": "Elektromanyetik kilidi kontrol etmek için mikrodenetleyici çıkışını yükseltip röle kontağıyla kilit devresini anahtarlamak gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Röle bobini için flyback (serbest dönüş) diyotu",
+    "why": "Röle bobini kapandığında oluşan ters EMK, mikrodenetleyiciyi ve sürücü transistörünü korumak için diyotla söndürülmelidir.",
+    "sources": []
+   },
+   {
+    "feature": "Adaptör güç girişi ve regülatör",
+    "why": "Adaptörden gelen gerilimi mikrodenetleyici ve röle için kararlı 5 V gibi bir seviyeye düşürmek gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Elektromanyetik kilit için ayrı besleme (12 V/24 V)",
+    "why": "Kilit genellikle yüksek gerilim ve akımla çalıştığı için röle kontağı üzerinden ayrı bir kilit kaynağı bağlanmalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Zamanlı otomatik yeniden kilitleme",
+    "why": "Kilit belirli bir süre (3-5 sn) açık kaldıktan sonra tekrar kapanmalı; bu, donanım zamanlayıcı veya yazılım süresiyle sağlanır.",
+    "sources": [
+     "https://www.perkotech.com/sifreli-kapi-kilidi-nedir-avantajlari-calisma-prensibi-ve-kullanim-alanlari"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Durum LED'i (açık/kapalı/yanlış şifre)",
+    "why": "Kullanıcıya tuşa basma ve kilit durumu hakkında görsel geri bildirim verir; spec'te geri bildirim eklenmediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Buzzer (sesli geri bildirim)",
+    "why": "Tuş basımı ve yanlış şifre için sesli uyarı verir; spec'te eklenmediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Yanlış deneme sayacı ve geçici kilitlenme",
+    "why": "Kaba kuvvet denemelerine karşı belirli sayıda yanlış girişten sonra kısa süreli kilitlenme sağlar; spec'te yoktur ama güvenlik için önerilir.",
+    "sources": [
+     "https://www.acilcilingirara.com/parmak-izi-kapi-kilidi-guvenli-mi"
+    ]
+   },
+   {
+    "feature": "Kapı durum sensörü (manyetik kontak)",
+    "why": "Kapının gerçekten açılıp kapandığını doğrulamak veya kapı açık kalırsa uyarı vermek için kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Kilit besleme sigortası/koruma",
+    "why": "Kilit akımı aşırı yüklenmeye karşı sigorta ile korunur.",
+    "sources": []
+   },
+   {
+    "feature": "Dış mekân için su geçirmez kutu",
+    "why": "Spec iç mekân varsayıyor; dış mekânda kullanılırsa tuş takımı ve elektronik nem ve yağmura karşı korunmalıdır.",
+    "sources": [
+     "https://www.asanlaranahtar.com/kategori/kilitler"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Akıllı Motorlu Kapı Kilidi",
+    "url": "https://www.youtube.com/watch?v=11nhbR09FQ4"
+   },
+   {
+    "title": "Kale Kilit, Geze Dorma Hidrolik ve Şifreli Kabin Kilitleri | Asanlar Anahtar",
+    "url": "https://www.asanlaranahtar.com"
+   },
+   {
+    "title": "Parmak İzi Kapı Kilidi Güvenli mi? | Çilingir",
+    "url": "https://www.acilcilingirara.com/parmak-izi-kapi-kilidi-guvenli-mi"
+   },
+   {
+    "title": "Şifreli Akıllı Kilit ve Şifreli Kapı Kilidi | Şifreli Kapı Açma",
+    "url": "https://www.akillikilit.com.tr/urun-kategori/sifreli-akilli-kilit"
+   },
+   {
+    "title": "Şifreli Geçiş Sistemleri | Konya",
+    "url": "https://www.masotomasyonguvenlik.com/sifreli-gecis-sistemleri"
+   },
+   {
+    "title": "Kilitler",
+    "url": "https://www.asanlaranahtar.com/kategori/kilitler"
+   },
+   {
+    "title": "Şifreli Kapı Kilidi Nedir? Avantajları, Çalışma Prensibi…",
+    "url": "https://www.perkotech.com/sifreli-kapi-kilidi-nedir-avantajlari-calisma-prensibi-ve-kullanim-alanlari"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all seven must-have features with a sound design: a Nano scans the 4x4 keypad, compares the password, drives an opto-isolated relay, and powers a separate 12 V lock supply with flyback protection. The NC wiring fails safe for a maglock, and the remaining points are minor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "relay_flyback (1N4007 across the relay coil) may be redundant. The BOM notes that many relay modules already include a coil diode. Check the module datasheet and drop the extra diode if it is present.",
+     "instance_ids": [
+      "relay_flyback",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 5 V adapter is used directly, so no separate regulator is needed. The Nano's onboard regulator covers the board. The 'adapter power input and regulator' feature is met by psu_5v together with the Nano's onboard regulator.",
+     "instance_ids": [
+      "psu_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring note: the lock's flyback diode (lock_flyback) is required because the lock is switched through the relay NC contact. Confirm the relay contact is rated for 12 V DC at about 0.3 to 0.5 A, which the common 10 A relay modules are. Also confirm the lock's own datasheet, since some maglocks already include a suppression diode.",
+     "instance_ids": [
+      "lock_flyback",
+      "lock",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The enclosure is listed as missing from the catalog. For an indoor door-mounted unit, a box or case is recommended. Add it outside the catalog or as a manual part.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "4x4 matris tuş takımı arayüzü (satır/sütun tarama)",
+     "status": "covered",
+     "instance_ids": [
+      "keypad",
+      "board"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici ile şifre karşılaştırma",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Röle çıkış katı ve sürücü devresi",
+     "status": "covered",
+     "instance_ids": [
+      "relay",
+      "board"
+     ]
+    },
+    {
+     "feature": "Röle bobini için flyback (serbest dönüş) diyotu",
+     "status": "covered",
+     "instance_ids": [
+      "relay_flyback"
+     ]
+    },
+    {
+     "feature": "Adaptör güç girişi ve regülatör",
+     "status": "covered",
+     "instance_ids": [
+      "psu_5v",
+      "board"
+     ]
+    },
+    {
+     "feature": "Elektromanyetik kilit için ayrı besleme (12 V/24 V)",
+     "status": "covered",
+     "instance_ids": [
+      "psu_12v_lock",
+      "lock",
+      "lock_flyback"
+     ]
+    },
+    {
+     "feature": "Zamanlı otomatik yeniden kilitleme",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "relay"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: tuş takımı satırları ve sütunları D2-D9'a, röle girişi D12'ye bağlı; röle NC kontağı üzerinden kilit fail-unlock mantığıyla doğru çalışıyor. Her iki flyback diyodu doğru yönde (katot +, anot GND tarafında) takılmış ve firmware pin haritası bağlantılarla eşleşiyor. Kalan sorunlar küçük; düzeltilmeleri önerilir ama planı değiştirmeyi gerektirmiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Açılış/reset sırasında D12 girişi kararsız kalabilir ve röle kısa süre tetiklenip kilit açılabilir. Bu cihazda sık görülen bir durum. D12 ile 5 V arasına yaklaşık 10 kΩ bir pull-up direnci ekleyin ya da röle modülünün giriş tasarımını kontrol edin. Wiring_notes içindeki 'kabul edilebilir mi kontrol edin' ifadesini somut bir önlemle değiştirin.",
+     "instance_ids": [
+      "board",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Röle modülünün aktif LOW olduğu varsayılıyor. Bazı modüller aktif HIGH'tır; modülün etiketini ve datasheet'ini kontrol etmeden D12 mantığını yazmayın. Yanlış polarite kilidi yanlış zamanda açar veya hiç açmaz.",
+     "instance_ids": [
+      "relay",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "5 V adaptör doğrudan Arduino Nano'nun 5V pinine bağlanıyor; bu pin regülatörü atlar. Çalışır, ancak kartın VIN pinine 7-9 V bir adaptör bağlamak ya da 5V girişinin regülatörsüz olduğunu notta belirtmek daha güvenli. Ayrıca tuş takımı ve röle modülü aynı rayı paylaşıyor; bu sorun değil ama not edilmeli.",
+     "instance_ids": [
+      "psu_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Tuş takımı pin sırasının doğrulanması (R1..R4, C1..C4) notlarda var; ayrıca üretici şeridinin sırası farklıysa firmware'de D2-D9 atamasını değiştireceğinizi ve kabloyu değiştirmeyeceğinizi netleştirin. Bu zaten yazılı, yalnızca vurgulanması yeterli.",
+     "instance_ids": [
+      "keypad"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "4x4 tuş takımına doğru şifre girildiğinde röle üzerinden 12 V elektromanyetik kilidi kısa süreliğine açan, iç mekânda sabit montajlı kapı kilidi kontrol cihazı.",
+  "assumptions": [
+   "Kilit 12 V, yaklaşık 300 mA (en fazla ~0,5 A) ve enerjili iken kapalı tutan (elektrik kesilince açılan, fail-unlock) tipte varsayıldı. Kilit, röle NC (normalde kapalı) kontağı üzerinden 12 V'a bağlanır: röle enerjisizken kilit enerjili ve kapalıdır; doğru şifrede röle enerjilenir, NC açılır, kilit enerjisiz kalır ve kapı açılır; 3-5 sn sonra röle bırakılır ve kilit yeniden kapanır. Güç kesintisinde kapı açılır (fail-secure değil).",
+   "Mikrodenetleyici olarak Arduino Nano seçildi: 5 V mantık seviyesi röle modülü ve 4x4 tuş takımıyla doğrudan uyumlu, seviye çevirici gerektirmiyor. WiFi/BLE spec'te olmadığı için kablosuz kart gerekmedi.",
+   "Şifre cihaz içinde sabit olarak yazılımda saklanır; tuş takımı satır/sütun taraması ve dahili pull-up'lar kütüphaneyle yapılır (8 GPIO). Yanlış şifrede röle açılmaz.",
+   "Kilit açma süresi (3-5 sn) yazılımda zamanlanır ve süre dolunca röle bırakılarak kilit yeniden kilitlenir.",
+   "Röle modülünün kendi bobin diyodu olup olmadığı belirsiz olduğu için röle bobini üzerine de bir 1N4007 (katot 5 V tarafında) eklendi; modül zaten varsa bu diyot gereksiz olabilir.",
+   "Kilit bobini üzerinde 1N4007 flyback diyodu (katot +12 V tarafında) kilidin kapanma anındaki ters EMK'yı söndürür.",
+   "Adaptörlerin GND uçları birbirine ve Arduino GND'ye bağlanır. Kablolama için breadboard/klemens isteğe bağlıdır (katalogda kablo/terminal parçası yok, eklenmedi).",
+   "Opsiyonel (eklenmedi): durum LED'i, buzzer, yanlış deneme sayacı/geçici kilitlenme, kapı manyetik kontak sensörü, kilit hattına sigorta. Dış mekân kullanımı için su geçirmez kutu gerekir; spec iç mekân varsaydığı için eklenmedi. Sabit kapı montajında bir kutu (kasa) önerilir."
+  ],
+  "clarifying_questions": [
+   "Kilit fail-secure (elektrik kesilince kilitli kalan) olmalı mı? Seçilen maglock elektrik kesilince açılır; güç kesintisinde kapının açık kalması kabul edilebilir mi?",
+   "Kullanıcıya tuş basımı, doğru/yanlış şifre veya kilit açıldı bilgisi için LED ya da buzzer eklensin mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana kontrol birimi: tuş takımını tarar, şifreyi karşılaştırır, röleyi zamanlı olarak sürer.",
+    "interface": "gpio",
+    "why": "5 V mantık seviyesi tuş takımı ve 5 V röle modülüyle doğrudan çalışır; küçük ve basit. WiFi gerekmediği için ESP32'ye göre yeterli.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "keypad",
+    "id": "keypad_4x4_membrane",
+    "quantity": 1,
+    "role": "Şifre giriş arayüzü (16 tuş, satır/sütun matrisi).",
+    "interface": "gpio",
+    "why": "Spec'in istediği 4x4 matris tuş takımı; 8 GPIO ile taranır.",
+    "name": "4x4 Matrix Membrane Keypad (16 keys, 8-pin ribbon)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Kilit devresini anahtarlayan röle: bobini Arduino tarafından sürülür, NC kontağı kilit hattında.",
+    "interface": "gpio",
+    "why": "Kilit 12 V ayrı kaynaktan beslenir; Arduino'yu yüksek akımdan yalıtır. Opto-izoleli ve 5 V ile çalışır.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Röle bobini üzerinde flyback diyodu; röle bırakılırken ters EMK'yi söndürür.",
+    "interface": "power",
+    "why": "Röle bobini indüktif yük; Arduino çıkışını ve röle sürücüsünü korur. Modülde zaten varsa gereksiz olabilir.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lock",
+    "id": "electromagnetic_lock_180kg_12v",
+    "quantity": 1,
+    "role": "Kapı elektromanyetik kilidi: enerjili iken kapıyı kapalı tutar, röle NC kontağıyla enerjisi kesilip açılır.",
+    "interface": "power",
+    "why": "Spec'in istediği kilit tipi; 12 V, yaklaşık 300 mA, iç mekân tek kapı için uygun.",
+    "name": "Electromagnetic Lock with 180kg Holding Force for 12V Single Door (ME1218S-type maglock)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.doormagneticlock.com/quality-9249237-180kg-door-door-electromagnetic-lock-safety-magnetic-lock-with-full-holding-force"
+   },
+   {
+    "instance_id": "lock_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Kilit bobini üzerinde flyback diyodu (katot +12 V tarafında).",
+    "interface": "power",
+    "why": "Kilit bobini indüktif yük; enerji kesilirken oluşan ters EMK'yi söndürür ve röle kontağını korur.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Arduino Nano ve röle modülü için 5 V besleme.",
+    "interface": "power",
+    "why": "Röle ve kart için yeterli akım (2 A); cihaz sabit montajlı olduğu için şebeke adaptörü uygun.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_12v_lock",
+    "id": "dc_adapter_12v_1a_barrel",
+    "quantity": 1,
+    "role": "Elektromanyetik kilit için ayrı 12 V besleme (röle NC kontağı üzerinden).",
+    "interface": "power",
+    "why": "Kilit yaklaşık 300 mA çeker; 1 A adaptör yeterli. Kilit yükü mikrodenetleyici hattından ayrı tutulur.",
+    "name": "12V 1A DC Wall Power Adapter (5.5 x 2.1 mm barrel jack)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.amazon.de/Netzteil-Adapter-100-240V-Hohlstecker-Stromversorgung-Schwarz/dp/B0G645LLS8"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Daha yeni ve daha büyük kart; WiFi/BLE de var (ileride uzaktan açma için). Ancak daha pahalı ve daha fazla güç çeker. Bu spec'te WiFi istenmediği için gerekli değil."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "WiFi/BLE ve daha fazla GPIO sunar; ancak 3,3 V mantık: röle modülü 3,3 V tetiklemeli değilse seviye dönüştürücü gerekebilir."
+   }
+  ],
+  "power_plan": "İki ayrı adaptör, ortak GND. (1) 5 V 2 A adaptör Arduino Nano'yu ve röle modülünü besler (röle bobini ~70 mA). (2) 12 V 1 A adaptör yalnızca kilit devresini besler: adaptörün + ucu röle NC kontağına, NC'den kilidin + ucuna gider; kilidin - ucu 12 V adaptörün GND'sine bağlanır. Kilit akımı (~300 mA, en fazla ~0,5 A) 1 A adaptörde rahat kalır. Arduino GND, röle GND ve 12 V GND ortaktır. Pil yok; cihaz sabit olduğu için şebeke adaptörleri kullanılır.",
+  "missing_from_catalog": [
+   "Kapı kasası veya kutu (iç mekân için opsiyonel; dış mekânda su geçirmez kutu gerekir)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı satır 1. Sıra R1 R2 R3 R4 C1 C2 C3 C4 olmalı; kullanmadan önce multimetre ile doğrulayın."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı satır 2."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı satır 3."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı satır 4."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı sütun 1; dahili pull-up kütüphane ile etkinleştirilir."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı sütun 2; dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D8"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı sütun 3; dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş takımı sütun 4; dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D12"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle sürücü girişi, aktif LOW. Boşta HIGH (röle enerjisiz, kilit enerjili). Kilit açma için LOW yazılır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle modülü 5 V ile beslenir (~70 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "relay",
+     "pin": "NC"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M+"
+    },
+    "signal": "power_12v",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle NC kontağı üzerinden kilit +12 V hattı. Röle enerjisiz iken kilit enerjili ve kapalı; röle enerjilenince NC açılır, kilit açılır."
+   },
+   {
+    "from": {
+     "instance_id": "relay_flyback",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "flyback",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle bobini flyback diyodu; katot 5 V tarafında. Modülde zaten varsa gereksiz olabilir."
+   },
+   {
+    "from": {
+     "instance_id": "relay_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle flyback diyodu anodu GND tarafında."
+   },
+   {
+    "from": {
+     "instance_id": "lock_flyback",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M+"
+    },
+    "signal": "flyback",
+    "via": [],
+    "wire_color": "red",
+    "note": "Kilit flyback diyodu; katot +12 V tarafında."
+   },
+   {
+    "from": {
+     "instance_id": "lock_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M-"
+    },
+    "signal": "flyback",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kilit flyback diyodu anodu kilit - ucunda (GND tarafı)."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V 2 A adaptör Arduino 5V girişine ve röle modülüne güç verir (rayın maks. 500 mA'sı yeterli)."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "5 V adaptör GND Arduino GND'ye bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v_lock",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "COM"
+    },
+    "note": "12 V adaptör + ucu röle COM kontağına gider; COM'dan NC'ye kilit hattı. NO serbest bırakılır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v_lock",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "12 V adaptör GND Arduino GND ile ortaktır."
+   },
+   {
+    "from": {
+     "instance_id": "lock",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "psu_12v_lock",
+     "pin": "-"
+    },
+    "note": "Kilit - ucu 12 V adaptör GND'sine bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "KEYPAD_ROW1_PIN": "D2",
+   "KEYPAD_ROW2_PIN": "D3",
+   "KEYPAD_ROW3_PIN": "D4",
+   "KEYPAD_ROW4_PIN": "D5",
+   "KEYPAD_COL1_PIN": "D6",
+   "KEYPAD_COL2_PIN": "D7",
+   "KEYPAD_COL3_PIN": "D8",
+   "KEYPAD_COL4_PIN": "D9",
+   "RELAY_IN_PIN": "D12"
+  },
+  "wiring_notes": [
+   "Sıra: önce tüm GND bağlantılarını (Arduino GND, 5 V adaptör GND, 12 V adaptör GND, kilit M-) ortak yapın.",
+   "Tuş takımı şeridinin pin sırasını (R1..R4, C1..C4) multimetre ile doğrulayın; farklıysa D2-D9 atamalarını firmware'de değiştirin, kabloyu değil.",
+   "Röle modülü aktif LOW: IN boşta HIGH olmalı. Arduino reset/açılışta D12 kısa süre kararsız olabilir; bu sırada kilit kısa süre açılabilir, kabul edilebilir mi kontrol edin.",
+   "Röle COM 12 V adaptöre, NC kilide bağlanır (fail-unlock). NO bağlanmaz. Röle modülünün COM/NC/NO etiketlerini modül üzerinde kontrol edin.",
+   "Kilit açma süresi (3-5 sn) yazılımda zamanlanır: D12 LOW yapılır, süre dolunca HIGH'a dönülür.",
+   "Kilit bobini ve röle bobini flyback diyotlarının katot/anot yönünü doğru takın (şeritli uç katot).",
+   "Arduino 5V rayı maks. 500 mA; röle (~70-80 mA) ve kart rahat karşılar. Kilit 12 V hattında kalır, 5 V rayına bağlanmaz.",
+   "Güç kesilince kilit enerjisiz kalır ve kapı açılır (fail-unlock); bu kabul edilmezse farklı bir kilit tipi gerekir."
+  ],
+  "safety_warnings": [
+   "Adaptörlerin AC giriş tarafı (şebeke 100-240 V) yalnızca yetkili bir kişi tarafından bağlanmalıdır; kasa kapalı ve yalıtımlı olmalıdır.",
+   "Kilit 12 V, yaklaşık 300 mA (en fazla ~0,5 A) çeker; 12 V adaptörün maks. 1 A'sını aşmayın ve başka yük paylaştırmayın.",
+   "Kilit ve röle bobinleri indüktiftir; flyback diyotları olmadan anahtarlama yapmayın.",
+   "Güç kesintisinde kilit açılır (fail-unlock); kapı güvenliği için bu davranışı değerlendirin.",
+   "Bu cihaz iç mekân içindir; dış mekânda su geçirmez kutu gerekir. Li-ion pil kullanılmıyor.",
+   "Adaptör yük altında ısınabilir; havalandırılmış bir yerde monte edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 160,
+    "output_tokens": 1697,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 9812,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4348,
+    "output_tokens": 2083,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11019,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 32186,
+    "output_tokens": 7718,
+    "cache_read_tokens": 21377,
+    "cache_write_tokens": 0,
+    "latency_ms": 34439,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8387,
+    "output_tokens": 4697,
+    "cache_read_tokens": 8096,
+    "cache_write_tokens": 0,
+    "latency_ms": 21577,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6861,
+    "output_tokens": 5616,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 24033,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6545,
+    "output_tokens": 2534,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13945,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 117818,
+  "est_cost_usd": 0.018381
+ },
+ "sourcing": []
+}

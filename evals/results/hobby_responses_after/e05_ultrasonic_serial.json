@@ -1,0 +1,506 @@
+{
+ "spec": {
+  "product_type": "Ultrasonic distance meter with serial output",
+  "summary": "A desk device that measures how far away an object is using an ultrasonic sensor and prints the distance to the serial monitor on a connected computer.",
+  "use": "A beginner or maker sets it on a desk or bench, points the sensor at an object, and reads the distance values in the serial monitor of a PC connected by USB cable.",
+  "environment": "Indoor, dry, room temperature. No vibration or water exposure.",
+  "inputs": [
+   "Ultrasonic distance sensor (sends an ultrasonic pulse and times the echo)"
+  ],
+  "outputs": [
+   "Distance readings printed to the serial monitor on the PC, in centimeters, several times per second"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Measures distance in centimeters, printed as a plain number on each line, about 2 times per second",
+   "Useful range about 2 cm to 400 cm; out-of-range or no echo is printed as a clear text message instead of a number",
+   "Sensor faces straight forward and is fixed in place on the desk",
+   "Powered from the PC's USB port (5 V); no battery, no external adapter",
+   "No display, buzzer or status LED: the serial monitor is the only output",
+   "Object is a hard, flat-ish surface that reflects sound"
+  ],
+  "clarifying_questions": [
+   "Do you need a different unit (inches, mm) or a readout on a small display instead of only the serial monitor?",
+   "Will it run away from the computer later (battery power, outdoors, or mounted on a moving object)? That would change the power and enclosure choices.",
+   "Do you need an alarm or action when the distance drops below a limit, such as an LED or buzzer?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ultrasonic transducer with trigger and echo pins",
+    "why": "The sensor sends an ultrasonic pulse and times the echo, so it needs a trigger input and an echo output to measure distance.",
+    "sources": [
+     "https://abra-electronics.com/sensors/sensors-proximity-en/sens-jsn-sr04t-3-0-waterproof-ultrasonic-module-jsn-sr04t-distance-measuring-transducer-sensor-for-arduino-diy-electronic-kit.html",
+     "https://www.circuits-diy.com?p=114824",
+     "https://www.circuits-diy.com/distance-meter-using-hcsr04-ultrasonic-sensor-esp32"
+    ]
+   },
+   {
+    "feature": "microcontroller board for timing the echo",
+    "why": "A microcontroller must generate the trigger pulse, measure the echo pulse width, convert it to centimeters and print it.",
+    "sources": [
+     "https://www.circuits-diy.com?p=114824",
+     "https://www.circuits-diy.com/distance-meter-using-hcsr04-ultrasonic-sensor-esp32"
+    ]
+   },
+   {
+    "feature": "USB connector with USB-to-serial interface",
+    "why": "The serial monitor on the PC receives the distance readings only through a USB serial link, so the board needs a USB port and a USB-serial bridge.",
+    "sources": [
+     "https://www.circuits-diy.com/distance-meter-using-hcsr04-ultrasonic-sensor-esp32"
+    ]
+   },
+   {
+    "feature": "5 V power from USB with common ground",
+    "why": "The ultrasonic module is specified for a 5 V supply, and it must share a ground with the microcontroller so the echo signal is read correctly.",
+    "sources": [
+     "https://abra-electronics.com/sensors/sensors-proximity-en/sens-jsn-sr04t-3-0-waterproof-ultrasonic-module-jsn-sr04t-distance-measuring-transducer-sensor-for-arduino-diy-electronic-kit.html"
+    ]
+   },
+   {
+    "feature": "fixed sensor mount that keeps the face pointed forward",
+    "why": "Ultrasonic readings depend on the beam aiming at a flat reflecting surface, so a stable mount keeps the readings consistent.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "3-digit LED or OLED distance display",
+    "why": "A local readout lets the user see distance without the PC serial monitor.",
+    "sources": [
+     "https://www.ram-e-shop.com/shop/kit-ultrasonic-display-display-for-hc-sr04-ultrasonic-distance-measurement-control-board-rangefinder-with-serial-data-output-9267",
+     "https://www.circuits-diy.com?p=114824"
+    ]
+   },
+   {
+    "feature": "temperature-compensated ultrasonic sensor",
+    "why": "Temperature compensation improves distance accuracy when the air temperature changes.",
+    "sources": [
+     "https://kitsguru.com/products/us-100-ultrasonic-sensor-distance-measuring-module-with-temperature-compensation-1"
+    ]
+   },
+   {
+    "feature": "sensor with built-in UART serial output mode",
+    "why": "A sensor with its own serial output can send distance values without a separate trigger pin.",
+    "sources": [
+     "https://abra-electronics.com/sensors/sensors-proximity-en/sens-jsn-sr04t-3-0-waterproof-ultrasonic-module-jsn-sr04t-distance-measuring-transducer-sensor-for-arduino-diy-electronic-kit.html"
+    ]
+   },
+   {
+    "feature": "waterproof or panel-mount sensor housing",
+    "why": "A sealed or panel-mount housing protects the transducer and suits harsher places, though this desk use does not need it.",
+    "sources": [
+     "https://abra-electronics.com/sensors/sensors-proximity-en/sens-jsn-sr04t-3-0-waterproof-ultrasonic-module-jsn-sr04t-distance-measuring-transducer-sensor-for-arduino-diy-electronic-kit.html",
+     "https://www.adafruit.com/product/4665"
+    ]
+   },
+   {
+    "feature": "inch unit conversion option",
+    "why": "Some builds show both centimeters and inches, and the spec mentions inches as an optional unit.",
+    "sources": [
+     "https://www.circuits-diy.com/distance-meter-using-hcsr04-ultrasonic-sensor-esp32"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "HRLV-MaxSonar-EZ MB1013 Ultrasonic Distance Sensor - DFRobot",
+    "url": "https://www.dfrobot.com/product-732.html"
+   },
+   {
+    "title": "SENS-JSN-SR04T-3.0 Waterproof Ultrasonic Module JSN-SR04T Distance Measuring Transducer Sensor, for Arduino DIY Electronic Kit",
+    "url": "https://abra-electronics.com/sensors/sensors-proximity-en/sens-jsn-sr04t-3-0-waterproof-ultrasonic-module-jsn-sr04t-distance-measuring-transducer-sensor-for-arduino-diy-electronic-kit.html"
+   },
+   {
+    "title": "Display for HC-SR04 Ultrasonic Distance Measurement Control Board Rangefinder With Serial Data Output | RAM Electronics",
+    "url": "https://www.ram-e-shop.com/shop/kit-ultrasonic-display-display-for-hc-sr04-ultrasonic-distance-measurement-control-board-rangefinder-with-serial-data-output-9267"
+   },
+   {
+    "title": "Distance Meter using HCSR04 Ultrasonic Sensor & ESP32",
+    "url": "https://www.circuits-diy.com?p=114824"
+   },
+   {
+    "title": "Ultrasonic Detector US-100 Module Temperature Distance Sensor",
+    "url": "https://kitsguru.com/products/us-100-ultrasonic-sensor-distance-measuring-module-with-temperature-compensation-1"
+   },
+   {
+    "title": "Distance Meter using HCSR04 Ultrasonic Sensor & ESP32",
+    "url": "https://www.circuits-diy.com/distance-meter-using-hcsr04-ultrasonic-sensor-esp32"
+   },
+   {
+    "title": "A report on ultrasonic distance measurement | DOCX",
+    "url": "https://www.slideshare.net/slideshow/a-report-on-ultrasonic-distance-measurement/52035290"
+   },
+   {
+    "title": "Panel Mount Ultrasonic (Sonar) Ranging Module with UART Output : Adafruit Industries, Unique & fun DIY electronics and kits",
+    "url": "https://www.adafruit.com/product/4665"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM is a sound, minimal design: an HC-SR04 timed by an Arduino Nano, powered and linked over the Nano's USB port to the PC serial monitor. All must-have features are covered except the sensor mount, which is correctly listed as missing from the catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The fixed sensor mount is only listed under missing_from_catalog. Make sure the user sources a bracket or base so the HC-SR04 stays facing forward, as the spec requires.",
+     "instance_ids": [
+      "sonar"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec's clarifying questions (inch or mm units, display, battery use, alarm) are still open. The BOM correctly adds none of these extras, so no change is needed unless the user answers them.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ultrasonic transducer with trigger and echo pins",
+     "status": "covered",
+     "instance_ids": [
+      "sonar"
+     ]
+    },
+    {
+     "feature": "microcontroller board for timing the echo",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB connector with USB-to-serial interface",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5 V power from USB with common ground",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "sonar"
+     ]
+    },
+    {
+     "feature": "fixed sensor mount that keeps the face pointed forward",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is complete and works for the HC-SR04 distance meter: TRIG goes to D9, ECHO to D10 (no level shifter needed at 5V), and VCC and GND are powered from the Nano. The firmware pin map matches the wiring. Only minor clarity fixes to the notes are suggested.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes says D9 and D10 are not 'boot-sensitive or strapping pins'. That is ESP32 terminology and does not apply to the Nano. Replace it with a plain statement that D9 and D10 are free digital pins not used by USB serial.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring_notes line 'Do not connect the sensor to 3V3, which is weak at 50 mA' is confusing for a beginner. Say simply that the HC-SR04 must use the 5V pin, not 3V3, because it needs 5V to operate.",
+     "instance_ids": [
+      "board",
+      "sonar"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "TRIG and ECHO are both drawn as green wires. Use two different colours (for example yellow for TRIG and green for ECHO) so a beginner can tell the signal lines apart when building.",
+     "instance_ids": [
+      "sonar",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk ultrasonic distance meter: an HC-SR04 sensor is timed by an Arduino Nano, which prints the distance in centimeters to the PC serial monitor over USB, about twice per second.",
+  "assumptions": [
+   "Arduino Nano chosen: 5V logic matches the HC-SR04 ECHO output, so no level shifter or divider is needed, and its USB port gives the serial link and 5V power.",
+   "Sensor is powered from the Nano 5V pin, which comes from the PC USB port.",
+   "Trigger on one digital pin and echo on another; the sketch converts echo pulse width to cm (about 58 us per cm round trip) and prints out-of-range or no-echo as a text message.",
+   "No display, buzzer or LED, as the spec says; the serial monitor is the only output.",
+   "A fixed mount for the sensor (bracket or base) is needed to keep it facing forward; it is mechanical and listed under missing_from_catalog.",
+   "Optional extras not added: a 3-digit display for local readout, and inch output in software (the spec does not require them)."
+  ],
+  "clarifying_questions": [
+   "Do you want a local readout on a display, or is the serial monitor enough?",
+   "Will the device ever run on battery or away from the PC? That would change the power choice.",
+   "Should it trigger an alarm (LED or buzzer) when the distance drops below a limit?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Measures the echo pulse width, converts it to centimeters and prints the result over USB serial",
+    "interface": "usb",
+    "why": "5V logic matches the HC-SR04 directly, and the USB port provides both the serial link and 5V power; it is the simplest working choice.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sonar",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Ultrasonic distance sensor: TRIG starts a pulse, ECHO returns a pulse whose width is proportional to distance",
+    "interface": "gpio",
+    "why": "The standard low-cost ultrasonic ranger for 2 to 400 cm, and its 5V supply matches the Nano.",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Adds WiFi/BLE and more pins, but it is a 3.3V board, so the HC-SR04 ECHO line needs a voltage_divider and the board is more than this project needs."
+   }
+  ],
+  "power_plan": "Powered from the PC USB port through the Nano's USB connector (5V). The HC-SR04 draws about 15 mA from the Nano 5V pin. Grounds are shared. No battery or external adapter.",
+  "missing_from_catalog": [
+   "Fixed sensor mount or bracket to hold the HC-SR04 facing forward on the desk"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "sonar",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Trigger output from Nano D9 to HC-SR04 TRIG (10 us pulse each cycle)"
+   },
+   {
+    "from": {
+     "instance_id": "sonar",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D10"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR04 ECHO is 5V and the Nano is 5V logic, so no divider or level shifter is needed; the pulse width gives the distance"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "sonar",
+     "pin": "VCC"
+    },
+    "note": "Sensor supply from the Nano 5V pin (USB, about 15 mA, well under the 500 mA rail limit)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sonar",
+     "pin": "GND"
+    },
+    "note": "Common ground between the Nano and the HC-SR04"
+   }
+  ],
+  "firmware_pin_map": {
+   "TRIG_PIN": "D9",
+   "ECHO_PIN": "D10"
+  },
+  "wiring_notes": [
+   "Mount the HC-SR04 on the fixed bracket first so it faces forward, then route its four leads to the Nano.",
+   "Wire VCC to the Nano 5V pin and GND to a Nano GND pin, both red and black, before connecting the signal lines.",
+   "Connect TRIG to D9 and ECHO to D10. Neither pin is a boot-sensitive or strapping pin, and D0/D1 are avoided because they are shared with USB serial.",
+   "Power the Nano from the PC USB port. Do not connect the sensor to 3V3, which is weak at 50 mA.",
+   "In the sketch, set the TRIG pin as an output and ECHO as an input. Convert the echo pulse width to cm (about 58 us per cm round trip) and print 'out of range' or 'no echo' when appropriate.",
+   "Open the serial monitor at the sketch's baud rate to read the distance about twice per second."
+  ],
+  "safety_warnings": [
+   "No mains voltage is involved; the device runs from the PC USB port (5V, 500 mA limit).",
+   "Keep the sensor's 5V supply and the USB cable within the PC port's current limit. The HC-SR04 draws about 15 mA, so this is well within limits."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 148,
+    "output_tokens": 941,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5243,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3607,
+    "output_tokens": 2265,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 9381,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1518,
+    "output_tokens": 1482,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 7846,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1887,
+    "output_tokens": 984,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 4461,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2861,
+    "output_tokens": 1430,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 6915,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2005,
+    "output_tokens": 974,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 4747,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 41141,
+  "est_cost_usd": 0.005608
+ },
+ "sourcing": []
+}

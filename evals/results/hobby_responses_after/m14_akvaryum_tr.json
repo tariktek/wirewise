@@ -1,0 +1,1053 @@
+{
+ "spec": {
+  "product_type": "Akvaryum sıcaklık ve aydınlatma kontrol cihazı",
+  "summary": "Akvaryumdaki suyun sıcaklığını ölçer, ısıtıcıyı röle ile ayarlanan eşiklere göre açıp kapatır ve LED şeridi gün doğumu/batımı gibi yavaşça parlatıp söndürerek gün ışığını simüle eder.</summary>\n<parameter name=\"use\">Ev kullanıcısı, akvaryumun yanına veya dolabına sabit olarak kurar. Ayarları bir kez yapar, sonrasında cihaz kendi başına çalışır.",
+  "use": "Ev kullanıcısı, akvaryumun yanına veya dolabına sabit olarak kurar. Ayarları bir kez yapar, sonrasında cihaz kendi başına çalışır.",
+  "environment": "İç mekân; akvaryum yakınında nem ve sıçrama olabilir. Suya batırılan sıcaklık probu su geçirmez olmalı. Röle ve güç kısmı suyla temas etmeyecek şekilde kapalı bir kutuda olmalı.",
+  "inputs": [
+   "Su geçirmez sıcaklık probu (suya batırılır)"
+  ],
+  "outputs": [
+   "Isıtıcıyı açıp kapatan röle çıkışı",
+   "LED şerit için parlaklık çıkışı (gün doğumu/batımı geçişi)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz sabit kurulacağı ve LED şerit ile röleyi beslediği için güç adaptörle sağlanır.",
+   "Sıcaklık eşikleri (örn. hedef sıcaklık ve histerezis) cihazda sabit olarak tanımlı kabul edildi; ayar arayüzü belirtilmedi.",
+   "Gün ışığı simülasyonu, LED şeridin günlük bir programa göre yavaşça açılıp kapanmasıdır; saatin kaynağı belirtilmedi.",
+   "Şebeke voltajıyla çalışan ısıtıcı rölenin kendisi ve bağlantısı, düşük voltajlı devreden yalıtılmış ayrı bir kutuda olmalı.",
+   "Telefon uygulaması, ekran veya durum LED'i eklenmedi; cihaz bunlar olmadan da çalışabilir.",
+   "Ayar için çalışma sırasında ek bir giriş (düğme) eklenmedi."
+  ],
+  "clarifying_questions": [
+   "Isıtıcının gücü ve voltajı nedir (örn. 100 W, 220 V)? Röleyi ve kutu yalıtımını bu belirler.",
+   "LED şeridin voltajı ve akımı nedir (örn. 12 V, 2 A)? Ayrıca parlaklığı tek renk mi yoksa RGB/beyaz ayarlı olarak mı kısmak istiyorsunuz?",
+   "Sıcaklığı ve ayarları görmek için bir ekran, telefon uygulaması (Wi-Fi/Bluetooth) ya da sadece kendi başına çalışan bir cihaz mı istiyorsunuz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "su geçirmez sıcaklık probu",
+    "why": "Sıcaklık suya batırılarak ölçüldüğü için probun su geçirmez olması gerekir; akvaryum sıcaklık kontrol cihazları özel akvaryum probu kullanır.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://www.reaktorler.com/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "sıcaklık ölçüm devresi (dijital sensör veya ADC)",
+    "why": "Probun sıcaklığını okuyup eşik kararı vermek için bir sensör arayüzü gerekir.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html"
+    ]
+   },
+   {
+    "feature": "ısıtıcı röle çıkışı",
+    "why": "Isıtıcıyı sıcaklık eşiklerine göre açıp kapatmak için röle gerekir; akvaryum kontrolcüleri bu amaçla röle kullanır.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html",
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "histerezis ile eşik kontrolü (hedef sıcaklık ve fark)",
+    "why": "Röle sık açılıp kapanmasın diye hedef sıcaklık etrafında bir histerezis aralığı gerekir; termostat cihazları bu aralığı kullanır.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html"
+    ]
+   },
+   {
+    "feature": "aşırı sıcaklık uyarısı ve güvenlik kapatma",
+    "why": "Termostat bozulursa ısıtıcı aşırı ısınabilir; cihaz sınır dışı sıcaklıkta ısıtıcıyı kapatmalıdır.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html"
+    ]
+   },
+   {
+    "feature": "LED şerit parlaklık çıkışı (PWM sürücü)",
+    "why": "Gün doğumu/batımı geçişi için LED şeridin parlaklığı yavaşça kısılıp açılmalı; bu bir PWM sürücü devresi gerektirir.",
+    "sources": []
+   },
+   {
+    "feature": "zaman referansı (RTC veya zamanlayıcı)",
+    "why": "Günlük ışık programı için saat bilgisi gerekir; cihaz kendi başına çalışacağı için zaman kaynağı şarttır.",
+    "sources": []
+   },
+   {
+    "feature": "yalıtılmış röle/şebeke kutusu",
+    "why": "Şebeke voltajlı röle ve bağlantı su ve sıçramadan uzak, düşük voltajlı devreden yalıtılmış kapalı bir kutuda olmalıdır.",
+    "sources": [
+     "https://www.tetra.net/tr-tr/ueruen/tetra-ht-elektronik-isitici"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "durum LED'i (röle/ısıtıcı açık göstergesi)",
+    "why": "Isıtıcının açık olup olmadığını göstermek için kullanışlı bir gösterge; Tetra ısıtıcısında da durum LED'i bulunur.",
+    "sources": [
+     "https://www.tetra.net/tr-tr/ueruen/tetra-ht-elektronik-isitici"
+    ]
+   },
+   {
+    "feature": "sıcaklık ekranı (LCD/LED)",
+    "why": "Anlık sıcaklığı ve ayarları görmek için ekran; termostat ürünleri çoğunlukla LCD ekranlıdır.",
+    "sources": [
+     "https://www.reaktorler.com/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "ayar düğmeleri",
+    "why": "Hedef sıcaklık ve histerezisi cihazda ayarlamak için düğme gerekir; kullanıcı ek giriş istemediği için isteğe bağlıdır.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html"
+    ]
+   },
+   {
+    "feature": "düşük/yüksek sıcaklık alarm buzzer'ı",
+    "why": "Sıcaklık sınır dışına çıktığında uyarı vermek için buzzer kullanılabilir.",
+    "sources": [
+     "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html",
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "Wi-Fi/Bluetooth bağlantısı",
+    "why": "Uzaktan izleme ve ayar için kablosuz bağlantı; spec uygulama istemediği için isteğe bağlıdır.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://hackaday.io/project/202628-aquarium-monitor-and-controller"
+    ]
+   },
+   {
+    "feature": "ikinci röle çıkışı (soğutucu/pompa)",
+    "why": "Soğutucu veya başka bir cihazı da kontrol etmek için ikinci röle eklenebilir.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://hackaday.io/project/202628-aquarium-monitor-and-controller"
+    ]
+   },
+   {
+    "feature": "sigorta / aşırı akım koruması",
+    "why": "Röle ve şebeke hattını aşırı akıma karşı korumak için sigorta eklenebilir.",
+    "sources": [
+     "https://www.amazon.com.tr/W1209-Dijital-Termostat-Mod%C3%BCl%C3%BC-Is%C4%B1tma-So%C4%9Futma/dp/B0GNS1F9QS"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "AS Akvaryum - Ink Bird -Sıcaklık Kontrol Cihazı ITC-308 Wifi",
+    "url": "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+   },
+   {
+    "title": "W1209 Dijital Termostat Modülü – 12V Sıcaklık Kontrol Cihazı | Kuluçka, Akvaryum, Isıtma–Soğutma : Amazon.com.tr: Yapı Market",
+    "url": "https://www.amazon.com.tr/W1209-Dijital-Termostat-Mod%C3%BCl%C3%BC-Is%C4%B1tma-So%C4%9Futma/dp/B0GNS1F9QS"
+   },
+   {
+    "title": "AkvaryumSistem.Com / AKO Sıcaklık Kontrol Cihazı",
+    "url": "https://www.akvaryumsistem.com/ako_sicaklik_kontrol.html"
+   },
+   {
+    "title": "40 L temperli cam kapaklı Akvaryum Tank 5 W LED ışık - 2026 Akvaryum Tankı, 40 litre Tankı price | Made-in-china.com",
+    "url": "https://tr.made-in-china.com/co_fineaquarium/product_40L-Aquarium-Tank-with-Tempered-Glass-Cover-5W-LED-Light_uoeyeuurhg.html"
+   },
+   {
+    "title": "Tetra HT Elektronik Isıtıcı: Tetra",
+    "url": "https://www.tetra.net/tr-tr/ueruen/tetra-ht-elektronik-isitici"
+   },
+   {
+    "title": "Ink Bird - Sıcaklık Kontrol Cihazı ITC-308 Wifi",
+    "url": "https://www.reaktorler.com/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+   },
+   {
+    "title": "Aquarium Monitor and Controller | Hackaday.io",
+    "url": "https://hackaday.io/project/202628-aquarium-monitor-and-controller"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan covers the core akvaryum requirements: waterproof DS18B20 probe, heater relay, PWM-dimmed LED strip via logic-level MOSFET, DS3231 time reference, and separate 5 V and 12 V adapters. Remaining gaps are a software-only over-temperature alarm, a missing mains fuse, and a capacitor rating to verify; none blocks ordering.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"Aşırı sıcaklık uyarısı tamamen yazılımda; fiziksel bir uyarı çıkışı yok. Hedef için bir ky_012_active_buzzer veya durum LED'i eklenmesi uyarıyı görünür kılar.\",\"instance_ids\":[\"board\"]},{\"severity\":\"minor\",\"message\":\"Yazılım tek başına güvenli kapatma sağlamaz (röle kaynaşırsa ısıtıcı açık kalır). Isıtıcının kendi termostatı/aşırı sıcaklık koruması BOM'a eklenmeli veya kullanıcıya net olarak önerilmeli.\",\"instance_ids\":[\"relay_heater\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Şebeke hattında sigorta yalnızca önerildi, BOM'da yok. Mains tarafına bir sigorta/sigorta tutucu eklenmesi önerilir.\",\"instance_ids\":[\"relay_heater\"]},{\"severity\":\"minor\",\"message\":\"Bulk kapasitör 12 V hatta kullanılıyor; katalog '10V+' diyor. 12 V adaptör boşta daha yüksek gerilim verebileceğinden en az 25 V dereceli bir kondansatör seçilmeli.\",\"instance_ids\":[\"bulk_cap\"]},{\"severity\":\"minor\",\"message\":\"Isıtıcının gücü ve röle kontak akımı bilinmiyor; röle, ısıtıcı belirlenene kadar kesin seçilmemeli.\",\"instance_ids\":[\"relay_heater\"]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "su geçirmez sıcaklık probu",
+     "status": "covered",
+     "instance_ids": [
+      "temp_probe"
+     ]
+    },
+    {
+     "feature": "sıcaklık ölçüm devresi (dijital sensör veya ADC)",
+     "status": "covered",
+     "instance_ids": [
+      "temp_probe",
+      "pullup_1wire",
+      "board"
+     ]
+    },
+    {
+     "feature": "ısıtıcı röle çıkışı",
+     "status": "covered",
+     "instance_ids": [
+      "relay_heater"
+     ]
+    },
+    {
+     "feature": "histerezis ile eşik kontrolü (hedef sıcaklık ve fark)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "aşırı sıcaklık uyarısı ve güvenlik kapatma",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "LED şerit parlaklık çıkışı (PWM sürücü)",
+     "status": "covered",
+     "instance_ids": [
+      "led_mosfet",
+      "gate_resistor",
+      "gate_pulldown"
+     ]
+    },
+    {
+     "feature": "zaman referansı (RTC veya zamanlayıcı)",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "feature": "yalıtılmış röle/şebeke kutusu",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Sıcaklık, RTC, LED MOSFET ve güç bağlantıları doğru kurulmuş. Ana sorun, röle girişinin açılışta kontrolsüz kalabilmesi: 10k pull-up hem eklenmemiş hem de notta 5 V'a bağlanacağı yazıyor. Bu düzeltilmeden plan onaylanmamalı.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "Röle IN hattı (GPIO27) için pull-up bağlantısı yok; wiring_notes bunu BOM'a ekleyin diyor ama connections listesinde yok. Üstelik not 'pull-up 5 V'a' diyor; ESP32 3.3 V GPIO'sunu 5 V'a çekmek pini zorlar. Değiştirin: röle IN ile 3V3 arasına 10k direnç ekleyin (connections'a board 3V3 -> yeni direnç -> relay_heater IN olarak girin) ve notu '3.3 V'a' olarak düzeltin. Böylece boot sırasında ısıtıcı rölesi istenmeden açılmaz.",
+     "instance_ids": [
+      "board",
+      "relay_heater"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "gate_pulldown parçasının id'si 'resistor_10k_pullup' ama rolü pull-down. Yanlış isim yeni başlayanı karıştırır; 'resistor_10k_pulldown' gibi düzeltin.",
+     "instance_ids": [
+      "gate_pulldown"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "IRLZ44N gate'i 3.3 V ile tam açılmaz; plan bunu uyarı olarak not etmiş ama LED şerit akımı 1.2 A'ya kadar çıkabilir. Akımın 2835 tipi (~0.4 A) ile sınırlı tutulması ve MOSFET'in ısınmasının test edilmesi net yazılmalı, ya da 2N2222 yerine bu uyarı başlangıç testinde zorunlu kılınmalı.",
+     "instance_ids": [
+      "led_mosfet",
+      "led_strip"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Şebeke tarafında sigorta ve mekanik termostat katalogda olmadığı için bağlantı listesinde yok. Uyarılarda zorunlu denmiş; BOM'a eklenmeden kurulum yapılmamalı diye bir adım olarak ilk sıraya alınmalı.",
+     "instance_ids": [
+      "relay_heater"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Su geçirmez probla akvaryum suyunun sıcaklığını ölçen, ısıtıcıyı röleyle histerezisli eşiklerde açıp kapatan ve LED şeridi gün doğumu/batımı gibi yavaşça kısıp açarak gün ışığını simüle eden, adaptörle çalışan sabit bir kontrolcü.",
+  "assumptions": [
+   "Ana kart ESP32-DevKitC: 1-Wire sıcaklık probu, I2C RTC, röle ve PWM çıkışı için yeterli pin var. WiFi/BLE bu tasarımda kullanılmıyor.",
+   "Sıcaklık probu olarak DS18B20 su geçirmez prob (1-Wire, 4.7k pull-up ile) seçildi.",
+   "Zaman referansı için DS3231 RTC modülü eklendi; modül CR2032 pili ile saati elektrik kesintisinde korur. Pil, modülle birlikte alınmalı.",
+   "Isıtıcı şebeke voltajında (örn. 220 V) çalışıyor varsayıldı. Röle kontaklarının ısıtıcının akımını ve voltajını karşılaması gerekir; şebeke bağlantısı yetkili bir kişi tarafından yapılmalı ve röle/şebeke kısmı kapalı, yalıtılmış bir kutuda olmalı.",
+   "Ayarlar (hedef sıcaklık, histerezis) ve aşırı sıcaklık kapatma yazılımda sabit tanımlı; prob arızası veya sınır aşımında röle kapatılır. Isıtıcının kendi termostatı/aşırı sıcaklık koruması da önerilir, çünkü yazılım tek başına tam güvenlik sağlamaz.",
+   "LED şerit tek renkli (non-addressable) 12 V varsayıldı; parlaklık IRLZ44N logic-level MOSFET ile PWM'den kısılıyor. Not: MOSFET tam açılma için 5 V gate sürüşü ister; ESP32'nin 3.3 V PWM'iyle kısmen açık kalıp ısınabilir. Yük hafif tutulmalı veya bir seviye dönüştürücü eklenmeli. Gate'e seri 330 Ω, gate-source arasına 10k pull-down eklendi.",
+   "LED şeridin akımı 1.2 A'yı geçmediği varsayıldı; 12 V 3 A adaptör bu yükü karşılar.",
+   "Opsiyonel, eklenmedi: durum LED'i, LCD ekran, ayar düğmeleri, alarm buzzer'ı, Wi-Fi/uygulama, ikinci röle (soğutucu), sigorta. Şebeke hattında sigorta önerilir.",
+   "Röle modülünün aktif-LOW olduğu ve 3.3 V GPIO ile güvenilir tetiklendiği varsayıldı; değilse 3.3 V tetiklemeli bir röle modülü seçilmeli."
+  ],
+  "clarifying_questions": [
+   "Isıtıcının gücü ve voltajı nedir (örn. 100 W, 220 V)? Röle kontaklarının ve kutu yalıtımının seçimi buna bağlı.",
+   "LED şeridin gerçek akımı ve tipi nedir (örn. 12 V, 2 A; 2835 veya 5050)? Tek renk mi, yoksa RGB mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: sıcaklık okuma, histerezis kararı, RTC'den günlük LED programı, röle ve PWM çıkışı",
+    "interface": "gpio",
+    "why": "Çok sayıda boş pin, PWM ve 1-Wire/I2C için yeterli; 5 V pininden beslenir. Kablosuz kullanılmadığı için ucuz ve yeterli.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_probe",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Akvaryum suyuna batırılan su geçirmez sıcaklık probu",
+    "interface": "onewire",
+    "why": "Suya dayanıklı, dijital ve doğrudan sıcaklık verir; ADC ve kalibrasyon gerektirmez.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pullup_1wire",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "DS18B20 DATA hattı ile VDD arasında 1-Wire pull-up",
+    "interface": "gpio",
+    "why": "Çıplak DS18B20 probunda pull-up yoktur; 4.7k 1-Wire için standart değer.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Günlük ışık programı için zaman referansı (pilli saat)",
+    "interface": "i2c",
+    "why": "Güç kesintisinde saati korur; I2C ile okunur ve modül pull-up'ları üzerinde olduğu için ek direnç gerekmez.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "relay_heater",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Isıtıcıyı açıp kapatan röle (kontaklar şebeke tarafında)",
+    "interface": "gpio",
+    "why": "Isıtıcıyı mikrodenetleyiciden izole eder; opto-izoleli modül güvenli bir seçim. Kontak akımı ısıtıcıya göre seçilmeli.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_mosfet",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "LED şeridin düşük taraf PWM anahtarı (parlaklık kısma)",
+    "interface": "pwm",
+    "why": "Logic-level MOSFET; 12 V 1.2 A LED yükünü taşır ve düşük kayıpla PWM ile kısılır.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "gate_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "MOSFET gate seri direnci (salınımı ve ani akımı sınırlar)",
+    "interface": "gpio",
+    "why": "Gate'e seri direnç MOSFET'in güvenli sürülmesini sağlar.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gate_pulldown",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-source arası pull-down; açılışta (boot) MOSFET'i kapalı tutar",
+    "interface": "gpio",
+    "why": "Boot sırasında LED'in kendiliğinden yanmasını önler.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "led_strip_12v",
+    "quantity": 1,
+    "role": "Gün ışığını simüle eden tek renkli LED şerit",
+    "interface": "power",
+    "why": "Basit, 12 V ile çalışan tek renkli şerit; gün doğumu/batımı için parlaklığı PWM ile yeterli.",
+    "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LED şerit besleme hattında tampon kondansatör",
+    "interface": "power",
+    "why": "LED şerit anahtarlama ve akım dalgalanmalarını yumuşatır.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Kontrolcü, röle ve RTC için 5 V besleme",
+    "interface": "power",
+    "why": "Kart 5 V pininden beslenir; röle bobini de 5 V ister. Kart ve röle için yeterli akım sağlar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "LED şerit için ayrı 12 V besleme",
+    "interface": "power",
+    "why": "LED şeridi kontrolcü ve röle hattından ayırarak yüksek akımı ana devreden uzak tutar; GND ortak bağlanır.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "irlz44n_mosfet",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "Daha ucuz, ancak 600 mA sınırı var; 1 A'ya yaklaşan bir LED şerit için yetersiz, yalnızca hafif yükler için uygun."
+   }
+  ],
+  "power_plan": "5 V 2 A adaptör kartın 5 V pinine ve röle modülüne bağlanır; kart kendi regülatörüyle 3.3 V'u DS3231 ve DS18B20'ye verir. 12 V 3 A adaptör yalnızca LED şeridi besler; LED'in düşük tarafı IRLZ44N ile anahtarlanır. Tüm GND'ler ortak bağlanır. Isıtıcı şebekeden röle kontaklarıyla beslenir ve bu hat ayrı, yalıtılmış kutuda olmalıdır.",
+  "missing_from_catalog": [
+   "Kapalı, yalıtılmış plastik kutu (röle ve şebeke bağlantısı için, suyla temas etmeyecek şekilde)",
+   "Su geçirmez sıcaklık probu kablosu için kutuya giriş rakoru (kablo geçişi)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "VDD"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "DS18B20 VDD 3.3 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pullup_1wire",
+     "pin": "1"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "4.7k pull-up'ın bir ucu 3.3 V'a bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_1wire",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-up DATA hattında (3.3 V ile DATA arasında)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "1-Wire veri hattı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Prob GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "DS3231 3.3 V ile beslenir (modül pull-up'ları üzerinde)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "RTC GND ortak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri (varsayılan SDA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat (varsayılan SCL)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "relay_heater",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle IN (aktif-LOW). Pull-up eksik: BOM'a 10k direnç eklenmeden boot'ta röle açılabilir."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_heater",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle bobini 5 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "relay_heater",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle GND ortak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "gate_resistor",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED şerit parlaklık PWM çıkışı."
+   },
+   {
+    "from": {
+     "instance_id": "gate_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "330 Ω gate seri direnci üzerinden MOSFET gate'i."
+   },
+   {
+    "from": {
+     "instance_id": "gate_pulldown",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Gate (G)"
+    },
+    "signal": "pull_down",
+    "via": [],
+    "wire_color": "black",
+    "note": "10k gate pull-down: gate tarafı."
+   },
+   {
+    "from": {
+     "instance_id": "gate_pulldown",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Source (S)"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "10k gate pull-down: source tarafı (boot'ta MOSFET kapalı kalır)."
+   },
+   {
+    "from": {
+     "instance_id": "led_strip",
+     "pin": "LED-"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Drain (D)"
+    },
+    "signal": "pwm_load",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED şerit negatifi MOSFET drain'ine (düşük taraf anahtar)."
+   },
+   {
+    "from": {
+     "instance_id": "led_mosfet",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET source ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "12 V adaptörün + ucu LED şerit + ucuna."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Tampon kondansatörün uzun bacağı LED+ tarafına."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kondansatörün (-) tarafı LED- tarafina; polariteye dikkat."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "12 V adaptör GND kart GND'siyle ortak."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_rtc",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc"
+    ],
+    "pullups": "DS3231 modülünün üzerindeki pull-up'lar"
+   },
+   {
+    "type": "onewire",
+    "name": "onewire_temp",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "temp_probe"
+    ],
+    "pullups": "pullup_1wire (4.7k, DATA ile 3V3 arasında)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adaptör kartın 5V pinine; kart dahili regülatörüyle 3.3 V üretir."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "5 V adaptör GND kart GND'sine bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED+"
+    },
+    "note": "12 V LED şerit hattı (kartın pinlerinden beslenmez)."
+   },
+   {
+    "from": {
+     "instance_id": "psu_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "12 V adaptör GND kart GND'siyle ortak."
+   }
+  ],
+  "firmware_pin_map": {
+   "TEMP_DATA_PIN": "GPIO4",
+   "RTC_SDA_PIN": "GPIO21",
+   "RTC_SCL_PIN": "GPIO22",
+   "HEATER_RELAY_PIN": "GPIO27",
+   "LED_PWM_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "BOM EKSİKLERİ (kablolamadan önce eklenmeli): (1) röle IN ile 5 V arasına 10k pull-up, (2) şebeke hattında COM'dan önce sigorta veya devre kesici, (3) ısıtıcı için bağımsız mekanik termostat veya aşırı sıcaklık kesici. Bu parçalar katalogda olmadığı için bağlantı listesine eklenmedi.",
+   "Önce kartı ve 5 V adaptörü bağlayıp ESP32'ye yazılım yükleyin; röle ve şebeke bağlantısı en son yapılmalı.",
+   "DS18B20 probunun kablolarını kırmızı (VDD, 3V3), siyah (GND), yeşil (DATA) olarak bağlayın; 4.7k pull-up DATA ile 3V3 arasında olmalı.",
+   "DS3231 modülü üzerindeki CR2032 pilini takın. Modülde 200 Ω direnç ve diyot varsa (ZS-042 tipi) standart CR2032 şarj olmasın diye söküp çıkarın.",
+   "Röle IN aktif-LOW; yazılım açılıştan hemen sonra röleyi kapalı konuma getirmeli. Modül 3.3 V tetiklemeye uygun değilse 3.3 V uyumlu bir röle seçin.",
+   "Röle kontakları: COM şebeke fazına (sigorta üzerinden), NO ısıtıcı fazına bağlanır; NC boş bırakılır. Bu iş yetkili kişi tarafından, kapalı ve yalıtılmış kutuda yapılmalı.",
+   "IRLZ44N gate'i 3.3 V PWM ile tam açılmaz; MOSFET ısınabilir. LED şerit akımını düşük tutun, MOSFET sıcaklığını izleyin; gerekirse 5 V gate sürücü veya seviye dönüştürücü ekleyin.",
+   "LED şerit akımı: 2835 tipi 1 m (60 LED) yaklaşık 0,4 A; 5050 tipi 1 m (60 LED) yaklaşık 1,2 A. 1000 µF kondansatörü şerit uçlarına yakın takın ve polaritesine dikkat edin.",
+   "Tüm GND'ler (5 V adaptör, 12 V adaptör, kart, MOSFET source, röle, RTC, prob) ortak olmalı.",
+   "Kart 3V3 pini toplam 500 mA sınırında; burada yalnızca prob, RTC ve pull-up bağlıdır (~1-2 mA).",
+   "PWM pini GPIO26 ve röle pini GPIO27 boot'ta kararsız olabilir; yazılım başlangıçta bu pinleri hemen sabitlemeli.",
+   "Yazılımda hedef sıcaklık ve histerezis sabit tanımlanmalı; prob arızası veya sınır aşımında röle kapatılmalı."
+  ],
+  "safety_warnings": [
+   "Isıtıcı şebeke voltajında (220 V) çalışabilir: röle ve şebeke bağlantıları yalnızca yetkili kişi tarafından, kapalı ve yalıtılmış bir kutuda yapılmalı; açıkta iletken bırakmayın.",
+   "Şebeke hattında sigorta veya devre kesici zorunludur; BOM'a eklenmelidir.",
+   "Isıtıcının bağımsız mekanik termostatı/aşırı sıcaklık koruması zorunlu kabul edilmeli; yazılım tek başına yeterli güvenlik sağlamaz.",
+   "Su ile temas eden kısım yalnızca su geçirmez prob olmalı; kart, röle ve şebeke kısmı suya ve neme karşı korunmalı.",
+   "12 V şerit devresi ve 3 A adaptör yüksek akım taşır; kısa devreye karşı kabloları ve terminalleri doğru bağlayın.",
+   "CR2032 pili şarj edilmemeli; DS3231 modülündeki şarj devresi kaldırılmalı."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 187,
+    "output_tokens": 1678,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9470,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13197,
+    "output_tokens": 4565,
+    "cache_read_tokens": 2500,
+    "cache_write_tokens": 0,
+    "latency_ms": 17812,
+    "initial_error_codes": [
+     "RESEARCH_TOO_MANY"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13231,
+    "output_tokens": 9126,
+    "cache_read_tokens": 55516,
+    "cache_write_tokens": 0,
+    "latency_ms": 39993,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5024,
+    "output_tokens": 3497,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 16263,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 89327,
+    "output_tokens": 26625,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 97568,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 23908,
+    "output_tokens": 7889,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 40330,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 222998,
+  "est_cost_usd": 0.041958
+ },
+ "sourcing": []
+}

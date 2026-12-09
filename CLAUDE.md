@@ -46,7 +46,7 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
   When adding a part by hand, add its pins and known pitfalls (`notes`) too. Learned parts come only
   from the part finder: every pin and the supply range quoted from a fetched page and passed by
   `sourcing.check_part`, with `source` set. Boards are never learned. A missing part is looked up,
-  not refused (the user's product goal: any idea, not only the 58 curated parts).
+  not refused (the user's product goal: any idea, not only the curated parts).
 - **Pinout data must be real.** Board pin names, header `side`/`index` and capabilities must match the
   board's official pinout. If unsure about a pin, leave it out or mark it in `note`, never guess.
   Learned parts stay `source.verified: false` until a person checks them against the datasheet.

@@ -1,0 +1,835 @@
+{
+ "spec": {
+  "product_type": "Sera için WiFi bağlantılı otomatik sulama ve izleme cihazı",
+  "summary": "Seradaki sıcaklık, nem ve toprak nemini ölçer; toprak kuruduğunda su pompasını çalıştırır ve ölçüm verilerini WiFi üzerinden telefona gönderir.",
+  "use": "Sera sahibi, bitkilerin bulunduğu toprağa yerleştirilmiş sensörlerle ve sabit bir pompa ile cihazı kurar; telefondan sıcaklık, nem ve toprak nemi değerlerini takip eder. Cihaz sabit olarak seranın içinde çalışır.</categories>\n",
+  "environment": "Sera içi: yüksek nem, sıcak günlerde yüksek sıcaklık, zaman zaman sulama suyu sıçraması. Elektronik kısım sıçramadan korunmalı; sensör kabloları ve pompa bağlantıları su geçirmez olmalı.",
+  "inputs": [
+   "Hava sıcaklık ve nem sensörü (seranın içi)",
+   "Toprak nemi sensörü (bitki köküne yakın)"
+  ],
+  "outputs": [
+   "Su pompasını sürücü/röle ile açıp kapatma",
+   "Sıcaklık, nem ve toprak nemi verisinin telefona gönderilmesi"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz seranın içinde sabit duruyor, elektrik prizi yakında; bu yüzden güç adaptörle sağlanıyor.",
+   "Tek bir toprak nemi sensörü ve tek bir pompa var; birden fazla bitki bölgesi yok.",
+   "Pompa kuru toprakta otomatik çalışır; kapanma eşiği ve sulama süresi kullanıcı tarafından ayarlanabilir olmalı.",
+   "Veriler telefona WiFi üzerinden bir ağ/uygulama veya web sayfası ile sunuluyor; ayrı bir bulut hizmeti zorunlu değil.",
+   "Pompa, cihazın kendisinden ayrı bir 5-12 V DC su pompası olarak düşünüldü; pompa gücü cihazdan ayrı bir adaptörle beslenebilir.",
+   "Cihaz üzerinde ekran veya durum LED'i eklenmedi; sadece telefondan izleme yeterli kabul edildi.",
+   "WiFi erişimi seranın içinde yeterli olduğu varsayıldı."
+  ],
+  "clarifying_questions": [
+   "Kaç bitki bölgesi (toprak sensörü) ve kaç pompa olacak? Birden fazla bölge varsa hardware değişir.",
+   "Telefonda ayrı bir uygulama mı istiyorsunuz, yoksa tarayıcıda açılan bir web sayfası yeterli mi?",
+   "Sera içinde WiFi sinyali ve yakın bir elektrik prizi var mı? Yoksa pil veya güneş enerjisi gerekir mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "hava sıcaklık ve nem sensörü",
+    "why": "Seranın içindeki sıcaklık ve nemi ölçmek için gereklidir; sera otomasyon ürünlerinde iç ortam sıcaklık-nem sensörü standarttır.",
+    "sources": [
+     "https://esular.com/sera-otomasyon-urunleri-rehberi-akilli-sera-sistemleri",
+     "https://store.esular.com/sera-sicaklik-olcumu-ve-pencere-kontrolu-kampanya"
+    ]
+   },
+   {
+    "feature": "toprak nemi sensörü",
+    "why": "Pompanın toprak kuruduğunda çalışması için toprak nemini ölçen sensör gerekir; sera sulama sistemlerinin temel parçasıdır.",
+    "sources": [
+     "https://www.enamekatronik.com/project/serasulamasistemleri",
+     "https://anafaz.com"
+    ]
+   },
+   {
+    "feature": "pompa sürücü / röle çıkışı",
+    "why": "Mikrodenetleyici düşük güçlü sinyalle 5-12 V DC su pompasını doğrudan süremez; röle veya MOSFET sürücü ile açılıp kapatılması gerekir.",
+    "sources": [
+     "https://www.enamekatronik.com/project/serasulamasistemleri"
+    ]
+   },
+   {
+    "feature": "WiFi bağlantısı",
+    "why": "Ölçüm verilerinin telefona gönderilmesi ve uzaktan izleme için kablosuz bağlantı gerekir.",
+    "sources": [
+     "https://www.astelektronik.com/akilli-sera-sistemi",
+     "https://esular.com/sera-otomasyon-urunleri-rehberi-akilli-sera-sistemleri"
+    ]
+   },
+   {
+    "feature": "güç adaptörü ve gerilim regülasyonu",
+    "why": "Cihaz sabit olup adaptörle beslenecek; pompa ve elektronik için kararlı DC gerilim ve koruma gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "sıçrama ve nem koruması (kaplama/kasa, su geçirmez kablo ve konnektör)",
+    "why": "Sera ortamında yüksek nem ve sulama suyu sıçraması olduğu için elektronik kasa ve sensör/pompa bağlantıları su geçirmez olmalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "pompa koruma diyodu / kısa devre ve aşırı akım koruması",
+    "why": "Pompa motoru indüktif yük olduğundan röle/sürücüde flyback diyodu ve sigorta/koruma olmadan elektronik zarar görür.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "sulama eşiği ve süresi ayarı",
+    "why": "Kullanıcının kapanma eşiğini ve sulama süresini ayarlayabilmesi için gereklidir; yazılım ayarı olsa da ayar arayüzü gerekir.",
+    "sources": [
+     "https://www.enamekatronik.com/project/serasulamasistemleri"
+    ]
+   },
+   {
+    "feature": "zaman kontrollü sulama",
+    "why": "Belirli saatlerde sulama yapmak için zaman kontrol ünitesi yaygın bir ekstradır.",
+    "sources": [
+     "https://www.enamekatronik.com/project/serasulamasistemleri"
+    ]
+   },
+   {
+    "feature": "ikinci sensör / çoklu bölge girişi",
+    "why": "Birden fazla bitki bölgesi için ek toprak sensörü ve pompa desteği sağlar; şu an tek bölge varsayılıyor.",
+    "sources": [
+     "https://store.esular.com/sera-sicaklik-olcumu-ve-pencere-kontrolu-kampanya"
+    ]
+   },
+   {
+    "feature": "GSM yedek bağlantı",
+    "why": "WiFi zayıf olduğunda veya internet yoksa GSM ile veri gönderimi kullanılabilir.",
+    "sources": [
+     "https://www.astelektronik.com/akilli-sera-sistemi"
+    ]
+   },
+   {
+    "feature": "durum LED'i veya ekran",
+    "why": "Cihazın çalışma ve pompa durumunu yerinde göstermek için kullanılabilir; spec'te telefondan izleme yeterli sayıldığı için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "pompa kuru çalışma koruması (su seviyesi sensörü)",
+    "why": "Depo boşaldığında pompanın kuru çalışmasını önlemek için ek sensör faydalıdır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "https://www.hidroponikpazar.com/urun/uzaktan-kontrol-edilebilir-wi-fi-sera-otomasyonu",
+    "url": "https://www.hidroponikpazar.com/urun/uzaktan-kontrol-edilebilir-wi-fi-sera-otomasyonu"
+   },
+   {
+    "title": "IoT Teknolojisi ile Otomatik Su ve Gübre Kontrolü için Sera Fertigasyon Sistemi - 2026 Sera Sulama Sistemi, Çiftlik Sulama Sistemi price | Made-in-china.com",
+    "url": "https://tr.made-in-china.com/co_yatuniot/product_Greenhouse-Fertigation-System-with-IoT-Technology-for-Automatic-Water-and-Fertilizer-Control-in-Irrigation_uoongohshu.html"
+   },
+   {
+    "title": "Sera Otomasyon Ürünleri - Akıllı Sera Sistemleri & Fiyatları 2025 - Esular Smart Agriculture Technologies",
+    "url": "https://esular.com/sera-otomasyon-urunleri-rehberi-akilli-sera-sistemleri"
+   },
+   {
+    "title": "Akıllı Sera Otomasyonu",
+    "url": "https://www.astelektronik.com/akilli-sera-sistemi"
+   },
+   {
+    "title": "Sera, Mantarhane, Sulama ve Kuyu Otomasyonu | Anafaz",
+    "url": "https://anafaz.com"
+   },
+   {
+    "title": "SERA SULAMA SİSTEMLERİ | Ena Mekatronik",
+    "url": "https://www.enamekatronik.com/project/serasulamasistemleri"
+   },
+   {
+    "title": "esular - Sera Akıllı Sulama ve Otomasyon Paketleri",
+    "url": "https://store.esular.com/sera-sicaklik-olcumu-ve-pencere-kontrolu-kampanya"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan covers the core sensing, pump switching, WiFi and adapter power for the greenhouse use. The main gaps are the waterproof enclosure and fuse-level overcurrent protection, which the catalog cannot supply or which are not yet in the BOM.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Waterproofing relies on an IP65 enclosure, cable glands and a splash cover, none of which are in the catalog. Keep them on the purchase list as missing_from_catalog items and source them separately, since the spec requires sealed sensor and pump cable entries.",
+     "instance_ids": [
+      "board",
+      "air_sensor",
+      "soil_sensor",
+      "pump"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Overcurrent and short-circuit protection for the pump branch is only partly met. The flyback diode handles back-EMF but there is no fuse or resettable PTC on the 5 V feed. Add a small fuse or polyfuse (about 1 A) in the adapter-to-relay/pump line, and list it as a catalog gap if none is available.",
+     "instance_ids": [
+      "pump_flyback",
+      "power_adapter",
+      "pump_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Power regulation is handled by the adapter plus the DevKit's onboard 3.3 V regulator. This is acceptable for this design, but state it explicitly in the BOM so the 'gerilim regülasyonu' requirement is visibly met.",
+     "instance_ids": [
+      "power_adapter",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 1N4007 flyback diode is adequate but slow. A 1N5822 Schottky diode is a common alternative for a 5 V pump if faster clamping is wanted; optional.",
+     "instance_ids": [
+      "pump_flyback"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "hava sıcaklık ve nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "air_sensor"
+     ]
+    },
+    {
+     "feature": "toprak nemi sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "soil_sensor"
+     ]
+    },
+    {
+     "feature": "pompa sürücü / röle çıkışı",
+     "status": "covered",
+     "instance_ids": [
+      "pump_relay"
+     ]
+    },
+    {
+     "feature": "WiFi bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "güç adaptörü ve gerilim regülasyonu",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter",
+      "board"
+     ]
+    },
+    {
+     "feature": "sıçrama ve nem koruması (kaplama/kasa, su geçirmez kablo ve konnektör)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "pompa koruma diyodu / kısa devre ve aşırı akım koruması",
+     "status": "covered",
+     "instance_ids": [
+      "pump_flyback"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır görünüyor: SHT31 I2C (GPIO21/22) ile, toprak nemi sensörü ADC1 GPIO34 ile, röle IN GPIO26 ile sürülüyor ve pompa röle kontağı üzerinden 5 V adaptörden besleniyor. Flyback diyodu pompa uçlarında doğru ters polariteyle bağlı. Aşağıdaki küçük noktalar kurulumdan önce netleştirilebilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Röle modülünün aktif-LOW mu aktif-HIGH mu olduğu belirtilmiş ama firmware_pin_map'te bu bilgi yok. Yazılımın açılışta pompayı yanlışlıkla açmaması için röle tipi ve başlangıç seviyesi (GPIO26 açılışta HIGH/LOW) plana eklenmeli.",
+     "instance_ids": [
+      "pump_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kablolama notu USB ile adaptörün aynı anda bağlanmamasını söylüyor; ancak nedeni açıklanmamış. Kartın VIN/5V pinine iki güç kaynağı bağlanırsa geri besleme riski vardır. Kısa bir açıklama eklenmeli.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Toprak sensörü 3V3 ile besleniyor; bazı klon sensör kartları 5 V ister. Notta bu durum yazılı ama sensör modeli netleşince doğrulanmalı. 3V3 beslemede AOUT çıkışı ADC aralığında kalır, bu yeterlidir.",
+     "instance_ids": [
+      "soil_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Seradaki hava sıcaklığını, nemini ve toprak nemini ölçen; toprak kuruyunca su pompasını röleyle çalıştıran ve verileri WiFi üzerinden telefona gönderen sabit, adaptörle beslenen bir sera izleme ve sulama cihazı.",
+  "assumptions": [
+   "Pompa 5 V DC su pompası (3-6 V) seçildi; tek 5 V 2 A adaptör hem kartı, röleyi hem pompayı besliyor. Spec 5-12 V dediği için 12 V pompa da mümkün; o durumda 12 V adaptör ve 12 V pompa gerekir.",
+   "Pompa, röle kontağı üzerinden 5 V adaptörden beslenir (adaptör +5 V -> röle COM, NO -> pompa +, pompa - -> GND). Pompa uçlarına 1N4007 flyback diyodu (katot +5 V tarafına) eklendi.",
+   "Hava sıcaklık ve nem için SHT31 seçildi (I2C, dahili pull-up, 3.3 V). Basınç gerekmediği için BME280 eklenmedi.",
+   "Toprak nemi sensörü ADC1 pinine bağlanır (WiFi açıkken ADC2 kullanılmaz); sensör 3V3 ile beslenir, çıkışı ADC aralığında kalır. Kalibrasyon kuru/ıslak değerlerle yazılımda yapılmalı.",
+   "Cihaz kablosuz olarak yalnızca WiFi kullanır; GSM, ekran, durum LED'i, zaman kontrollü sulama, su seviyesi sensörü ve ikinci toprak sensörü isteğe bağlı ek özellik olarak bırakıldı.",
+   "Röle modülünün 3.3 V tetiklemeyi güvenilir yaptığı varsayıldı; değilse 3.3 V ile tetiklenen röle modülü seçilmelidir.",
+   "Ortam nemi için elektronik kasa IP65 ve kablo rakorları ile korunmalı; SHT31 breakout'u sıçramaya karşı kasanın içine veya koruyucu bir başlığa alınmalı."
+  ],
+  "clarifying_questions": [
+   "Tek bitki bölgesi ve tek pompa mı olacak, yoksa birden fazla toprak sensörü/pompa mı gerekiyor?",
+   "Pompa 5 V (3-6 V) mi olsun, yoksa 12 V pompa ve 12 V adaptör mü tercih edilir?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: sensörleri okur, pompa rölesini sürer, WiFi üzerinden veriyi telefona gönderir.",
+    "interface": "i2c",
+    "why": "WiFi dahili, bol GPIO ve ADC1 pinleri var; 5 V VIN ile adaptörden beslenir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "air_sensor",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Seranın içindeki hava sıcaklığı ve nemini ölçer.",
+    "interface": "i2c",
+    "why": "DHT22'ye göre nem doğruluğu daha yüksek ve I2C okuması hızlı; dahili pull-up içerir.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_sensor",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Bitki köküne yakın toprak nemini ölçer; toprak kuruyunca pompa tetiklenir.",
+    "interface": "adc",
+    "why": "Kapasitif olduğu için korozyon yapmaz; sulama suyu ortamında dirençli sensörlere göre daha uzun ömürlüdür.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Pompanın açılıp kapanmasını sağlar; 5 V pompa devresini kartın GPIO pininden ayırır.",
+    "interface": "gpio",
+    "why": "Pompa yüksek akım çeker; GPIO'dan doğrudan sürülemez, röle bunu güvenle yapar.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump",
+    "id": "water_pump_5v",
+    "quantity": 1,
+    "role": "Seradaki bitkilere su basar.",
+    "interface": "power",
+    "why": "5 V adaptörden beslenebilir, mini daldırmalı ve sera için uygun boyutta.",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Pompa motorunun kapanırken oluşturduğu ters gerilimi söndürür.",
+    "interface": "power",
+    "why": "Pompa indüktif yük olduğu için kontağı ve devreyi korur.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Kartı, röle bobinini ve pompayı besleyen ana güç kaynağı.",
+    "interface": "power",
+    "why": "Kart (~80 mA), röle (~70 mA) ve pompa (400 mA tepe) için yeterli akım sağlar; sabit kurulumda idealdir.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "air_sensor",
+    "with_id": "dht22",
+    "tradeoff": "Daha ucuz ve 3 pinli, ancak nem doğruluğu düşük ve okuma en fazla 2 saniyede bir yapılabilir."
+   },
+   {
+    "replace_id": "pump_relay",
+    "with_id": "irlz44n_mosfet",
+    "tradeoff": "Sessiz ve ucuz, ancak 3.3 V PWM ile tam açılmaz; 5 V gate sürüşü veya ek devre gerekir ve yalnızca DC pompa için uygundur."
+   },
+   {
+    "replace_id": "power_adapter",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha fazla akım (4 A) sağlar, ancak büyük ve gereğinden fazla güçlüdür; pompa ve kart için 2 A yeterli."
+   },
+   {
+    "replace_id": "water_pump_5v",
+    "with_id": "dc_pump_12v_mini_submersible",
+    "tradeoff": "Daha yüksek debi (280 L/H) verir, ancak 12 V adaptör ve ek sürücü/MOSFET gerektirir."
+   }
+  ],
+  "power_plan": "Tek 5 V 2 A DC adaptör (barrel jack -> vida terminali). Adaptörün +5 V'u ESP32 VIN'e ve röle bobinine, röle kontağı üzerinden pompa +'ya gider; GND'ler ortaktır. SHT31 ve toprak sensörü kartın 3V3 pininden beslenir. Toplam tepe akım yaklaşık 0.6-0.8 A olup 2 A adaptör yeterlidir. Adaptörün AC tarafı yetkili kişi tarafından bağlanmalıdır.",
+  "missing_from_catalog": [
+   "Su geçirmez (IP65) plastik elektronik kasa ve kablo rakorları (sensör ve pompa kablolarının kasa girişleri için)",
+   "Toprak sensörü ve SHT31 için koruyucu kılıf / sıçramadan koruyucu başlık"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "air_sensor",
+     "pin": "VIN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "SHT31 3.3 V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "air_sensor",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "air_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C saat hattı (varsayılan SCL)"
+   },
+   {
+    "from": {
+     "instance_id": "air_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı (varsayılan SDA)"
+   },
+   {
+    "from": {
+     "instance_id": "soil_sensor",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Toprak sensörü 3.3 V ile beslenir; klon kart 5 V isterse 5 V pinine alınmalı"
+   },
+   {
+    "from": {
+     "instance_id": "soil_sensor",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "soil_sensor",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "ADC1 girişi; yalnızca giriş pini (çıkış olarak kullanılmaz)"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle bobini 5 V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "IN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle sürme pini; modül aktif-LOW ise yazılım açılışta HIGH yazmalı"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "pump",
+     "pin": "M+"
+    },
+    "signal": "pump_switched_5v",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle normalde açık kontağı pompa + ucuna gider; COM adaptör +5V'a bağlıdır"
+   },
+   {
+    "from": {
+     "instance_id": "pump",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pompa dönüş hattı GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "pump_flyback",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "pump",
+     "pin": "M+"
+    },
+    "signal": "flyback",
+    "via": [],
+    "wire_color": "red",
+    "note": "Diyot katodu pompa + ucunda (ters polarize, normalde kapalı)"
+   },
+   {
+    "from": {
+     "instance_id": "pump_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "pump",
+     "pin": "M-"
+    },
+    "signal": "flyback",
+    "via": [],
+    "wire_color": "black",
+    "note": "Diyot anodu pompa - ucunda"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_sht31",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "air_sensor"
+    ],
+    "pullups": "SHT31 breakout üzerindeki dahili pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adaptör kartın 5V (VIN) pinine besler"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND ile kart GND ortak"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "COM"
+    },
+    "note": "Pompa besleme hattı: adaptör +5V -> röle COM; NO -> pompa M+"
+   }
+  ],
+  "firmware_pin_map": {
+   "PIN_I2C_SDA": "GPIO21",
+   "PIN_I2C_SCL": "GPIO22",
+   "PIN_SOIL_ADC": "GPIO34",
+   "PIN_PUMP_RELAY": "GPIO26"
+  },
+  "wiring_notes": [
+   "Önce adaptörü kapalı tutup tüm GND bağlantılarını tamamlayın; sonra +5V hatlarını bağlayın.",
+   "Adaptörün barrel jack'ini vida terminaline çevirip kartın 5V pinine ve röle COM'una +5V verin; GND'leri kartın GND pinine bağlayın.",
+   "SHT31 (I2C 0x44/0x45) ve toprak sensörü 3V3 hattından beslenir; SHT31 breakout dahili pull-up içerdiği için ek direnç koymayın.",
+   "Toprak sensörü ADC1 (GPIO34) pinine bağlıdır; WiFi açıkken ADC2 pinleri (GPIO25/26/27 vb.) analog okuma için kullanılmamalıdır. Kuru ve ıslak değerleri yazılımda kalibre edin; ADC için 11 dB zayıflatma kullanın.",
+   "Röle IN pini GPIO26'da; 3.3 V tetikleme ile röle güvenilir kapanmıyorsa 3.3 V tetiklemeli bir röle modülü seçin.",
+   "Pompa asla kuru çalışmamalı; yazılımda maksimum sulama süresi sınırlayın.",
+   "Bağlantılar bitmeden kartı USB ile aynı anda adaptöre bağlamayın.",
+   "Elektronik kısmı IP65 kasaya alın, sensör ve pompa kablolarını kablo rakorlarından geçirin; SHT31 breakout'unu sıçramadan koruyun."
+  ],
+  "safety_warnings": [
+   "Adaptörün AC (şebeke) tarafı yetkili bir kişi tarafından bağlanmalı; açıkta şebeke gerilimi bırakılmamalı.",
+   "Pompa ve röle yalnızca 5 V DC devrede çalışır; röle kontakları şebeke için derecelendirilmiş olsa da bu projede şebeke yükü bağlanmamalıdır.",
+   "Elektronik kasa su ve nem ile temas etmemeli; kablo girişleri IP65 rakorlarla kapatılmalıdır.",
+   "Adaptör ve pompa toplam yaklaşık 0.6-0.8 A tepe akım çeker; 2 A adaptör kullanılmalı, kablolar bu akımı taşıyacak kesitte seçilmelidir.",
+   "Li-ion pil kullanılmamaktadır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1782,
+    "output_tokens": 1556,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8807,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5733,
+    "output_tokens": 1572,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8152,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 38714,
+    "output_tokens": 7233,
+    "cache_read_tokens": 27758,
+    "cache_write_tokens": 0,
+    "latency_ms": 34760,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9090,
+    "output_tokens": 1978,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9206,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9437,
+    "output_tokens": 5048,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 22681,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6833,
+    "output_tokens": 1830,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9615,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 95208,
+  "est_cost_usd": 0.017045
+ },
+ "sourcing": []
+}

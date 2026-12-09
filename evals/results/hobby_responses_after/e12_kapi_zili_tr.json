@@ -1,0 +1,563 @@
+{
+ "spec": {
+  "product_type": "Basit kablolu kapı zili",
+  "summary": "Bir butona basıldığında buzzer ile zil sesi çalan basit bir kapı zili. Kapı çevresinde tek bir buton ve tek bir ses çıkışından oluşur.",
+  "use": "Ziyaretçi kapıdaki butona basar, ev içinde ya da kapı yanında bulunan buzzer zil sesini çıkarır. Kullanıcı yalnızca butona basar; ayar gerekmez.",
+  "environment": "",
+  "inputs": [
+   "1 adet push buton (kapı zili butonu)"
+  ],
+  "outputs": [
+   "Buzzer ile zil sesi (butona basıldığı sürece veya kısa bir süre boyunca)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz kapıya sabit monte edildiği için adaptörle (şebeke) beslenir; pil yalnızca kablosuz kullanım istenirse düşünülür.",
+   "Kablosuz bağlantı (Wi-Fi, Bluetooth vb.) yoktur; cihaz tek başına çalışır.",
+   "Her basışta buzzer kısa bir zil sesi çalar.",
+   "Buton ve buzzer aynı cihazda birleşiktir; buton kapı dışında, buzzer ise iç mekanda olabilir gibi ayrı bir kablolama ihtiyacı varsayılmamıştır.",
+   "Görsel gösterge (LED, ekran) eklenmemiştir; cihaz zil sesiyle geri bildirim verir.",
+   "Ses seviyesi sabit ve kapı zili için yeterli kabul edilmiştir."
+  ],
+  "clarifying_questions": [
+   "Zil nasıl beslensin: priz/adaptör mü, yoksa pil mi? Kablo çekilebilecek bir yer var mı?",
+   "Cihaz dışarıda (yağmur, nem, soğuk) mı kullanılacak, yoksa sadece iç mekanda mı?",
+   "Buzzer ile buton aynı yerde mi olacak, yoksa buton kapı dışında, zil ise içeride mi olacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "push button (doorbell button)",
+    "why": "The visitor presses it to trigger the chime; without it there is no input.",
+    "sources": [
+     "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN",
+     "https://www.robotistan.com/555-kendin-yap-kapi-zili-devresi"
+    ]
+   },
+   {
+    "feature": "buzzer or chime sound element",
+    "why": "The audible output that alerts occupants; without it the device gives no signal.",
+    "sources": [
+     "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN",
+     "https://www.robotistan.com/555-kendin-yap-kapi-zili-devresi"
+    ]
+   },
+   {
+    "feature": "power supply / step-down transformer (adapter)",
+    "why": "Wired bells run on low voltage (e.g. 12V) produced by a transformer from mains; the chime cannot work without a suitable supply.",
+    "sources": [
+     "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN",
+     "https://www.viraelektrik.com/blog/kapi-zili-nasil-baglanir"
+    ]
+   },
+   {
+    "feature": "low-voltage wiring between button and chime (bell cable terminals)",
+    "why": "Wired bells need terminals or cable connection between the outside button and the indoor sounder; the cable carries the signal and power.",
+    "sources": [
+     "https://www.viraelektrik.com/blog/kapi-zili-nasil-baglanir",
+     "https://diyot.net/zil-tesisati"
+    ]
+   },
+   {
+    "feature": "weatherproof enclosure for the outdoor button",
+    "why": "The button sits on the door exterior and must resist rain, humidity and cold to avoid failure and shock risk.",
+    "sources": [
+     "https://www.viraelektrik.com/blog/kapi-zili-nasil-baglanir"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "mounting bracket / wall mount with screws or adhesive",
+    "why": "Fixed door-side installation needs a way to secure the button and chime to the wall.",
+    "sources": [
+     "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN"
+    ]
+   },
+   {
+    "feature": "battery backup",
+    "why": "Some users want operation during mains outages; the mains-powered spec does not require it.",
+    "sources": [
+     "https://tr.kbs-connector.com/blog/can-a-hardwire-connection-be-used-for-a-smart-doorbell-1910814.html"
+    ]
+   },
+   {
+    "feature": "volume adjustment",
+    "why": "Some chimes let the user change loudness for different rooms.",
+    "sources": []
+   },
+   {
+    "feature": "cable clips and mounting hardware",
+    "why": "Clips route low-voltage wire neatly along the wall.",
+    "sources": [
+     "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN"
+    ]
+   },
+   {
+    "feature": "two-button or multi-chime support",
+    "why": "Apartment or multi-door setups may need more than one button or chime.",
+    "sources": [
+     "https://visiodiyafon.com/blog/goruntulu-zil-akilli-kapi-zili-wifi-kapi-zili"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Dioche DC 12V Kablolu Kapı Zili, 4 Çekirdekli Tel Kapı Zili Kiti, Duvara Asılı İtme Zili, Trafo, Kablo ve Klipsler, Yüksek Kaliteli Kabuk, Kurulumu Kolay, Otel Ev Binası için Erişim Kontrol Sistemi : ",
+    "url": "https://www.amazon.com.tr/Kablolu-%C3%87ekirdekli-Transformat%C3%B6r-Klipsler-Kurulumu/dp/B099F9NDQN"
+   },
+   {
+    "title": "Görüntülü Zil, Akıllı Kapı Zili ve WiFi Kapı Zili Rehberi | Visio Diyafon | Görüntülü Diafon Akıllı Ev ve Geçiş Sistemleri",
+    "url": "https://visiodiyafon.com/blog/goruntulu-zil-akilli-kapi-zili-wifi-kapi-zili"
+   },
+   {
+    "title": "Kapı Zili Nasıl Bağlanır? - Vira Elektrik",
+    "url": "https://www.viraelektrik.com/blog/kapi-zili-nasil-baglanir"
+   },
+   {
+    "title": "Akıllı kapı zili için kablolu bağlantı kullanılabilir mi? - Blog",
+    "url": "https://tr.kbs-connector.com/blog/can-a-hardwire-connection-be-used-for-a-smart-doorbell-1910814.html"
+   },
+   {
+    "title": "555 Kendin Yap Kapı Zili Devresi Satın Al",
+    "url": "https://www.robotistan.com/555-kendin-yap-kapi-zili-devresi"
+   },
+   {
+    "title": "Kapı zili (kablolu) | Device Access | Google for Developers",
+    "url": "https://developers.google.com/nest/device-access/api/doorbell-wired?hl=tr"
+   },
+   {
+    "title": "Zil Tesisatı",
+    "url": "https://diyot.net/zil-tesisati"
+   },
+   {
+    "title": "Çift Düğmeli Akıllı Yaşam Dokunmatik Panelli Duvara Monte Eller Serbest İnterkom Telefon 86 Tip Kutulu Gömme HD Ses Hoparlörlü Telefon - Joom online mağazasında düşük fiyatlarla satın al",
+    "url": "https://www.joom.com/tr/products/6a4cacac32eaa501f0c360f1"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Tek buton, KY-012 aktif buzzer, Arduino Nano ve 5V adaptörden oluşan BOM, kablolu kapı zili için çalışır ve gereksiz parça içermiyor. Kablo ve dış mekân kutusu katalogda olmadığı için missing_from_catalog'da doğru belirtilmiş.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Spec, buton ile buzzer'ın aynı cihazda birleşik olduğunu ve ayrı kablolama varsayılmadığını söylüyor; BOM ise buton kapı dışında, Nano ve buzzer içeride varsayıyor ve buton-Nano arası düşük gerilimli kablo ekliyor. Bu varsayım spec ile çelişiyor. Kullanıcı yanıtlanana kadar assumptions kısmında bu farkı açıkça 'spec ile farklı, kullanıcı onayı bekleniyor' diye işaretleyin.",
+     "instance_ids": [
+      "push_button_door",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Dış mekân kullanımı kullanıcı tarafından henüz yanıtlanmadı, ama must-have listesi hava koşullarına dayanıklı kutu istiyor. Kutu katalogda yok; sipariş öncesi bu kutuyu ayrıca temin edilecek kalem olarak planlayın.",
+     "instance_ids": [
+      "push_button_door"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "push button (doorbell button)",
+     "status": "covered",
+     "instance_ids": [
+      "push_button_door"
+     ]
+    },
+    {
+     "feature": "buzzer or chime sound element",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer_chime"
+     ]
+    },
+    {
+     "feature": "power supply / step-down transformer (adapter)",
+     "status": "covered",
+     "instance_ids": [
+      "adapter_5v"
+     ]
+    },
+    {
+     "feature": "low-voltage wiring between button and chime (bell cable terminals)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "weatherproof enclosure for the outdoor button",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Plan works: the button has a valid INPUT_PULLUP path to GND on D2, the active buzzer is driven from D3 with a shared ground, and the firmware pin map matches the wiring. The remaining points are minor: the buzzer current is near the GPIO limit, the adapter must be regulated 5V, and the cable length is still unknown.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "KY-012 buzzer draws about 25-30 mA directly from D3, which is close to the Nano pin's recommended limit. Consider a small NPN transistor (with a base resistor) between D3 and the buzzer, as the plan's own note suggests, rather than leaving it as an optional fallback.",
+     "instance_ids": [
+      "buzzer_chime",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Feeding 5V into the Nano's 5V pin bypasses its regulator. Specify that adapter_5v_2a must be a regulated 5V output, not an unregulated 9-12V supply, and state this in the wiring notes.",
+     "instance_ids": [
+      "adapter_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The button cable runs from the door to the Nano, but its length is unknown. For a long run, add a note on wire gauge and on keeping the cable away from mains wiring. Also note that a long cable may need a debounce or noise check.",
+     "instance_ids": [
+      "push_button_door",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Butona basınca buzzer'dan kısa bir zil sesi çalan basit kablolu kapı zili. Buton kapı tarafında, Arduino Nano ve buzzer ise iç mekânda; adaptörle beslenir.",
+  "assumptions": [
+   "Adaptörle (5V) beslenen sabit kurulum varsayıldı; pil, şarj devresi ve kablosuz bağlantı eklenmedi (isteğe bağlı).",
+   "Buton kapı dışında, Nano ve buzzer iç mekânda; buton ile Nano arasında düşük gerilimli kablo çekildiği varsayıldı.",
+   "Buton Nano'nun D2 pinine bağlanır, dahili pull-up kullanılır ve yazılımda debounce yapılır.",
+   "Buzzer olarak KY-012 aktif buzzer modülü seçildi; S pini D3'e bağlanır, her basışta yaklaşık 1-2 saniye sabit ton çalar. Modülün orta pini VCC ise 5V'a, değilse boş bırakılır (modül kataloğu belirsiz).",
+   "Nano 5V pinine 5V adaptörden beslenir (Nano'nun barrel jack girişi kullanılmaz). GND ortak.",
+   "İsteğe bağlı: ses seviyesi ayarı, LED göstergesi, ikinci buton/zil, pil yedeği eklenmedi."
+  ],
+  "clarifying_questions": [
+   "Buton ile zil arasındaki mesafe kaç metre? Uzun kablo gerekiyorsa kablo uzunluğuna göre kablo ve montaj planı netleşir.",
+   "Buton dışarıda (yağmur, nem, soğuk) mı kullanılacak? Evet ise hava koşullarına dayanıklı bir kutu gerekir.",
+   "Tek bir kapı zili mi yeterli, yoksa birden fazla buton ya da iç mekânda birden fazla zil mi olacak?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Butonu okuyan ve buzzer'ı süren ana kontrol kartı",
+    "interface": "gpio",
+    "why": "Küçük, ucuz, 5V mantıklı; buton ve buzzer için yeterli GPIO sunar. Kablosuz gerekmediği için ESP32 gereksiz.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "push_button_door",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Kapı zili butonu (ziyaretçinin basacağı buton)",
+    "interface": "gpio",
+    "why": "Basit, ucuz tactile buton; D2 ve GND arasına bağlanır, dahili pull-up ile çalışır.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer_chime",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Zil sesi çıkaran aktif buzzer",
+    "interface": "gpio",
+    "why": "Sabit tonlu aktif buzzer; PWM gerektirmez, doğrudan GPIO ile sürülür (~25 mA).",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "adapter_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Sistemi besleyen 5V adaptör",
+    "interface": "power",
+    "why": "Kapı zili sabit monte edildiği için şebeke adaptörü; 2A bu yük için fazlasıyla yeterli.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "5V adaptör (adapter_5v_2a) Nano'nun 5V pinine bağlanır; GND ortak. Nano ve KY-012 buzzer toplam birkaç on mA çeker, adaptör bunu rahatça karşılar. Buton ve buzzer için ek regülatör gerekmez. Adaptörün şebeke tarafı yetkili kişi tarafından bağlanmalıdır.",
+  "missing_from_catalog": [
+   "Dış mekân için hava koşullarına dayanıklı (IP65 benzeri) buton kutusu ve iç mekân için zil kutusu",
+   "Buton ile Nano arasındaki düşük gerilimli iki damarlı kablo ve kablo tespit klipsleri / duvar montaj aparatı"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "push_button_door",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buton sinyali; Nano'nun dahili pull-up'ı (INPUT_PULLUP) etkinleştirilecek, yazılımda debounce yapılacak."
+   },
+   {
+    "from": {
+     "instance_id": "push_button_door",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Butonun diğer ucu GND'ye. Buton kapı tarafında, uzun kablo iki damarlı olmalı."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_chime",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HIGH'da buzzer öter. Modül GPIO'dan doğrudan ~25 mA çekebilir (en fazla 30 mA); Nano pini için sınırda. Sorun olursa D3 ile buzzer arasına NPN transistör konulmalı."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptörün 5V çıkışı Nano'nun 5V pinine bağlanır (barrel jack kullanılmaz)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si Nano GND'si ile ortak."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_chime",
+     "pin": "Middle"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Orta pin VCC ise 5V'a bağlanır. Modül varyantı belirsizse modül etiketi kontrol edilmeli; orta pin boşsa bu kablo takılmaz."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_chime",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buzzer GND'si ortak GND'ye."
+   }
+  ],
+  "firmware_pin_map": {
+   "BUTTON_PIN": "D2",
+   "BUZZER_PIN": "D3"
+  },
+  "wiring_notes": [
+   "Önce Nano'yu ve buzzer modülünü iç mekânda, adaptörü ise sabit bir yere monte edin; adaptörün 5V ve GND çıkışlarını Nano'nun 5V ve GND pinlerine bağlayın.",
+   "Buton kablosunu (iki damar) Nano'nun D2 ve GND pinlerine bağlayın; kapı tarafındaki butonun iki ucu bu iki damara gider.",
+   "Buzzer S pinini D3'e, Middle pinini (varsa VCC) 5V'a, '-' pinini GND'ye bağlayın.",
+   "Yazılımda D2'yi INPUT_PULLUP olarak ayarlayın, basışı LOW olarak okuyun ve debounce uygulayın; D3'ü HIGH yapınca 1-2 saniye zil çalacak şekilde kodlayın.",
+   "Montajdan önce buzzer modülünün orta pininin VCC olup olmadığını kontrol edin; değilse orta pini boş bırakın.",
+   "Bağlantıları enerji vermeden önce kontrol edin, sonra adaptörü takın."
+  ],
+  "safety_warnings": [
+   "Adaptörün şebeke (230V AC) tarafı yetkili bir kişi tarafından bağlanmalı; şebeke kablosu açıkta bırakılmamalı.",
+   "Buton ile Nano arasındaki kablo yalnızca düşük gerilim (5V) taşımalı; şebeke gerilimi bu kabloya asla bağlanmamalı.",
+   "Yağmur ve neme maruz kalan buton kutusu IP65 benzeri olmalı; nemli ortamda açık kontak bırakılmamalı.",
+   "Nano'nun 5V pini adaptörden beslenirken USB bağlantısı aynı anda kullanılmamalı (ters besleme riski)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 140,
+    "output_tokens": 1256,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 7341,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4679,
+    "output_tokens": 1254,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 5844,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 27547,
+    "output_tokens": 2781,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 14966,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2592,
+    "output_tokens": 1731,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 8880,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3809,
+    "output_tokens": 2482,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 11761,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3213,
+    "output_tokens": 1463,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 7764,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 58306,
+  "est_cost_usd": 0.009793
+ },
+ "sourcing": []
+}

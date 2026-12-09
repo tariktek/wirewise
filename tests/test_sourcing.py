@@ -264,6 +264,17 @@ def test_find_part_repairs_an_invented_pin():
     assert "PART_QUOTE_NOT_FOUND" in chat.chat.seen[1][-1].content
 
 
+def test_find_part_repairs_a_wrongly_shaped_answer():
+    cat = load_catalog(learn=False)
+    bad = part_args()
+    bad["pins"] = ["VCC", "GND"] + bad["pins"]  # strings where the schema asks for pin objects
+    bad["supply_quote"] = "3.3V"
+    chat, ask = finder(call(bad, "submit_part"), call(part_args(), "submit_part"))
+    lookup, comp = find_part(REQ, PageSearcher(), chat, ask, cat, 2)
+    assert lookup.status == "found" and comp is not None
+    assert "PART_SCHEMA" in chat.chat.seen[1][-1].content
+
+
 def test_find_part_gives_up_after_the_rounds():
     cat, bad = load_catalog(learn=False), part_args(supply_v=[1.8])
     chat, ask = finder(*[call(bad, "submit_part") for _ in range(3)])
@@ -337,6 +348,32 @@ def test_part_not_found_becomes_a_missing_part():
     events, resp = plan(chat, PageSearcher(), cat)
     assert len(chat.chat.seen) == 2  # no second parts-designer call
     assert resp.bom.missing_from_catalog == [f"{REQ.what} (no pinout)"] and resp.sourcing[0].status == "failed"
+
+
+LATE = {"request_id": "wind", "what": "Davis 6410 anemometer", "why": "wind", "connects": ["SPEED", "GND"]}
+
+
+def test_a_part_asked_for_after_the_first_lookups_gets_a_second_pass():
+    # Seen with Haiku: the designer placed the found parts and only then asked for an RGB strip; it was dropped.
+    cat = load_catalog(learn=False)
+    placed = bom_args("bmp388")
+    placed["part_requests"] = [LATE]
+    chat = tool(call(requesting_bom()), call(part_args(), "submit_part"), call(placed),
+                call(part_args(found=False, reason="no pinout"), "submit_part"))
+    events, resp = plan(chat, PageSearcher(), cat)
+    assert [(x.request, x.status) for x in resp.sourcing] == [(REQ.what, "found"), (LATE["what"], "failed")]
+    assert resp.bom.missing_from_catalog == [f"{LATE['what']} (no pinout)"]
+    assert resp.meta.steps["parts"].calls == 2 and resp.meta.steps["bom"].calls == 2
+
+
+def test_a_request_already_looked_up_starts_no_new_pass():
+    cat = load_catalog(learn=False)
+    placed = bom_args("bmp388")
+    placed["part_requests"] = requesting_bom()["part_requests"]  # asked again although it was found
+    chat = tool(call(requesting_bom()), call(part_args(), "submit_part"), call(placed))
+    events, resp = plan(chat, PageSearcher(), cat)
+    assert len(chat.chat.seen) == 3 and [x.status for x in resp.sourcing] == ["found"]
+    assert resp.bom.missing_from_catalog == []  # a found part is not reported missing
 
 
 def test_without_a_search_key_requests_are_missing_parts():
@@ -539,3 +576,46 @@ def test_learned_supply_keeps_its_output_current():
     cat = load_catalog(learn=False)
     comp = to_component(psu(), REQ, PSU_PAGE, cat, "m")
     assert comp.pin("+V").max_current_ma == 10000 and comp.pin("-V").max_current_ma is None
+
+
+def test_known_part_ignores_pin_counts_and_bit_widths():
+    # Seen with Haiku (2026-12-09): "HX711 ... 4-pin ..." resolved to the SSD1306 OLED "(I2C, 4-pin)" and
+    # "HX711 24-bit ... 4-wire bridge" to a learned "(4-wire strain gauge)" load cell; the HX711 never got placed.
+    from app.models import Component
+    cat = load_catalog(learn=False)
+    cat.learn(Component.model_validate({
+        "id": "yzc_133_5kg_load_cell", "name": "YZC-133 5kg Bar Load Cell (4-wire strain gauge)", "category": "sensor",
+        "price_tier": "low", "pins": [{"name": "+E", "type": "power_in"}, {"name": "-E", "type": "ground"}],
+        "source": {"request": "load cell", "urls": ["https://example.test"], "learned_at": "2026-12-09"}}))
+    for what in ("HX711 24-bit load cell ADC breakout module (2.6-5.5V, 4-pin load cell input E+ E- A+ A-)",
+                 "HX711 24-bit load cell amplifier breakout module (ADC for 4-wire bridge, DT/SCK digital output)"):
+        assert known_part(PartRequest(request_id="h", what=what, connects=["DT", "SCK"]), cat).id == "hx711", what
+    assert known_part(PartRequest(request_id="d", what="1.3 inch 128x64 display", connects=["SDA"]), cat) is None
+    cell = PartRequest(request_id="c", what="YZC-133 50kg bar load cell (4-wire)", connects=["E+", "E-"])
+    assert known_part(cell, cat).id == "yzc_133_5kg_load_cell"  # its own model number still matches
+
+
+def test_known_part_uses_the_model_before_the_parentheses():
+    # Seen with Haiku (2026-12-09): "CNC Shield V3.0 (... four A4988 driver sockets ...)" resolved to a
+    # learned A4988 driver, and "17HS4401 NEMA17 ... 4-wire" to a "(4-wire ...)" load cell.
+    from app.models import Component
+    cat = load_catalog(learn=False)
+    cat.learn(Component.model_validate({
+        "id": "a4988_stepper_driver", "name": "A4988 Stepper Motor Driver (breakout)", "category": "actuator",
+        "price_tier": "low", "pins": [{"name": "STEP", "type": "digital_in"}],
+        "source": {"request": "A4988", "urls": ["https://example.test"], "learned_at": "2026-12-09"}}))
+    shield = PartRequest(request_id="s", what="CNC Shield V3.0 for Arduino Uno (GRBL, four A4988 driver sockets)",
+                         connects=["X.STEP", "X.DIR"])
+    assert known_part(shield, cat) is None
+    driver = PartRequest(request_id="d", what="Stepper driver module (A4988, Pololu size)", connects=["STEP", "DIR"])
+    assert known_part(driver, cat).id == "a4988_stepper_driver"  # nothing outside: the parentheses count
+
+
+def test_an_antenna_is_an_accessory_not_a_wired_part():
+    # Seen with Haiku (2026-12-09): an LTE antenna was learned with one required "SMA" pin no wire could reach.
+    antenna = PartRequest(request_id="a", what="SMA male 4G LTE antenna 698-2700 MHz (Powertec)",
+                          connects=["SMA", "RF"])
+    assert "accessory (antenna)" in screen_request(antenna)
+    lora = PartRequest(request_id="l", what="RFM95W LoRa radio module with antenna pad",
+                       connects=["MISO", "MOSI", "ANT"])
+    assert screen_request(lora) == ""  # a radio module that has an antenna pad is still looked up

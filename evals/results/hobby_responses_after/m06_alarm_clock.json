@@ -1,0 +1,861 @@
+{
+ "spec": {
+  "product_type": "Standalone bedside alarm clock",
+  "summary": "A desk or bedside alarm clock that shows the time on a 4-digit 7-segment display, keeps time with a real-time clock module, and sounds a buzzer at the set alarm time. Two buttons are used to set the alarm.",
+  "use": "A person places it on a nightstand or desk indoors and uses the two buttons to set the alarm time. It runs continuously and wakes the user with the buzzer.",
+  "environment": "Indoor, dry, room temperature. No water, vibration or outdoor exposure.",
+  "inputs": [
+   "2 push buttons (alarm set and adjust)",
+   "Real-time clock module (time keeping, battery-backed)"
+  ],
+  "outputs": [
+   "4-digit 7-segment display (time, and alarm time while setting)",
+   "Buzzer (alarm sound)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Works on its own with no phone app, PC or network link.",
+   "Powered from a 5 V USB supply, as it sits on a desk or nightstand.",
+   "A coin-cell backup keeps the real-time clock running during power cuts.",
+   "The two buttons also set the current time (e.g. hold one button to enter time-set mode), since the user gave no other way to set the time.",
+   "The alarm is a single daily alarm time.",
+   "The alarm sounds until a button is pressed; there is no snooze.",
+   "The display shows 24-hour time in HH:MM with a colon, and the colon blinks each second.",
+   "No status LED is added; the display itself shows the state."
+  ],
+  "clarifying_questions": [
+   "How should the clock time be set: with the same two buttons (as assumed), or with a third button or a phone app?",
+   "Should the alarm have snooze, or should it just stop when a button is pressed? Should it repeat every day or ring only once?",
+   "Is the clock meant to plug into a USB charger or a wall adapter, and do you need it to keep the alarm if the power goes out?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Microcontroller to run clock logic",
+    "why": "Something must read the buttons, drive the display and buzzer, and count alarm time.",
+    "sources": [
+     "https://circuitdigest.com/microcontroller-projects/speaking-alarm-clock-using-xiao-esp32-s3",
+     "https://www.makeuseof.com/diy-alarm-clocks"
+    ]
+   },
+   {
+    "feature": "Real-time clock module with coin-cell backup",
+    "why": "Keeps accurate time across power cuts so the alarm still fires; the spec requires battery-backed timekeeping.",
+    "sources": [
+     "https://circuitdigest.com/microcontroller-projects/speaking-alarm-clock-using-xiao-esp32-s3"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input with regulation",
+    "why": "The device is USB-powered, so it needs a connector and a regulator to supply the logic and display at 3.3 V or 5 V.",
+    "sources": [
+     "https://rouseclock.com"
+    ]
+   },
+   {
+    "feature": "Alarm buzzer driver",
+    "why": "The alarm must make an audible sound at the set time; a driver transistor or pin is needed to drive a buzzer reliably.",
+    "sources": [
+     "https://www.makeuseof.com/diy-alarm-clocks"
+    ]
+   },
+   {
+    "feature": "Two push buttons with pull-up or debounce",
+    "why": "Both buttons are the only user input for setting time and alarm; they need stable, debounced inputs.",
+    "sources": []
+   },
+   {
+    "feature": "4-digit 7-segment display driver",
+    "why": "The display shows HH:MM and needs multiplexing or a driver chip (e.g. MAX7219 or TM1637-style) to light the segments.",
+    "sources": [
+     "https://www.makeuseof.com/diy-alarm-clocks"
+    ]
+   },
+   {
+    "feature": "Current-limiting resistors for segments",
+    "why": "Each segment LED needs a series resistor or constant-current driver to avoid burning out the display.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Status LED",
+    "why": "Optional indicator; the assumptions say the display itself shows state, so an LED is an extra.",
+    "sources": []
+   },
+   {
+    "feature": "Snooze button",
+    "why": "Common in bedside clocks for re-sounding the alarm after a short delay, though the spec excludes it.",
+    "sources": [
+     "https://slumberhabit.com/best-bedside-alarm-clock"
+    ]
+   },
+   {
+    "feature": "Adjustable brightness / light sensor",
+    "why": "Bedside clocks often dim the display at night so it does not disturb sleep.",
+    "sources": [
+     "https://slumberhabit.com/best-bedside-alarm-clock"
+    ]
+   },
+   {
+    "feature": "Backup battery holder for coin cell",
+    "why": "Physical holder for the CR2032 that keeps the RTC running during power cuts.",
+    "sources": [
+     "https://circuitdigest.com/microcontroller-projects/speaking-alarm-clock-using-xiao-esp32-s3"
+    ]
+   },
+   {
+    "feature": "Reset / programming header",
+    "why": "Lets the firmware be reflashed and the board reset after a fault.",
+    "sources": []
+   },
+   {
+    "feature": "Bedside USB charging port",
+    "why": "Some alarm clocks add a USB charger output for phones.",
+    "sources": [
+     "https://www.topclocks.us.com/bedside-alarm-clocks"
+    ]
+   },
+   {
+    "feature": "Enclosure with stand",
+    "why": "A case protects the electronics and holds the clock on a nightstand.",
+    "sources": [
+     "https://rouseclock.com"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Top 5 Best Alarm Clock (Expert's Leading Choices) of 2026",
+    "url": "https://top5best.com/alarm-clock"
+   },
+   {
+    "title": "Rouse · The bedside alarm clock you build yourself",
+    "url": "https://rouseclock.com"
+   },
+   {
+    "title": "8 Best Smart Speaker Alarm Clock | Alarms That Actually Wake You",
+    "url": "https://tacticalgearguy.com/best-smart-speaker-alarm-clock"
+   },
+   {
+    "title": "DIY ESP32 Speaking Alarm Clock with AI Voice & Wi-Fi",
+    "url": "https://circuitdigest.com/microcontroller-projects/speaking-alarm-clock-using-xiao-esp32-s3"
+   },
+   {
+    "title": "Bedside Alarm Clocks – Best Picks for Better Mornings",
+    "url": "https://www.topclocks.us.com/bedside-alarm-clocks"
+   },
+   {
+    "title": "Rise and Shine With This DIY ESP32 Alarm Clock - Hackster.io",
+    "url": "https://www.hackster.io/news/rise-and-shine-with-this-diy-esp32-alarm-clock-78e346fa5b31"
+   },
+   {
+    "title": "Best Silent Bedside Alarm Clock Reviews | SlumberHabit",
+    "url": "https://slumberhabit.com/best-bedside-alarm-clock"
+   },
+   {
+    "title": "10 DIY Alarm Clocks to Start Off a Great Morning",
+    "url": "https://www.makeuseof.com/diy-alarm-clocks"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for a USB-powered bedside alarm clock: an ESP32 DevKit controller, a DS3231 RTC with coin-cell backup, two buttons with internal pull-ups, a TM1637 4-digit display, and a KY-012 buzzer. The remaining points are minor: the buzzer should get a transistor driver for safety, and the segment resistors are assumed to be built into the TM1637 module.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The KY-012 buzzer is driven straight from a GPIO, and the BOM only says to add a 2N2222 if the module draws too much. Add a 2N2222 low-side switch with a base resistor now, since the ESP32 GPIO current limit is easy to exceed and the transistor is in the catalog.",
+     "instance_ids": [
+      "buzzer",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "No segment current-limiting resistors appear in the BOM. The TM1637 module normally has its segment resistors on board, so this is covered. Confirm the chosen module has them, or add resistor_330r parts if it does not.",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ESP32 DevKit is more board than a single-function alarm clock needs (Wi-Fi and Bluetooth are unused). This is acceptable because it is the cheapest catalog option with I2C, USB and enough GPIO, so no change is required.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Microcontroller to run clock logic",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Real-time clock module with coin-cell backup",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "feature": "USB 5 V power input with regulation",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Alarm buzzer driver",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer",
+      "board"
+     ]
+    },
+    {
+     "feature": "Two push buttons with pull-up or debounce",
+     "status": "covered",
+     "instance_ids": [
+      "btn_set",
+      "btn_adjust"
+     ]
+    },
+    {
+     "feature": "4-digit 7-segment display driver",
+     "status": "covered",
+     "instance_ids": [
+      "display",
+      "level_shifter"
+     ]
+    },
+    {
+     "feature": "Current-limiting resistors for segments",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring gives every part a working role: the RTC is on I2C with its own pull-ups, the TM1637 is level-shifted on both lines, both buttons have a pull-up path to GND, and the buzzer has a signal pin and ground. The firmware_pin_map matches the connections. Remaining issues are about clarity for a beginner, especially around the buzzer.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The buzzer wiring is ambiguous. The KY-012 is labelled S / + / -, but the plan uses 'Middle' for VCC and says to leave it unconnected on some variants. Replace 'Middle' with the actual pin label on the module you buy, and state plainly whether 3V3 goes to the '+' pin or stays unconnected.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO27 current is unclear. The notes say the module may draw up to 30 mA from GPIO27, above the usual ~12 mA safe GPIO limit, yet the connection is still direct. Tell the beginner to add the 2N2222 low-side switch (or confirm the module has an onboard transistor) rather than leaving it as an 'if' condition.",
+     "instance_ids": [
+      "buzzer",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered bedside alarm clock on an ESP32 DevKit: it shows HH:MM on a TM1637 4-digit display, keeps time with a DS3231 RTC on a coin-cell backup, and sounds a buzzer at the set alarm time. Two buttons set the time and alarm.",
+  "assumptions": [
+   "Power comes from the ESP32 DevKit's micro-USB port (5V USB supply). Its 5V pin feeds the TM1637 display and its 3V3 regulator feeds the RTC, buzzer and buttons. No separate regulator or charger is needed, so no battery is added.",
+   "The DS3231 module's CR2032 holder (or a CR2032 coin cell) is the RTC backup. The coin cell is not in the catalog and is a purchase, not a BOM line.",
+   "Time and alarm are set with the same two buttons: a hold on one button enters time-set mode, as stated in the spec. Both buttons use the ESP32 internal pull-ups, so no external resistors are needed.",
+   "The KY-012 buzzer is driven directly from a GPIO and powered from 3V3. If your KY-012 variant draws more than the GPIO limit, add a 2N2222 transistor low-side switch.",
+   "The TM1637 is powered at 5V, so its CLK and DIO lines swing to 5V. The BSS138 level shifter (HV 5V, LV 3.3V) protects the ESP32 pins, which are not 5V tolerant.",
+   "Optional, not in the BOM: a status LED, snooze, brightness sensor and enclosure with stand. The spec excludes snooze and the LED, and the enclosure is mechanical."
+  ],
+  "clarifying_questions": [
+   "Should the alarm ring until a button is pressed (as the spec says), or should it auto-stop after a minute?",
+   "Do you want the display to dim at night? That needs a light sensor, which is not in the BOM yet."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: runs the clock logic, reads the two buttons, drives the display and buzzer, and talks to the RTC over I2C",
+    "interface": "i2c",
+    "why": "Has I2C for the RTC, plenty of free GPIOs, a 5V USB input and a 3.3V regulator. Wireless is not needed, so it is a simple, cheap choice.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Real-time clock with a CR2032 backup so the time and alarm survive power cuts",
+    "interface": "i2c",
+    "why": "Accurate, battery-backed RTC at 0x68 that runs from 3.3V on the ESP32 and has onboard pull-ups.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "display",
+    "id": "tm1637_4digit_display_red",
+    "quantity": 1,
+    "role": "4-digit 7-segment display for HH:MM, with the blinking colon",
+    "interface": "gpio",
+    "why": "Two-wire display with a ready library, so it needs only CLK and DIO and no multiplexing on the ESP32.",
+    "name": "DIYables 4 Digit 7 Segment Display Module TM1637 0.56 Inch Red",
+    "category": "display",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://diyables.io/products/4-digit-7-segment-display-module-tm1637-0.56-inch-red-for-arduino"
+   },
+   {
+    "instance_id": "level_shifter",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "Shifts the display's CLK and DIO lines between 5V and the ESP32's 3.3V",
+    "interface": "gpio",
+    "why": "The TM1637 runs at 5V and the ESP32 pins are not 5V tolerant, so a level shifter protects the board.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_set",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Alarm-set and time-set button",
+    "interface": "gpio",
+    "why": "Simple tactile input with an internal pull-up and software debounce.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_adjust",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Adjust button to change the hours, minutes and alarm values",
+    "interface": "gpio",
+    "why": "Second input the spec requires, with the same internal pull-up scheme.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Alarm sound: a fixed ~2.5 kHz tone when its signal pin is HIGH",
+    "interface": "gpio",
+    "why": "Active buzzer needs no PWM or tone library, which keeps the firmware simple.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "buzzer",
+    "with_id": "ky_012_active_buzzer",
+    "tradeoff": "Keep the KY-012 and add a 2N2222 transistor if the module draws too much current from the GPIO (it is not in the catalog as a separate line here)."
+   },
+   {
+    "replace_id": "level_shifter",
+    "with_id": "level_shifter_bss138",
+    "tradeoff": "Skip the shifter and power the TM1637 from 3.3V (outside its 4.5-5.5V spec). Lower cost, but the display may be dim or unreliable."
+   }
+  ],
+  "power_plan": "The DevKit's micro-USB 5V supply powers everything. The board's 5V pin feeds the TM1637 (about 80 mA at full brightness). The 3V3 regulator feeds the DS3231 (about 0.2 mA), the buzzer (about 25 mA when on) and the buttons. The CR2032 coin cell in the DS3231 module keeps the time running during power cuts. A USB supply of at least 500 mA covers the peak load.",
+  "missing_from_catalog": [
+   "Micro-USB cable (5V power input to the DevKit)",
+   "CR2032 coin cell for the DS3231 backup battery (if the module has no holder)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to DS3231 at 0x68. Uses the default SDA pin. The module's onboard pull-ups are the only pull-ups on the bus."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to DS3231. Uses the default SCL pin."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV1"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "level_shifter",
+      "note": "BSS138 channel 1: LV side at 3.3V toward the ESP32, HV side at 5V toward the TM1637"
+     }
+    ],
+    "wire_color": "yellow",
+    "note": "TM1637 CLK, 3.3V side of the level shifter"
+   },
+   {
+    "from": {
+     "instance_id": "level_shifter",
+     "pin": "HV1"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CLK"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "level_shifter",
+      "note": "BSS138 channel 1, 5V side"
+     }
+    ],
+    "wire_color": "yellow",
+    "note": "TM1637 CLK, 5V side of the level shifter"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV2"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "level_shifter",
+      "note": "BSS138 channel 2: LV side at 3.3V toward the ESP32, HV side at 5V toward the TM1637"
+     }
+    ],
+    "wire_color": "green",
+    "note": "TM1637 DIO (bidirectional), 3.3V side of the level shifter"
+   },
+   {
+    "from": {
+     "instance_id": "level_shifter",
+     "pin": "HV2"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DIO"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "level_shifter",
+      "note": "BSS138 channel 2, 5V side"
+     }
+    ],
+    "wire_color": "green",
+    "note": "TM1637 DIO, 5V side of the level shifter"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Set button. Internal pull-up enabled in firmware; the other leg goes to GND."
+   },
+   {
+    "from": {
+     "instance_id": "btn_set",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Set button return to GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "btn_adjust",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Adjust button. Internal pull-up enabled in firmware; the other leg goes to GND."
+   },
+   {
+    "from": {
+     "instance_id": "btn_adjust",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Adjust button return to GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzzer drive. If the module draws more than about 12 mA on this pin (variant without a transistor), add a 2N2222 low-side switch."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_rtc",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc"
+    ],
+    "pullups": "On the DS3231 module board (onboard I2C pull-ups)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "TM1637 at 5V from the USB supply. Expect about 80 mA at full brightness."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "note": "Common ground for the display"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "HV"
+    },
+    "note": "High-voltage reference for the level shifter (5V)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV"
+    },
+    "note": "Low-voltage reference for the level shifter (3.3V)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "GND"
+    },
+    "note": "Common ground for the level shifter"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "note": "DS3231 at 3.3V, matching the ESP32 logic level. Keep the CR2032 in place."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "note": "Common ground for the RTC"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "Buzzer supply at 3.3V (about 25 mA). Only on variants where Middle is VCC; leave unconnected otherwise."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "-"
+    },
+    "note": "Buzzer ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "TM1637_CLK": "GPIO18",
+   "TM1637_DIO": "GPIO19",
+   "BTN_SET": "GPIO25",
+   "BTN_ADJUST": "GPIO26",
+   "BUZZER_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Power the DevKit from its micro-USB port (5V). Run the 5V pin to the TM1637 and the level shifter HV, and the 3V3 pin to the DS3231, the level shifter LV and the buzzer.",
+   "Before power-up, check that the DS3231 module is not a ZS-042 with a 200 ohm charge resistor and diode for LIR2032. A standard CR2032 must not be charged, so desolder that resistor or diode first.",
+   "Fit the CR2032 coin cell (purchase, not in BOM) in the DS3231 holder. Time and alarm survive power cuts only while the coin cell is present.",
+   "Keep the TM1637 CLK and DIO lines on the level-shifter HV side, with no extra series resistors (the display has onboard pull-ups). Keep the HV and LV references on 5V and 3.3V respectively.",
+   "Enable the internal pull-ups on GPIO25 and GPIO26 in firmware. Debounce the buttons in software. A hold on btn_set enters time-set mode; btn_adjust changes values.",
+   "Avoid GPIO0, GPIO2, GPIO5, GPIO12, GPIO15 (strapping pins) and GPIO6-11 (SPI flash). None of them are used here.",
+   "Check the KY-012 variant. If Middle is unconnected (no onboard transistor), add a 2N2222 low-side switch because the module may draw up to 30 mA from GPIO27.",
+   "Confirm the display works at 5V with the level shifter before adding the buzzer and buttons. Set brightness and turn the display on in code, or it stays blank."
+  ],
+  "safety_warnings": [
+   "USB supply only: no mains voltage is involved. Use a supply that can provide at least 500 mA.",
+   "CR2032 is a non-rechargeable coin cell. Do not charge it. Remove any charge resistor or diode on the DS3231 module if it is meant for LIR2032.",
+   "Keep the 5V and 3V3 rails separate: do not feed 5V into any 3.3V-only pin (ESP32 GPIOs are not 5V tolerant)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 162,
+    "output_tokens": 1174,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6431,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3235,
+    "output_tokens": 1189,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6021,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1774,
+    "output_tokens": 3619,
+    "cache_read_tokens": 21039,
+    "cache_write_tokens": 0,
+    "latency_ms": 16176,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3030,
+    "output_tokens": 2056,
+    "cache_read_tokens": 4008,
+    "cache_write_tokens": 0,
+    "latency_ms": 9542,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6948,
+    "output_tokens": 4784,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 18994,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5190,
+    "output_tokens": 1933,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 9930,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 70419,
+  "est_cost_usd": 0.009726
+ },
+ "sourcing": []
+}

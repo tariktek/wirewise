@@ -1,0 +1,1458 @@
+{
+ "spec": {
+  "product_type": "6-legged walking robot (hexapod)",
+  "summary": "A battery-powered six-legged robot that walks by moving 12 servos (two per leg) through a PCA9685 servo driver. The servo motion is coordinated to produce a walking gait.",
+  "use": "Hobby or educational walking robot, used by one person on a floor or table, switched on and driven or left to walk on its own.",
+  "environment": "Indoor use on flat, dry floors or tabletops. Room temperature. No water or dust protection needed.",
+  "inputs": [
+   "Power switch",
+   "Gait or movement commands from the controlling program (no separate sensors specified)"
+  ],
+  "outputs": [
+   "12 servo position signals, sent through the PCA9685 PWM driver (one channel per servo)",
+   "Servo power from the battery pack"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Battery powered, as stated; the robot moves, so it cannot use a wall adapter.",
+   "Servos get their own battery supply sized for peak current when several servos move at once; the logic board is powered separately through a regulator.",
+   "The PCA9685 drives all 12 servos over I2C from a single microcontroller board.",
+   "Three servos per leg are not needed: each leg has 2 servos (hip and knee), 12 in total for 6 legs.",
+   "Walking is preprogrammed as a fixed gait (e.g. tripod gait); no sensors are used.",
+   "No wireless remote control, so the robot runs its programmed gait after power-on.",
+   "Status LED or display not added; the robot is usable without them."
+  ],
+  "clarifying_questions": [
+   "How do you want to control it: a phone or Bluetooth/Wi-Fi app, a handheld remote, or does it walk on its own?",
+   "Should it sense its surroundings, for example with distance sensors to avoid obstacles or a sensor to detect falls?",
+   "How long should one battery charge last, and do you want it rechargeable?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "12 hobby servos (hip and knee, 2 per leg)",
+    "why": "Each leg needs two joints to lift and move, so 6 legs need 12 servos; kits list 2 servos per leg.",
+    "sources": [
+     "https://wiki.geeetech.com/index.php/Hexapod_robot",
+     "https://www.makersheet.com/en/shop/products/hexapod-robot-kit"
+    ]
+   },
+   {
+    "feature": "PCA9685 16-channel PWM servo driver on I2C",
+    "why": "Generates the 12 servo pulse signals from one microcontroller over two wires, so the controller does not need 12 PWM pins.",
+    "sources": []
+   },
+   {
+    "feature": "Microcontroller board (Arduino or ESP32 class)",
+    "why": "Runs the gait program and sends commands to the PCA9685 over I2C; kits are designed for open-source boards.",
+    "sources": [
+     "https://www.makersheet.com/en/shop/products/hexapod-robot-kit",
+     "https://github.com/forgevolt/Hexapod"
+    ]
+   },
+   {
+    "feature": "Battery pack for the servos, sized for peak current",
+    "why": "Several servos moving at once draw large current spikes; a battery that is too weak causes brownouts and resets.",
+    "sources": [
+     "https://www.youtube.com/watch?v=Jjj-NTkR_kk",
+     "https://orobot.io/o/program/BROKER-2/hexapod"
+    ]
+   },
+   {
+    "feature": "Voltage regulator (DC-DC buck) for the logic board",
+    "why": "Servo battery voltage is higher than the controller and PCA9685 logic need, so a regulated supply protects the logic board.",
+    "sources": [
+     "https://www.youtube.com/watch?v=Jjj-NTkR_kk"
+    ]
+   },
+   {
+    "feature": "Power switch",
+    "why": "The robot is battery powered and needs a way to turn it on and off safely.",
+    "sources": []
+   },
+   {
+    "feature": "Common ground between battery, regulator, controller and PCA9685",
+    "why": "Servo PWM signals are only read correctly when the logic and servo grounds share one reference.",
+    "sources": []
+   },
+   {
+    "feature": "Low-voltage protection for the battery",
+    "why": "Lithium packs are damaged by over-discharge, and a low-voltage cutoff prevents this and sudden servo brownouts.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Battery charger and charge connector",
+    "why": "A rechargeable pack needs a charger; the spec asks whether the battery should be rechargeable.",
+    "sources": []
+   },
+   {
+    "feature": "Battery connector with fuse (e.g. XT60)",
+    "why": "Robust connectors and a fuse protect the high-current servo supply from shorts and loose plugs.",
+    "sources": [
+     "https://www.youtube.com/watch?v=Jjj-NTkR_kk"
+    ]
+   },
+   {
+    "feature": "Status LED",
+    "why": "Shows power-on and program state without needing a display; often added to hobby hexapods.",
+    "sources": [
+     "https://github.com/forgevolt/Hexapod"
+    ]
+   },
+   {
+    "feature": "OLED display",
+    "why": "Shows battery level or mode on the robot itself.",
+    "sources": [
+     "https://github.com/forgevolt/Hexapod"
+    ]
+   },
+   {
+    "feature": "IMU (MPU6050 accelerometer/gyro)",
+    "why": "Detects tilt or a fall so the gait can recover balance; the spec asks about fall sensing.",
+    "sources": [
+     "https://github.com/forgevolt/Hexapod"
+    ]
+   },
+   {
+    "feature": "Wireless receiver (nRF24L01, Bluetooth or Wi-Fi module)",
+    "why": "Allows remote or app control; the spec leaves control method open.",
+    "sources": [
+     "https://github.com/pratik001010/HEXAPOD-ROBOT",
+     "https://orobot.io/o/program/BROKER-2/hexapod"
+    ]
+   },
+   {
+    "feature": "Distance sensors for obstacle avoidance",
+    "why": "Lets the robot detect obstacles while walking on its own; the spec asks about surroundings sensing.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Hexapod Robot Kit | MakerSheet",
+    "url": "https://www.makersheet.com/en/shop/products/hexapod-robot-kit"
+   },
+   {
+    "title": "GitHub - forgevolt/Hexapod: A six-legged walking robot built on an ESP32-S3, driving 18 Dynamixel servos with inverse kinematics at 200 Hz. · GitHub",
+    "url": "https://github.com/forgevolt/Hexapod"
+   },
+   {
+    "title": "Hexapod robot - Geeetech Wiki",
+    "url": "https://wiki.geeetech.com/index.php/Hexapod_robot"
+   },
+   {
+    "title": "I built a robot hexapod with no experience...",
+    "url": "https://www.youtube.com/watch?v=Jjj-NTkR_kk"
+   },
+   {
+    "title": "GitHub - pratik001010/HEXAPOD-ROBOT: Designing and developing a six-legged hexapod robot with 18° of freedom, each leg driven by 3 servo motors for precise multi-axis motion. Arduino-based control ena",
+    "url": "https://github.com/pratik001010/HEXAPOD-ROBOT"
+   },
+   {
+    "title": "Hexapod — Free STLs, Code & BOM",
+    "url": "https://orobot.io/o/program/BROKER-2/hexapod"
+   },
+   {
+    "title": "Exploring the World of Hexapod Robots",
+    "url": "https://betanet.net/view-post/exploring-the-world-of-hexapod-robots"
+   },
+   {
+    "title": "Dobot Hexplorer 6-legged Bionic Hexapod Robot - RobotShop",
+    "url": "https://www.robotshop.com/products/dobot-hexplorer-6-legged-bionic-hexapod-robot"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core hexapod build: 12 SG90 servos, a PCA9685 driver on I2C, an ESP32 controller, an MP1584 buck for the logic, a bulk capacitor and a power switch. Two points are weaker: the servo battery pack is not in the catalog, and low-voltage protection was skipped on a rationale the spec does not support. Neither blocks ordering.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Low-voltage protection for the battery is a must-have, but the BOM omits it on the grounds that NiMH does not need a cutoff. Over-discharge of a 4xAA pack still damages cells and can brown out the servos. Add a low-voltage cutoff module if one is available, or note this as a deliberate deviation from the must-have list.",
+     "instance_ids": [
+      "buck_logic"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "With a fresh 4xAA NiMH pack (about 4.8 V nominal, 4.0-4.8 V under load), the MP1584 cannot hold 5 V output. Its input must exceed its output, so the ESP32 VIN rail will sag, and the ESP32 3.3 V regulator may brown out under WiFi load. Consider a 5-cell pack or a higher-voltage battery with the buck, or confirm the rail under load before relying on it.",
+     "instance_ids": [
+      "buck_logic",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Common ground is a wiring requirement rather than a catalog part. Make sure the battery negative, buck GND, ESP32 GND, PCA9685 GND and servo GND all tie together at the PCA9685 and that the power switch is on the positive line only.",
+     "instance_ids": [
+      "pca9685",
+      "board",
+      "buck_logic"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "12 hobby servos (hip and knee, 2 per leg)",
+     "status": "covered",
+     "instance_ids": [
+      "servo_l1_hip",
+      "servo_l1_knee",
+      "servo_l2_hip",
+      "servo_l2_knee",
+      "servo_l3_hip",
+      "servo_l3_knee",
+      "servo_r1_hip",
+      "servo_r1_knee",
+      "servo_r2_hip",
+      "servo_r2_knee",
+      "servo_r3_hip",
+      "servo_r3_knee"
+     ]
+    },
+    {
+     "feature": "PCA9685 16-channel PWM servo driver on I2C",
+     "status": "covered",
+     "instance_ids": [
+      "pca9685"
+     ]
+    },
+    {
+     "feature": "Microcontroller board (Arduino or ESP32 class)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Battery pack for the servos, sized for peak current",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Voltage regulator (DC-DC buck) for the logic board",
+     "status": "covered",
+     "instance_ids": [
+      "buck_logic"
+     ]
+    },
+    {
+     "feature": "Power switch",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch"
+     ]
+    },
+    {
+     "feature": "Common ground between battery, regulator, controller and PCA9685",
+     "status": "covered",
+     "instance_ids": [
+      "buck_logic",
+      "board",
+      "pca9685"
+     ]
+    },
+    {
+     "feature": "Low-voltage protection for the battery",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered six-legged walking robot (hexapod) with 12 hobby servos (hip and knee per leg). An ESP32 runs a fixed tripod gait and drives all 12 servos through one PCA9685 PWM driver over I2C. The servos run from a separate battery pack, and a buck converter powers the logic.",
+  "assumptions": [
+   "Assumed a 6 V battery pack for the servos (4 x AA NiMH holder, 4.8-6 V), since SG90-class servos are rated 4.8-6 V and a 2S Li-ion pack (7.4 V) would overvoltage them. A 2S pack would need a different buck and servo choice.",
+   "Assumed SG90 micro servos (about 650 mA stall each). Real peak draw can reach several amps when many servos stall at once; the 1000 uF capacitor helps with short spikes. Gait-level draw is lower because only a few servos move at a time.",
+   "Assumed the ESP32 DevKit is powered from the buck's 5 V output on its VIN/5V pin, and the PCA9685 logic VCC is powered from the ESP32 3V3 pin. The PCA9685 V+ rail is fed from the battery through the power switch.",
+   "Assumed the PCA9685 is at the default address 0x40 and its I2C lines use its on-board pull-ups.",
+   "Assumed no wireless control, as in the spec. The ESP32 radio is unused, so the connectivity list is empty. A Bluetooth or Wi-Fi remote would be an optional extra.",
+   "Optional, not included: a status LED, an OLED display, an MPU6050 IMU for fall recovery, distance sensors for obstacle avoidance, and a fuse on the battery line. Add them if wanted.",
+   "Assumed the robot is not rechargeable for now: a NiMH pack needs its own charger, which the catalog does not have. Low-voltage cutoff is not included because a NiMH pack does not need one.",
+   "Servo channel mapping (suggested): PCA9685 channels 0-5 are the hips of legs 1-6 and channels 6-11 are the knees."
+  ],
+  "clarifying_questions": [
+   "Should the robot be rechargeable? If yes, I will switch to a 2S Li-ion pack with a charger and a low-voltage cutoff, and set the servo rail to suit it.",
+   "How will you control it: a phone app or Bluetooth/Wi-Fi, a handheld remote, or fully autonomous after power-on? A remote adds a wireless module.",
+   "Do you want obstacle or fall sensing (distance sensors or an IMU)? Those would add parts to the BOM."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Runs the gait program and sends servo angle commands to the PCA9685 over I2C",
+    "interface": "i2c",
+    "why": "Cheap, well documented, plenty of I2C and GPIO, and it can add Wi-Fi/BLE control later without changing hardware. Its 3.3 V I2C matches the PCA9685.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pca9685",
+    "id": "pca9685",
+    "quantity": 1,
+    "role": "Generates 12 servo PWM signals (channels 0-11) from two I2C wires; V+ is the servo rail from the battery",
+    "interface": "i2c",
+    "why": "Frees the board from needing 12 PWM pins and handles the servo timing. Its channel headers take the servos directly.",
+    "name": "PCA9685 16-Channel 12-bit PWM / Servo Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l1_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 1 (PCA9685 channel 0)",
+    "interface": "pwm",
+    "why": "Light and cheap micro servo for a hobby hexapod; the 12-servo build is the bulk of the cost.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l1_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 1 (PCA9685 channel 6)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l2_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 2 (PCA9685 channel 1)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l2_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 2 (PCA9685 channel 7)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l3_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 3 (PCA9685 channel 2)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_l3_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 3 (PCA9685 channel 8)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r1_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 4 (PCA9685 channel 3)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r1_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 4 (PCA9685 channel 9)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r2_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 5 (PCA9685 channel 4)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r2_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 5 (PCA9685 channel 10)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r3_hip",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Hip servo, leg 6 (PCA9685 channel 5)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_r3_knee",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Knee servo, leg 6 (PCA9685 channel 11)",
+    "interface": "pwm",
+    "why": "Second joint per leg so each leg can lift and reach.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_logic",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps the battery voltage down to 5 V for the ESP32 VIN pin",
+    "interface": "power",
+    "why": "Keeps the logic board off the servo battery voltage. Set the output to 5 V with the trimmer before connecting the board.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the servo rail at the PCA9685 V+ and GND, to absorb servo current spikes",
+    "interface": "power",
+    "why": "Keeps the rail steady when several servos move at once and reduces brownout resets.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Main power switch on the battery positive line",
+    "interface": "power",
+    "why": "Lets the user switch the robot off safely.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "5 V logic and beginner friendly, with more built-in power headroom. It has no pin-level 3.3 V I2C issues with PCA9685, but no ESP32-level wireless or many pins, and the board costs more."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Cheap and MicroPython friendly, with Wi-Fi/BLE, but PCA9685 control works the same over I2C. Fewer ADC pins if sensors are added later."
+   },
+   {
+    "replace_id": "mp1584_buck",
+    "with_id": "mt3608_boost",
+    "tradeoff": "Only useful if the battery were a single Li-ion cell (3.0-4.2 V) that must be boosted to 5 V. It cannot give the 5 V needed from a 6 V pack, so the buck is the right part here."
+   }
+  ],
+  "power_plan": "Battery: 6 V pack (4 x AA NiMH holder), through the SPDT toggle switch. It feeds the PCA9685 V+ rail and the servos directly, with the 1000 uF capacitor across V+/GND at the driver. The MP1584 buck takes the same battery line and gives 5 V to the ESP32 VIN pin. The PCA9685 logic VCC comes from the ESP32 3V3 pin. All grounds are common. Current: 12 SG90 servos can stall at about 650 mA each (up to about 7.8 A worst case), but a gait moves only a few at a time, so typical draw is well under 2 A. A 6 V pack of this size will run the robot for a short time. Use a larger pack, or a higher-capacity cell pack, if you need longer runs. Set the buck to 5 V before connecting the board. Add a fuse on the battery line for safety.",
+  "missing_from_catalog": [
+   "Chassis, legs and joint brackets (frame, hip and knee mounts, horns, linkages)",
+   "Battery holder and wiring for the 6 V pack (XT60 or similar connector, fuse optional)",
+   "4 x AA NiMH battery holder, 6 V (4-cell, with leads), e.g. a 4xAA holder with a 6 V output and a JST or bare-wire lead (The pages show the leads (red + and black -) and the 6 V / 4.8 V output, but none gives a current rating for the holder: ShillehTek says 'Current rating: Not published' and the other two pages give no current either. The red output pin is a power_out pin, which needs a rated output current copied fr)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default SDA pin; PCA9685 onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C clock on the default SCL pin; PCA9685 onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM0"
+    },
+    "to": {
+     "instance_id": "servo_l1_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 0, leg 1 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM6"
+    },
+    "to": {
+     "instance_id": "servo_l1_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 6, leg 1 knee"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM1"
+    },
+    "to": {
+     "instance_id": "servo_l2_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 1, leg 2 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM7"
+    },
+    "to": {
+     "instance_id": "servo_l2_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 7, leg 2 knee"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM2"
+    },
+    "to": {
+     "instance_id": "servo_l3_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 2, leg 3 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM8"
+    },
+    "to": {
+     "instance_id": "servo_l3_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 8, leg 3 knee"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM3"
+    },
+    "to": {
+     "instance_id": "servo_r1_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 3, leg 4 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM9"
+    },
+    "to": {
+     "instance_id": "servo_r1_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 9, leg 4 knee"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM4"
+    },
+    "to": {
+     "instance_id": "servo_r2_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 4, leg 5 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM10"
+    },
+    "to": {
+     "instance_id": "servo_r2_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 10, leg 5 knee"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM5"
+    },
+    "to": {
+     "instance_id": "servo_r3_hip",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 5, leg 6 hip"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "PWM11"
+    },
+    "to": {
+     "instance_id": "servo_r3_knee",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Channel 11, leg 6 knee"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "pca9685"
+    ],
+    "pullups": "On-board pull-ups of the PCA9685 breakout"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "to": {
+     "instance_id": "buck_logic",
+     "pin": "IN+"
+    },
+    "note": "Battery positive enters the switch COM terminal; the buck input is fed from the battery side. Battery holder is not in the BOM and must be added."
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "note": "Switched battery rail to the PCA9685 servo supply terminal"
+   },
+   {
+    "from": {
+     "instance_id": "buck_logic",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V logic supply to the ESP32 5V pin; set to 5.0 V before connecting"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "VCC"
+    },
+    "note": "PCA9685 logic supply from ESP32 3V3 (logic only, not servos)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_logic",
+     "pin": "IN-"
+    },
+    "note": "Battery negative shared with board ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_logic",
+     "pin": "OUT-"
+    },
+    "note": "Buck output ground to board ground"
+   },
+   {
+    "from": {
+     "instance_id": "servo_bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "note": "Bulk cap, longer leg to servo V+ (observe polarity)"
+   },
+   {
+    "from": {
+     "instance_id": "servo_bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "note": "Bulk cap stripe to ground"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l1_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l1_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l1_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l1_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l2_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l2_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l2_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l2_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l3_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l3_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_l3_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_l3_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r1_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r1_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r1_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r1_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r2_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r2_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r2_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r2_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r3_hip",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r3_hip",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "servo_r3_knee",
+     "pin": "VCC"
+    },
+    "note": "Servo supply via channel header"
+   },
+   {
+    "from": {
+     "instance_id": "pca9685",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_r3_knee",
+     "pin": "GND"
+    },
+    "note": "Servo ground via channel header"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Set the MP1584 buck output to 5.0 V with a multimeter before connecting it to the ESP32 5V pin.",
+   "The battery holder is not in the BOM: add it as an instance. Its red (+) lead goes to power_switch COM and its black (-) lead goes to board GND. The switch NO terminal is the switched servo rail.",
+   "As wired, the buck input is fed from the battery side of the switch, so the switch cuts only the servo rail. To cut logic power too, move buck IN+ to the NO terminal.",
+   "Electrolytic capacitor: long leg (+) to V+, stripe (-) to GND. Mount it close to the PCA9685 screw terminals.",
+   "PCA9685 address is 0x40 by default (A0-A5 open). Set the PWM frequency to 50 Hz in firmware.",
+   "Servo mapping: channels 0-5 are hips of legs 1-6; channels 6-11 are knees of legs 1-6 in the same order.",
+   "Check that all grounds are common before first power-on."
+  ],
+  "safety_warnings": [
+   "Servo stall current can reach several amps total. Use wire gauge suitable for this load and keep battery leads short.",
+   "Add a fuse on the battery positive line to protect against shorts.",
+   "Do not connect servos to the ESP32 3V3 or 5V pins; they must be powered from the PCA9685 V+ rail.",
+   "Observe electrolytic capacitor polarity; a reversed capacitor can fail or vent.",
+   "Do not connect the buck output to the ESP32 before setting it to 5 V."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l1_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l1_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l1_hip"
+     ],
+     "pins": [
+      "servo_l1_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l1_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l1_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l1_knee"
+     ],
+     "pins": [
+      "servo_l1_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l2_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l2_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l2_hip"
+     ],
+     "pins": [
+      "servo_l2_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l2_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l2_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l2_knee"
+     ],
+     "pins": [
+      "servo_l2_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l3_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l3_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l3_hip"
+     ],
+     "pins": [
+      "servo_l3_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_l3_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l3_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_l3_knee"
+     ],
+     "pins": [
+      "servo_l3_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r1_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r1_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r1_hip"
+     ],
+     "pins": [
+      "servo_r1_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r1_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r1_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r1_knee"
+     ],
+     "pins": [
+      "servo_r1_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r2_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r2_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r2_hip"
+     ],
+     "pins": [
+      "servo_r2_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r2_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r2_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r2_knee"
+     ],
+     "pins": [
+      "servo_r2_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r3_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r3_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r3_hip"
+     ],
+     "pins": [
+      "servo_r3_hip.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_r3_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r3_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_r3_knee"
+     ],
+     "pins": [
+      "servo_r3_knee.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "buck_logic power pin is wired but never reaches a supply. No supply in this plan fits it: add one to the BOM.",
+     "instance_ids": [
+      "buck_logic"
+     ],
+     "pins": [
+      "buck_logic.IN+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 154,
+    "output_tokens": 1080,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6768,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3409,
+    "output_tokens": 2165,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10650,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1910,
+    "output_tokens": 5385,
+    "cache_read_tokens": 27758,
+    "cache_write_tokens": 0,
+    "latency_ms": 23625,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 33343,
+    "output_tokens": 3823,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 21415,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9862,
+    "output_tokens": 2599,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 12154,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 53271,
+    "output_tokens": 15735,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 61233,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 137469,
+  "est_cost_usd": 0.02605
+ },
+ "sourcing": [
+  {
+   "request": "4 x AA NiMH battery holder, 6 V (4-cell, with leads), e.g. a 4xAA holder with a 6 V output and a JST or bare-wire lead",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages show the leads (red + and black -) and the 6 V / 4.8 V output, but none gives a current rating for the holder: ShillehTek says 'Current rating: Not published' and the other two pages give no current either. The red output pin is a power_out pin, which needs a rated output current copied fr"
+  }
+ ]
+}

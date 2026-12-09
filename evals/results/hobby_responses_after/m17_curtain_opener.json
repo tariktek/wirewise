@@ -1,0 +1,678 @@
+{
+ "spec": {
+  "product_type": "Automatic curtain opener (sunrise-triggered stepper motor unit)",
+  "summary": "Opens a curtain automatically when the light sensor detects sunrise, driving a 28BYJ-48 stepper motor through a ULN2003 driver. It runs on its own with no phone or computer link.",
+  "use": "Mounted at a window on or beside the curtain rail, used every morning without anyone touching it. The curtain opens by itself at sunrise.",
+  "environment": "Indoor, near a window, normal room temperature and humidity. Direct sun must not reach the sensor in a way that falsely triggers it at the wrong time.",
+  "inputs": [
+   "Ambient light sensor aimed at the outdoor sky to detect sunrise"
+  ],
+  "outputs": [
+   "28BYJ-48 stepper motor, driven through a ULN2003 driver, pulls the curtain open"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Motor is fixed at one window, so it runs from a mains adapter rather than a battery",
+   "Opens once per day when light rises above a set threshold, then stays open",
+   "Sunrise is detected by a light level threshold, not by clock time or a calendar",
+   "The curtain opens only; closing is done by hand or is not part of this build",
+   "A 28BYJ-48 moves a light curtain on a simple rail or cord through a pulley or gear; a heavy curtain may need a different motor",
+   "No status LED, display or buzzer; the curtain movement itself shows the device works",
+   "Light sensor has a fixed threshold set once in the code, with no user interface",
+   "Motor stops at fixed limit positions set in code, with no end-stop switch"
+  ],
+  "clarifying_questions": [
+   "How heavy is the curtain and how is it hung (rod with rings, track, or cord)? This decides whether a 28BYJ-48 has enough pulling force or a gear/pulley is needed.",
+   "Do you also want the curtain to close automatically (for example at sunset), or only open in the morning?",
+   "Is there a power outlet within about 1 m of the window, or would you need a battery pack?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Ambient light sensor aimed at the sky (LDR or photodiode)",
+    "why": "Sunrise is detected only by a light level threshold, so the device needs a light sensor to trigger the opening.",
+    "sources": [
+     "https://zbotic.in/curtain-and-blind-automation-stepper-motor-controller",
+     "https://homeautocentral.com/best-automatic-curtain-opener"
+    ]
+   },
+   {
+    "feature": "Microcontroller running the threshold logic (Arduino or ESP32 class)",
+    "why": "Something has to read the light sensor, compare it to the set threshold and step the motor once per day.",
+    "sources": [
+     "https://zbotic.in/curtain-and-blind-automation-stepper-motor-controller",
+     "https://github.com/Outdatedcandy92/CurtainOpener"
+    ]
+   },
+   {
+    "feature": "Stepper motor driver board for the 28BYJ-48 (ULN2003)",
+    "why": "The microcontroller cannot drive the motor coils directly; a driver board switches the current to each coil in sequence.",
+    "sources": [
+     "https://zbotic.in/curtain-and-blind-automation-stepper-motor-controller"
+    ]
+   },
+   {
+    "feature": "Regulated mains adapter (DC power supply) with wiring",
+    "why": "The motor is fixed at one window and runs from mains, so a correctly rated adapter powers both the motor driver and the microcontroller.",
+    "sources": [
+     "https://github.com/Outdatedcandy92/CurtainOpener"
+    ]
+   },
+   {
+    "feature": "Pulley or cord drive from the motor to the curtain",
+    "why": "The motor has to pull the curtain along the rail; a pulley, gear or string loop transfers the rotation to the curtain carriage.",
+    "sources": [
+     "https://github.com/Valar-Systems/model-s",
+     "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+    ]
+   },
+   {
+    "feature": "Mounting bracket for the motor at the rail or window frame",
+    "why": "The motor and pulley must stay fixed beside the curtain rail so the cord or belt runs straight and does not slip.",
+    "sources": [
+     "https://github.com/Outdatedcandy92/CurtainOpener"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Limit switch or end-stop for calibration",
+    "why": "A mechanical end-stop lets the device find the open position reliably instead of relying only on fixed step counts.",
+    "sources": [
+     "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+    ]
+   },
+   {
+    "feature": "Light sensor shield or hood",
+    "why": "A shield keeps direct sun and reflections off the sensor so it only reacts to the sky brightness at sunrise.",
+    "sources": []
+   },
+   {
+    "feature": "Resistance stop when the curtain snags",
+    "why": "Stopping the motor when resistance rises protects the curtain, cord and motor from jams.",
+    "sources": [
+     "https://www.amazon.com/Curtain-Motorized-Rechargeable-Automatic-Cordless/dp/B0GD7HFLMG"
+    ]
+   },
+   {
+    "feature": "Manual pull-to-open override",
+    "why": "Letting the curtain be pulled by hand keeps it usable during a power cut or if the motor is disabled.",
+    "sources": [
+     "https://www.amazon.com/Curtain-Motorized-Rechargeable-Automatic-Cordless/dp/B0GD7HFLMG"
+    ]
+   },
+   {
+    "feature": "Automatic closing at sunset",
+    "why": "Many automatic curtain systems also close the curtain on a light or time trigger, which the user may want later.",
+    "sources": [
+     "https://homeautocentral.com/best-automatic-curtain-opener"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Amazon.com: ZigBee 3.0 Smart Curtain Motorized Track Kit, 4500mAh Battery Rechargeable Smart Curtain Motor, 1.8N.m Automatic Curtain Opener, Cordless Install, Remote + App, Alexa via Hub (4 meters (15",
+    "url": "https://www.amazon.com/Curtain-Motorized-Rechargeable-Automatic-Cordless/dp/B0GD7HFLMG"
+   },
+   {
+    "title": "GitHub - Outdatedcandy92/CurtainOpener · GitHub",
+    "url": "https://github.com/Outdatedcandy92/CurtainOpener"
+   },
+   {
+    "title": "Curtain Automation: Stepper Motor Controller | Zbotic",
+    "url": "https://zbotic.in/curtain-and-blind-automation-stepper-motor-controller"
+   },
+   {
+    "title": "DIY Smart Curtain Opener with ESP32 and Home Assistant: 2026 Build Log — Smart Home Field Guide",
+    "url": "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+   },
+   {
+    "title": "Automatic Curtain Opener: Smart Motor, Solar Powered",
+    "url": "https://homeautocentral.com/best-automatic-curtain-opener"
+   },
+   {
+    "title": "GitHub - Valar-Systems/Ropener: WiFi Stepper Motor Curtain Opener · GitHub",
+    "url": "https://github.com/Valar-Systems/model-s"
+   },
+   {
+    "title": "Buy Automatic Curtain Opener for Smart Living | Dooya",
+    "url": "https://dooya.in/automatic-curtain-opener"
+   },
+   {
+    "title": "DIY Curtain Motor Projects for Smart Home Comfort – Weffort",
+    "url": "https://www.weffortshades.com/blogs/daily-news/diy-curtain-motor-projects-for-smart-home-comfort"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core build: a BH1750 sky-facing light sensor, an ESP32-DevKitC controller, the 28BYJ-48 with ULN2003 kit, and a 5V 2A mains adapter. The pulley/cord drive and the mounting bracket are not in the catalog and are correctly listed as missing. The main gap is the sensor shielding the spec requires, which the BOM leaves out as optional.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The spec says direct sun must not reach the light sensor in a way that falsely triggers it. The BOM treats a sensor hood as an optional extra left out. Add a shield or hood for the BH1750 to the missing-from-catalog list, or note that it must be built and aimed at the sky.",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec's clarifying question on curtain weight and hanging method is still open. The 28BYJ-48 may lack pulling force for a heavy curtain, so confirm the curtain weight before ordering and plan for a larger pulley ratio if needed.",
+     "instance_ids": [
+      "stepper_curtain"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Ambient light sensor aimed at the sky (LDR or photodiode)",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "Microcontroller running the threshold logic (Arduino or ESP32 class)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Stepper motor driver board for the 28BYJ-48 (ULN2003)",
+     "status": "covered",
+     "instance_ids": [
+      "stepper_curtain"
+     ]
+    },
+    {
+     "feature": "Regulated mains adapter (DC power supply) with wiring",
+     "status": "covered",
+     "instance_ids": [
+      "psu_5v"
+     ]
+    },
+    {
+     "feature": "Pulley or cord drive from the motor to the curtain",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Mounting bracket for the motor at the rail or window frame",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a beginner: the four stepper inputs, I2C sensor, 3V3 and 5V power, and shared ground are all wired, and the firmware pin map matches the wiring. The mains and motor-current warnings are present. Two minor text inconsistencies should be cleaned up before building.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The BOM assumptions say IN1-IN4 go to GPIO 14, 25, 26, 27, but the wiring, firmware_pin_map and wiring notes use GPIO13 for IN1. Update the assumption text to GPIO13 so the build guide does not contradict itself.",
+     "instance_ids": [
+      "stepper_curtain",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring note says GPIO14 is boot-sensitive, and the safety/wiring notes tell the builder to avoid strapping pins. Only GPIO0, 2, 5, 12 and 15 are strapping pins; GPIO14 is not one, so the reason for avoiding it is imprecise. Reword it as 'GPIO14 outputs a PWM-like signal at boot, so the coil may twitch on reset', which is what matters for the motor.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring plan includes no pulley or cord, so the motor cannot yet pull the curtain. This is already listed under missing_from_catalog; state clearly in the build notes that the mechanical parts must be sourced before the motor is connected to the curtain.",
+     "instance_ids": [
+      "stepper_curtain"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A mains-powered curtain opener that reads an ambient light sensor aimed at the sky and, once the light passes a set threshold at sunrise, turns a 28BYJ-48 stepper through a ULN2003 driver to pull the curtain open once per day. It has no wireless link.",
+  "assumptions": [
+   "Used the ESP32-DevKitC as the controller: it is cheap, has enough free GPIOs for the four motor inputs plus I2C, and runs from the 5V adapter via its 5V pin.",
+   "Used the BH1750 digital lux sensor (I2C) instead of an LDR, so the threshold is read in lux and no ADC divider is needed. It runs from the ESP32 3.3V pin, and its I2C lines have pull-ups on the module.",
+   "Used the 28BYJ-48 5V stepper kit, which already includes its ULN2003 driver board, so no separate driver is listed. IN1-IN4 go to GPIO 14, 25, 26, 27 (avoids strapping pins), and the motor + / - are powered from the 5V adapter, not the board pin.",
+   "Power is one 5V 2A DC adapter with a barrel-jack-to-screw-terminal adapter. It feeds the board's 5V pin and the motor driver, with all GNDs tied together. No battery, since the unit sits by an outlet-fed window.",
+   "Opens once per day when light rises above a fixed threshold set in code, then stays open. Closing (at sunset or by hand) is not part of this build.",
+   "Motor stop positions are fixed step counts set in code, with no end-stop switch.",
+   "No wireless link is used, so connectivity is empty even though the ESP32 has WiFi/BLE hardware.",
+   "Optional extras left out: a light shield or hood for the sensor (useful if direct sun reaches it), an end-stop switch for calibration, a stall/resistance sensor, a manual pull-to-open override, and automatic sunset closing."
+  ],
+  "clarifying_questions": [
+   "How heavy is the curtain and how is it hung (rod with rings, track, or cord)? If it is heavy, the 28BYJ-48 may need a larger pulley ratio or a different motor.",
+   "Is the adapter's 5 V / 2 A supply within reach of the window? If not, a battery pack would need a different regulator plan."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the light sensor over I2C, decides when sunrise has happened, and steps the motor once per day",
+    "interface": "i2c",
+    "why": "Enough free GPIOs for the stepper inputs and I2C, and it runs from the 5V adapter. Its WiFi is not used, so it could be swapped for a cheaper board.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Ambient light sensor aimed at the sky; gives lux for the sunrise threshold",
+    "interface": "i2c",
+    "why": "Digital lux output, so the threshold is a clear number and no ADC divider is needed. Its I2C lines have on-board pull-ups.",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "stepper_curtain",
+    "id": "stepper_28byj48_uln2003",
+    "quantity": 1,
+    "role": "28BYJ-48 stepper motor with ULN2003 driver board: pulls the curtain cord open",
+    "interface": "gpio",
+    "why": "Specified motor and driver in one kit, with its flyback protection and a 5V supply that suits the adapter.",
+    "name": "28BYJ-48 5V Stepper Motor with ULN2003 Driver Board (kit)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5V DC supply for the ESP32 5V pin and the stepper driver motor supply",
+    "interface": "power",
+    "why": "5V 2A covers the stepper's roughly 300 mA peak plus the board's current, with margin.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "bh1750",
+    "with_id": "ky018_ldr_lm393_light_sensor",
+    "tradeoff": "Cheaper LDR module with a digital threshold pot or analog output, but it is less accurate and needs a tuned threshold and a 3.3V supply, and its outputs must stay at 3.3V on the ESP32."
+   },
+   {
+    "replace_id": "board",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "5V-logic board with a simpler beginner setup, but it needs a 5V-to-3.3V level shifter path for the BH1750 and costs more; it has no spare need for WiFi here."
+   }
+  ],
+  "power_plan": "A single 5V 2A DC adapter (barrel jack to screw terminal) powers the whole unit. Its 5V feeds the ESP32 5V pin and the ULN2003 + terminal. The BH1750 and GPIO logic run at 3.3V from the ESP32 regulator. The stepper draws about 240-300 mA when moving and near zero when idle, so the supply is oversized for the load. All GNDs are tied together.",
+  "missing_from_catalog": [
+   "Pulley wheel and cord loop that carry the curtain carriage along the rail",
+   "Mounting bracket for the motor and pulley at the curtain rail or window frame",
+   "Housing for the controller and adapter wiring (optional, for a tidy install)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "IN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil A drive. GPIO13 is used instead of GPIO14 because GPIO14 is boot-sensitive and outputs PWM at boot."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "IN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil B drive"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "IN3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil C drive"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "IN4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil D drive"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default SDA pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on the default SCL pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "BH1750 runs from the 3.3V rail. ADDR left floating, so address is 0x23."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sensor ground"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor"
+    ],
+    "pullups": "On-board pull-ups on the BH1750 module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V adapter feeds the ESP32 5V pin, which powers the board regulator"
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between adapter and board"
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "+"
+    },
+    "note": "Motor supply from the adapter, not from a GPIO or the 3V3 rail"
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "stepper_curtain",
+     "pin": "-"
+    },
+    "note": "Motor ground returns to the adapter ground, shared with the board"
+   }
+  ],
+  "firmware_pin_map": {
+   "STEPPER_IN1": "GPIO13",
+   "STEPPER_IN2": "GPIO25",
+   "STEPPER_IN3": "GPIO26",
+   "STEPPER_IN4": "GPIO27",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Wire everything with the 5V adapter unplugged. Connect the barrel-jack-to-screw-terminal adapter to the +5V and GND terminals first, then plug the adapter in last.",
+   "Connect the 28BYJ-48 5-wire cable to the ULN2003 board's white socket (keyed, one way only). Wire IN1-IN4 from the board GPIOs and + / - from the adapter.",
+   "All grounds (adapter GND, board GND, BH1750 GND, ULN2003 -) must be tied together. Missing common ground will make the I2C and step signals unreliable.",
+   "The BH1750 is powered from 3V3, not 5V. Its ADDR pin stays unconnected, giving address 0x23.",
+   "Aim the BH1750 at the sky with a shield or hood if direct sun can hit it, so the sunrise threshold reads ambient sky light.",
+   "Pick the sunrise lux threshold in firmware and test it by reading the sensor at dawn. Then run one motor move and confirm the coil order and direction before attaching the curtain cord.",
+   "The ESP32 WiFi is not used. Do not connect GPIO 6-11 (SPI flash pins) or the strapping pins for this build."
+  ],
+  "safety_warnings": [
+   "The 5V adapter is mains-powered. Keep the plug, barrel jack and screw-terminal connections enclosed and dry, and do not work on the mains side while it is plugged in.",
+   "The motor draws up to about 300 mA peak from the 5V supply. Never drive the motor from a GPIO pin; always use the ULN2003 driver and the adapter supply.",
+   "Keep the curtain cord and pulley clear of fingers and pets while the motor runs."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 171,
+    "output_tokens": 1087,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6573,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3696,
+    "output_tokens": 2245,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10731,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 6769,
+    "output_tokens": 5079,
+    "cache_read_tokens": 55516,
+    "cache_write_tokens": 0,
+    "latency_ms": 20687,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2947,
+    "output_tokens": 1766,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 8012,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5566,
+    "output_tokens": 3356,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 14173,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3938,
+    "output_tokens": 2111,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 10526,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 73256,
+  "est_cost_usd": 0.0108
+ },
+ "sourcing": []
+}

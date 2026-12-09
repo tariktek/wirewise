@@ -1,0 +1,881 @@
+{
+ "spec": {
+  "product_type": "Handheld reaction time game",
+  "summary": "A reaction time game: after a random delay an LED lights up, and the player presses a button as fast as possible. The measured time in milliseconds is shown on an OLED display.",
+  "use": "A single player holds or places the device on a table and plays rounds to test and compare their reaction speed. Each round starts automatically after a short random pause.",
+  "environment": "Indoor, dry, room temperature. No special protection needed.",
+  "inputs": [
+   "1 push button for the player's press"
+  ],
+  "outputs": [
+   "1 LED that lights at a random moment as the reaction signal",
+   "1 OLED display showing the reaction time in milliseconds"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Device is standalone with no phone app, PC or network link; results are only shown on the OLED",
+   "Battery-powered so it can be used anywhere, as a handheld or table-top toy",
+   "Random delay before the LED lights is between about 2 and 5 seconds",
+   "Reaction time is measured from LED on to button press in milliseconds with the result shown until the next round starts",
+   "Pressing the button before the LED lights is treated as a false start and shown as such on the OLED",
+   "No score history or best-time storage; only the latest result is shown",
+   "Standard single-button, single-LED, single-OLED layout with a rechargeable or replaceable battery and an on/off switch"
+  ],
+  "clarifying_questions": [
+   "Should the device keep a best time or a history of results, or only show the latest round?",
+   "Should it run from a rechargeable battery with USB charging, or from replaceable batteries?",
+   "Do you want a buzzer or a second LED to signal the start of a round, or is the LED alone enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "microcontroller board",
+    "why": "It generates the random delay, times the reaction in milliseconds and drives the LED and display.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time",
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047",
+     "https://shop.sb-components.co.uk/blogs/posts/raspberry-pi-pico-reaction-game"
+    ]
+   },
+   {
+    "feature": "push button with pull-up or pull-down resistor",
+    "why": "The button needs a defined resting level so the MCU reads a clean press and does not register false presses.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time",
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047",
+     "https://shop.sb-components.co.uk/blogs/posts/raspberry-pi-pico-reaction-game"
+    ]
+   },
+   {
+    "feature": "reaction LED with current-limiting resistor",
+    "why": "The LED is the reaction signal and the series resistor protects the LED and the MCU pin from overcurrent.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time",
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047",
+     "https://shop.sb-components.co.uk/blogs/posts/raspberry-pi-pico-reaction-game"
+    ]
+   },
+   {
+    "feature": "OLED display (I2C) for reaction time in ms",
+    "why": "The only result output is the millisecond time, so a small OLED is required to show it and the false-start message.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time",
+     "https://github.com/hyankov/reaction_time"
+    ]
+   },
+   {
+    "feature": "battery holder and battery power supply",
+    "why": "The spec requires battery operation, so the device needs a holder or charging circuit feeding the board.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time"
+    ]
+   },
+   {
+    "feature": "on/off power switch",
+    "why": "The player needs to turn the device on and off to save battery between sessions.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "rechargeable battery with USB charging",
+    "why": "The spec leaves open a rechargeable battery, which avoids replacing cells for a handheld toy.",
+    "sources": []
+   },
+   {
+    "feature": "hardware debounce capacitor on the button",
+    "why": "It prevents contact bounce from causing double presses or wrong timings.",
+    "sources": []
+   },
+   {
+    "feature": "enclosure with mounting screws",
+    "why": "A case protects the parts and makes the device a proper handheld or table-top toy.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time"
+    ]
+   },
+   {
+    "feature": "breadboard or header and ribbon connections",
+    "why": "Pin headers and ribbon cable let the parts be assembled and serviced without soldering everything directly.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time"
+    ]
+   },
+   {
+    "feature": "buzzer for round start",
+    "why": "An audio start cue can help, though the spec only asks for the LED.",
+    "sources": []
+   },
+   {
+    "feature": "second LED for round status",
+    "why": "A ready or false-start indicator can make the round state clearer.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "The Top 5 Best Handheld Games in 2026 - Must Watch Before Buying!",
+    "url": "https://www.youtube.com/watch?v=UQMAM-gho10"
+   },
+   {
+    "title": "Arduino Based Reaction Timer - Improve Your Reaction Time - The DIY Life",
+    "url": "https://the-diy-life.com/arduino-based-reaction-timer-improve-your-reaction-time"
+   },
+   {
+    "title": "Amazon.com: Kids Fast Push Game with LED Light Strip, Rechargeable Handheld Game | Large Button Color Matching Reaction Games Light Up Brain Training Fun Sensory Toys for Kid with Autism Gifts Boy Gir",
+    "url": "https://www.amazon.com/Rechargeable-Handheld-Matching-Reaction-Training/dp/B0H943X44P"
+   },
+   {
+    "title": "Build a Reaction Time Mini-game Using an Arduino",
+    "url": "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+   },
+   {
+    "title": "Handheld Electronic Games for Kids Guide: How to Choose Wisely",
+    "url": "https://electronics.alibaba.com/buyingguides/best-handheld-electronic-games-for-kids-real-world-guide"
+   },
+   {
+    "title": "GitHub - hyankov/reaction_time: Arduino reaction time game · GitHub",
+    "url": "https://github.com/hyankov/reaction_time"
+   },
+   {
+    "title": "Reaction Time Test | Online Game | Human Reaction Time",
+    "url": "https://reactiontime-test.com"
+   },
+   {
+    "title": "Raspberry Pi Pico Reaction Game Timing Game using an Push-Button",
+    "url": "https://shop.sb-components.co.uk/blogs/posts/raspberry-pi-pico-reaction-game"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature with parts that fit a standalone, battery-powered indoor reaction game. The power chain (18650, TP4056 charging, on/off switch, MT3608 boost to the DevKit 5V pin) is sound and the parts match the spec.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB-C charging chain (usb_c_female_breakout_geekworm_yg003 plus tp4056_charger) is a reasonable choice because the spec allows a rechargeable cell. If the user prefers replaceable cells, the charger and USB breakout can be dropped and a battery holder used instead. Confirm this with the user before ordering.",
+     "instance_ids": [
+      "usb_in",
+      "charger"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The debounce capacitor across the button is left out. Software debounce in firmware is sufficient, but adding a 100 nF capacitor is cheap insurance against false starts from contact bounce.",
+     "instance_ids": [
+      "btn_press"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "microcontroller board",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "push button with pull-up or pull-down resistor",
+     "status": "covered",
+     "instance_ids": [
+      "btn_press",
+      "board"
+     ]
+    },
+    {
+     "feature": "reaction LED with current-limiting resistor",
+     "status": "covered",
+     "instance_ids": [
+      "reaction_led",
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "OLED display (I2C) for reaction time in ms",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "battery holder and battery power supply",
+     "status": "covered",
+     "instance_ids": [
+      "cell",
+      "boost"
+     ]
+    },
+    {
+     "feature": "on/off power switch",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for the reaction game: the button has a proper pull-up path via the ESP32 internal pull-up, the LED has its series resistor, the OLED is on I2C with power and ground, and the firmware pin map matches the wiring. The remaining points are minor clean-ups and a few optimistic numbers in the notes.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB-C D+ and D- lines are wired to GPIO18 and GPIO19 with 'high-impedance input' notes. These connections serve no purpose for a charge-only device and may confuse a beginner or tie data lines to a charger's signalling. Remove both wires and drop the GPIO18/GPIO19 notes, or leave the USB data pins unconnected on the breakout.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LED note says the 330 ohm resistor gives about 9 mA at 3.3 V. With a typical red LED forward drop of about 2 V the current is about 4 mA. Correct the note so a beginner does not expect a brighter LED than they get.",
+     "instance_ids": [
+      "led_resistor",
+      "reaction_led"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The power plan says a 2600 mAh cell gives 'roughly a day or more' of play. At about 80 mA from the board plus OLED and LED, and with boost losses, the realistic runtime is about 20 hours. Change the wording to avoid a beginner expecting multiple days.",
+     "instance_ids": [
+      "cell",
+      "boost"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add a safety note that the DevKit 5V pin is fed by the boost, so plugging the DevKit's own USB for programming while the cell switch is ON can backfeed or conflict on the 5V rail. Power the device off with the switch before programming over USB.",
+     "instance_ids": [
+      "board",
+      "power_switch",
+      "boost"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone handheld reaction time game: after a random 2-5 s pause an LED lights, the player presses a button, and the reaction time in milliseconds (or a false-start message) is shown on an OLED. Powered by a single 18650 cell with an on/off switch and USB-C charging.",
+  "assumptions": [
+   "Assumed a rechargeable 18650 cell with USB-C charging (TP4056 with protection), since the spec allows rechargeable or replaceable cells; swap for a holder with replaceable cells if preferred.",
+   "Battery voltage (3.0-4.2 V) is too low for the board's 5 V pin in a stable way and too close to 3.3 V for an LDO, so an MT3608 boost converter steps it up to 5 V for the ESP32 DevKit's 5V pin, which then supplies the 3V3 rail for the OLED and button.",
+   "Button uses the ESP32 internal pull-up (GPIO to button to GND), so no external pull-up resistor is needed.",
+   "Only the latest round result is shown; no best time or history storage, as in the spec.",
+   "Optional extras left out: a 100 nF debounce capacitor across the button, a buzzer for round start, and a second status LED.",
+   "ESP32 Wi-Fi/BLE is not used; the DevKit was chosen because it is the simplest available board with I2C and enough GPIO.",
+   "Enclosure, button cap and battery mounting are mechanical and are not in the catalog."
+  ],
+  "clarifying_questions": [
+   "Should the device keep a best time or a history of results, or only show the latest round?",
+   "Do you want a buzzer or a second LED to signal the start of a round, or is the LED alone enough?",
+   "Is USB-C charging needed, or would you rather use replaceable AA/18650 cells without a charger?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Generates the random delay, times the reaction in milliseconds, drives the LED and OLED, reads the button",
+    "interface": "gpio",
+    "why": "Simple, cheap board with I2C, enough free GPIO and a 5V input pin for boost-converter power; the internal pull-up removes the need for an extra resistor.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the reaction time in ms and the false-start message",
+    "interface": "i2c",
+    "why": "Small I2C OLED that is simple to wire to 3V3, SDA and SCL; onboard pull-ups.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_press",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Player's press button",
+    "interface": "gpio",
+    "why": "Simple tactile switch wired to a GPIO with the internal pull-up enabled.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reaction_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Reaction signal LED that lights at a random moment",
+    "interface": "gpio",
+    "why": "The spec asks for one LED as the reaction cue.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current limit for the reaction LED",
+    "interface": "gpio",
+    "why": "Protects the LED and the GPIO pin from overcurrent.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Main power source for the handheld",
+    "interface": "power",
+    "why": "Rechargeable 2600 mAh cell with holder, suited to a portable toy.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 from USB and protects the cell",
+    "interface": "power",
+    "why": "Cheap, protected single-cell Li-ion charger that matches the 18650.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C charging input to the TP4056",
+    "interface": "power",
+    "why": "Gives a standard USB-C port for charging; its CC resistors let a USB-C charger supply 5V.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Steps the cell voltage up to 5V for the board",
+    "interface": "power",
+    "why": "The LDO cannot make 3.3V from a Li-ion cell, so a boost to 5V feeds the DevKit's 5V pin.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "On/off switch between the cell and the boost converter",
+    "interface": "power",
+    "why": "Lets the player turn the device off to save battery, as the spec asks.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W also works with its own 5V/VBUS input and I2C, but its MicroPython/C toolchain differs from the ESP32 Arduino ecosystem; wireless is not used here."
+   }
+  ],
+  "power_plan": "Li-ion 18650 cell (3.0-4.2 V) -> MTS-102 toggle switch -> MT3608 boost set to 5.0 V -> ESP32 DevKit 5V pin (board regulates 3V3 for OLED, button and LED resistor). TP4056 charges the cell from a USB-C charger through the USB-C breakout (TP4056 input 5V) and provides cell protection. All grounds common. Current is low (about 80 mA board plus 20 mA OLED plus LED ~10 mA), so a 2600 mAh cell gives roughly a day or more of play; exact runtime depends on the boost efficiency.",
+  "missing_from_catalog": [
+   "Handheld enclosure with a window for the OLED and a panel-mount button hole"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to OLED on the default SDA pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to OLED on the default SCL pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "btn_press",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Enable the internal pull-up in firmware; button pulls the line LOW when pressed. Debounce in software."
+   },
+   {
+    "from": {
+     "instance_id": "btn_press",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Other button terminal to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "reaction_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm series current limit between GPIO26 and LED anode"
+     }
+    ],
+    "wire_color": "green",
+    "note": "GPIO26 drives the LED through the 330 ohm resistor (about 9 mA at 3.3 V)"
+   },
+   {
+    "from": {
+     "instance_id": "reaction_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode (flat side) to ground"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "USB D+ is unused for charging; GPIO18 kept as a high-impedance input in firmware so the line does not float"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "USB D- is unused for charging; GPIO19 kept as a high-impedance input in firmware so the line does not float"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "Onboard pull-ups on the SSD1306 OLED module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell positive to the protected charger/BMS battery input"
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Cell negative to the charger battery input"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB 5V charging input to TP4056"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB ground to TP4056 input ground"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Protected cell output to the power switch common"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "note": "Switched battery voltage to the boost input; NC left unconnected"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Ground from the protected output to the boost input"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boost set to 5.0 V feeds the DevKit 5V pin; do NOT connect the USB 5V here"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between boost output and board"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED powered from the board 3V3 rail (about 20 mA typical)"
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "OLED ground to board ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "OLED_SDA_PIN": "GPIO21",
+   "OLED_SCL_PIN": "GPIO22",
+   "BUTTON_PIN": "GPIO25",
+   "LED_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0 V with a multimeter before connecting it to the board or the cell.",
+   "Check the OLED module pin order (VCC/GND can be swapped); its I2C address is usually 0x3C.",
+   "Enable the internal pull-up on GPIO25 in firmware (INPUT_PULLUP); the button reads LOW when pressed.",
+   "Avoid strapping and flash pins (GPIO0, 2, 5, 6-12, 15) and input-only pins for the button and LED.",
+   "Solder the USB-C breakout headers yourself; it provides CC pull-downs so a USB-C charger supplies 5 V.",
+   "Keep the USB charging input separate from the board 5V pin; the device runs from the cell through the switch.",
+   "Assembly order: verify the boost output, then wire the cell through the switch to the boost, then the board, and finally the OLED, button and LED.",
+   "Test charging with the power switch OFF and the cell connected directly to the TP4056 B+/B- pins.",
+   "Add a 100 nF capacitor across the button if bounce is a problem (optional, not in BOM)."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 cell: never short, puncture, overcharge or solder directly to the cell; use the protected TP4056 module and a proper holder.",
+   "Do not charge the cell unattended or while it is hot or damaged.",
+   "Verify the MT3608 output is 5.0 V before connecting it to the ESP32 5V pin; over-voltage will destroy the board.",
+   "Do not connect the USB VBUS directly to the board 5V pin while the boost is also connected.",
+   "Current is low (about 80 mA total) but the wiring must stay within the boost and cell limits."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~19 h (2600 mAh at ~111 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 155,
+    "output_tokens": 735,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 4457,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3101,
+    "output_tokens": 1882,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 8256,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1509,
+    "output_tokens": 3579,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 16441,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3036,
+    "output_tokens": 1647,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 7314,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 36881,
+    "output_tokens": 11493,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 44020,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4792,
+    "output_tokens": 2654,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13018,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 95475,
+  "est_cost_usd": 0.016362
+ },
+ "sourcing": []
+}

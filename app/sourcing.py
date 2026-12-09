@@ -251,11 +251,18 @@ def known_part(req: PartRequest, catalog: Catalog) -> Component | None:
         return same
     # Same model number under another wording ("BTS7960 ... High-Power ..." vs "... H-Bridge ..."):
     # a model token is letters and digits, 4+ characters (bts7960, hx711, ibt2), not a rating (12v, 100mah).
-    models = {m for m in _model_tokens(req.what)}
+    # The model numbers of the part itself come before any parentheses, which describe what it holds or
+    # fits ("CNC Shield V3.0 (four A4988 driver sockets)" is not an A4988).
+    outside = re.sub(r"\([^()]*\)", " ", req.what)
+    models = _model_tokens(outside) or (set() if _HOLDER.search(outside) else _model_tokens(req.what))
     if not models:
         return None
     return next((c for c in parts if models & (_model_tokens(_own_name(c.name)) | _model_tokens(c.id.replace("_", " ")))),
                 None)
+
+
+# A board that holds other parts: the models it names are what it holds, not what it is.
+_HOLDER = re.compile(r"\b(?:shield|hat|cape|socket|sockets|carrier|expansion|kit)\b", re.I)
 
 
 def _own_name(name: str) -> str:
@@ -264,10 +271,14 @@ def _own_name(name: str) -> str:
 
 
 def _model_tokens(text: str) -> set[str]:
+    """Model numbers: a letter right before a digit (hx711, 28byj-48, ina219). Counts and sizes are not
+    ("4-pin", "4-wire", "24-bit", "128x64"), nor versions ("V3.0"). Seen with Haiku: "HX711 ... 4-pin"
+    matched an OLED's "(I2C, 4-pin)"."""
     out = set()
     for tok in re.split(r"[\s,;/()]+", norm(text)):
         tok = tok.replace("-", "")
-        if len(tok) >= 4 and re.search(r"[a-z]", tok) and re.search(r"\d", tok) and not _QUANTITY.match(tok):
+        if (len(tok) >= 4 and re.search(r"[a-z]\d", tok) and not _QUANTITY.match(tok)
+                and not re.fullmatch(r"\d+x\d+|v\d+(?:\.\d+)*", tok)):
             out.add(tok)
     return out
 
@@ -306,11 +317,15 @@ def find_part(req: PartRequest, searcher: Searcher, chat: ChatTool, ask: Ask, ca
             return PartLookup(request=req.what, status="failed",
                               reason=str(args.get("reason") or "the pages do not describe this part")[:300]), None
         else:
-            issues = check_part(args, pages)
+            try:
+                issues = check_part(args, pages)
+            except (AttributeError, TypeError, ValueError, KeyError) as e:  # a wrong shape, e.g. a string for a pin
+                issues = [_issue("PART_SCHEMA", f"The answer does not match the {tool['name']} schema: "
+                                 f"{type(e).__name__}: {e}"[:400])]
             if not issues:
                 try:
                     comp = to_component(args, req, pages, catalog, chat.model)
-                except (ValidationError, KeyError, TypeError, ValueError) as e:
+                except (ValidationError, KeyError, TypeError, ValueError, AttributeError) as e:
                     issues = [_issue("PART_SCHEMA", str(e)[:400])]
                 else:
                     catalog.learn(comp)

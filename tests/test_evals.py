@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -166,9 +167,10 @@ def test_case_checks_for_parts_outside_the_catalog(greenhouse_resp):
     assert run_evals.check_case(count, greenhouse_resp, CAT) == ["min_count: soil_moisture_cap x1, want 2"]
 
 
-def test_hobby_cases_are_well_formed():
+@pytest.mark.parametrize("name", ["hobby_cases.json", "hobby_cases_2.json"])
+def test_hobby_cases_are_well_formed(name):
     import re
-    hobby = json.loads((ROOT / "evals" / "hobby_cases.json").read_text(encoding="utf-8"))
+    hobby = json.loads((ROOT / "evals" / name).read_text(encoding="utf-8"))
     levels = [c["difficulty"] for c in hobby]
     assert (levels.count("easy"), levels.count("medium"), levels.count("hard")) == (20, 20, 10)
     assert len({c["id"] for c in hobby}) == 50 and all(c["description"] and c["expect"] for c in hobby)
@@ -252,3 +254,17 @@ def test_eval_run_stops_when_the_rate_limit_does_not_pass(monkeypatch):
     recs = _run_with(None, CASES[:3], monkeypatch)
     assert [r.get("not_run", False) for r in recs] == [True, True, True]
     assert recs[1]["failed_checks"][0].startswith("not run: rate limit")
+
+
+def test_case_checks_read_as_plain_words():
+    pytest.importorskip("openpyxl")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evals"))
+    from cases_xlsx import checks_text
+
+    text = checks_text({"must_include_any": [["relay_1ch", "tb6612fng"]], "must_include_like": [["pump|valve"]],
+                        "min_count": {"hc_sr501": 2}, "safety_warning": True, "max_bom_errors": 0,
+                        "max_wiring_errors": 0})
+    assert text.splitlines() == ["Has: relay_1ch or tb6612fng", "Has a part named like: pump / valve",
+                                 "At least 2 x hc_sr501", "Gives a safety warning", "No BOM or wiring errors"]
+    assert checks_text({"max_bom_errors": 0, "max_wiring_errors": 2}).splitlines() == [
+        "At most 0 BOM error(s)", "At most 2 wiring error(s)"]

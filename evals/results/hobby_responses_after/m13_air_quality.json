@@ -1,0 +1,606 @@
+{
+ "spec": {
+  "product_type": "Indoor air quality monitor (CO2, temperature, humidity)",
+  "summary": "A desk or wall device that measures CO2, temperature and humidity indoors, shows the readings on an OLED screen and sends them over WiFi to another device or server.",
+  "use": "Used indoors in a home, office or classroom. Placed on a desk, shelf or wall near people, where a user glances at the OLED to see current air quality and where readings are sent to a phone, computer or dashboard over the local WiFi network.",
+  "environment": "Indoor, dry or normal room conditions, temperature about 0 to 40 C, no water exposure, no vibration. Keep the CO2 sensor away from direct breath and heat sources.",
+  "inputs": [
+   "CO2 sensor (MH-Z19 or SCD40, NDIR type, measures ppm)",
+   "Temperature and humidity sensor (built in on SCD40, or separate sensor if MH-Z19 is chosen)"
+  ],
+  "outputs": [
+   "OLED display showing CO2 ppm, temperature and humidity",
+   "WiFi data sent to a phone, computer or server (e.g. periodic readings in a web page or message)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Device is a fixed indoor unit that stays plugged in, so USB power is used (5 V supply, e.g. a phone charger).",
+   "Sensor is an SCD40 or MH-Z19; the SCD40 is preferred because it also measures temperature and humidity in one part.",
+   "Readings are sent over WiFi at a regular interval (about every 30 to 60 seconds) to a simple web page or server; the exact protocol is not chosen yet.",
+   "No buttons, alarms or buzzer are included; the OLED is the only local feedback.",
+   "Device is not battery-powered and not outdoors.",
+   "Sensor needs a warm-up period after power-on before readings are accurate; the OLED can show a status message until then."
+  ],
+  "clarifying_questions": [
+   "Which sensor do you prefer: SCD40 (measures CO2, temperature and humidity, more accurate, higher cost) or MH-Z19 (CO2 only, cheaper, needs a separate temperature and humidity sensor)?",
+   "Where will the data go: a web page on your home network, a cloud service, or a phone app? This decides how the WiFi part is built.",
+   "Should the device have a buzzer or LED warning when CO2 is high, or is the OLED display enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "NDIR CO2 sensor (SCD40 or MH-Z19)",
+    "why": "The core measurement of the device is CO2 in ppm, which needs a true NDIR sensor.",
+    "sources": [
+     "https://breathe-tech.com/blogs/news/best-indoor-air-quality-monitor-2026",
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "Temperature and humidity sensor",
+    "why": "Temperature and humidity are required outputs; the SCD40 includes them, otherwise a separate sensor such as SHT31 is needed.",
+    "sources": [
+     "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor",
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "WiFi module (microcontroller with WiFi)",
+    "why": "The spec requires sending readings over WiFi, which needs a WiFi-capable controller such as an ESP32 or ESP8266.",
+    "sources": [
+     "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor",
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "OLED display",
+    "why": "The readings must be shown locally on an OLED, which is the only local feedback of the device.",
+    "sources": [
+     "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input with regulation",
+    "why": "The device is powered from a USB 5 V supply, which must be regulated to the 3.3 V logic and sensor voltages.",
+    "sources": [
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "Sensor warm-up handling with status message",
+    "why": "NDIR CO2 readings are not accurate until the sensor has warmed up, so the firmware should flag this state on the display.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Buzzer or LED CO2 alarm",
+    "why": "Some products add audible or colour-coded alerts when CO2 is high, though the spec currently excludes them.",
+    "sources": [
+     "https://www.temtop.co.uk/products/temtop-c1plus-co2-monitor",
+     "https://www.amazon.com/Portable-Detector-Temperature-Rechargeable-Greenhouse/dp/B0H6LMZKF3"
+    ]
+   },
+   {
+    "feature": "LED status strip",
+    "why": "An LED strip gives at-a-glance status feedback without reading the screen.",
+    "sources": [
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "Particulate (PM2.5) sensor",
+    "why": "Many air quality monitors also measure fine particles, which is a common extra beyond CO2.",
+    "sources": [
+     "https://breathe-tech.com/blogs/news/best-indoor-air-quality-monitor-2026",
+     "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor"
+    ]
+   },
+   {
+    "feature": "Enclosure with airflow and sensor placement",
+    "why": "A protective enclosure keeps the hardware safe and lets air reach the sensor while keeping breath and heat away.",
+    "sources": [
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "Barometric pressure sensor",
+    "why": "Pressure can improve CO2 compensation and is included in some builds.",
+    "sources": [
+     "https://jrattechworks.com/diy-air-quality-sensor"
+    ]
+   },
+   {
+    "feature": "Physical push button",
+    "why": "A button can cycle display pages or trigger calibration, though the spec excludes buttons for now.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Temtop C1+ CO2 Monitor Indoor Air Quality Monitor",
+    "url": "https://www.temtop.co.uk/products/temtop-c1plus-co2-monitor"
+   },
+   {
+    "title": "AirGradient DIY Indoor & Outdoor Air Quality Monitor – See The Air",
+    "url": "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor?like_comment=3826&_wpnonce=b8367a28e5"
+   },
+   {
+    "title": "Amazon.com: Portable CO2 Detector, Indoor Air Quality Monitor with Temperature & Humidity Display, 400-5000 PPM CO2 Meter, Rechargeable Battery for Home, Office, Greenhouse (Green)",
+    "url": "https://www.amazon.com/Portable-Detector-Temperature-Rechargeable-Greenhouse/dp/B0H6LMZKF3"
+   },
+   {
+    "title": "How to Build a DIY Indoor Air Quality Monitor in 2025 - Geeky Gadgets",
+    "url": "https://www.geeky-gadgets.com/diy-indoor-air-quality-monitor"
+   },
+   {
+    "title": "How to Choose an Indoor Air Quality Monitor – Breathe Tech",
+    "url": "https://breathe-tech.com/blogs/news/best-indoor-air-quality-monitor-2026"
+   },
+   {
+    "title": "DIY Air Quality Sensor for Home Assistant Using an ESP32-C5",
+    "url": "https://jrattechworks.com/diy-air-quality-sensor"
+   },
+   {
+    "title": "Indoor Air Quality Monitor - Climate Pal for Temperature Control",
+    "url": "https://www.johnson-creative.com/impact-of-indoor-air-quality-on-health-and-comfort"
+   },
+   {
+    "title": "AirGradient DIY Indoor & Outdoor Air Quality Monitor – See The Air",
+    "url": "https://seetheair.org/2021/12/06/airgradient-diy-indoor-outdoor-air-quality-monitor"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for a USB-powered, WiFi-connected indoor CO2, temperature and humidity monitor with an OLED, using the SCD40 the spec prefers. The one non-part item, warm-up status, is handled in firmware on the OLED, and the enclosure is correctly listed as missing from the catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Warm-up handling is firmware on the ESP32 driving the OLED, not a hardware part. Make sure the firmware actually shows the 'warming up' message until the SCD40 reports valid data, as the BOM assumptions describe.",
+     "instance_ids": [
+      "board",
+      "oled"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "NDIR CO2 sensor (SCD40 or MH-Z19)",
+     "status": "covered",
+     "instance_ids": [
+      "co2_sensor"
+     ]
+    },
+    {
+     "feature": "Temperature and humidity sensor",
+     "status": "covered",
+     "instance_ids": [
+      "co2_sensor"
+     ]
+    },
+    {
+     "feature": "WiFi module (microcontroller with WiFi)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED display",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "USB 5 V power input with regulation",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Sensor warm-up handling with status message",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "oled"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is sound: both I2C devices share GPIO21/GPIO22 with onboard pull-ups, each gets 3V3 and GND, and the firmware pin map matches the bus. I found no major issues; the notes below are small clarity fixes.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Wiring note on the sensor placement says to keep it away from 'direct airflow from the board regulator'. A beginner may read this as a hazard. Reword it to say the DevKitC regulator gets warm, so mount the sensor away from it and the enclosure's heat.",
+     "instance_ids": [
+      "board",
+      "co2_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The SCD40 breakout is wired to 3V3 through a single VDD pin. Add a note to check the breakout's own regulator and voltage pins (VDD/VIN) and that its I2C lines are 3.3 V tolerant, so a beginner does not assume a 5 V module.",
+     "instance_ids": [
+      "co2_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The firmware_pin_map lists only I2C_SDA and I2C_SCL. This is enough for the sensor and display, but a beginner building the WiFi part may need a status LED or reset pin named here if one is added later. Leave it as is for now.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A fixed indoor air quality monitor that measures CO2, temperature and humidity with an SCD40 sensor, shows the readings on a 0.96\" OLED, and sends them over WiFi on a regular interval. It is powered from a USB 5V supply.",
+  "assumptions": [
+   "Used the SCD40 (preferred in the spec) because it gives CO2, temperature and humidity in one NDIR part; the MH-Z19 is not in the catalog and would also need a separate temperature/humidity sensor.",
+   "Powered from a 5V USB supply (phone charger) into the ESP32 DevKitC USB port, which supplies the 3V3 rail for the SCD40 and OLED. No battery, charger or boost converter, since the device stays plugged in.",
+   "Both I2C modules (SCD40 at 0x62, SSD1306 at 0x3C) have onboard pull-ups, so no extra pull-up resistors are added and the two addresses do not conflict.",
+   "Firmware shows a 'warming up' status on the OLED until the SCD40 has produced valid readings (about a few minutes), as the research requires.",
+   "WiFi sends periodic readings (about every 30-60 s) to a simple web page or server; the exact protocol is not chosen yet.",
+   "Optional extras left out of the BOM: buzzer or LED CO2 alarm, LED status strip, PM2.5 sensor, barometric pressure sensor, push button for display pages or calibration, and an enclosure with airflow slots (mechanical, listed as missing). Keep the sensor away from breath and heat sources."
+  ],
+  "clarifying_questions": [
+   "Where should the data go: a web page on your home network, a cloud service, or a phone app? This decides the WiFi firmware and any server needed.",
+   "Do you want a buzzer or LED warning when CO2 is high, or is the OLED enough?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the SCD40, drives the OLED, and sends readings over WiFi",
+    "interface": "i2c",
+    "why": "Built-in WiFi, two I2C-capable pins, 5V USB input with a 3.3V regulator, and enough free GPIO for this design.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "co2_sensor",
+    "id": "scd40_co2_sensor_breakout",
+    "quantity": 1,
+    "role": "NDIR CO2 measurement in ppm, plus temperature and humidity",
+    "interface": "i2c",
+    "why": "One part gives all three required readings, is more accurate than the MH-Z19 and needs no extra sensor. Runs from the 3V3 rail.",
+    "name": "Sensirion SCD40 CO2, Temperature & Humidity Sensor Breakout (NDIR, I2C)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.studiopieters.nl/scd40-scd41-co2-sensor-complete-guide"
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Local display of CO2, temperature, humidity and the warm-up status",
+    "interface": "i2c",
+    "why": "Small 128x64 I2C OLED that reads well at a glance and shares the I2C bus with the SCD40 without an address conflict.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and a native USB port, useful if the firmware grows (web server, charts), but costs more and is more than this design needs."
+   }
+  ],
+  "power_plan": "Use a 5V USB supply (phone charger, 1A or more) into the ESP32 DevKitC USB port. The board's regulator makes 3.3V for the SCD40 (about 15 mA average, 175 mA peak) and the SSD1306 (about 20 mA). Total draw is roughly 100-250 mA, well within USB limits. Keep the SCD40 supply ripple low by using a short, clean USB cable.",
+  "missing_from_catalog": [
+   "Enclosure with airflow slots (mechanical; keeps the sensor away from breath and heat while letting air reach it)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "co2_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to SCD40 (0x62). Onboard pull-ups on the breakout, no extra resistor."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to SSD1306 (0x3C) on the same bus. Onboard pull-ups on the module."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "co2_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to SCD40 (0x62)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to SSD1306 (0x3C) on the same bus."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "co2_sensor",
+     "oled"
+    ],
+    "pullups": "Onboard pull-ups on the SCD40 breakout and the SSD1306 module (no extra resistors)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "co2_sensor",
+     "pin": "VDD"
+    },
+    "note": "3.3 V supply for SCD40 (about 15 mA average, 175 mA peak). Keep the wire short."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "3.3 V supply for SSD1306 (about 20 mA). Check that VCC and GND are not swapped on the module."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "co2_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground from the left-side GND pin (index 14)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Common ground from the right-side GND pin (index 1)."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Unplug USB before wiring. Wire 3V3 and GND first, then the I2C data lines.",
+   "Both I2C devices share GPIO21 (SDA) and GPIO22 (SCL). The SCD40 is at 0x62 and the SSD1306 at 0x3C, so there is no address conflict.",
+   "Confirm the OLED VCC and GND pin order on your module before powering up. Some modules have them swapped.",
+   "Confirm the SCD40 breakout labels (VDD, VIN or VCC) before connecting it to 3V3.",
+   "Firmware should show a 'warming up' status on the OLED. The first reading comes about 5 s after start, and full CO2 accuracy takes a few minutes.",
+   "Set the SCD40 temperature offset (default 4 C) and altitude or ambient pressure for correct values.",
+   "Keep the sensor away from breath, heat sources and direct airflow from the board regulator. Use an enclosure with airflow slots.",
+   "Do not use GPIO6-11 (SPI flash pins) or the strapping pins for this design."
+  ],
+  "safety_warnings": [
+   "Power comes from a 5V USB supply only. No mains wiring is involved in this build. Use a 1 A or larger USB charger with a short, clean cable.",
+   "Total draw is about 100-250 mA, well within USB limits. Do not power the SCD40 or OLED from GPIO pins.",
+   "No Li-ion cells are used. If a battery is added later, add a proper charger and protection circuit."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 174,
+    "output_tokens": 994,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5712,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3483,
+    "output_tokens": 1311,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 9092,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1893,
+    "output_tokens": 1967,
+    "cache_read_tokens": 26314,
+    "cache_write_tokens": 0,
+    "latency_ms": 9430,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2553,
+    "output_tokens": 1122,
+    "cache_read_tokens": 4692,
+    "cache_write_tokens": 0,
+    "latency_ms": 5579,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4944,
+    "output_tokens": 2257,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 10364,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2991,
+    "output_tokens": 1154,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 6341,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 48109,
+  "est_cost_usd": 0.006381
+ },
+ "sourcing": []
+}

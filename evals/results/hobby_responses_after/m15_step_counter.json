@@ -1,0 +1,860 @@
+{
+ "spec": {
+  "product_type": "Wearable step counter",
+  "summary": "A wearable device that counts the wearer's steps from accelerometer motion data and shows the count on a small OLED display. It runs on a rechargeable battery.",
+  "use": "Worn by a person during daily activity, such as walking, to count steps and read the total at a glance on the display.",
+  "environment": "Worn on the body, so it sees daily movement, vibration and possibly sweat or light rain. No special industrial or outdoor rating is stated.",
+  "inputs": [
+   "3-axis accelerometer for step detection"
+  ],
+  "outputs": [
+   "OLED display showing the step count"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Works on its own, with no phone app, Bluetooth, Wi-Fi or PC link, because none was requested",
+   "Rechargeable battery is charged over USB",
+   "Worn on the wrist or similar, so it is handheld-scale and battery-powered",
+   "Step count is kept on the device and resets at a set time or on power-up, with no data logging",
+   "Display is always readable with a simple on-screen step total and no extra status light or buzzer",
+   "No buttons: the display and step count run automatically"
+  ],
+  "clarifying_questions": [
+   "Should the steps be sent to a phone or computer (Bluetooth, Wi-Fi or USB), or is the on-device display enough?",
+   "Do you need a button, for example to reset the count or wake the display, or should everything run automatically?",
+   "Will it be exposed to sweat, rain or washing? If so, does it need a water-resistance rating and a sealed case?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "3-axis accelerometer",
+    "why": "Step detection depends on acceleration data, and three-axis sensors detect movement across multiple planes for better accuracy than single-axis sensors.",
+    "sources": [
+     "https://rezyle.com/best-step-counter",
+     "https://liverpoolbuzz.co.uk/step-counting-watch"
+    ]
+   },
+   {
+    "feature": "microcontroller to run step-detection logic and drive the display",
+    "why": "Something must read the accelerometer, run the step algorithm and drive the OLED; the reference builds use an ESP32 or Arduino Pro Mini.",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor",
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter",
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "OLED display showing the step count",
+    "why": "The spec requires an on-device readout; the reference builds use a small I2C OLED (for example 0.96-inch SSD1306).",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor",
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter",
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "rechargeable 3.7V Li-ion or LiPo battery",
+    "why": "The device is battery powered and must be portable, so a rechargeable cell is the power source.",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor",
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter",
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "battery charging module with protection (USB charging)",
+    "why": "Lithium cells need controlled charging and protection to be charged safely over USB, so a charger IC such as TP4056 is needed.",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor",
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "boost or voltage regulator to a stable 3.3V rail",
+    "why": "A 3.7V cell drops below the 3.3V logic and OLED level as it discharges, so a boost converter or regulator keeps the supply stable.",
+    "sources": [
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter",
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "enclosure or sealed case for wearing",
+    "why": "A case makes the device wearable and protects the electronics from daily handling; sealing addresses sweat or light rain.",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor"
+    ]
+   },
+   {
+    "feature": "power on/off slide switch",
+    "why": "A switch lets the wearer fully disconnect the battery to save power when the device is not in use.",
+    "sources": [
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter"
+    ]
+   },
+   {
+    "feature": "push button for wake-up or reset",
+    "why": "A button can wake the display or reset the count, although the spec currently asks for no buttons.",
+    "sources": [
+     "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter",
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "gyroscope or IMU with hardware step counter",
+    "why": "A 6-axis IMU adds gyroscope data for better motion filtering and may offload step counting to hardware.",
+    "sources": [
+     "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor",
+     "https://medium.com/iot-forge/building-a-wearable-biometric-tracker-from-scratch-1c687a22fb1b"
+    ]
+   },
+   {
+    "feature": "display sleep mode and wake behaviour",
+    "why": "Turning the OLED off when idle saves battery life and reduces burn-in on a wearable.",
+    "sources": [
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "step indicator LED",
+    "why": "A small LED can confirm each detected step without reading the display.",
+    "sources": [
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "non-volatile step storage (EEPROM)",
+    "why": "Saving the count to EEPROM keeps steps across power loss, though the spec currently asks for no logging.",
+    "sources": [
+     "https://github.com/no-go/StepCounter"
+    ]
+   },
+   {
+    "feature": "battery level indicator",
+    "why": "A battery gauge or low-battery warning helps the wearer know when to recharge, and the reviews note that battery life is a key factor.",
+    "sources": [
+     "https://electronics.alibaba.com/buyingguides/step-counter-watch-guide-what-to-buy-in-2026"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Best Step Counter: Find Your Perfect Fitness Tracking Companion",
+    "url": "https://rezyle.com/best-step-counter"
+   },
+   {
+    "title": "DIY ESP32 Pedometer with BMI160 Sensor: Battery-Powered",
+    "url": "https://blog.siqma.com/diy-esp32-pedometer-with-bmi160-sensor"
+   },
+   {
+    "title": "Step Counting Watches: Features, Benefits, and Buying Tips - Liverpoolbuzz",
+    "url": "https://liverpoolbuzz.co.uk/step-counting-watch"
+   },
+   {
+    "title": "DIY Pedometer with ESP32 & BMI160 - Steps Counter",
+    "url": "https://how2electronics.com/diy-pedometer-with-esp32-bmi160-steps-counter"
+   },
+   {
+    "title": "Best Step Counter App for Apple Watch in 2026 - Steps Blog | Steps: Workout & Pedometer",
+    "url": "https://getsteps.app/blog/best-step-counter-app-apple-watch-2026"
+   },
+   {
+    "title": "GitHub - alltagshack/StepCounter: build your DIY Step-Counter with Arduino Pro Mini, MPU 6050 and a small OLED Display for 10 EUR · GitHub",
+    "url": "https://github.com/no-go/StepCounter"
+   },
+   {
+    "title": "Step Counter Watch Pedometer Guide (2026)",
+    "url": "https://electronics.alibaba.com/buyingguides/step-counter-watch-guide-what-to-buy-in-2026"
+   },
+   {
+    "title": "Building a Wearable Biometric Tracker from Scratch",
+    "url": "https://medium.com/iot-forge/building-a-wearable-biometric-tracker-from-scratch-1c687a22fb1b"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature with a sensible standalone power chain: USB-C into a protected TP4056, one 18650 cell, an MT3608 boost to 5V, and the ESP32's onboard regulator for the 3.3V rail. The main concern is that the ESP32 DevKitC is bulky for a wearable, which is a minor size issue.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The ESP32-DevKitC is larger than a wrist-worn step counter needs. The BOM already notes this. Consider a smaller board (for example a bare ESP32 module on a custom board) once the form factor is fixed, but the DevKitC is fine for a prototype.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec leaves water resistance open (sweat, light rain). The BOM lists the sealed case as missing from the catalog, and the USB-C breakout and the open OLED and ADXL345 modules are not sealed. Confirm the environment before enclosure design.",
+     "instance_ids": [
+      "usb_in",
+      "oled",
+      "accel"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 3.3V rail is supplied by the DevKit's onboard regulator, not by a separate part. This is acceptable for a 5V-fed board, but the boost output must be set to 5V before the board is connected, as the BOM notes.",
+     "instance_ids": [
+      "boost",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "3-axis accelerometer",
+     "status": "covered",
+     "instance_ids": [
+      "accel"
+     ]
+    },
+    {
+     "feature": "microcontroller to run step-detection logic and drive the display",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED display showing the step count",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "rechargeable 3.7V Li-ion or LiPo battery",
+     "status": "covered",
+     "instance_ids": [
+      "cell"
+     ]
+    },
+    {
+     "feature": "battery charging module with protection (USB charging)",
+     "status": "covered",
+     "instance_ids": [
+      "charger",
+      "usb_in"
+     ]
+    },
+    {
+     "feature": "boost or voltage regulator to a stable 3.3V rail",
+     "status": "covered",
+     "instance_ids": [
+      "boost",
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works: I2C is shared correctly by the OLED and ADXL345, the ADXL345 is in I2C mode with CS tied high, the charge-and-boost chain is correct, and the safety warnings cover the Li-ion cell and the 5V setting. The issues below are beginner-confusion and safety-margin items to tidy up, not blockers.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB-C D+ and D- wires to GPIO19 and GPIO18 serve no purpose. The device only charges over VBUS and GND, and a charger's data lines can float or sit at odd levels. Leave usb_in D+ and D- unconnected, and drop the 'usb_data_unused' connections and the related wiring notes, so a beginner is not told to wire and guard pins that do nothing.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The boost output (VOUT+) is wired to the ESP32 5V pin, and the DevKit's own USB port feeds the same 5V net. Plugging the DevKit's USB cable in while the cell is connected can back-feed 5V into the MT3608 and the cell. Add a warning: do not connect the board's USB port while the cell is wired in, or add a Schottky diode or power switch to stop back-feed.",
+     "instance_ids": [
+      "boost",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "There is no power on/off switch between the cell and the charger/boost. The only way to stop the device is to unplug the cell, which is awkward for a wearable. The BOM lists the switch as optional, so consider adding it to the BOM and the wiring between charger OUT+ and boost VIN+.",
+     "instance_ids": [
+      "charger",
+      "boost",
+      "cell"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ADXL345 SDO pin is left unconnected. Most modules pull it high internally, so the address is 0x53, but a beginner may read a floating pin as a fault. Note that the module's pull-up or SDO-to-3V3 tie is what sets the address, or tie SDO to 3V3 explicitly.",
+     "instance_ids": [
+      "accel"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone wrist-worn step counter: an ADXL345 accelerometer feeds step detection on an ESP32, which shows the running step total on an SSD1306 OLED. It runs from one 18650 Li-ion cell that is charged over USB-C through a protected TP4056 charger.",
+  "assumptions": [
+   "Standalone device with no wireless link, because the spec asks for no phone, Bluetooth, Wi-Fi or PC connection. The ESP32 board is used only as the controller.",
+   "ESP32-DevKitC chosen as the controller: it has a 5V pin for the boost output, a 3V3 rail for the OLED and accelerometer, and I2C pins. The board is larger than a wearable needs, so a smaller board may be preferred later.",
+   "ADXL345 chosen over the MPU6050 because it draws about 0.2 mA versus 4 mA and suits a battery wearable. It is a 3-axis sensor, so step detection runs in firmware on the accelerometer data.",
+   "Both the OLED (0x3C) and the ADXL345 (0x53) sit on one I2C bus with onboard pull-ups, so no extra pull-up resistors or multiplexer are needed.",
+   "Power chain: USB-C (5V) charges the cell through the TP4056 with protection. The cell feeds the MT3608 boost, which makes 5V for the board. The board's regulator makes the 3.3V rail for the OLED and accelerometer. The boost must be set to 5V with a multimeter before connecting the board.",
+   "The 18650 cell is used because it is a rechargeable Li-ion cell in the catalog. A thinner flat LiPo pack would suit a wrist device better, but none is in the catalog.",
+   "Estimated runtime: about 100 mA average at 5V (ESP32 about 80 mA, OLED about 20 mA) gives roughly 15 to 20 hours on a 2600 mAh cell. Light sleep or display sleep in firmware would extend this.",
+   "Optional extras left out of the BOM: a power on/off slide switch between the cell and the TP4056 output, a wake/reset push button, a step LED, a battery level gauge, and EEPROM storage. Each can be added if wanted."
+  ],
+  "clarifying_questions": [
+   "Should the device be sealed against sweat or rain, and what size is the wrist case? That decides between a sealed case with a flat cell and the current 18650 and ESP32 layout.",
+   "Would you like a power switch or a button to reset the count or wake the display?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the accelerometer, runs step detection, and drives the OLED",
+    "interface": "i2c",
+    "why": "Has I2C, a 5V input pin for the boost output, and a 3.3V rail. It is cheap, has plenty of free GPIO, and is well documented.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "accel",
+    "id": "adxl345",
+    "quantity": 1,
+    "role": "3-axis accelerometer for step detection",
+    "interface": "i2c",
+    "why": "Very low current (about 0.2 mA), 3-axis, and I2C at 0x53, so it does not clash with the OLED at 0x3C. Good for wearable motion sensing.",
+    "name": "ADXL345 3-Axis Accelerometer (GY-291)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the step count",
+    "interface": "i2c",
+    "why": "Small 128x64 I2C OLED at 3.3V, readable at a glance and fits a wearable. Check the VCC/GND pin order on the module.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Rechargeable Li-ion power source",
+    "interface": "power",
+    "why": "Rechargeable 3.0-4.2V cell with holder, which supplies the boost converter.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the cell over USB with over-discharge and over-charge protection",
+    "interface": "power",
+    "why": "Protected single-cell Li-ion charger, the standard safe way to charge over USB.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C charging input into the TP4056 (5V on VBUS)",
+    "interface": "power",
+    "why": "USB-C receptacle with CC pull-downs already on board, so a standard USB charger works. The headers need soldering.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the 3.0-4.2V cell to a stable 5V for the board's 5V pin",
+    "interface": "power",
+    "why": "Keeps the 5V rail stable as the cell discharges, and the board regulator then supplies 3.3V for the OLED and accelerometer.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adxl345",
+    "with_id": "mpu6050",
+    "tradeoff": "Adds a gyroscope for better motion filtering, but draws about 4 mA instead of 0.2 mA and is an end-of-life part with many clones."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and better low-power features, but a larger board and higher cost for a simple step counter."
+   },
+   {
+    "replace_id": "mt3608_boost",
+    "with_id": "mt3608_boost",
+    "tradeoff": "Use the MT3608 as set. A 3.3V LDO (ams1117_33) cannot run from a Li-ion cell below about 4.5V, so a boost is needed."
+   }
+  ],
+  "power_plan": "USB-C 5V input to TP4056 (protected charging of one 18650 at 1A). The cell (3.0-4.2V) feeds the MT3608 boost, set to 5V, which powers the ESP32 5V pin. The ESP32 3V3 rail powers the SSD1306 and ADXL345. Estimated draw is about 100 mA at 5V, giving roughly 15-20 hours on a 2600 mAh cell. Firmware sleep modes would extend this.",
+  "missing_from_catalog": [
+   "Wrist-worn enclosure or strap with a sealed case (mechanical, not in catalog)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to ADXL345 (address 0x53); module pull-ups in place"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to SSD1306 (address 0x3C) on the same bus"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to ADXL345"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to SSD1306"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "CS"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Tie CS high to select I2C mode; leave SDO unconnected (default address 0x53)"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "Charge-only use: USB D+ lands on an unused GPIO; firmware must leave GPIO19 as a plain input and never drive it"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "Charge-only use: USB D- lands on an unused GPIO; firmware must leave GPIO18 as a plain input and never drive it"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "accel",
+     "oled"
+    ],
+    "pullups": "Onboard pull-ups on the ADXL345 and SSD1306 modules"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "5V USB charging input into TP4056"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB ground to charger input ground"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "note": "Charge path to the 18650 positive; check polarity before connecting"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "note": "Charge path to the 18650 negative"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "note": "Protected cell output to MT3608 input"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Protected cell output ground to MT3608 input ground"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boosted 5V (set to 5.0V with multimeter before connecting) to board 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground from boost output to board"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "3.3V rail from board regulator to OLED; confirm VCC/GND order on module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "VCC"
+    },
+    "note": "3.3V rail from board regulator to ADXL345"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Common ground to OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "GND"
+    },
+    "note": "Common ground to ADXL345"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0V with a multimeter before connecting it to the board. Do not connect the cell until the boost is set.",
+   "Verify the SSD1306 module's VCC and GND pin order before powering it.",
+   "Connect the 18650 only after checking TP4056 B+/B- polarity. Use the protected TP4056 path only; do not connect the cell directly to the board.",
+   "Both I2C devices share GPIO21 (SDA) and GPIO22 (SCL). Do not add extra pull-ups unless the module pull-ups are removed.",
+   "Keep GPIO6-GPIO11 unused (SPI flash). Avoid strapping pins for the bus.",
+   "ADXL345 CS is tied to 3V3 for I2C mode. SDO is left unconnected, so the address is 0x53.",
+   "USB D+ and D- are charge-only and are parked on GPIO19 and GPIO18 as inputs; do not configure them as outputs.",
+   "Assembly order: solder USB-C headers, wire the charger and cell, set the boost, then connect the board and the I2C loads."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 cell: never short, puncture, overcharge or solder to the cell. Use only the TP4056 protected charger and a proper holder.",
+   "Confirm cell polarity before connecting. Reversed polarity can damage the charger and cell.",
+   "Set the MT3608 to 5.0V before connecting the board; an overvoltage output can destroy the ESP32 and the OLED.",
+   "USB-C charging only: do not connect mains power directly. Charge unattended only if the cell and charger are in a safe state.",
+   "Current is low (about 100 mA at 5V), but the 1A TP4056 charge rate and boost output should not be exceeded."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~21 h (2600 mAh at ~101 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 147,
+    "output_tokens": 895,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5367,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3251,
+    "output_tokens": 2568,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11226,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1726,
+    "output_tokens": 3757,
+    "cache_read_tokens": 21791,
+    "cache_write_tokens": 0,
+    "latency_ms": 17463,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3104,
+    "output_tokens": 1737,
+    "cache_read_tokens": 4102,
+    "cache_write_tokens": 0,
+    "latency_ms": 7980,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 32650,
+    "output_tokens": 9990,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 37851,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4826,
+    "output_tokens": 2193,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 11758,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 92016,
+  "est_cost_usd": 0.015513
+ },
+ "sourcing": []
+}

@@ -1,0 +1,856 @@
+{
+ "spec": {
+  "product_type": "RFID door lock (standalone access controller with servo latch)",
+  "summary": "A door lock that reads an RFID card with an RC522 reader. If the card is authorized, a servo turns the latch to unlock the door and a green LED lights; if not, a red LED lights and the door stays locked.",
+  "use": "Household or small-office door. A user holds an RFID card near the reader on the door, waits for the LED, and the door unlocks briefly. The lock works on its own, without a phone or computer.",
+  "environment": "Indoor door, normal room temperature and humidity. No water exposure. Mounted in one fixed place, not moving.",
+  "inputs": [
+   "RC522 RFID reader (reads card UID at close range)"
+  ],
+  "outputs": [
+   "Servo motor that turns the latch (unlock and relock)",
+   "Green LED (access granted)",
+   "Red LED (access denied)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Works standalone: no phone app, Wi-Fi, or computer link",
+   "Powered by a mains adapter because the servo is mounted in one place near a door; no battery",
+   "Authorized cards are stored in the device's own memory (a fixed list of card IDs set in the code)",
+   "The door relocks automatically after a few seconds (about 3 to 5 s)",
+   "No status display or buzzer: the two LEDs are the only feedback, as the user asked",
+   "Indoor use only, no weather protection needed",
+   "Only card UIDs are checked, so cards can be copied; this is acceptable for a beginner project"
+  ],
+  "clarifying_questions": [
+   "Can you run a power cable to the door, or does it need to run on batteries? Batteries would change the servo and power parts.",
+   "How are new cards added? Fixed list in the code, a master card, or a button to enroll cards? The last two need an extra button and more memory.",
+   "Should the door relock after a timer, or stay unlocked until the card is scanned again?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "RC522 RFID reader with SPI wiring and 3.3V supply",
+    "why": "The RC522 reads the card UID and must be wired to the controller over SPI at 3.3V, since 5V can damage it.",
+    "sources": [
+     "https://anilestore.com/blog/build-an-rfid-door-lock-with-arduino-rc522-keyless-entry-system-diy-guide",
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+    ]
+   },
+   {
+    "feature": "microcontroller board (Arduino-class) with enough memory for the authorized card list",
+    "why": "A controller runs the UID check and drives the servo and LEDs; the fixed card list is stored in its memory.",
+    "sources": [
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino",
+     "https://www.hackster.io/Techatronic/rfid-lock-system-with-servo-using-arduino-4f79b7"
+    ]
+   },
+   {
+    "feature": "servo motor for the latch (unlock and relock)",
+    "why": "The servo turns the latch to unlock and return to locked; without it the door cannot be opened electronically.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "https://shillehtek.com/blogs/news/arduino-nano-rc522-rfid-unlock-cat-door"
+    ]
+   },
+   {
+    "feature": "green LED for access granted",
+    "why": "The spec requires a clear granted indication so the user knows to open the door.",
+    "sources": [
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+    ]
+   },
+   {
+    "feature": "red LED for access denied",
+    "why": "The spec requires a clear denied indication; it is the only feedback for an unauthorized card.",
+    "sources": [
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+    ]
+   },
+   {
+    "feature": "current-limiting resistors for each LED",
+    "why": "LEDs need a series resistor (about 220 ohm) or they draw excessive current and can burn out.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+    ]
+   },
+   {
+    "feature": "regulated mains power adapter with enough current for the servo",
+    "why": "The servo has stall current spikes, so the 5V adapter must supply the servo and controller reliably; the spec chose adapter power.",
+    "sources": [
+     "https://anilestore.com/blog/build-an-rfid-door-lock-with-arduino-rc522-keyless-entry-system-diy-guide"
+    ]
+   },
+   {
+    "feature": "latch mechanism with mechanical stop for the servo",
+    "why": "The servo only moves the bolt if it is mechanically coupled to a latch that is held in place when locked.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "https://shillehtek.com/blogs/news/arduino-nano-rc522-rfid-unlock-cat-door"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "relock timer (about 3 to 5 s) in firmware",
+    "why": "Automatic relock after a few seconds is the common behavior of these locks and avoids leaving the door open.",
+    "sources": [
+     "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+    ]
+   },
+   {
+    "feature": "enrollment button or master card",
+    "why": "Lets the owner add cards without reflashing the code; it needs an extra button and memory.",
+    "sources": [
+     "https://www.welock.com/blogs/news/rfid-door-lock-how-it-works",
+     "https://m.made-in-china.com/product/Standalone-Touch-Keypad-RFID-Access-Controller-for-Single-Door-Lock-System-881768755.html"
+    ]
+   },
+   {
+    "feature": "buzzer for audible feedback",
+    "why": "Common in DIY builds for granted and denied tones, though the spec excludes it.",
+    "sources": [
+     "https://anilestore.com/blog/build-an-rfid-door-lock-with-arduino-rc522-keyless-entry-system-diy-guide",
+     "https://www.hackster.io/Techatronic/rfid-lock-system-with-servo-using-arduino-4f79b7"
+    ]
+   },
+   {
+    "feature": "16x2 I2C LCD status display",
+    "why": "Shows access granted or denied text; common in DIY builds but the spec excludes a display.",
+    "sources": [
+     "https://anilestore.com/blog/build-an-rfid-door-lock-with-arduino-rc522-keyless-entry-system-diy-guide"
+    ]
+   },
+   {
+    "feature": "door position or limit switch",
+    "why": "Confirms the latch or door state so the controller knows when it is locked or open.",
+    "sources": []
+   },
+   {
+    "feature": "battery backup or power-loss protection",
+    "why": "Keeps the door usable during mains outages, though the spec chose adapter power only.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "What Is an RFID Door Lock & How Does It Work? | WELOCK",
+    "url": "https://www.welock.com/blogs/news/rfid-door-lock-how-it-works"
+   },
+   {
+    "title": "RFID Door Lock with Arduino & RC522 – DIY Keyless Entry System | Anil Electronic Store",
+    "url": "https://anilestore.com/blog/build-an-rfid-door-lock-with-arduino-rc522-keyless-entry-system-diy-guide"
+   },
+   {
+    "title": "Standalone Touch Keypad RFID Access Controller for Single Door Lock System - 2026 Access Control, Access Control System price | Made-in-china.com",
+    "url": "https://m.made-in-china.com/product/Standalone-Touch-Keypad-RFID-Access-Controller-for-Single-Door-Lock-System-881768755.html"
+   },
+   {
+    "title": "Arduino Based RFID Door Lock - Make Your Own - The DIY Life",
+    "url": "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own"
+   },
+   {
+    "title": "Latch R2 overview – DOOR",
+    "url": "https://support.door.com/hc/en-us/articles/41305069517719-Latch-R2-overview"
+   },
+   {
+    "title": "Build Your Own Smart Door Lock Using Arduino – Robocraze",
+    "url": "https://robocraze.com/blogs/post/build-your-own-smart-door-lock-using-arduino"
+   },
+   {
+    "title": "RFID Lock System With Servo Using Arduino - Hackster.io",
+    "url": "https://www.hackster.io/Techatronic/rfid-lock-system-with-servo-using-arduino-4f79b7"
+   },
+   {
+    "title": "Arduino Nano RC522 RFID: Unlock a Servo Cat Door | ShillehTek",
+    "url": "https://shillehtek.com/blogs/news/arduino-nano-rc522-rfid-unlock-cat-door"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the RC522 reader, the ESP32 controller, the SG90 latch servo, the two LEDs with their resistors, and a 5 V 4 A mains supply that powers both the board and the servo. The latch mechanism is correctly listed as missing from the catalog. Only minor points remain: LED brightness at 3.3 V and an optional capacitor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The assumption that either LED colour works well at 3.3 V through 330 ohm is optimistic. The green LED (higher forward voltage) will be quite dim at about 3.6 mA. Consider 100 to 150 ohm resistors for both LEDs, or confirm that dim indication is acceptable.",
+     "instance_ids": [
+      "resistor_green",
+      "resistor_red",
+      "led_green",
+      "led_red"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The validator's HIGH_CURRENT_LOAD warning is already handled because the servo is on the 4 A adapter rail, not the board pins. Still, the 1000 uF bulk capacitor on the 5 V rail near the servo is a sensible low-cost addition to prevent resets during servo stall. Add it to the BOM rather than leave it optional.",
+     "instance_ids": [
+      "psu",
+      "latch_servo"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The power plan says the adapter uses a centre-positive barrel plug. Confirm the adafruit_5v_4a_psu_1466 output plug and polarity match what the ESP32 5 V pin and servo wiring expect before ordering.",
+     "instance_ids": [
+      "psu"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "RC522 RFID reader with SPI wiring and 3.3V supply",
+     "status": "covered",
+     "instance_ids": [
+      "rfid_reader",
+      "board"
+     ]
+    },
+    {
+     "feature": "microcontroller board (Arduino-class) with enough memory for the authorized card list",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "servo motor for the latch (unlock and relock)",
+     "status": "covered",
+     "instance_ids": [
+      "latch_servo"
+     ]
+    },
+    {
+     "feature": "green LED for access granted",
+     "status": "covered",
+     "instance_ids": [
+      "led_green"
+     ]
+    },
+    {
+     "feature": "red LED for access denied",
+     "status": "covered",
+     "instance_ids": [
+      "led_red"
+     ]
+    },
+    {
+     "feature": "current-limiting resistors for each LED",
+     "status": "covered",
+     "instance_ids": [
+      "resistor_green",
+      "resistor_red"
+     ]
+    },
+    {
+     "feature": "regulated mains power adapter with enough current for the servo",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "latch mechanism with mechanical stop for the servo",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The signal wiring is correct: the RC522 runs from 3V3 on SPI, the servo PWM and LED paths are right, and the firmware pin map matches the wiring. The plan is incomplete on power, though. The adapter's negative return is not in the connection list, so the servo, RC522 and LEDs have no closed ground loop as written.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "The adapter's negative (return) lead is not in the connections or power_connections lists. It appears only in a note saying it is 'not a catalog connection'. As wired, the servo's 650 mA return current and the LED and RC522 grounds have no path back to the supply. Add an explicit connection from psu (GND/negative return) to board GND, and list it in power_connections so the beginner wires it.",
+     "instance_ids": [
+      "psu",
+      "board",
+      "latch_servo"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LED current is marginal at 3.3 V through 330 ohm. The green LED (forward voltage about 2 V or more) may be very dim. The BOM assumption says 220 to 330 ohm is the range, but the wiring note recommends 150 to 220 ohm for brightness. Make these agree, for example by using 220 ohm for both LEDs.",
+     "instance_ids": [
+      "resistor_green",
+      "resistor_red",
+      "led_green",
+      "led_red"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add a 1000 uF capacitor across the 5 V supply at the servo, as the optional note suggests, or make it required. The servo stall spikes can reset the ESP32 or cause the RC522 to misread when the servo moves, and this is the most likely first-build failure.",
+     "instance_ids": [
+      "latch_servo",
+      "board",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring notes say the wire from the adapter's 5 V output should be thick enough for the servo's peak current. Specify a wire gauge or add a fuse on the 5 V run, since the safety warnings mention fusing but the plan does not include one.",
+     "instance_ids": [
+      "psu"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An RFID door lock: an RC522 reader checks the card UID against a fixed list in the controller's memory. An authorized card turns the SG90 servo to release the latch and lights the green LED; any other card lights the red LED and the door stays locked. The door relocks after a few seconds. Powered from a 5 V mains adapter.</project_summary>\n<parameter name=\"assumptions\">[\"Chose the ESP32-DevKitC because the RC522 must run at 3.3 V and its logic is 3.3 V, so it connects directly to the board without level shifting. The board's 5 V pin takes the adapter's 5 V.\",\"The servo is powered from the same 5 V adapter as the board (shared GND), since the 4 A adapter covers the SG90 stall peak (about 650 mA) and the board.\",\"Authorized UIDs are stored as a fixed list in the firmware, as the spec says. No enrollment button, master card, or buzzer, as the spec excludes them.\",\"The relock timer (3 to 5 s) is firmware only, with no extra parts.\",\"Optional, not in the BOM: a 1000 uF capacitor across the 5 V supply near the servo if the servo causes resets or brownouts; a door limit switch to confirm the latch state; a 16x2 I2C LCD for text status.\",\"The latch is a mechanical part (bolt, strike plate, and a mount for the servo horn), so it is listed under missing_from_catalog.\",\"The 330 ohm LED resistors are within the 220 to 330 ohm range; either colour LED works at 3.3 V logic through its series resistor.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Is the door latch a bolt that the servo pushes and pulls, or a lever that the servo turns? This sets the servo horn and mount needed.",
+   "Is mains power available at the door? If not, the battery option would need a different servo and power parts."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the RC522 over SPI, checks the UID list, drives the servo and the two LEDs",
+    "interface": "spi",
+    "why": "3.3 V logic matches the RC522 directly, has plenty of memory for a card list, and has free GPIOs for SPI, servo PWM, and LEDs.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rfid_reader",
+    "id": "rc522_rfid_reader",
+    "quantity": 1,
+    "role": "Reads the card UID at close range over SPI",
+    "interface": "spi",
+    "why": "The reader specified in the project; it runs at 3.3 V, so it is wired to the board's 3V3 pin.",
+    "name": "RC522 RFID Reader Module",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.studiopieters.nl/the-complete-guide-to-the-rc522-rfid-module"
+   },
+   {
+    "instance_id": "latch_servo",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Turns the latch to unlock and relock the door",
+    "interface": "pwm",
+    "why": "Light, cheap, and strong enough for a small latch. Powered from the 5 V adapter, not the board's pins, because of its stall current.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_green",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Green LED: access granted",
+    "interface": "gpio",
+    "why": "Standard indicator LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_green",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor for the green LED",
+    "interface": "gpio",
+    "why": "Limits LED current.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_red",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Red LED: access denied",
+    "interface": "gpio",
+    "why": "Standard indicator LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_red",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor for the red LED",
+    "interface": "gpio",
+    "why": "Limits LED current.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adafruit_5v_4a_psu_1466",
+    "quantity": 1,
+    "role": "Mains 5 V supply for the board and the servo",
+    "interface": "power",
+    "why": "A regulated 5 V supply with 4 A of headroom, covering the servo stall spikes and the board. Adapter power is what the spec requires.",
+    "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.adafruit.com/product/1466"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "board",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Beginner-friendly and has enough memory, but its logic is 5 V, so the RC522 SPI lines need a level shifter (bss138 4-channel shifter) and the RC522 still runs at 3.3 V."
+   },
+   {
+    "replace_id": "psu",
+    "with_id": "adapter_5v_2a",
+    "tradeoff": "Cheaper and enough for one servo plus the board, but needs a barrel-jack-to-screw-terminal adapter, which is not in the catalog."
+   }
+  ],
+  "power_plan": "Mains 5 V adapter (adafruit_5v_4a_psu_1466), centre-positive barrel plug. The 5 V output feeds the ESP32 5 V pin (on-board regulator gives 3.3 V for the RC522 and logic) and the servo's V+ wire. All GNDs are common. The servo peak is about 650 mA, well within 4 A. The LEDs draw about 10 mA each through 330 ohm resistors. The lock is not battery-backed.",
+  "missing_from_catalog": [
+   "Door latch mechanism: bolt or latch with a strike plate and a servo horn mount, so the servo can turn a bolt that is held in place when locked (mechanical part)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "3.3V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "RC522 must run at 3.3 V only; do not connect to 5V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "MOSI"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "VSPI default MOSI"
+   },
+   {
+    "from": {
+     "instance_id": "rfid_reader",
+     "pin": "MISO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "VSPI default MISO"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "SCK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "VSPI default SCK"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "SDA"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "purple",
+    "note": "RC522 SDA pin is the SPI chip select; GPIO4 avoids strapping pin GPIO5"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "RST"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "RST must be driven HIGH for normal operation; pulse LOW only to reset the module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "latch_servo",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "50 Hz PWM, 3.3 V signal is accepted by SG90"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "latch_servo",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground for the servo"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "led_green",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "resistor_green",
+      "note": "330 ohm series resistor, GPIO26 to resistor pin 1, pin 2 to LED anode"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Green LED: access granted; dim at 330 ohm, 150-220 ohm is brighter"
+   },
+   {
+    "from": {
+     "instance_id": "led_green",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "led_red",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "resistor_red",
+      "note": "330 ohm series resistor, GPIO25 to resistor pin 1, pin 2 to LED anode"
+     }
+    ],
+    "wire_color": "white",
+    "note": "Red LED: access denied; dim at 330 ohm, 150-220 ohm is brighter"
+   },
+   {
+    "from": {
+     "instance_id": "led_red",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   }
+  ],
+  "buses": [
+   {
+    "type": "spi",
+    "name": "rfid_spi",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "rfid_reader"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adapter 5 V DC (centre positive) to ESP32 5V pin; board regulator makes 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "latch_servo",
+     "pin": "VCC"
+    },
+    "note": "Servo powered from the 5 V adapter, not from a GPIO or 3V3"
+   }
+  ],
+  "firmware_pin_map": {
+   "RFID_SS_PIN": "GPIO4",
+   "RFID_RST_PIN": "GPIO27",
+   "RFID_MOSI_PIN": "GPIO23",
+   "RFID_MISO_PIN": "GPIO19",
+   "RFID_SCK_PIN": "GPIO18",
+   "SERVO_PIN": "GPIO13",
+   "LED_GREEN_PIN": "GPIO26",
+   "LED_RED_PIN": "GPIO25"
+  },
+  "wiring_notes": [
+   "Power the board from the adafruit 5 V adapter on its 5V pin; the RC522 takes 3V3 from the board, never 5V.",
+   "Adapter negative return (barrel sleeve, black) must join board GND. The catalog pinout lists only the adapter's 5V pin, so this return is not a catalog connection; make it at the barrel-plug end before powering up. It is the common ground for the RC522, servo and LEDs.",
+   "The servo draws up to about 650 mA at stall; the 4 A adapter covers it. Use thick enough wire for the 5 V run.",
+   "Keep the RC522 antenna 2 to 5 cm from the card and away from metal.",
+   "Build the latch mechanically first (bolt, strike plate, servo horn mount). Set the locked and unlocked angles in firmware and attach the bolt only after firmware has set the locked angle, because the servo may jitter at boot.",
+   "The RC522 RST line must be driven HIGH for normal operation; pulse it LOW only to reset the module.",
+   "Relock after 3 to 5 s in firmware. The UID allow-list is a fixed array in code.",
+   "Connect the 330 ohm resistors on the anode side (GPIO to resistor, resistor to LED anode, cathode to GND). At 3.3 V with 330 ohm, both LEDs are visible but dim; 150 to 220 ohm gives a brighter indication."
+  ],
+  "safety_warnings": [
+   "The 100-240 VAC mains input of the Adafruit 5 V adapter must be wired by a qualified person. Use the adapter as supplied and keep the mains side enclosed.",
+   "The 5 V adapter can deliver up to 4 A and gets warm; keep it ventilated and fuse or limit the 5 V run.",
+   "No Li-ion cells are used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "latch_servo"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 159,
+    "output_tokens": 1078,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6311,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3585,
+    "output_tokens": 1699,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 7452,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1798,
+    "output_tokens": 3305,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 14499,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3103,
+    "output_tokens": 1984,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 9906,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 5,
+    "input_tokens": 66287,
+    "output_tokens": 15573,
+    "cache_read_tokens": 12255,
+    "cache_write_tokens": 0,
+    "latency_ms": 55788,
+    "initial_error_codes": [
+     "MISSING_GROUND"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 13586,
+    "output_tokens": 6396,
+    "cache_read_tokens": 3609,
+    "cache_write_tokens": 0,
+    "latency_ms": 32650,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 128845,
+  "est_cost_usd": 0.024362
+ },
+ "sourcing": []
+}

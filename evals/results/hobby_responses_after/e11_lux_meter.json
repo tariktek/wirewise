@@ -1,0 +1,659 @@
+{
+ "spec": {
+  "product_type": "Ambient light meter (lux meter) with OLED display",
+  "summary": "A standalone device that measures ambient light level and shows the reading in lux on an OLED screen, updating continuously.",
+  "use": "Someone checks how bright a room, desk, workspace or plant spot is by looking at the screen. Indoor use, device placed on a desk or shelf or held briefly to take a reading.",
+  "environment": "Indoor, dry, normal room temperature. No water, dust or vibration exposure assumed.",
+  "inputs": [
+   "Ambient light sensor measuring illuminance in lux"
+  ],
+  "outputs": [
+   "OLED display showing the current lux value",
+   "OLED display showing a unit label (lux)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Device works on its own with no phone, PC or network connection",
+   "Powered by USB (5 V cable) because it is assumed to sit on a desk or shelf; not battery-powered",
+   "Reading updates about once per second",
+   "Displays the value in lux only, with no unit switching",
+   "No buttons: the device runs as soon as it is powered",
+   "Measurement range covers typical indoor light, roughly 0 to tens of thousands of lux",
+   "Sensor faces the same direction as the display, so readings reflect the light at the screen side",
+   "No data logging, no memory, no alarms"
+  ],
+  "clarifying_questions": [
+   "Will you hold it in your hand or carry it around? If so, it needs a battery instead of USB power.",
+   "Do you need a button (for example to hold a reading or switch units), or is an always-on display enough?",
+   "Should it also log readings or send them to a phone or PC, or is showing the number on the screen enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ambient light sensor (e.g. BH1750 digital lux sensor)",
+    "why": "The device cannot measure illuminance in lux without a light sensor that outputs a lux reading.",
+    "sources": [
+     "https://www.dofbot.com/post/lux-meter-using-bh1750-and-oled-display",
+     "https://www.hackster.io/Mwala/build-your-own-luxmeter-90b734",
+     "https://www.makerguides.com/ambient-light-sensor-bh1750-with-arduino"
+    ]
+   },
+   {
+    "feature": "OLED display for lux value and unit label",
+    "why": "The reading must be shown on screen, and an OLED is the display the spec calls for.",
+    "sources": [
+     "https://www.hackster.io/Mwala/build-your-own-luxmeter-90b734",
+     "https://www.makerguides.com/ambient-light-sensor-bh1750-with-arduino",
+     "https://www.hackster.io/nafisaanjum13/mini-digital-lux-meter-aa1393"
+    ]
+   },
+   {
+    "feature": "microcontroller to read sensor and drive display",
+    "why": "A microcontroller reads the sensor over I2C, converts the value and updates the OLED about once per second.",
+    "sources": [
+     "https://www.hackster.io/Mwala/build-your-own-luxmeter-90b734",
+     "https://www.hackster.io/nafisaanjum13/mini-digital-lux-meter-aa1393",
+     "https://www.circuits-diy.com/light-meter-using-xiao-rp2040-oled-ssd1306"
+    ]
+   },
+   {
+    "feature": "I2C wiring with pull-up resistors on SDA/SCL",
+    "why": "The BH1750 and SSD1306 communicate over the I2C bus, which needs pull-up resistors to work reliably when modules lack them.",
+    "sources": [
+     "https://www.dofbot.com/post/lux-meter-using-bh1750-and-oled-display"
+    ]
+   },
+   {
+    "feature": "regulated 3.3 V power supply from USB 5 V input",
+    "why": "The BH1750 sensor runs at 2.4 V to 3.6 V (typically 3.0 V), so the 5 V USB input must be stepped down or the board's 3.3 V rail used.",
+    "sources": [
+     "https://www.dofbot.com/post/lux-meter-using-bh1750-and-oled-display"
+    ]
+   },
+   {
+    "feature": "USB power input connector and cable",
+    "why": "The spec says the device is USB powered, so it needs a USB connector to receive 5 V.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "power status LED",
+    "why": "A simple LED shows that the device is powered when no buttons or menus exist.",
+    "sources": []
+   },
+   {
+    "feature": "push button for hold or unit switching",
+    "why": "Hold-reading and unit switching are common extras on lux meters, though the spec excludes buttons.",
+    "sources": [
+     "https://www.bhphotovideo.com/c/product/1775223-REG/keks_kekskm02b_oled_light_meter_black.html"
+    ]
+   },
+   {
+    "feature": "battery for portable use",
+    "why": "Handheld lux meters commonly run on batteries, useful if the user later wants to carry the device.",
+    "sources": [
+     "https://www.amazon.co.uk/lux-light-meter/s?k=lux+light+meter"
+    ]
+   },
+   {
+    "feature": "enclosure or case protecting the sensor window",
+    "why": "A case keeps the sensor and display stable on a desk and gives a consistent sensor direction.",
+    "sources": []
+   },
+   {
+    "feature": "Bluetooth or Wi-Fi link for data logging",
+    "why": "Some lux meters log readings to an app, though the spec excludes logging and networking.",
+    "sources": [
+     "https://www.hackster.io/Mwala/build-your-own-luxmeter-90b734",
+     "https://www.amazon.co.uk/lux-light-meter/s?k=lux+light+meter"
+    ]
+   },
+   {
+    "feature": "wide-range lux sensor range (0 to 65535 lx)",
+    "why": "The BH1750 range of up to 65535 lx covers typical indoor light as the spec requires.",
+    "sources": [
+     "https://www.dofbot.com/post/lux-meter-using-bh1750-and-oled-display"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "LUX Meter Using BH1750 and OLED Display",
+    "url": "https://www.dofbot.com/post/lux-meter-using-bh1750-and-oled-display"
+   },
+   {
+    "title": "Build Your Own Luxmeter 🎉 - Hackster.io",
+    "url": "https://www.hackster.io/Mwala/build-your-own-luxmeter-90b734"
+   },
+   {
+    "title": "Ambient Light Sensor BH1750 with Arduino",
+    "url": "https://www.makerguides.com/ambient-light-sensor-bh1750-with-arduino"
+   },
+   {
+    "title": "Keks KM02 OLED Light Meter (Black)",
+    "url": "https://www.bhphotovideo.com/c/product/1775223-REG/keks_kekskm02b_oled_light_meter_black.html"
+   },
+   {
+    "title": "Mini Digital LUX Meter - Hackster.io",
+    "url": "https://www.hackster.io/nafisaanjum13/mini-digital-lux-meter-aa1393"
+   },
+   {
+    "title": "Light Meter using XIAO RP2040 & OLED SSD1306",
+    "url": "https://www.circuits-diy.com/light-meter-using-xiao-rp2040-oled-ssd1306"
+   },
+   {
+    "title": "Amazon.co.uk : lux light meter",
+    "url": "https://www.amazon.co.uk/lux-light-meter/s?k=lux+light+meter"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have for a USB-powered desk lux meter: an ESP32-DevKitC controller, a BH1750 light sensor and an SSD1306 OLED showing the value and a \"lux\" label. Power comes from USB with the board's onboard 3.3 V regulator, and no battery is included, which matches the spec. Only minor points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The I2C pull-ups are assumed to come from the BH1750 and SSD1306 breakouts' onboard resistors. Confirm those modules actually carry pull-ups on SDA/SCL. If they do not, add two resistor_4k7_pullup parts.",
+     "instance_ids": [
+      "light_sensor",
+      "oled_display"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The USB power feature relies on the DevKit's onboard USB port, but no USB cable is listed. Add a USB cable to the parts list or note it as user-supplied.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The enclosure is listed as missing from the catalog. This is acceptable because it is optional, but the sensor window placement should be checked when the case is designed.",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ambient light sensor (e.g. BH1750 digital lux sensor)",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "OLED display for lux value and unit label",
+     "status": "covered",
+     "instance_ids": [
+      "oled_display"
+     ]
+    },
+    {
+     "feature": "microcontroller to read sensor and drive display",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "I2C wiring with pull-up resistors on SDA/SCL",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor",
+      "oled_display"
+     ]
+    },
+    {
+     "feature": "regulated 3.3 V power supply from USB 5 V input",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB power input connector and cable",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works: the BH1750 and SSD1306 share the I2C bus on GPIO21/GPIO22, both get 3.3 V and GND, and the firmware pin map matches the wiring. The only issue is a minor one about leaving the BH1750 ADDR pin floating.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The BH1750 ADDR pin is left floating. Floating pins are unreliable for a beginner, so tie ADDR to GND explicitly for a fixed 0x23 address. Update the wiring note to say that, rather than relying on floating.",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 'Sensor faces the same way as the OLED' note in the BOM is vague about how to mount the sensor window. Consider saying the sensor should point toward the light source being measured and away from the OLED glare.",
+     "instance_ids": [
+      "light_sensor",
+      "oled_display"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered desk lux meter: a BH1750 light sensor is read by an ESP32 DevKitC once per second, and the lux value with a \"lux\" label is shown on an SSD1306 OLED. No buttons, no wireless.",
+  "assumptions": [
+   "Used the ESP32-DevKitC as the controller: it is the general-purpose board in the catalog, runs on USB 5 V, and has the 3.3 V rail the sensor and OLED need. Its own USB port is the power input, so no separate USB connector part is needed.",
+   "Used the BH1750 (GY-302) module for lux measurement. Its breakout has onboard I2C pull-ups, so no extra pull-up resistors were added to SDA/SCL.",
+   "Used the SSD1306 0.96\" 128x64 I2C OLED, which also has onboard I2C pull-ups. Both devices share the same I2C bus on the board's default SDA/SCL pins; their addresses (0x23 and 0x3C) do not conflict.",
+   "Powered from the board's 3V3 rail, which is fed from the USB 5 V; total load is about 30 mA, well within the board's supply, so no separate regulator is needed.",
+   "Optional extras left out per the spec: a power status LED, a push button for hold or unit switching, a battery with charger for portable use, an enclosure for the sensor window, and Wi-Fi/BLE logging. Add a battery and charger only if you want to carry it.",
+   "Sensor faces the same way as the OLED, as the spec asks; mount the BH1750 window on the front panel or as the case design allows."
+  ],
+  "clarifying_questions": [
+   "Will you hold it in your hand or carry it around? If so, it needs a battery and charger instead of USB power only.",
+   "Do you need a button to hold a reading, or is an always-on display enough?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the BH1750 over I2C, converts the value and updates the OLED about once per second; powered from USB 5 V.",
+    "interface": "i2c",
+    "why": "Cheap, well-documented WiFi/BLE board with a built-in 3.3 V rail and I2C on free pins. Its USB port serves as the power input.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Ambient light sensor that outputs illuminance in lux over I2C (range up to about 65535 lx).",
+    "interface": "i2c",
+    "why": "Digital lux output directly, so no calibration or analog circuitry is needed; the catalog's GY-302 breakout has onboard pull-ups and runs at 3.3 V.",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled_display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the current lux value and the 'lux' unit label, updated about once per second.",
+    "interface": "i2c",
+    "why": "Small, low-power 128x64 I2C OLED that is easy to drive and fits a desk meter; onboard pull-ups and 3.3 V logic match the board.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and native USB, but costs more than a needed for a simple lux display; the ESP32 DevKitC is enough."
+   }
+  ],
+  "power_plan": "Powered from the ESP32-DevKitC's USB port (5 V). The board's onboard regulator provides 3.3 V to the BH1750 and SSD1306 (about 30 mA total). No battery, charger or external supply is needed for USB use.",
+  "missing_from_catalog": [
+   "Enclosure or case with a front window for the BH1750 and OLED (mechanical, optional but useful for a stable desk device)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "BH1750 supply from 3.3 V rail (about 0.2 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Shared I2C data, default SDA"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Shared I2C clock, default SCL"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "OLED supply from 3.3 V rail (about 20 mA typ, 30 mA peak)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground; check module VCC/GND order before powering"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Shared I2C data bus; OLED at 0x3C"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Shared I2C clock bus"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_main",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor",
+     "oled_display"
+    ],
+    "pullups": "Onboard pull-ups on the BH1750 and SSD1306 breakouts (no external resistors added)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "note": "3.3 V from ESP32 LDO, fed by USB 5 V; total load about 30 mA"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "VCC"
+    },
+    "note": "3.3 V from ESP32 LDO, fed by USB 5 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Power the ESP32 DevKitC from USB 5 V; the board's 3V3 rail feeds both I2C modules.",
+   "Wire the I2C bus first (GPIO21 SDA, GPIO22 SCL), then the 3V3 and GND connections to both modules.",
+   "Leave the BH1750 ADDR pin unconnected (floating gives address 0x23); the OLED stays at 0x3C.",
+   "Confirm the SSD1306 module's VCC and GND pin order before applying power, since some boards swap them.",
+   "Do not connect anything to GPIO6-GPIO11 (SPI flash pins).",
+   " Keep the sensor window clear of the OLED glare; mount per the case design."
+  ],
+  "safety_warnings": [
+   "USB-powered 5 V only; no mains voltage is involved.",
+   "No battery is included. If one is added later, use a protected Li-ion cell with a proper charger and never short the cell."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 140,
+    "output_tokens": 936,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5585,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3185,
+    "output_tokens": 1403,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6178,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1611,
+    "output_tokens": 1920,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 9650,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2230,
+    "output_tokens": 1467,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 7172,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4562,
+    "output_tokens": 2372,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 9858,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3069,
+    "output_tokens": 995,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 5381,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 46562,
+  "est_cost_usd": 0.006393
+ },
+ "sourcing": []
+}

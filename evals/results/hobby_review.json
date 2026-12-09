@@ -410,8 +410,364 @@
     "m03 ... m17"
    ],
    "cause": "5 of 15 passed the checks, 3 correct by hand; mistakes are mostly power-path wiring (switches, missing supplies).",
-   "fix": "Model choice, not code: use the strong-model route (e.g. ANTHROPIC_MODEL_STRONG=claude-sonnet-5-5) for wiring, or Sonnet as the main model. Validator now catches every one of these mistakes.",
+   "fix": "Model choice, not code: use the strong-model route (e.g. ANTHROPIC_MODEL_STRONG=claude-sonnet-5-5) for wiring, or Sonnet as the main model. Validator now catches every one of these mistakes. Haiku re-run on all 50 after the validator fixes: 37/50 (easy 19/20, medium 14/20, hard 4/10); the remaining failures were mostly catalog and part-finder gaps (I25-I32), not the model.",
    "status": "open"
+  },
+  {
+   "id": "I25",
+   "title": "known_part took counts and sizes for model numbers",
+   "cases": [
+    "m18",
+    "h09",
+    "h03"
+   ],
+   "cause": "'4-pin', '4-wire', '24-bit' became model tokens; 'HX711 ... 4-pin' matched the OLED's '(I2C, 4-pin)', 'NEMA17 ... 4-wire' the load cell. Models in parentheses ('CNC Shield (four A4988 sockets)') matched what the part holds.",
+   "fix": "A model token needs a letter right before a digit; sizes (128x64) and versions (V3.0) are not models; model numbers outside parentheses win, and a holder (shield, kit, socket) never falls back to the ones inside.",
+   "status": "fixed"
+  },
+  {
+   "id": "I26",
+   "title": "No HX711 in the catalog",
+   "cases": [
+    "m18",
+    "h09"
+   ],
+   "cause": "A very common amplifier had to be learned; with I25 it never was. The learned load cell recommends 5-10 V while the HX711 excites it with about 4.3 V, which the validator called VOLTAGE_MISMATCH.",
+   "fix": "Curated hx711 (real pinout, E+ about 4.3 V). A bridge sensor (needs: amplifier) fed below its recommended range gets the warning LOW_EXCITATION, above it still an error.",
+   "status": "fixed"
+  },
+  {
+   "id": "I27",
+   "title": "Common parts the finder cannot learn (shop pages give no pinout)",
+   "cases": [
+    "e06",
+    "m14",
+    "m19",
+    "h01",
+    "h03",
+    "h07",
+    "h10"
+   ],
+   "cause": "Plain 12V LED strips, an RGB strip, a 12V fan, a rain gauge, NEMA17 and a 12V adapter have no pinout page; the learned PCA9685 got only PWM0.",
+   "fix": "Curated led_strip_12v, led_strip_rgb_12v, fan_12v, rain_gauge_tipping_bucket, nema17_17hs4401, adapter_12v_3a and a 16-channel pca9685; the one-channel learned PCA9685 removed.",
+   "status": "fixed"
+  },
+  {
+   "id": "I28",
+   "title": "An antenna learned as a wired part",
+   "cases": [
+    "h06"
+   ],
+   "cause": "It plugs onto the module; its one required 'SMA' pin could not be wired.",
+   "fix": "Antennas are accessories: screen_request does not look them up and they may stay in missing_from_catalog; the learned antenna removed.",
+   "status": "fixed"
+  },
+  {
+   "id": "I29",
+   "title": "Parts asked for after the part finder ran were dropped",
+   "cases": [
+    "m08",
+    "m19"
+   ],
+   "cause": "The finder ran once per plan.",
+   "fix": "A second pass looks up only requests not seen before (MAX_PART_PASSES = 2); a found part asked again is not reported missing.",
+   "status": "fixed"
+  },
+  {
+   "id": "I30",
+   "title": "MISSING_POWER hint suggested the rail the part feeds itself",
+   "cases": [
+    "h03",
+    "h06",
+    "m08"
+   ],
+   "cause": "A buck converter whose OUT+ feeds board.5V was told to take its input from board.5V.",
+   "fix": "The hint leaves out the part's own output nets, and every board rail when the part powers the board; it then says to add a supply.",
+   "status": "fixed"
+  },
+  {
+   "id": "I31",
+   "title": "Answer in the wrong language",
+   "cases": [
+    "m17"
+   ],
+   "cause": "The research and wiring steps never saw the description; German search pages won.",
+   "fix": "The language rule names what not to follow (web pages, catalog), and those steps get a short <language_sample> of the description.",
+   "status": "fixed"
+  },
+  {
+   "id": "I32",
+   "title": "Part finder crash on a wrongly shaped answer",
+   "cases": [
+    "h02"
+   ],
+   "cause": "check_part read a string where the schema asks for an object (AttributeError); the whole plan failed.",
+   "fix": "The answer gets a PART_SCHEMA repair round; the runner now saves the traceback of any exception.",
+   "status": "fixed"
+  },
+  {
+   "id": "I33",
+   "title": "Supplies the catalog could not express",
+   "cases": [
+    "h06",
+    "h07",
+    "h09"
+   ],
+   "cause": "A learned adjustable buck has a 1.23-37 V output; a car's 12 V and a 4xAA servo pack are not parts the finder can learn; a 50 kg load cell matched the learned 5 kg one.",
+   "fix": "Curated lm2596_buck (set to 5 V like the MP1584), vehicle_12v_supply, battery_pack_4xaa and a generic load_cell_bar. Not re-run yet.",
+   "status": "fixed"
   }
- ]
+ ],
+ "after": {
+  "e01_button_led": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e02_gece_lambasi_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e03_desk_thermometer": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e04_servo_pot_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e05_ultrasonic_serial": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e06_koridor_lambasi_tr": {
+   "verdict": "correct",
+   "notes": "After fixes: PIR, 12V single-colour strip through a logic-level MOSFET, 12V adapter and a buck for the Nano. The check now accepts the plain strip.",
+   "model": "claude-haiku-5-5"
+  },
+  "e07_plant_reminder": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e08_gaz_alarmi_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e09_rainbow_strip": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e10_elektronik_zar_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e11_lux_meter": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e12_kapi_zili_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e13_fish_tank_temp": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e14_egim_uyari_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e15_reaction_game": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e16_termostat_fan_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e17_heart_rate": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e18_park_asistani_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e19_wifi_climate_sensor": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "e20_pan_tilt_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m01_sera_tr": {
+   "verdict": "correct",
+   "notes": "After fixes: passes the widened check (12V pump through a MOSFET).",
+   "model": "claude-haiku-5-5"
+  },
+  "m02_rfid_lock": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m03_cizgi_izleyen_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m04_obstacle_car": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m05_eink_hava_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m06_alarm_clock": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m07_pico_plant_station": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m08_enerji_izleyici_tr": {
+   "verdict": "correct",
+   "notes": "After fixes: passes; no MISSING_POWER left.",
+   "model": "claude-haiku-5-5"
+  },
+  "m09_mp3_player": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m10_tuslu_kilit_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m11_gps_logger": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m12_bt_araba_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m13_air_quality": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m14_akvaryum_tr": {
+   "verdict": "correct",
+   "notes": "After fixes: the curated 12V strip is placed behind the MOSFET; wiring valid.",
+   "model": "claude-haiku-5-5"
+  },
+  "m15_step_counter": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m16_lazer_bariyer_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "m17_curtain_opener": {
+   "verdict": "correct",
+   "notes": "After fixes: summary in English.",
+   "model": "claude-haiku-5-5"
+  },
+  "m18_mutfak_tarti_tr": {
+   "verdict": "correct",
+   "notes": "After fixes: HX711 placed between the load cell and the ESP32, first try.",
+   "model": "claude-haiku-5-5"
+  },
+  "m19_ir_remote": {
+   "verdict": "correct",
+   "notes": "After fixes: analog RGB strip with three MOSFETs and a 12V adapter, relay for the lamp; the check now accepts the analog strip.",
+   "model": "claude-haiku-5-5"
+  },
+  "m20_kapi_kamerasi_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "h01_farm_weather_lora": {
+   "verdict": "correct",
+   "notes": "After fixes: the curated rain gauge is wired on an interrupt pin.",
+   "model": "claude-haiku-5-5"
+  },
+  "h02_dengeleyen_robot_tr": {
+   "verdict": "correct",
+   "notes": "Run 4 crashed in the part finder (AttributeError on a wrongly shaped answer, I32); the re-run passed.",
+   "model": "claude-haiku-5-5"
+  },
+  "h03_pen_plotter": {
+   "verdict": "correct",
+   "notes": "After fixes: two NEMA17 on A4988 drivers, 12V adapter, servo and limit switches; wiring valid.",
+   "model": "claude-haiku-5-5"
+  },
+  "h04_akilli_ev_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "h05_button_box": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "h06_arac_takip_tr": {
+   "verdict": "wrong",
+   "notes": "After fixes: the learned LM2596 has an adjustable 1.23-37 V output the validator cannot use, and the car's 12 V was not in the catalog (curated lm2596_buck and vehicle_12v_supply added after this run).",
+   "model": "claude-haiku-5-5"
+  },
+  "h07_hexapod": {
+   "verdict": "wrong",
+   "notes": "After fixes: the 16-channel PCA9685 is used, but the 4xAA servo pack could not be found online, so every servo lacks power (curated battery_pack_4xaa added after this run).",
+   "model": "claude-haiku-5-5"
+  },
+  "h08_voice_lamp": {
+   "verdict": "correct",
+   "notes": "Passed every check.",
+   "model": "claude-haiku-5-5"
+  },
+  "h09_ari_kovani_tr": {
+   "verdict": "wrong",
+   "notes": "After fixes: HX711 placed, but the 50 kg load cell resolved to the learned 5 kg one and was left out, so E+/A+/A- hang free (curated load_cell_bar added after this run).",
+   "model": "claude-haiku-5-5"
+  },
+  "h10_printer_enclosure": {
+   "verdict": "correct",
+   "notes": "After fixes: 12V fan and strip on MOSFETs, relay, smoke sensor, OLED; first try.",
+   "model": "claude-haiku-5-5"
+  }
+ }
 }

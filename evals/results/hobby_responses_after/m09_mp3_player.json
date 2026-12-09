@@ -1,0 +1,985 @@
+{
+ "spec": {
+  "product_type": "Standalone handheld MP3 player",
+  "summary": "A small player that plays MP3 files from a microSD card through a speaker. Three buttons control play/pause, next track and volume, with no phone or computer needed.",
+  "use": "Personal use. The user holds the small player and presses the buttons to start, skip and adjust the volume of the music stored on the microSD card.",
+  "environment": "Indoor, normal room temperature, carried in a pocket or bag. Keep it dry; no water protection is specified.",
+  "inputs": [
+   "3 push buttons: play/pause, next track, volume",
+   "microSD card holding the MP3 files (read by the DFPlayer Mini)"
+  ],
+  "outputs": [
+   "Audio to a speaker through the DFPlayer Mini amplifier output"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Portable and handheld, so it runs on a rechargeable battery rather than a wall adapter",
+   "The DFPlayer Mini is the only controller: it decodes the MP3 files and drives the speaker, with no separate microcontroller needed for the basic function",
+   "Play button toggles play and pause",
+   "Volume button steps the volume up and wraps around or cycles, since a single volume button was described",
+   "Next button skips to the next track on the card and wraps to the first track at the end",
+   "Speaker is small and mono, driven directly from the DFPlayer output",
+   "No display or status LED; the device is usable from audio feedback alone",
+   "Files are stored in the default folder structure the DFPlayer Mini expects"
+  ],
+  "clarifying_questions": [
+   "Should the player run on a rechargeable battery that charges over USB, or on replaceable batteries, or from a USB cable only?",
+   "Is the volume button a single button that cycles through levels, or should it be separate volume up and volume down buttons?",
+   "Do you want a status LED or small display to show the track or battery level, or is audio feedback enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "microSD card slot",
+    "why": "The MP3 files live on a microSD card that the DFPlayer Mini reads, so the player has nothing to play without a card socket.",
+    "sources": [
+     "https://circuitdiagrams.in/arduino-mini-mp3-player",
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player",
+     "https://www.youtube.com/watch?v=pZNpxW4I_jY"
+    ]
+   },
+   {
+    "feature": "DFPlayer Mini MP3 decoder module",
+    "why": "The DFPlayer Mini decodes MP3 files and drives the audio output, serving as the only controller in this design.",
+    "sources": [
+     "https://circuitdiagrams.in/arduino-mini-mp3-player",
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "Speaker with audio amplifier",
+    "why": "The DFPlayer output is low power, so a small amplifier board such as a PAM8403 is needed to drive a speaker loudly enough to hear.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "Play/pause push button",
+    "why": "Without a play/pause input the user cannot start or pause playback, so the basic control is missing.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player",
+     "https://www.youtube.com/watch?v=pZNpxW4I_jY"
+    ]
+   },
+   {
+    "feature": "Next track push button",
+    "why": "A dedicated button is needed to skip to the next file on the card, which the DFPlayer supports via serial or button commands.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "Volume push button",
+    "why": "The DFPlayer has no built-in controls, so a button is needed to change the volume level the user hears.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "Rechargeable 3.7V Li-ion battery",
+    "why": "A portable handheld player needs an internal battery; a single-cell Li-ion cell suits the DFPlayer's supply range.",
+    "sources": [
+     "https://circuitdiagrams.in/arduino-mini-mp3-player",
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player",
+     "https://www.youtube.com/watch?v=pZNpxW4I_jY"
+    ]
+   },
+   {
+    "feature": "Li-ion charging module (TP4056) with protection",
+    "why": "A lithium cell must be charged with a dedicated controller to avoid overcharge, overheating and fire risk.",
+    "sources": [
+     "https://circuitdiagrams.in/arduino-mini-mp3-player",
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Power on/off switch",
+    "why": "A switch is needed to cut battery drain when the player is not in use and to disconnect power from the circuit.",
+    "sources": [
+     "https://www.youtube.com/watch?v=pZNpxW4I_jY",
+     "http://lucstechblog.blogspot.com/2019/05/mp3-player-stand-alone.html"
+    ]
+   },
+   {
+    "feature": "3.5mm headphone jack",
+    "why": "Many personal players offer a headphone output so the user can listen privately without the speaker.",
+    "sources": [
+     "https://circuitdiagrams.in/arduino-mini-mp3-player",
+     "https://www.youtube.com/watch?v=pZNpxW4I_jY"
+    ]
+   },
+   {
+    "feature": "Potentiometer on amplifier board",
+    "why": "A physical volume pot on the amplifier gives finer control of loudness than the button alone.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "USB charging port",
+    "why": "A micro USB input on the charger lets the user recharge the battery with a standard cable.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   },
+   {
+    "feature": "Power switch between battery and USB power",
+    "why": "A switch can select battery or external USB power so the player can run while charging or from a power bank.",
+    "sources": [
+     "http://lucstechblog.blogspot.com/2019/05/mp3-player-stand-alone.html"
+    ]
+   },
+   {
+    "feature": "Status LED",
+    "why": "A small LED can show power or charging state, which helps when the device has no display.",
+    "sources": []
+   },
+   {
+    "feature": "3D printed enclosure",
+    "why": "A case protects the parts and keeps the small player comfortable to hold and carry in a pocket or bag.",
+    "sources": [
+     "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "The Best Standalone MP3 Player for All... - Global education",
+    "url": "https://www.facebook.com/educationhead/posts/the-best-standalone-mp3-player-for-all-budgets-james-frewit-may-have-been-a-whil/2619342034822933"
+   },
+   {
+    "title": "Build a Compact Arduino MP3 Player: Full DIY Instructions",
+    "url": "https://circuitdiagrams.in/arduino-mini-mp3-player"
+   },
+   {
+    "title": "The Best Standalone MP3 Players for All Budgets",
+    "url": "http://www.makeuseof.com/tag/best-standalone-mp3-player"
+   },
+   {
+    "title": "How to Build Your Own Portable DIY MP3 Player",
+    "url": "https://www.makeuseof.com/how-to-build-a-portable-diy-mp3-player"
+   },
+   {
+    "title": "Heayzoki MP3 Player: Best Portable HiFi Sound & Features!",
+    "url": "https://www.youtube.com/watch?v=bM0yz35YngA"
+   },
+   {
+    "title": "lucstechblog: MP3 Player - stand alone",
+    "url": "http://lucstechblog.blogspot.com/2019/05/mp3-player-stand-alone.html"
+   },
+   {
+    "title": "Best MP3 Player 2026: Which One Is Right for You?",
+    "url": "https://hifiwalker.com/blogs/dap-guides-tips/best-mp3-player-2026-which-one-is-right-for-you"
+   },
+   {
+    "title": "How to make Mp3 Player at home DIY 自制微型MP3播放器",
+    "url": "https://www.youtube.com/watch?v=pZNpxW4I_jY"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature: DFPlayer Mini with microSD slot and internal amplifier driving a 4 ohm speaker, three push buttons, an 18650 cell, and a TP4056 charger with protection. The power chain (cell, TP4056, MT3608 boost to 5 V) fits the battery-powered handheld use. The main point to weigh is the added Arduino Nano, which the spec said was not needed.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The spec assumes the DFPlayer Mini is the only controller and that no separate microcontroller is needed. The BOM adds an Arduino Nano to read the buttons and send serial commands. This works, but it adds cost and size, and it triggers the UART shortage warning (SoftwareSerial needed). If you want to follow the spec, drop 'board' and wire the three buttons to the DFPlayer's ADKEY/IO inputs instead.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "No power switch is included, so the 18650 will drain when the player is not in use. The BOM lists a switch as optional; consider adding a slide or toggle switch in the battery supply line (mts102_toggle_switch is in the catalog).",
+     "instance_ids": [
+      "battery",
+      "charger"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The DFPlayer's amplifier output drives the speaker directly, so no external amplifier is needed. Check the spec's 'speaker is small' assumption against the 3 W, 4 ohm speaker. This is a sizing note only, not a blocker.",
+     "instance_ids": [
+      "speaker",
+      "dfplayer"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "microSD card slot",
+     "status": "covered",
+     "instance_ids": [
+      "dfplayer"
+     ]
+    },
+    {
+     "feature": "DFPlayer Mini MP3 decoder module",
+     "status": "covered",
+     "instance_ids": [
+      "dfplayer"
+     ]
+    },
+    {
+     "feature": "Speaker with audio amplifier",
+     "status": "covered",
+     "instance_ids": [
+      "speaker",
+      "dfplayer"
+     ]
+    },
+    {
+     "feature": "Play/pause push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_play"
+     ]
+    },
+    {
+     "feature": "Next track push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_next"
+     ]
+    },
+    {
+     "feature": "Volume push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_volume"
+     ]
+    },
+    {
+     "feature": "Rechargeable 3.7V Li-ion battery",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "Li-ion charging module (TP4056) with protection",
+     "status": "covered",
+     "instance_ids": [
+      "charger"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "El plan funciona: los botones tienen pull-up interno a GND, el UART del DFPlayer está cruzado correctamente con D2/D3, el altavoz va a SPK1/SPK2 y la masa es común. Quedan algunos puntos menores que conviene aclarar antes de montar: la resistencia de 1k y los condensadores de desacoplo no aparecen en el grafo de conexiones, y el TP4056 debe ser la versión con módulo de protección.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "La resistencia de 1k en la línea D3 -> RX del DFPlayer solo aparece en una nota, no como componente ni como conexión. Añádela al BOM como resistencia y dibuja su conexión (D3 -> resistencia -> DFPlayer RX) para que el montaje no dependa de leer la nota.",
+     "instance_ids": [
+      "board",
+      "dfplayer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "El condensador de 1000 uF + 100 nF entre VCC y GND del DFPlayer tampoco está en el BOM ni en el grafo. Añádelo como componentes con sus conexiones, con el 1000 uF respetando la polaridad.",
+     "instance_ids": [
+      "dfplayer",
+      "boost"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "El BOM dice 'TP4056 con protección', pero el TP4056 básico no protege la celda contra sobredescarga. Especifica el módulo TP4056 con placa de protección (DW01 + FS8205 o equivalente) que corta a unos 2.5-2.8 V, porque el boost MT3608 seguirá extrayendo corriente aunque la celda baje.",
+     "instance_ids": [
+      "charger",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "El rol de los botones dice 'táctil', pero el componente es un pulsador mecánico. Cambia el texto a 'pulsador' para que el beginner no busque un sensor táctil.",
+     "instance_ids": [
+      "btn_play",
+      "btn_next",
+      "btn_volume"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "No hay interruptor de encendido. Si el reproductor se guarda, la celda se descargará aunque no suene nada. Recomendado: un interruptor en BAT+ o en la salida del boost, como indican las preguntas aclaratorias.",
+     "instance_ids": [
+      "battery",
+      "boost"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "La nota dice que 3.3 V en la entrada D2 de 5 V 'se lee como alto', pero el margen es justo (el Vih del ATmega328 a 5 V ronda 3.0 V). Es aceptable, pero conviene mencionar que es un nivel válido solo por ese margen.",
+     "instance_ids": [
+      "dfplayer",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Un reproductor MP3 portátil de mano: un módulo DFPlayer Mini lee archivos MP3 de una microSD y reproduce el audio por un altavoz pequeño. Tres botones controlan reproducir/pausa, siguiente pista y volumen, y una batería Li-ion recargable lo alimenta.",
+  "assumptions": [
+   "El DFPlayer Mini hace la decodificación y excita el altavoz, pero se añade un Arduino Nano como placa mínima: lee los tres botones y envía los comandos al DFPlayer por serie (SoftwareSerial). Así el comportamiento de los botones no depende de las entradas internas del DFPlayer. Si prefieres ningún microcontrolador, habría que usar las entradas IO1/IO2 del DFPlayer.",
+   "El DFPlayer Mini tiene ranura microSD integrada, así que no se necesita módulo lector de tarjetas.",
+   "El DFPlayer Mini excita el altavoz directamente con su amplificador interno (SPK1/SPK2), por lo que no se añade un amplificador externo como el PAM8403.",
+   "Alimentación: celda 18650 -> TP4056 con protección (carga y protege la celda) -> boost MT3608 a 5 V -> 5V del Nano y VCC del DFPlayer. El boost mantiene 5 V estables cuando la celda baja de 3.2 V.",
+   "Se asume carga por el puerto micro-USB que ya trae el módulo TP4056; no se añade conector USB-C.",
+   "Los botones van a pines GPIO del Nano a GND con pull-up interno: no hacen falta resistencias extra.",
+   "Opcional, no incluido: interruptor de encendido/apagado (ahorra batería), toma de auriculares de 3.5 mm, potenciómetro de volumen, LED de estado y carcasa impresa en 3D (la carcasa está en missing_from_catalog)."
+  ],
+  "clarifying_questions": [
+   "¿La carga se hace por USB (micro-USB del módulo TP4056) o prefieres otro conector?",
+   "¿Quieres un interruptor de encendido para evitar que la batería se descargue cuando no se usa?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Lee los tres botones y envía comandos de reproducción, pista y volumen al DFPlayer por serie",
+    "interface": "uart",
+    "why": "Placa de 5 V pequeña y barata, compatible con la tensión del boost y con SoftwareSerial para hablar con el DFPlayer.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "dfplayer",
+    "id": "dfplayer_mini_mp3",
+    "quantity": 1,
+    "role": "Decodifica los MP3 de la microSD y excita el altavoz",
+    "interface": "uart",
+    "why": "Módulo DFPlayer Mini con ranura microSD y amplificador de altavoz integrado, como pide la descripción.",
+    "name": "DFPlayer Mini MP3 Player (DFRobot DFR0299, YX5300-compatible breakout)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://dfrobot.com/product-1121.html"
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Batería recargable de la reproductora",
+    "interface": "power",
+    "why": "Celda Li-ion de 2600 mAh, suficiente para un reproductor portátil de bajo consumo.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Carga la celda por USB y la protege contra sobrecarga y descarga excesiva",
+    "interface": "power",
+    "why": "Cargador Li-ion con protección, requerido para una celda de litio.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Eleva la tensión de la celda (3.0-4.2 V) a 5 V para el Nano y el DFPlayer",
+    "interface": "power",
+    "why": "El DFPlayer necesita 3.2-5.2 V y la celda baja de 3.2 V al descargarse; el boost da 5 V estables.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "speaker",
+    "id": "speaker_4ohm_3w",
+    "quantity": 1,
+    "role": "Altavoz mono de salida de audio",
+    "interface": "power",
+    "why": "Altavoz de 4 ohm, 3 W, adecuado para la salida del DFPlayer Mini.",
+    "name": "Speaker 4 ohm 3W",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_play",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Botón reproducir/pausa",
+    "interface": "gpio",
+    "why": "Botón táctil simple entre un GPIO del Nano y GND, con pull-up interno.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_next",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Botón siguiente pista",
+    "interface": "gpio",
+    "why": "Botón táctil simple entre un GPIO del Nano y GND, con pull-up interno.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_volume",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Botón de volumen (sube y vuelve al mínimo al llegar al máximo)",
+    "interface": "gpio",
+    "why": "Botón táctil simple entre un GPIO del Nano y GND, con pull-up interno.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "Celda 18650 (3.0-4.2 V) -> TP4056 (carga por micro-USB, protección) -> MT3608 boost ajustado a 5 V -> 5V del Nano y VCC del DFPlayer Mini. Tierra común. El DFPlayer usa unos 30-50 mA en reproducción y hasta unos 0.5 A en picos con el altavoz de 3 W; el Nano usa unos 20 mA. Total dentro de lo que da el boost (~1 A a 5 V). Ajusta el boost con el trimmer y un multímetro antes de conectar nada. Autonomía estimada de varias horas con una celda de 2600 mAh a volumen medio.",
+  "missing_from_catalog": [
+   "Carcasa de mano (carcasa o caja impresa en 3D con huecos para botones y altavoz)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "dfplayer",
+     "pin": "TX"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "uart_rx",
+    "via": [],
+    "wire_color": "white",
+    "note": "Salida 3.3 V del DFPlayer a D2 del Nano (RX de SoftwareSerial). Un 3.3 V en entrada de 5 V se lee como alto."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "dfplayer",
+     "pin": "RX"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "TX de SoftwareSerial del Nano al RX del DFPlayer. Poner una resistencia de 1k en serie: no está en el BOM, hay que añadirla."
+   },
+   {
+    "from": {
+     "instance_id": "btn_play",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Botón reproducir/pausa a D4 con pull-up interno."
+   },
+   {
+    "from": {
+     "instance_id": "btn_play",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Retorno del botón a GND."
+   },
+   {
+    "from": {
+     "instance_id": "btn_next",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Botón siguiente pista a D5 con pull-up interno."
+   },
+   {
+    "from": {
+     "instance_id": "btn_next",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Retorno del botón a GND."
+   },
+   {
+    "from": {
+     "instance_id": "btn_volume",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Botón de volumen a D6 con pull-up interno."
+   },
+   {
+    "from": {
+     "instance_id": "btn_volume",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Retorno del botón a GND."
+   },
+   {
+    "from": {
+     "instance_id": "dfplayer",
+     "pin": "SPK1"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK+"
+    },
+    "signal": "audio_out",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Salida de altavoz puente SPK1 al terminal positivo."
+   },
+   {
+    "from": {
+     "instance_id": "dfplayer",
+     "pin": "SPK2"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK-"
+    },
+    "signal": "audio_out",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Salida de altavoz puente SPK2 al terminal negativo. No conectar a GND."
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "dfplayer_serial",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "dfplayer"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Celda Li-ion + a la entrada de batería del TP4056 (protegida)."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Celda Li-ion - a B- del TP4056."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "note": "Salida protegida del TP4056 a la entrada del MT3608 (3.0-4.2 V)."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Masa de la salida protegida al MT3608."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V regulados (ajustar a 5.0 V antes de conectar) al pin 5V del Nano."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "dfplayer",
+     "pin": "VCC"
+    },
+    "note": "5 V al VCC del DFPlayer. Añadir 1000 uF + 100 nF entre VCC y GND (no están en el BOM)."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Masa común del boost al Nano."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "dfplayer",
+     "pin": "GND"
+    },
+    "note": "Masa común del boost al DFPlayer."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Masa común de la batería/TP4056 con el Nano."
+   }
+  ],
+  "firmware_pin_map": {
+   "DFPLAYER_TX_TO_NANO_RX": "D2",
+   "NANO_TX_TO_DFPLAYER_RX": "D3",
+   "BTN_PLAY_PIN": "D4",
+   "BTN_NEXT_PIN": "D5",
+   "BTN_VOLUME_PIN": "D6"
+  },
+  "wiring_notes": [
+   "Antes de conectar la celda, ajusta el MT3608 a 5.0 V con el trimmer y un multímetro, sin carga.",
+   "Añade la resistencia de 1k en la línea D3 -> RX del DFPlayer; el BOM no la incluye.",
+   "Añade 1000 uF + 100 nF entre VCC y GND del DFPlayer para audio limpio; tampoco están en el BOM.",
+   "Usa SoftwareSerial en D2/D3 porque D0/D1 están compartidos con el USB. Los botones usan INPUT_PULLUP y se debouncean por software.",
+   "Inserta la microSD (FAT16/FAT32) antes de encender.",
+   "Orden de montaje: TP4056 con la celda, luego el boost ajustado a 5 V, y por último Nano y DFPlayer. Comprueba la tensión antes de conectar las cargas.",
+   "La carcasa no está en el BOM: deja huecos para los botones y el altavoz.",
+   " Los pines IO1/IO2/BUSY del DFPlayer no se usan: el Nano gestiona los botones."
+  ],
+  "safety_warnings": [
+   "Celda Li-ion 18650: no la canocortocircuites, no la perfores ni la sueldes directamente; usa siempre el TP4056 con protección.",
+   "Carga solo con el TP4056 y su micro-USB; no cargues la celda con una fuente sin regulación.",
+   "Ajusta el MT3608 a 5.0 V antes de conectar el Nano o el DFPlayer para no dañarlos.",
+   "El DFPlayer puede pedir picos de varios cientos de mA; el boost da ~1 A, sin margen para cargas adicionales.",
+   "No hay tensión de red en este diseño."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "UART_SHORTAGE",
+     "message": "1 UART device(s) but Arduino Nano (ATmega328P) has 0 free hardware UART(s); a software UART or another board may be needed.",
+     "instance_ids": [
+      "dfplayer"
+     ],
+     "pins": []
+    }
+   ],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~2.1 days (2600 mAh at ~41 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "NON_DEFAULT_BUS_PIN",
+     "message": "UART on board.D2 is not a hardware UART pin; use a software serial port.",
+     "instance_ids": [
+      "board",
+      "dfplayer"
+     ],
+     "pins": [
+      "board.D2",
+      "dfplayer.TX"
+     ]
+    },
+    {
+     "level": "info",
+     "code": "NON_DEFAULT_BUS_PIN",
+     "message": "UART on board.D3 is not a hardware UART pin; use a software serial port.",
+     "instance_ids": [
+      "board",
+      "dfplayer"
+     ],
+     "pins": [
+      "board.D3",
+      "dfplayer.RX"
+     ]
+    }
+   ]
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 159,
+    "output_tokens": 1163,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6519,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9321,
+    "output_tokens": 4314,
+    "cache_read_tokens": 2460,
+    "cache_write_tokens": 0,
+    "latency_ms": 17955,
+    "initial_error_codes": [
+     "RESEARCH_TOO_MANY"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 19077,
+    "output_tokens": 9844,
+    "cache_read_tokens": 63117,
+    "cache_write_tokens": 0,
+    "latency_ms": 39419,
+    "initial_error_codes": [
+     "NO_BOARD"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 50055,
+    "output_tokens": 8180,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 36249,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3276,
+    "output_tokens": 2319,
+    "cache_read_tokens": 4102,
+    "cache_write_tokens": 0,
+    "latency_ms": 10279,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5742,
+    "output_tokens": 4677,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 19691,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4984,
+    "output_tokens": 3102,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 17754,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 150320,
+  "est_cost_usd": 0.026891
+ },
+ "sourcing": [
+  {
+   "request": "DFPlayer Mini MP3 player module (DFRobot DFPlayer Mini, YX5300-compatible) with onboard microSD slot and 3W speaker amplifier outputs",
+   "status": "found",
+   "id": "dfplayer_mini_mp3",
+   "name": "DFPlayer Mini MP3 Player (DFRobot DFR0299, YX5300-compatible breakout)",
+   "urls": [
+    "https://dfrobot.com/product-1121.html",
+    "https://www.manualshelf.com/manual/dfrobot/dfplayer-mini-mp3-player/product-specifications-english.html"
+   ],
+   "reason": ""
+  }
+ ]
+}

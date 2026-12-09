@@ -1,0 +1,1026 @@
+{
+ "spec": {
+  "product_type": "Araç takip cihazı (GPS + 4G hücresel veri)",
+  "summary": "Aracın GPS konumunu okuyup 4G üzerinden bir sunucuya gönderir. İvme sensörü hareketi algılar, böylece cihaz hareket olduğunda veya araç hareket ettiğinde konum bildirimini sıklaştırabilir.",
+  "use": "Aracın içine, göze görünmeyecek şekilde monte edilir (örneğin torpido altı veya kablo demeti yakını). Kullanıcı konumu bir sunucu arayüzünden takip eder. Cihaz kullanıcı tarafından elle çalıştırılmaz, sürekli çalışır.",
+  "environment": "Araç içi ortam: titreşim, sıcaklık değişimi (yaz sıcağında kapalı araçta yüksek sıcaklık, kış soğuğu), nem ve yoğuşma. Araç 12V sisteminde voltaj dalgalanmaları ve ani gerilim yükselmeleri olabilir; ters bağlantıya ve yük boşalmasına (load dump) karşı koruma gerekir.</environment>\n<parameter name=\"inputs\">[\"GNSS (GPS) alıcısı ve anten: konum, hız ve zaman bilgisi\", \"3 eksenli ivme sensörü: hareket ve sarsıntı algılama\", \"Araç 12V besleme gerilimi izleme (akü voltajı okuma)\"]",
+  "inputs": [
+   "GNSS (GPS) alıcısı ve anten: konum, hız ve zaman bilgisi",
+   "3 eksenli ivme sensörü: hareket ve sarsıntı algılama"
+  ],
+  "outputs": [
+   "4G LTE üzerinden sunucuya konum verisi (enlem, boylam, hız, zaman)",
+   "Hareket olayı bildirimi (sensör tetiklenince sunucuya mesaj)"
+  ],
+  "link": [
+   "lte"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Güç kaynağı: araç 12V aküsü (sabit bağlantı, araç çalışırken ve kapalıyken). Akü için koruma devresi ve 12V'tan düşük gerilime regüle edilmiş besleme gerekir.",
+   "Haberleşme: 4G LTE modem ve bir SIM kart; veri gönderimi sunucuya HTTP veya MQTT ile yapılır.",
+   "Konum gönderim sıklığı: hareket halindeyken yaklaşık 10-30 saniyede bir, durduğunda daha seyrek (ör. 5 dakika). Sıklık sonradan ayarlanabilir olmalı.",
+   "Sadece sunucuya veri gönderilir; cihaz üzerinde ekran, buton veya LED zorunlu tutulmadı, sadece durum için tek bir LED eklenebilir.",
+   "Araç kapalıyken (kontak kapalı) cihaz çalışmaya devam etmez kabul edildi; kapalıyken de takip isteniyorsa güç tasarımı değişir.",
+   "Cihaz montajı araç içinde kalıcı, su geçirmez bir kutuya gerek görülmedi (kuru iç mekân)."
+  ],
+  "clarifying_questions": [
+   "Araç kapalıyken (kontak kapalı, park halinde) da takip yapılması gerekiyor mu? Bunun için yedek batarya veya uyku modu gerekir ve donanım değişir.",
+   "Akü bağlantısı kesilirse (hırsızlık senaryosu) cihazın yedek pil ile konum göndermeye devam etmesi isteniyor mu?",
+   "Kontak açma/kapama bilgisi veya motor durumu (ör. kablo ile araç sinyali) okunacak mı, yoksa sadece ivme sensörüne mi güvenilecek?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "GNSS (GPS) alıcı modülü ve anten",
+    "why": "Konum, hız ve zaman bilgisini üretmek için cihazın temel sensörüdür; olmadan takip yapılamaz.",
+    "sources": [
+     "https://www.electronicsforu.com?p=7386",
+     "https://tr.made-in-china.com/co_myrope/product_4G-GPS-Tracking-System-Micro-Vehicle-Car-4G-GPS-Tracking_eoieohhry.html"
+    ]
+   },
+   {
+    "feature": "4G LTE modem ve SIM kart yuvası",
+    "why": "Konum verisini sunucuya iletmek için hücresel veri bağlantısı ve SIM kart gerekir.",
+    "sources": [
+     "https://www.horizont.com.tr/cihazlar",
+     "https://tr.made-in-china.com/co_myrope/product_4G-GPS-Tracking-System-Micro-Vehicle-Car-4G-GPS-Tracking_eoieohhry.html",
+     "https://www.redgps.com/en/gps-devices"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (GPS, modem ve sensörleri yöneten ana işlemci)",
+    "why": "GPS NMEA verisini okuyup modeme ve sensörlere komut vermek için bir denetleyici gerekir.",
+    "sources": [
+     "https://www.electronicsforu.com?p=7386",
+     "https://diy.viktak.com/2020/11/gps-gsm-vehicle-tracker-recorder.html"
+    ]
+   },
+   {
+    "feature": "12V'tan düşük gerilime regüle besleme (buck/LDO dönüştürücü)",
+    "why": "Araç akü gerilimi 12V'tur, modem ve işlemci ise çok daha düşük gerilimle çalışır; düşürücü regülatör şarttır.",
+    "sources": [
+     "https://diy.viktak.com/2020/11/gps-gsm-vehicle-tracker-recorder.html"
+    ]
+   },
+   {
+    "feature": "3 eksenli ivme sensörü (hareket ve sarsıntı algılama)",
+    "why": "Hareket algılayıp konum bildirim sıklığını artırmak ve hareket olayı göndermek için gereklidir; spesifikasyonun istediği özelliktir.",
+    "sources": [
+     "https://www.redgps.com/en/gps-devices"
+    ]
+   },
+   {
+    "feature": "Ters bağlantı ve yük boşalması (load dump) koruması",
+    "why": "Araç 12V sisteminde ters bağlantı ve ani gerilim yükselmeleri cihazı kolayca bozabilir; koruma devresi olmadan güvenli çalışmaz.",
+    "sources": []
+   },
+   {
+    "feature": "Sigorta (akü hattında aşırı akım koruması)",
+    "why": "Akü hattında kısa devre veya arıza durumunda kablo ve cihazı yangından korumak için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Akü voltajı okuma (ADC ile 12V besleme izleme)",
+    "why": "Spesifikasyon akü gerilimini izlemeyi istiyor ve düşük/ani gerilim durumlarını tespit etmek için ölçüm gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Yedek batarya (dahili pil)",
+    "why": "Akü bağlantısı kesildiğinde veya kontak kapalıyken takibi sürdürmek için kullanılır; spesifikasyonda kapalıyken takip istenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://www.horizont.com.tr/cihazlar",
+     "https://www.i-trac.com.tr/products/long-life-gps-tracker-3-year-battery-non-rechargeable-compact-waterproof-internal-magnet",
+     "https://www.redgps.com/en/gps-devices"
+    ]
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Güç, GPS kilidi ve modem bağlantı durumunu göstermek için tek bir LED işe yarar; spesifikasyonda isteğe bağlı olarak belirtilmiştir.",
+    "sources": []
+   },
+   {
+    "feature": "Kontak/motor durumu girişi (ACC veya ignition sinyali)",
+    "why": "Aracın çalışıp çalışmadığını doğrudan okumak ve sıklık kararını buna göre vermek için kullanılır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_myrope/product_4G-GPS-Tracking-System-Micro-Vehicle-Car-4G-GPS-Tracking_eoieohhry.html"
+    ]
+   },
+   {
+    "feature": "Flash bellek veya SD kart (bağlantı kesildiğinde konum kaydı)",
+    "why": "Modem bağlantısı yokken konum verisini saklayıp sonra göndermek için kullanılır.",
+    "sources": [
+     "https://www.redgps.com/en/gps-devices",
+     "https://diy.viktak.com/2020/11/gps-gsm-vehicle-tracker-recorder.html"
+    ]
+   },
+   {
+    "feature": "Titreşim/sarsıntı alarmı",
+    "why": "Araç sarsıldığında veya kurcalandığında uyarı göndermek için kullanılan yaygın bir ekstradır.",
+    "sources": [
+     "https://www.redgps.com/en/gps-devices"
+    ]
+   },
+   {
+    "feature": "Uzaktan motor kesme rölesi",
+    "why": "Hırsızlık durumunda aracı durdurmak için kullanılır; spesifikasyonda istenmediği için ek donanımdır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_myrope/product_4G-GPS-Tracking-System-Micro-Vehicle-Car-4G-GPS-Tracking_eoieohhry.html"
+    ]
+   },
+   {
+    "feature": "Bluetooth LE veya Wi-Fi modülü",
+    "why": "Yerel yapılandırma veya ek bağlantı seçeneği sunmak için kullanılabilir; zorunlu değildir.",
+    "sources": [
+     "https://www.horizont.com.tr/cihazlar",
+     "https://www.turkotekcars.com/gps-takip-cihazlari"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Araç Takip Cihazları ve Paket Fiyatları - Horizont Araç Takip",
+    "url": "https://www.horizont.com.tr/cihazlar"
+   },
+   {
+    "title": "Vehicle Tracking System using GPS and GSM | Circuit & Code",
+    "url": "https://www.electronicsforu.com?p=7386"
+   },
+   {
+    "title": "GPS Takip Cihazları",
+    "url": "https://www.turkotekcars.com/gps-takip-cihazlari"
+   },
+   {
+    "title": "GPS/GSM Vehicle Tracker/Recorder – Viktor’s DIY Blog",
+    "url": "https://diy.viktak.com/2020/11/gps-gsm-vehicle-tracker-recorder.html"
+   },
+   {
+    "title": "4G Uzun Ömürlü GPS Takip Cihazı - 3 Yıl Pil, Şarj Edilemez Kompakt, Su Geçirmez, İç Mıknatıs - i-Trac GPS Takip Cihazları",
+    "url": "https://www.i-trac.com.tr/products/long-life-gps-tracker-3-year-battery-non-rechargeable-compact-waterproof-internal-magnet"
+   },
+   {
+    "title": "4G GPS Takip Sistemi Mikro Araç Araba 4G GPS Takip - 2026 4G GPS İzleme, 4G GPS price | Made-in-china.com",
+    "url": "https://tr.made-in-china.com/co_myrope/product_4G-GPS-Tracking-System-Micro-Vehicle-Car-4G-GPS-Tracking_eoieohhry.html"
+   },
+   {
+    "title": "GPS Devices EN",
+    "url": "https://www.redgps.com/en/gps-devices"
+   },
+   {
+    "title": "Building Smallest GPS Tracker | DIY Project | Hindi | Electronics For You",
+    "url": "https://www.youtube.com/watch?v=-vfyapNPOMg"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have that the catalog can supply: integrated GNSS and LTE on the SIM7600, an ESP32 controller, a buck regulator, the ADXL345 accelerometer, reverse-polarity and load-dump protection, and the battery-voltage divider. The fuse and both antennas are not in the catalog and are listed as missing, so they must be bought separately.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The fuse (3A blade) is a must-have but is not in the catalog. It is correctly listed in missing_from_catalog, so add it to the purchase list on the battery line, between the battery and the TVS.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "The LM2596 module is rated 3A. The SIM7600 can burst to about 2A, and the ESP32 also draws from the same 5V rail, so the margin is thin. Keep the 1000 uF buffer capacitor close to the SIM7600 VCC pins and confirm the trimmer is set to 5V before connecting the modem.",
+     "instance_ids": [
+      "buck_5v",
+      "bulk_cap",
+      "lte_modem"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ADXL345 interrupt pin is not mentioned in the wiring plan. Route INT1 to a free ESP32 GPIO so motion events trigger the send rate change without polling.",
+     "instance_ids": [
+      "accel",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LTE and GNSS antennas are needed for the device to work, but they are only listed as missing. Make sure the GNSS antenna is an active GPS antenna with an SMA connector that matches the SIM7600 board.",
+     "instance_ids": [
+      "lte_modem"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "GNSS (GPS) alıcı modülü ve anten",
+     "status": "covered",
+     "instance_ids": [
+      "lte_modem"
+     ]
+    },
+    {
+     "feature": "4G LTE modem ve SIM kart yuvası",
+     "status": "covered",
+     "instance_ids": [
+      "lte_modem"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (GPS, modem ve sensörleri yöneten ana işlemci)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "12V'tan düşük gerilime regüle besleme (buck/LDO dönüştürücü)",
+     "status": "covered",
+     "instance_ids": [
+      "buck_5v"
+     ]
+    },
+    {
+     "feature": "3 eksenli ivme sensörü (hareket ve sarsıntı algılama)",
+     "status": "covered",
+     "instance_ids": [
+      "accel"
+     ]
+    },
+    {
+     "feature": "Ters bağlantı ve yük boşalması (load dump) koruması",
+     "status": "covered",
+     "instance_ids": [
+      "rev_diode",
+      "tvs_clamp"
+     ]
+    },
+    {
+     "feature": "Sigorta (akü hattında aşırı akım koruması)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Akü voltajı okuma (ADC ile 12V besleme izleme)",
+     "status": "covered",
+     "instance_ids": [
+      "divider_top_1",
+      "divider_top_2",
+      "divider_bottom"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Aracın 12V aküsünden beslenen, GPS konumunu 4G LTE üzerinden sunucuya gönderen ve ivme sensörüyle hareketi algılayan bir araç takip cihazı. Konum sıklığı hareketle artar, akü voltajı da izlenir.",
+  "assumptions": [
+   "GNSS (GPS) alıcısı olarak SIM7600 modülündeki dahili GNSS kullanıldı; ayrı bir NEO-6M eklenmedi. GNSS anteni ayrıca gerekir (aktif GPS anteni, SIM7600 GNSS SMA girişine).",
+   "Mikrodenetleyici olarak ESP32-DevKitC seçildi; LTE modemle UART üzerinden AT komutlarıyla haberleşir. Wi-Fi/BLE kullanılmıyor.",
+   "Hareket algılama için ADXL345 seçildi (düşük güç, I2C, hareket eşiğiyle olay üretebilir).",
+   "Akü hattına ters bağlantı koruması için 1N5822 Schottky diyot, aşırı akım için 3A sigorta, yük boşalması için SMBJ18A TVS eklendi.",
+   "Buck regulatör olarak 40V girişli LM2596 modülü kullanıldı; TVS sıkışma gerilimi (~29V) bu sınırın altında kalır. Modül çıkışı 5V'a trimmer ile ayarlanmalıdır.",
+   "Akü voltajı ADC ile okunur: 10k + 10k (seri) üst kol, 4.7k alt kol; 14.4V'ta ADC'ye yaklaşık 2.7V gelir.",
+   "SIM7600 kartlarının anlık akımı 2A'e çıkabildiği için 5V hattına 1000 uF kondansatör eklendi.",
+   "SIM kart (veri paketli) kullanıcı tarafından sağlanır.",
+   "Yedek batarya, uyku modu, kontak/ACC girişi, durum LED'i ve SD kart bu BOM'da yok; isteğe bağlı eklentilerdir."
+  ],
+  "clarifying_questions": [
+   "Araç kapalıyken (kontak kapalı) da takip gerekiyor mu? Gerekirse yedek batarya ve uyku modu için güç tasarımı değişir.",
+   "Kontak/ACC sinyali okunacak mı? Bağlanırsa gönderim sıklığı motor durumuna göre belirlenebilir.",
+   "Akü bağlantısı kesilince yedek pille takip sürsün mü?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: GNSS/LTE verisini işler, hareket olaylarını yönetir, akü voltajını okur",
+    "interface": "uart",
+    "why": "3.3V mantık seviyesi SIM7600 ile uyumlu, UART ve ADC sayısı yeterli, bol GPIO",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lte_modem",
+    "id": "sim7600_lte",
+    "quantity": 1,
+    "role": "4G LTE veri bağlantısı ve GNSS konum alıcısı (SIM kart yuvası)",
+    "interface": "uart",
+    "why": "Tek modülde hem LTE hem GNSS sağlar, ayrı GPS modülüne gerek kalmaz",
+    "name": "SIM7600-class 4G LTE Module (breakout)",
+    "category": "communication",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "accel",
+    "id": "adxl345",
+    "quantity": 1,
+    "role": "3 eksenli ivme sensörü, hareket ve sarsıntı algılama",
+    "interface": "i2c",
+    "why": "Düşük güç, 3.3V, dahili hareket eşiğiyle olay üretebilir",
+    "name": "ADXL345 3-Axis Accelerometer (GY-291)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rev_diode",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Ters bağlantı koruması (akü kutupları ters takılırsa)",
+    "interface": "power",
+    "why": "Düşük ileri gerilim düşümü (~0.5V), 3A ortalama akım",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   },
+   {
+    "instance_id": "tvs_clamp",
+    "id": "smbj18a_tvs_diode",
+    "quantity": 1,
+    "role": "Yük boşalması ve ani gerilim sıçramalarını kırpar",
+    "interface": "power",
+    "why": "600W, 18V standoff: 12V araç sisteminde normal gerilimde pasif kalır",
+    "name": "SMBJ18A 600W TVS Diode (18V standoff, unidirectional, SMB/DO-214AA)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.icpdf.com/baike/1564.html"
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "Akü 12V'unu ~5V'a düşürür; LTE modemi ve board 5V pinini besler",
+    "interface": "power",
+    "why": "40V giriş sınırı yük boşalmasına karşı güvenli, 3A çıkış",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LTE modem anlık akım patlamalarını karşılayan tampon kondansatör",
+    "interface": "power",
+    "why": "SIM7600 burst akımı 2A'e çıkabilir; kondansatör gerilim düşümünü azaltır",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "divider_top_1",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Akü voltajı bölücüsünün üst kolu (ilk 10k)",
+    "interface": "adc",
+    "why": "Katalogdaki 10k direnç ile 12V'u ADC aralığına indirir",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "divider_top_2",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Akü voltajı bölücüsünün üst kolu (ikinci 10k, seri)",
+    "interface": "adc",
+    "why": "İki 10k seri ile üst kol 20k olur; oran 4.7/24.7",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "divider_bottom",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "Akü voltajı bölücüsünün alt kolu, ADC pinini GND'ye bağlar",
+    "interface": "adc",
+    "why": "4.7k ile oran ~0.19 olur, akü 14.4V iken ADC'ye ~2.7V",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adxl345",
+    "with_id": "mpu6050",
+    "tradeoff": "Jiroskop da verir ve daha ucuz, ancak ürünü EOL ve klon çok; daha yüksek güç çeker"
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Daha ucuz ve 3.3V; ancak yalnızca 3 ADC girişi var"
+   }
+  ],
+  "power_plan": "Akü 12V (sürekli bağlı) → 3A sigorta (katalogda yok: missing_from_catalog) → SMBJ18A TVS (GND'ye) → 1N5822 Schottky (ters bağlantı) → LM2596 buck modülü 5V (trimmer ile ayarlı, ~3A) → SIM7600 VCC ve 1000 uF tampon; 5V aynı zamanda ESP32 5V pinine gider, ESP32 3V3 çıkışı ADXL345'i besler. Akü voltajı 10k+10k üst kol / 4.7k alt kol bölücüden ESP32 ADC pinine okunur. Tüm GND'ler ortaktır. Yedek batarya yok: akü kesilince cihaz kapanır.",
+  "missing_from_catalog": [
+   "LTE anteni (SIM7600 için SMA konektörlü çubuk veya yapışkan anten)",
+   "GNSS anteni (aktif GPS anteni, SIM7600 GNSS girişine SMA ile bağlanır)",
+   "3A ATO/ATC blade sigorta ve yuvası (akü hattında, akü ile TVS arasında)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "lte"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "lte_modem",
+     "pin": "RXD"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "ESP32 UART2 TX -> SIM7600 RXD (çapraz bağlantı). Board 3.3V mantık, modem 3.3V UART."
+   },
+   {
+    "from": {
+     "instance_id": "lte_modem",
+     "pin": "TXD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "uart_rx",
+    "via": [],
+    "wire_color": "white",
+    "note": "SIM7600 TXD (3.3V çıkış) -> ESP32 UART2 RX. Seviye dönüştürücü gerekmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA varsayılan pin. ADXL345 kartındaki dahili pull-up kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL varsayılan pin."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "ADXL345 3.3V ile beslenir (200 uA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "accel",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "rev_diode",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "divider_top_1",
+     "pin": "1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Korumalı 12V hattından (diyot çıkışı) bölücü üst koluna. Gerilim bölücü ile ADC'ye iner."
+   },
+   {
+    "from": {
+     "instance_id": "divider_top_1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "divider_top_2",
+     "pin": "1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "İki 10k seri üst kol (toplam 20k)."
+   },
+   {
+    "from": {
+     "instance_id": "divider_top_2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Bölücü orta düğümü -> ADC1 girişi GPIO34 (sadece giriş, WiFi ile uyumlu)."
+   },
+   {
+    "from": {
+     "instance_id": "divider_bottom",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Alt kol (4.7k) orta düğümde, ADC pinine paralel."
+   },
+   {
+    "from": {
+     "instance_id": "divider_bottom",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Bölücü alt kolu GND'ye."
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "modem_uart",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "lte_modem"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "i2c",
+    "name": "i2c_main",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "accel"
+    ],
+    "pullups": "ADXL345 kartındaki dahili pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "tvs_clamp",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "rev_diode",
+     "pin": "Anode"
+    },
+    "note": "Akü (+) hattı, 3A sigorta sonrası düğüm; TVS katot bu düğüme. Sigorta katalogda yok, akü+ ile bu düğüm arasına takılmalı."
+   },
+   {
+    "from": {
+     "instance_id": "tvs_clamp",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "TVS anodu ortak GND (akü -) ile."
+   },
+   {
+    "from": {
+     "instance_id": "rev_diode",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "Ters bağlantı korumalı 12V (yaklaşık 0.5V düşümle) buck girişine. Şerit (gümüş bant) katot tarafında olmalı."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck girişi GND (akü -) ile ortak."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V rayı ESP32 5V pinine. Buck çıkışı 5.0V olarak trimmer ile önceden ayarlanmalı (4.75-5.25V aralığı); ölçülmeden bağlanmamalı."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck çıkış GND, ESP32 GND ile ortak."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "lte_modem",
+     "pin": "VIN"
+    },
+    "note": "SIM7600 VIN 5V (trimmer ile 5.0V'a ayarlı); 2A anlık akım için kalın kablo kullanın."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "lte_modem",
+     "pin": "GND"
+    },
+    "note": "SIM7600 GND, buck çıkış GND ile ortak."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "lte_modem",
+     "pin": "VIN"
+    },
+    "note": "1000 uF tampon kondansatör, modem VIN'e paralel ve modeme yakın. Kutupluluğa dikkat (+ 5V, - GND)."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "lte_modem",
+     "pin": "GND"
+    },
+    "note": "Tampon kondansatörün eksi ucu GND'ye."
+   }
+  ],
+  "firmware_pin_map": {
+   "MODEM_UART_TX_PIN": "GPIO17",
+   "MODEM_UART_RX_PIN": "GPIO16",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "BATT_ADC_PIN": "GPIO34"
+  },
+  "wiring_notes": [
+   "Önce buck modülünü ayarlayın: IN+/IN- ye 12V verin, OUT+/OUT- ı multimetre ile ölçüp trimmer ile 5.0V yapın, sonra yükleri bağlayın.",
+   "12V akü BOM'da bir parça olarak yer almadığı için dış kaynak olarak kabul edilir; akü+ ile TVS ve diyot arasına 3A sigortayı (katalogda yok) takın.",
+   "1N5822 diyotun gümüş bandı (katot) buck IN+ tarafında olmalıdır; ters takılırsa koruma çalışmaz ve buck'a zarar verebilir. Diyot ısınır, metal yüzeye yakın monte edin.",
+   "SMBJ18A TVS: K (katot) pozitif hatta, A (anot) GND'de. Kutupluluğa dikkat edin.",
+   "Bölücü: 10k+10k üst kol, 4.7k alt kol. Akü 14.4V iken GPIO34'te ~2.7V olur. ADC okumasını yazılımda kalibre edin.",
+   "SIM7600 için SIM kart, LTE anteni ve GNSS anteni (aktif GPS anteni, SMA) bağlayın. Anten olmadan şebeke ve konum alınmaz.",
+   "SIM7600 otomatik başlamazsa PWRKEY ucu ile darbe ile açılır; bu BOM'da PWRKEY bağlı değildir, gerekirse bir GPIO ve transistör eklenebilir.",
+   "ESP32 üzerindeki 5V pini 500 mA sınırlıdır; ESP32 yükü düşük kalır, modem ayrıca buck'tan beslenir.",
+   "GPIO34 yalnızca giriştir; çıkış olarak kullanılmamalıdır.",
+   "Yedek batarya yok: akü kesilince cihaz kapanır. Kontak/ACC girişi ve uyku modu bu tasarımda yoktur."
+  ],
+  "safety_warnings": [
+   "12V araç aküsü: kısa devre akımı yüksektir. Sigortayı akü pozitifine en yakın noktaya takın ve kablo kesitini uygun seçin.",
+   "Akü kutuplarını ters bağlamayın; diyot ve buck modülü zarar görebilir.",
+   "Buck modülü yaklaşık 2A üzerinde ısınır; soğutma ve havalandırma sağlayın.",
+   "Yük boşalması TVS ile ~29V'ta kırpılır; aşağı akım devreleri bu gerilimin altında kalmalıdır.",
+   "Modem anlık 2A çekebilir; besleme hattında gerilim düşümünü kontrol edin.",
+   "Araç içi montajda kablolar hareketli parçalardan ve sıcak yüzeylerden uzak tutulmalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SIM7600-class 4G LTE Module (breakout) can draw ~2000 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "lte_modem"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "buck_5v.OUT+ supplies 1.23-37V but board.5V accepts 4.75-5.25V.",
+     "instance_ids": [
+      "buck_5v",
+      "board"
+     ],
+     "pins": [
+      "buck_5v.OUT+",
+      "board.5V"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "lte_modem.VIN accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "lte_modem",
+      "buck_5v"
+     ],
+     "pins": [
+      "lte_modem.VIN",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "buck_5v power pin is wired but never reaches a supply. No supply in this plan fits it: add one to the BOM.",
+     "instance_ids": [
+      "buck_5v"
+     ],
+     "pins": [
+      "buck_5v.IN+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 182,
+    "output_tokens": 2031,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 12317,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4890,
+    "output_tokens": 2818,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13234,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 5,
+    "input_tokens": 82462,
+    "output_tokens": 23673,
+    "cache_read_tokens": 138790,
+    "cache_write_tokens": 0,
+    "latency_ms": 95920,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID",
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 5,
+    "input_tokens": 77289,
+    "output_tokens": 9591,
+    "cache_read_tokens": 20300,
+    "cache_write_tokens": 0,
+    "latency_ms": 64206,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 14428,
+    "output_tokens": 5666,
+    "cache_read_tokens": 4957,
+    "cache_write_tokens": 0,
+    "latency_ms": 24939,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 47055,
+    "output_tokens": 13294,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 56362,
+    "initial_error_codes": [
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "MISSING_POWER"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 269723,
+  "est_cost_usd": 0.05291
+ },
+ "sourcing": [
+  {
+   "request": "Littelfuse 0287002.DXNV 2A ATO/ATC blade fuse (32V, 12V car circuit)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe Littelfuse 0287002 blade fuses (2A, 32VDC, ATO/ATC), not the requested 0287002.DXNV. None of the pages mention the .DXNV suffix. The pages also give no pin or terminal labels for a fuse, so no pinout can be recorded."
+  },
+  {
+   "request": "SMBJ18A TVS diode (18V standoff, 600W, DO-214AA/SMB package)",
+   "status": "found",
+   "id": "smbj18a_tvs_diode",
+   "name": "SMBJ18A 600W TVS Diode (18V standoff, unidirectional, SMB/DO-214AA)",
+   "urls": [
+    "https://www.icpdf.com/baike/1564.html"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "Yageo MFR-25FBF52-22K 22 kΩ 1% 1/4W metal film resistor",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "This is a fixed two-terminal resistor, not a module with a pinout. None of the pages name pins for it. Page [1] is for the 22.1K variant (MFR-25FBF52-22K1), not 22K. Page [2] is for the MFR-25FRF52-22K series, and it lists MFR-25FBF52-22K only as an alternate packaging. The other pages cover differe"
+  },
+  {
+   "request": "Yageo MFR-25FBF52-4K7 4.7 kΩ 1% 1/4W metal film resistor",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages identify the part (Yageo MFR-25FBF52-4K7, 4.7 kΩ ±1%, 1/4 W, axial metal film, 2 terminations) but give no labeled pin names or terminal designations, so no pinout can be recorded from them."
+  },
+  {
+   "request": "LM2596 adjustable DC-DC buck converter module (3A, 40V max input, trimmer output, 5V set before connecting)",
+   "status": "found",
+   "id": "lm2596_buck_module",
+   "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+   "urls": [
+    "https://www.tinkered.ai/components/lm2596-buck-module",
+    "https://www.phippselectronics.com/support/lm2596-dc-dc-adjustable-buck-converter-module-support-documentation",
+    "https://www.microscale.net/products/lm2596-dc-dc-buck-converter"
+   ],
+   "reason": ""
+  }
+ ]
+}

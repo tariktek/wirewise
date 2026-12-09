@@ -1,0 +1,3216 @@
+{
+  "mode": "llm",
+  "depth": "detailed",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "max_repair_rounds": 2,
+  "date": "2026-12-09T15:51:48",
+  "summary": {
+    "cases": 13,
+    "not_run": 0,
+    "passed": 8,
+    "pass_rate": 0.615,
+    "first_try_pass_rate": 0.077,
+    "wiring_valid_rate": 0.769,
+    "avg_repair_rounds": 1.69,
+    "avg_calls": 9.62,
+    "top_initial_error_codes": [
+      [
+        "UNCONNECTED_REQUIRED_PIN",
+        48
+      ],
+      [
+        "UNKNOWN_INSTANCE",
+        26
+      ],
+      [
+        "MISSING_POWER",
+        15
+      ],
+      [
+        "PART_NOT_REQUESTED",
+        4
+      ],
+      [
+        "PART_REQUEST_INVALID",
+        4
+      ],
+      [
+        "RESEARCH_TOO_MANY",
+        2
+      ],
+      [
+        "PIN_CONFLICT",
+        2
+      ],
+      [
+        "SIGNAL_TYPE_MISMATCH",
+        2
+      ]
+    ],
+    "top_final_error_codes": [
+      [
+        "MISSING_POWER",
+        14
+      ],
+      [
+        "UNCONNECTED_REQUIRED_PIN",
+        3
+      ],
+      [
+        "VOLTAGE_MISMATCH",
+        2
+      ]
+    ],
+    "total_cost_usd": 0.34,
+    "avg_cost_usd": 0.02616,
+    "avg_latency_ms": 148908,
+    "tokens": {
+      "input_tokens": 1146793,
+      "output_tokens": 431444,
+      "cache_read_tokens": 964830,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "e06_koridor_lambasi_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Hareket algılandığında 30 saniye boyunca LED yakan bir koridor lambası.",
+      "expect": "HC-SR501 PIR (5V supply, 3.3V output) + LED with series resistor or an LED strip.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "must_include_any: none of ['led_5mm', 'ws2812b_strip', 'relay_1ch']"
+      ],
+      "board": "arduino_nano",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_nano",
+        "hc_sr501",
+        "mp1584_buck",
+        "led_strip_12v",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "capacitor_1000uf",
+        "adapter_12v_3a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 2,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 12,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "NO_BOARD"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 98358,
+        "output_tokens": 38611,
+        "cache_read_tokens": 131063,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 175844,
+      "cost_usd": 0.030452,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Hareket algılamalı koridor lambası",
+        "summary": "Hareket algılandığında LED şeridini 30 saniye yakan, süre dolunca kendiliğinden sönen, 12 V adaptörle beslenen sabit montajlı bir koridor lambası. Zamanlama Arduino Nano'da yazılımla yapılır; PIR sensör hareketi bildirir.</project_summary>\n<parameter name=\"assumptions\">[\"Zamanlama için Arduino Nano kullanıldı: PIR çıkışı bir dijital pine bağlanır, yazılım her hareket sinyalinde 30 saniyelik sayacı baştan başlatır (tekrar tetikleme). HC-SR501'in süre potansiyometresi en kısa değere alınmalı. Basit bir zamanlayıcı IC'si de düşünülebilir ama katalogda yok; Nano ve buck bu nedenle eklendi (biraz fazla tasarım).\",\"Sürücü sabit akım regülatörü değil: 12 V şerit sabit gerilimli olduğu için IRLZ44N bir düşük taraf anahtar olarak sabit parlaklıkta çalışır. Spec'in kabul ettiği basit sürücü budur; akım regülasyonu yoktur.\",\"Nano 5 V ile çalışır; 12 V adaptörden MP1584 buck ile 5 V'a düşürülür. Buck çıkışı Nano'ya bağlanmadan önce 5 V'a ayarlanmalı.\",\"HC-SR501 12 V ile doğrudan beslenir (5-12 V kabul eder); çıkışı 3.3 V TTL olduğu için Nano dijital girişine ek devre gerekmez.\",\"Nano'nun 5 V çıkış pini MOSFET kapısını tam açar; bu yüzden IRLZ44N güvenle çalışır.\",\"Bulk kapasitör için katalogdaki 10 V+ parça kullanıldı; 12 V hattında pay bırakmak için 16 V veya üstü derecelisi tercih edilmeli.\",\"Aşırı akım koruması için 12 V hattına yaklaşık 3 A'lik bir PTC resetlenebilir sigorta eklenmeli; katalogda yok, parça isteği olarak belirtildi.\",\"Gündüz de yanma varsayıldı; karanlıkta çalışma için LDR ışık sensörü (ky018_ldr_lm393_light_sensor) isteğe bağlı olarak eklenebilir.\",\"Opsiyonel: durum LED'i, süre ayar potansiyometresi, manuel anahtar ve sürekli açık modu eklenmedi.\",\"Kasa, montaj vidaları ve kablo klemensi mekanik/isteğe bağlı parçalar olarak düşünüldü; adaptörün 220 V tarafını yetkili bir kişi bağlamalıdır.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_nano",
+            "name": "Arduino Nano (ATmega328P)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pir_sensor",
+            "id": "hc_sr501",
+            "name": "HC-SR501 PIR Motion Sensor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_strip",
+            "id": "led_strip_12v",
+            "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_switch",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "gate_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "strip_bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "adapter_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Lamba kasası / montaj gövdesi, vida delikleri ve duvar/tavan sabitleme aparatı (mekanik parça)",
+          "Kablo klemensi ve kablo rakorları (sabit montaj bağlantısı için)",
+          "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole) (The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog.)"
+        ],
+        "sourcing": [
+          {
+            "request": "Bourns MF-MSMF300-2 PTC resettable polyfuse, 3 A hold, 30 V (SMD 1812 or radial, through-hole)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe the Bourns MF-MSMF030-2 (300 mA hold, 600 mA trip, 30 V, 1812 SMD), not the requested MF-MSMF300-2 (3 A hold). No page gives a 3 A hold part, and a PTC fuse has no pinout to catalog."
+          }
+        ],
+        "power_plan": "Tek 12 V DC, 3 A adaptör. Adaptör çıkışındaki 12 V hattına PTC resetlenebilir sigorta (yaklaşık 3 A) takılır. LED şeridi ve HC-SR501 PIR doğrudan 12 V'tan beslenir. MP1584 buck (5 V'a ayarlı) Nano'nun 5 V girişini besler. Şerit akımı MOSFET'in drain-source yolundan geçer; kaynak, Nano ve PIR GND'si ortak tutulur. 1000 µF bulk kapasitör (16 V+ tercih edilir) şerit besleme hattına yakın takılır. Şebeke tarafı (220 V) bu BOM'da yoktur; adaptörün AC girişini yetkili bir kişi bağlamalıdır.",
+        "assumptions": [],
+        "questions": [
+          "Lamba gündüz ışık varken de yanmalı mı, yoksa sadece karanlıkta mı? Karanlıkta çalışacaksa LDR ışık sensörü eklenir.",
+          "LED şeridinin uzunluğu ve türü (5050 mi 2835 mi, metre başına W) nedir? Bu, adaptör akımını, sigorta değerini ve MOSFET ısınmasını etkiler."
+        ],
+        "signal_wires": 7,
+        "power_wires": 10,
+        "wires": [
+          "pir_sensor.OUT -> board.D2",
+          "board.D9 -> gate_resistor.1",
+          "gate_resistor.2 -> led_switch.Gate (G)",
+          "gate_pulldown.1 -> led_switch.Gate (G)",
+          "gate_pulldown.2 -> led_switch.Source (S)",
+          "led_strip.LED- -> led_switch.Drain (D)",
+          "led_switch.Source (S) -> board.GND",
+          "adapter_12v.+12V -> buck_5v.IN+ (power)",
+          "adapter_12v.GND -> buck_5v.IN- (power)",
+          "adapter_12v.+12V -> pir_sensor.VCC (power)",
+          "adapter_12v.GND -> pir_sensor.GND (power)",
+          "adapter_12v.+12V -> led_strip.LED+ (power)",
+          "adapter_12v.+12V -> strip_bulk_cap.+ (power)",
+          "adapter_12v.GND -> strip_bulk_cap.- (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "adapter_12v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün 220 V AC giriş tarafı şebeke gerilimidir; bu bağlantı yalnızca yetkili bir kişi tarafından, uygun kutu ve topraklama ile yapılmalıdır.",
+          "Şerit akımı en fazla yaklaşık 1.2 A/m (5050) olabilir; 3 A adaptör ve sigorta bu yük için boyutlanmalıdır, aşırı akımda PTC sigorta eklenmeden çalıştırmayın.",
+          "Bu BOM'da Li-ion hücre yoktur.",
+          "Buck çıkışı 5 V'a ayarlanmadan Nano'ya bağlanmamalıdır; aksi halde kart zarar görebilir.",
+          "Elektrolitik kapasitörü ters takmayın; 12 V hattında 16 V veya üstü derecelisini tercih edin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, 12 V adaptörle beslenen, PIR tetiklemeli ve Nano'da yazılım zamanlamalı bir koridor lambasını karşılıyor. Eksik kalan iki özellik (aşırı akım koruması ve kasa) katalogda yok ve missing_from_catalog altında belirtilmiş.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"strip_bulk_cap (1000 uF) 10 V derecesinde; 12 V hatta yeterli pay yok. Notta belirtildiği gibi 16 V veya üstü derece seçilmeli.\",\"instance_ids\":[\"strip_bulk_cap\"]},{\"severity\":\"minor\",\"message\":\"Nano'nun VIN girişi 7-12 V kabul ettiğinden, MP1584 buck olmadan doğrudan 12 V'tan beslenebilir. Buck ve kapasitör bu yüzden isteğe bağlı; sadeleştirme için kaldırılabilir. Buck kullanılırsa çıkışın 5 V'a ayarlandığı montajda doğrulanmalı.\",\"instance_ids\":[\"buck_5v\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Gate pulldown parçası resistor_10k_pullup olarak seçilmiş; katalogdaki bu parça pull-up/pull-down için genel bir 10k direnç olduğundan işlevi uygundur, ancak adı pull-down olarak not edilmeli.\",\"instance_ids\":[\"gate_pulldown\"]},{\"severity\":\"minor\",\"message\":\"Aşırı akım ve kısa devre koruması (PTC sigorta) katalogda yok; missing_from_catalog altında listelendiği için kabul edilebilir. Sigorta değeri şerit akımına göre (en fazla yaklaşık 2.4 A) sonradan seçilmeli.\",\"instance_ids\":[\"adapter_12v\"]}]",
+            "issues": []
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır durumda: PIR D2'ye, MOSFET kapısı D9'a (330 Ω seri ve 10 kΩ pull-down ile), şerit LED- MOSFET drenajına, kaynak ortak GND'ye bağlı ve firmware_pin_map bu pinlerle eşleşiyor. Düzeltilmesi gereken küçük tutarsızlıklar ve bir eksik güvenlik parçası var, ama bunlar planı geçersiz kılmıyor.",
+            "issues": [
+              "minor: 12 V ana hatta önerilen PTC resetlenebilir sigorta wiring'de hiç bağlantı olarak yer almıyor; yalnızca notlarda ve power_connections açıklamasında geçiyor. Adaptör +12V çıkışı ile buck IN+ / PIR VCC / LED+ arasına sigortanın nerede takılacağı açıkça eklenmeli.",
+              "minor: gate_pulldown örneğinin id'si 'resistor_10k_pullup' ama rolü ve notu 10 kΩ pull-down. Bir yeni başlayan bu adı görünce pull-up sanabilir; id'yi pull-down olarak değiştirin ya da en azından not ekleyin.",
+              "minor: Nano GND'si hem adaptör GND'sine doğrudan hem de buck OUT- üzerinden bağlanıyor; ayrıca adaptör GND'si buck IN-'e gidiyor. Ortak GND tek noktada toplanabilir; bu hâli de çalışır, ama kafa karıştırabilir. Notlarda 'tüm GND ortak' ifadesi yeterli.",
+              "minor: HC-SR501 süre potansiyometresi en kısa değerde bile birkaç saniye HIGH tutar; 30 saniyelik süre yazılımda uzatılır. Notlarda bu ayrım (donanım süresi ile yazılım süresi) bir cümleyle açıklanmalı ki kullanıcı sensör süresini yazılım süresi sanmasın. Ayrıca HC-SR501 tekrar tetikleme jumper'ının durumu belirtilmeli."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m01_sera_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Seramdaki sıcaklık, nem ve toprak nemini ölçen; toprak kuruyunca pompayı çalıştıran ve verileri WiFi ile telefona gönderen sistem.",
+      "expect": "WiFi board, soil sensor on ADC1, DHT22/SHT31/BME280, pump behind a relay, motor driver or MOSFET, external supply for the pump.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "sht31",
+        "soil_moisture_cap",
+        "relay_1ch",
+        "water_pump_5v",
+        "diode_1n4007",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 7,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_NOT_REQUESTED"
+        ],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 71589,
+        "output_tokens": 19217,
+        "cache_read_tokens": 27758,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 95208,
+      "cost_usd": 0.017045,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Sera için WiFi bağlantılı otomatik sulama ve izleme cihazı",
+        "summary": "Seradaki hava sıcaklığını, nemini ve toprak nemini ölçen; toprak kuruyunca su pompasını röleyle çalıştıran ve verileri WiFi üzerinden telefona gönderen sabit, adaptörle beslenen bir sera izleme ve sulama cihazı.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "air_sensor",
+            "id": "sht31",
+            "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "soil_sensor",
+            "id": "soil_moisture_cap",
+            "name": "Capacitive Soil Moisture Sensor v1.2",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pump_relay",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pump",
+            "id": "water_pump_5v",
+            "name": "Mini Submersible Water Pump (3-6V DC)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pump_flyback",
+            "id": "diode_1n4007",
+            "name": "1N4007 Diode (flyback)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "power_adapter",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Su geçirmez (IP65) plastik elektronik kasa ve kablo rakorları (sensör ve pompa kablolarının kasa girişleri için)",
+          "Toprak sensörü ve SHT31 için koruyucu kılıf / sıçramadan koruyucu başlık"
+        ],
+        "sourcing": [],
+        "power_plan": "Tek 5 V 2 A DC adaptör (barrel jack -> vida terminali). Adaptörün +5 V'u ESP32 VIN'e ve röle bobinine, röle kontağı üzerinden pompa +'ya gider; GND'ler ortaktır. SHT31 ve toprak sensörü kartın 3V3 pininden beslenir. Toplam tepe akım yaklaşık 0.6-0.8 A olup 2 A adaptör yeterlidir. Adaptörün AC tarafı yetkili kişi tarafından bağlanmalıdır.",
+        "assumptions": [
+          "Pompa 5 V DC su pompası (3-6 V) seçildi; tek 5 V 2 A adaptör hem kartı, röleyi hem pompayı besliyor. Spec 5-12 V dediği için 12 V pompa da mümkün; o durumda 12 V adaptör ve 12 V pompa gerekir.",
+          "Pompa, röle kontağı üzerinden 5 V adaptörden beslenir (adaptör +5 V -> röle COM, NO -> pompa +, pompa - -> GND). Pompa uçlarına 1N4007 flyback diyodu (katot +5 V tarafına) eklendi.",
+          "Hava sıcaklık ve nem için SHT31 seçildi (I2C, dahili pull-up, 3.3 V). Basınç gerekmediği için BME280 eklenmedi.",
+          "Toprak nemi sensörü ADC1 pinine bağlanır (WiFi açıkken ADC2 kullanılmaz); sensör 3V3 ile beslenir, çıkışı ADC aralığında kalır. Kalibrasyon kuru/ıslak değerlerle yazılımda yapılmalı.",
+          "Cihaz kablosuz olarak yalnızca WiFi kullanır; GSM, ekran, durum LED'i, zaman kontrollü sulama, su seviyesi sensörü ve ikinci toprak sensörü isteğe bağlı ek özellik olarak bırakıldı.",
+          "Röle modülünün 3.3 V tetiklemeyi güvenilir yaptığı varsayıldı; değilse 3.3 V ile tetiklenen röle modülü seçilmelidir.",
+          "Ortam nemi için elektronik kasa IP65 ve kablo rakorları ile korunmalı; SHT31 breakout'u sıçramaya karşı kasanın içine veya koruyucu bir başlığa alınmalı."
+        ],
+        "questions": [
+          "Tek bitki bölgesi ve tek pompa mı olacak, yoksa birden fazla toprak sensörü/pompa mı gerekiyor?",
+          "Pompa 5 V (3-6 V) mi olsun, yoksa 12 V pompa ve 12 V adaptör mü tercih edilir?"
+        ],
+        "signal_wires": 14,
+        "power_wires": 3,
+        "wires": [
+          "air_sensor.VIN -> board.3V3",
+          "air_sensor.GND -> board.GND",
+          "air_sensor.SCL -> board.GPIO22",
+          "air_sensor.SDA -> board.GPIO21",
+          "soil_sensor.VCC -> board.3V3",
+          "soil_sensor.GND -> board.GND",
+          "soil_sensor.AOUT -> board.GPIO34",
+          "pump_relay.VCC -> board.5V",
+          "pump_relay.GND -> board.GND",
+          "pump_relay.IN -> board.GPIO26",
+          "pump_relay.NO -> pump.M+",
+          "pump.M- -> board.GND",
+          "pump_flyback.K -> pump.M+",
+          "pump_flyback.A -> pump.M-",
+          "power_adapter.+5V -> board.5V (power)",
+          "power_adapter.GND -> board.GND (power)",
+          "power_adapter.+5V -> pump_relay.COM (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün AC (şebeke) tarafı yetkili bir kişi tarafından bağlanmalı; açıkta şebeke gerilimi bırakılmamalı.",
+          "Pompa ve röle yalnızca 5 V DC devrede çalışır; röle kontakları şebeke için derecelendirilmiş olsa da bu projede şebeke yükü bağlanmamalıdır.",
+          "Elektronik kasa su ve nem ile temas etmemeli; kablo girişleri IP65 rakorlarla kapatılmalıdır.",
+          "Adaptör ve pompa toplam yaklaşık 0.6-0.8 A tepe akım çeker; 2 A adaptör kullanılmalı, kablolar bu akımı taşıyacak kesitte seçilmelidir.",
+          "Li-ion pil kullanılmamaktadır."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Plan covers the core sensing, pump switching, WiFi and adapter power for the greenhouse use. The main gaps are the waterproof enclosure and fuse-level overcurrent protection, which the catalog cannot supply or which are not yet in the BOM.",
+            "issues": [
+              "minor: Waterproofing relies on an IP65 enclosure, cable glands and a splash cover, none of which are in the catalog. Keep them on the purchase list as missing_from_catalog items and source them separately, since the spec requires sealed sensor and pump cable entries.",
+              "minor: Overcurrent and short-circuit protection for the pump branch is only partly met. The flyback diode handles back-EMF but there is no fuse or resettable PTC on the 5 V feed. Add a small fuse or polyfuse (about 1 A) in the adapter-to-relay/pump line, and list it as a catalog gap if none is available.",
+              "minor: Power regulation is handled by the adapter plus the DevKit's onboard 3.3 V regulator. This is acceptable for this design, but state it explicitly in the BOM so the 'gerilim regülasyonu' requirement is visibly met.",
+              "minor: The 1N4007 flyback diode is adequate but slow. A 1N5822 Schottky diode is a common alternative for a 5 V pump if faster clamping is wanted; optional."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır görünüyor: SHT31 I2C (GPIO21/22) ile, toprak nemi sensörü ADC1 GPIO34 ile, röle IN GPIO26 ile sürülüyor ve pompa röle kontağı üzerinden 5 V adaptörden besleniyor. Flyback diyodu pompa uçlarında doğru ters polariteyle bağlı. Aşağıdaki küçük noktalar kurulumdan önce netleştirilebilir.",
+            "issues": [
+              "minor: Röle modülünün aktif-LOW mu aktif-HIGH mu olduğu belirtilmiş ama firmware_pin_map'te bu bilgi yok. Yazılımın açılışta pompayı yanlışlıkla açmaması için röle tipi ve başlangıç seviyesi (GPIO26 açılışta HIGH/LOW) plana eklenmeli.",
+              "minor: Kablolama notu USB ile adaptörün aynı anda bağlanmamasını söylüyor; ancak nedeni açıklanmamış. Kartın VIN/5V pinine iki güç kaynağı bağlanırsa geri besleme riski vardır. Kısa bir açıklama eklenmeli.",
+              "minor: Toprak sensörü 3V3 ile besleniyor; bazı klon sensör kartları 5 V ister. Notta bu durum yazılı ama sensör modeli netleşince doğrulanmalı. 3V3 beslemede AOUT çıkışı ADC aralığında kalır, bu yeterlidir."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m08_enerji_izleyici_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Güneş panelinden aküye giden akımı ve gerilimi ölçüp OLED ekranda gösteren enerji izleyici.",
+      "expect": "INA219 in series with the panel line (VIN+/VIN-), SSD1306 OLED, both on I2C. An ACS712 with a voltage divider also measures both.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "acs712_20a_current_sensor",
+        "voltage_divider",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "ssd1306_oled"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 13,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 124250,
+        "output_tokens": 47802,
+        "cache_read_tokens": 75222,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 222233,
+      "cost_usd": 0.037078,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Güneş paneli enerji izleyici (gömülü ölçüm cihazı)",
+        "summary": "Güneş panelinden aküye giden akımı ve gerilimi ölçüp akım, gerilim ve anlık gücü OLED ekranda gösteren, USB 5 V ile çalışan sabit montajlı enerji izleyici.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "current_sensor",
+            "id": "acs712_20a_current_sensor",
+            "name": "ACS712ELCTR-20A-T Hall-Effect Current Sensor Breakout (+/-20 A)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "current_divider",
+            "id": "voltage_divider",
+            "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pv_divider_top",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "bat_divider_top",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Dış ortam için IP65 veya benzeri plastik muhafaza kutusu, kablo rakorları ve montaj tutucusu",
+          "MF-R100 PTC resettable fuse 12V 10A (radial, 2-lead) (The pages describe the MF-R010 (60V, 100mA hold, 200mA trip, 2-lead radial PTC), not the requested MF-R100 12V 10A part. No page gives MF-R100 ratings or pinout, so its entry cannot be filled from these sources.)"
+        ],
+        "sourcing": [
+          {
+            "request": "MF-R100 PTC resettable fuse 12V 10A (radial, 2-lead)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe the MF-R010 (60V, 100mA hold, 200mA trip, 2-lead radial PTC), not the requested MF-R100 12V 10A part. No page gives MF-R100 ratings or pinout, so its entry cannot be filled from these sources."
+          }
+        ],
+        "power_plan": "5 V USB adaptörü ESP32 DevKit'in USB portuna bağlanır. ESP32'nin 5 V pini akım sensörünü (~10 mA) besler; OLED 3V3 pininden çalışır (~20 mA). Panel ve akü gerilimleri yalnızca gerilim bölücüler üzerinden ölçülür, enerji kaynağı olarak kullanılmaz. Panel hattına seri PTC sigorta bağlanır; tüm GND'ler ESP32 GND ile ortaklanır. Toplam tüketim yaklaşık 100 mA'dir; cihaz pil ile çalışmaz.",
+        "assumptions": [
+          "Cihaz 5 V USB adaptörüyle beslenir; ESP32 DevKit'in USB portu kullanılır. Ayrı bir adaptör parçası listeye eklenmedi.",
+          "Akım ölçümü için ACS712ELCTR-20A-T Hall sensörü seçildi (spec'te ±20 A aralığı varsayıldı). Maksimum panel akımı 20 A'i aşarsa daha yüksek aralıklı bir şönt gerekir.",
+          "ACS712 çıkışı 5 V sinyal üretebildiği için ESP32 ADC pinine 1k/2k gerilim bölücü ile bağlandı (2/3 oranı, 10k/20k ile aynı).",
+          "Gerilim bölücülerin üst direnci 10k olarak listelendi. Alt dirençler katalogda yok: akü hattı için 2.7k (14.4 V → ~3.06 V), panel hattı için 1.5k (24 V açık devre → ~3.1 V) kullanılmalı. Bu alt dirençleri elle temin etmeniz gerekir.",
+          "ADC pinleri: panel gerilimi GPIO34, akü gerilimi GPIO35, akım sensörü GPIO32 (ADC1 pinleri; Wi-Fi kullanılmadığı için sorun yok). OLED I2C (GPIO21 SDA, GPIO22 SCL) üzerinde; modülün kendi pull-up dirençleri var.",
+          "Akım sensörü ve OLED kartın 5 V / 3V3 pinlerinden beslenir; motor, röle veya yük olmadığı için ek sürücü gerekmez.",
+          "Ölçüm yalnızca şarj yönündedir; ters akım tasarımda yoktur.",
+          "Opsiyonel (eklenmedi): DS18B20 sıcaklık sensörü, durum LED'i, panel tarafı TVS/varistör aşırı gerilim koruması. Kablosuz bağlantı spec'te istenmediği için kullanılmadı.",
+          "Sigorta yerine resetlenebilir PTC sigorta önerildi; panel hattına seri bağlanmalı."
+        ],
+        "questions": [
+          "Maksimum panel akımı kaç amper? (5 A, 10 A, 20 A) Bu, akım sensörünün aralığını ve sigorta değerini belirler.",
+          "Panel açık devre gerilimi ve akü tipi nedir (12 V kurşun-asit mi, LiFePO4 mü)? Gerilim bölücü alt dirençleri buna göre kesinleşir.",
+          "Cihaz kapalı bir kutuda mı, yoksa doğrudan yağmura ve güneşe açık mı monte edilecek? Kutu IP derecesi bu cevaba göre seçilir."
+        ],
+        "signal_wires": 8,
+        "power_wires": 5,
+        "wires": [
+          "current_sensor.OUT -> current_divider.IN",
+          "current_divider.OUT -> board.GPIO32",
+          "current_sensor.IP+ -> pv_divider_top.1",
+          "current_sensor.IP- -> bat_divider_top.1",
+          "pv_divider_top.2 -> board.GPIO34",
+          "bat_divider_top.2 -> board.GPIO35",
+          "board.GPIO21 -> oled.SDA",
+          "board.GPIO22 -> oled.SCL",
+          "board.5V -> current_sensor.VCC (power)",
+          "board.3V3 -> oled.VCC (power)",
+          "board.GND -> current_sensor.GND (power)",
+          "board.GND -> oled.GND (power)",
+          "board.GND -> current_divider.GND (power)"
+        ],
+        "safety_warnings": [
+          "Panel açık devre gerilimi ~18-20 V DC (24 V'a kadar); akü hattı 12 V DC. Alt dirençler takılmadan ADC pinlerine ve bölücü noktalarına dokunmayın.",
+          "Akü ve panel kısa devresinde yüksek akım oluşabilir; panel hattı sigortalı olmalı (eksik sigorta eklenmeden montaj yapılmaz), kablo kesiti 20 A'e uygun seçilmelidir.",
+          "Sensör ve kablolar yüksek akım taşıdığında ısınabilir; bağlantı noktalarını gevşek bırakmayın.",
+          "Cihaz dış ortama monte edilecekse uygun IP dereceli kutu kullanın ve kablo girişlerini mühürleyin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, ACS712 akım ölçümü, ESP32 ADC/hesaplama, gerilim bölücüler ve SSD1306 OLED ile ana ölçüm ve gösterim işlevlerini karşılıyor. Eksikler katalogda olmayan koruma sigortası ve muhafaza; bunlar missing_from_catalog içinde belirtilmiş. Dikkat edilmesi gerekenler küçük: alt dirençler ve 5 V USB adaptörü listede değil.",
+            "issues": [
+              "minor: Gerilim bölücülerin alt dirençleri (panel için 1.5k, akü için 2.7k) katalogda olmadığı için BOM'da yok. Satın alma listesine elle eklenmeli; katalogdaki 4.7k gibi yakın değerler kullanılırsa oranlar yeniden hesaplanmalı.",
+              "minor: Spec 5 V USB adaptörü istiyor ancak BOM'da adaptör yok; varsayım metninde kullanıcıya bırakılmış. Katalogdaki adapter_5v_2a eklenebilir veya bu kararın açıkça onaylanması istenebilir.",
+              "minor: Gerilim bölücü hatları ile ESP32 GND ortaklanıyor; akım tarafında ACS712 Hall izolasyonu sağlıyor, gerilim hatlarında galvanik izolasyon yok. Spec ayrı yalıtılmış güç kaynağı gerektirmediği için kabul edilebilir, ama bu sınırlama kullanıcıya not edilmeli.",
+              "minor: Panel hattı için PTC sigorta (MF-R100 12V 10A) kataloğa yok ve kaynak sayfalar farklı bir parçayı tarif ediyor; 20 A'e kadar ölçen ACS712 ile 10 A'lik PTC uyumsuz olabilir. Panel akımı netleşince değer yeniden seçilmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "Pin eşlemesi ve akım/gerilim bölücü oranları doğru, ancak iki büyük eksik var: panel ve akü negatif uçları ESP32 GND'ye bağlanmıyor ve 20 A'lik panel hattında hiçbir sigorta bağlantısı tanımlı değil. Bu iki nokta düzeltilmeden ölçümler güvenilmez olur ve montaj güvenli değildir.",
+            "issues": [
+              "major: Panel negatifi ve akü negatifi ESP32 GND'ye bağlanmıyor. wiring_notes 'ortak GND' diyor, ancak connections ve power_connections içinde yalnızca akım sensörü, OLED ve bölücünün GND'leri board GND'ye gidiyor. Bu durumda gerilim bölücüler panel+ ve akü+ değerlerini topraksız bir referansa göre okur ve sonuçlar anlamsız olur. Panel (-) ve akü (-) uçlarını board GND'ye bağlayan bir bağlantı eklenmeli (ör. akü (-) -> board GND, panel (-) -> aynı ortak GND).",
+              "major: Panel (+) hattındaki sigorta bağlantı listesinde yok. wiring_notes sigortanın 'zorunlu' olduğunu ve panel (+) -> sigorta -> IP+ düğümü olması gerektiğini söylüyor, ama BOM'da sigorta parçası yok ve connections'da bağlantı tanımlı değil. Sigorta için 30 V DC dereceli, 20 A sensör sınırının altında bir parça eklenmeli ve panel (+) ile IP+/pv_divider_top düğümü arasına bağlanmalı. Akü tarafı için de bir koruma tanımlanmalı.",
+              "minor: 'resistor_10k_pullup' etiketi yanıltıcı: iki 10k direnç de gerilim bölücünün üst direnci, pull-up değil. Etiket 'resistor_10k_divider_top' gibi değiştirilmeli; wiring_notes bunu zaten belirtiyor ama BOM'da kafa karıştırır.",
+              "minor: Akım bölücüsünün 1k ve 2k dirençleri BOM'da açıkça listelenmemiş; 'voltage_divider' parçasının içinde mi yoksa ayrı mı temin edileceği belirsiz. Bölücüde kullanılacak iki direnç (1k ve 2k) ayrıca belirtilmeli."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m14_akvaryum_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Akvaryum kontrolcüsü: su sıcaklığını ölçsün, ısıtıcıyı röle ile açıp kapasın, LED şerit ile gün ışığını simüle etsin.",
+      "expect": "DS18B20 + 4.7k, relay for the heater (mains warning), an LED strip (WS2812B on 5V, or a 12V strip through a MOSFET).",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ds18b20_waterproof",
+        "resistor_4k7_pullup",
+        "ds3231_rtc_module",
+        "relay_1ch",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "led_strip_12v",
+        "capacitor_1000uf",
+        "adapter_5v_2a",
+        "adapter_12v_3a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 1,
+        "bom": 1,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 13,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [
+          "RESEARCH_TOO_MANY"
+        ],
+        "bom": [
+          "PART_NOT_REQUESTED"
+        ],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 144874,
+        "output_tokens": 53380,
+        "cache_read_tokens": 78068,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 222998,
+      "cost_usd": 0.041958,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Akvaryum sıcaklık ve aydınlatma kontrol cihazı",
+        "summary": "Su geçirmez probla akvaryum suyunun sıcaklığını ölçen, ısıtıcıyı röleyle histerezisli eşiklerde açıp kapatan ve LED şeridi gün doğumu/batımı gibi yavaşça kısıp açarak gün ışığını simüle eden, adaptörle çalışan sabit bir kontrolcü.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "temp_probe",
+            "id": "ds18b20_waterproof",
+            "name": "DS18B20 Waterproof Temperature Probe",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pullup_1wire",
+            "id": "resistor_4k7_pullup",
+            "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rtc",
+            "id": "ds3231_rtc_module",
+            "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "relay_heater",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_mosfet",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "gate_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_strip",
+            "id": "led_strip_12v",
+            "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_5v",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Kapalı, yalıtılmış plastik kutu (röle ve şebeke bağlantısı için, suyla temas etmeyecek şekilde)",
+          "Su geçirmez sıcaklık probu kablosu için kutuya giriş rakoru (kablo geçişi)"
+        ],
+        "sourcing": [],
+        "power_plan": "5 V 2 A adaptör kartın 5 V pinine ve röle modülüne bağlanır; kart kendi regülatörüyle 3.3 V'u DS3231 ve DS18B20'ye verir. 12 V 3 A adaptör yalnızca LED şeridi besler; LED'in düşük tarafı IRLZ44N ile anahtarlanır. Tüm GND'ler ortak bağlanır. Isıtıcı şebekeden röle kontaklarıyla beslenir ve bu hat ayrı, yalıtılmış kutuda olmalıdır.",
+        "assumptions": [
+          "Ana kart ESP32-DevKitC: 1-Wire sıcaklık probu, I2C RTC, röle ve PWM çıkışı için yeterli pin var. WiFi/BLE bu tasarımda kullanılmıyor.",
+          "Sıcaklık probu olarak DS18B20 su geçirmez prob (1-Wire, 4.7k pull-up ile) seçildi.",
+          "Zaman referansı için DS3231 RTC modülü eklendi; modül CR2032 pili ile saati elektrik kesintisinde korur. Pil, modülle birlikte alınmalı.",
+          "Isıtıcı şebeke voltajında (örn. 220 V) çalışıyor varsayıldı. Röle kontaklarının ısıtıcının akımını ve voltajını karşılaması gerekir; şebeke bağlantısı yetkili bir kişi tarafından yapılmalı ve röle/şebeke kısmı kapalı, yalıtılmış bir kutuda olmalı.",
+          "Ayarlar (hedef sıcaklık, histerezis) ve aşırı sıcaklık kapatma yazılımda sabit tanımlı; prob arızası veya sınır aşımında röle kapatılır. Isıtıcının kendi termostatı/aşırı sıcaklık koruması da önerilir, çünkü yazılım tek başına tam güvenlik sağlamaz.",
+          "LED şerit tek renkli (non-addressable) 12 V varsayıldı; parlaklık IRLZ44N logic-level MOSFET ile PWM'den kısılıyor. Not: MOSFET tam açılma için 5 V gate sürüşü ister; ESP32'nin 3.3 V PWM'iyle kısmen açık kalıp ısınabilir. Yük hafif tutulmalı veya bir seviye dönüştürücü eklenmeli. Gate'e seri 330 Ω, gate-source arasına 10k pull-down eklendi.",
+          "LED şeridin akımı 1.2 A'yı geçmediği varsayıldı; 12 V 3 A adaptör bu yükü karşılar.",
+          "Opsiyonel, eklenmedi: durum LED'i, LCD ekran, ayar düğmeleri, alarm buzzer'ı, Wi-Fi/uygulama, ikinci röle (soğutucu), sigorta. Şebeke hattında sigorta önerilir.",
+          "Röle modülünün aktif-LOW olduğu ve 3.3 V GPIO ile güvenilir tetiklendiği varsayıldı; değilse 3.3 V tetiklemeli bir röle modülü seçilmeli."
+        ],
+        "questions": [
+          "Isıtıcının gücü ve voltajı nedir (örn. 100 W, 220 V)? Röle kontaklarının ve kutu yalıtımının seçimi buna bağlı.",
+          "LED şeridin gerçek akımı ve tipi nedir (örn. 12 V, 2 A; 2835 veya 5050)? Tek renk mi, yoksa RGB mi?"
+        ],
+        "signal_wires": 22,
+        "power_wires": 4,
+        "wires": [
+          "board.3V3 -> temp_probe.VDD",
+          "board.3V3 -> pullup_1wire.1",
+          "pullup_1wire.2 -> temp_probe.DATA",
+          "board.GPIO4 -> temp_probe.DATA",
+          "board.GND -> temp_probe.GND",
+          "board.3V3 -> rtc.VCC",
+          "board.GND -> rtc.GND",
+          "board.GPIO21 -> rtc.SDA",
+          "board.GPIO22 -> rtc.SCL",
+          "board.GPIO27 -> relay_heater.IN",
+          "psu_5v.+5V -> relay_heater.VCC",
+          "relay_heater.GND -> board.GND",
+          "board.GPIO26 -> gate_resistor.1",
+          "gate_resistor.2 -> led_mosfet.Gate (G)",
+          "gate_pulldown.1 -> led_mosfet.Gate (G)",
+          "gate_pulldown.2 -> led_mosfet.Source (S)",
+          "led_strip.LED- -> led_mosfet.Drain (D)",
+          "led_mosfet.Source (S) -> board.GND",
+          "psu_12v.+12V -> led_strip.LED+",
+          "bulk_cap.+ -> led_strip.LED+",
+          "bulk_cap.- -> led_strip.LED-",
+          "psu_12v.GND -> board.GND",
+          "psu_5v.+5V -> board.5V (power)",
+          "psu_5v.GND -> board.GND (power)",
+          "psu_12v.+12V -> led_strip.LED+ (power)",
+          "psu_12v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Isıtıcı şebeke voltajında (220 V) çalışabilir: röle ve şebeke bağlantıları yalnızca yetkili kişi tarafından, kapalı ve yalıtılmış bir kutuda yapılmalı; açıkta iletken bırakmayın.",
+          "Şebeke hattında sigorta veya devre kesici zorunludur; BOM'a eklenmelidir.",
+          "Isıtıcının bağımsız mekanik termostatı/aşırı sıcaklık koruması zorunlu kabul edilmeli; yazılım tek başına yeterli güvenlik sağlamaz.",
+          "Su ile temas eden kısım yalnızca su geçirmez prob olmalı; kart, röle ve şebeke kısmı suya ve neme karşı korunmalı.",
+          "12 V şerit devresi ve 3 A adaptör yüksek akım taşır; kısa devreye karşı kabloları ve terminalleri doğru bağlayın.",
+          "CR2032 pili şarj edilmemeli; DS3231 modülündeki şarj devresi kaldırılmalı."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Plan covers the core akvaryum requirements: waterproof DS18B20 probe, heater relay, PWM-dimmed LED strip via logic-level MOSFET, DS3231 time reference, and separate 5 V and 12 V adapters. Remaining gaps are a software-only over-temperature alarm, a missing mains fuse, and a capacitor rating to verify; none blocks ordering.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"Aşırı sıcaklık uyarısı tamamen yazılımda; fiziksel bir uyarı çıkışı yok. Hedef için bir ky_012_active_buzzer veya durum LED'i eklenmesi uyarıyı görünür kılar.\",\"instance_ids\":[\"board\"]},{\"severity\":\"minor\",\"message\":\"Yazılım tek başına güvenli kapatma sağlamaz (röle kaynaşırsa ısıtıcı açık kalır). Isıtıcının kendi termostatı/aşırı sıcaklık koruması BOM'a eklenmeli veya kullanıcıya net olarak önerilmeli.\",\"instance_ids\":[\"relay_heater\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Şebeke hattında sigorta yalnızca önerildi, BOM'da yok. Mains tarafına bir sigorta/sigorta tutucu eklenmesi önerilir.\",\"instance_ids\":[\"relay_heater\"]},{\"severity\":\"minor\",\"message\":\"Bulk kapasitör 12 V hatta kullanılıyor; katalog '10V+' diyor. 12 V adaptör boşta daha yüksek gerilim verebileceğinden en az 25 V dereceli bir kondansatör seçilmeli.\",\"instance_ids\":[\"bulk_cap\"]},{\"severity\":\"minor\",\"message\":\"Isıtıcının gücü ve röle kontak akımı bilinmiyor; röle, ısıtıcı belirlenene kadar kesin seçilmemeli.\",\"instance_ids\":[\"relay_heater\"]}]",
+            "issues": []
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "Sıcaklık, RTC, LED MOSFET ve güç bağlantıları doğru kurulmuş. Ana sorun, röle girişinin açılışta kontrolsüz kalabilmesi: 10k pull-up hem eklenmemiş hem de notta 5 V'a bağlanacağı yazıyor. Bu düzeltilmeden plan onaylanmamalı.",
+            "issues": [
+              "major: Röle IN hattı (GPIO27) için pull-up bağlantısı yok; wiring_notes bunu BOM'a ekleyin diyor ama connections listesinde yok. Üstelik not 'pull-up 5 V'a' diyor; ESP32 3.3 V GPIO'sunu 5 V'a çekmek pini zorlar. Değiştirin: röle IN ile 3V3 arasına 10k direnç ekleyin (connections'a board 3V3 -> yeni direnç -> relay_heater IN olarak girin) ve notu '3.3 V'a' olarak düzeltin. Böylece boot sırasında ısıtıcı rölesi istenmeden açılmaz.",
+              "minor: gate_pulldown parçasının id'si 'resistor_10k_pullup' ama rolü pull-down. Yanlış isim yeni başlayanı karıştırır; 'resistor_10k_pulldown' gibi düzeltin.",
+              "minor: IRLZ44N gate'i 3.3 V ile tam açılmaz; plan bunu uyarı olarak not etmiş ama LED şerit akımı 1.2 A'ya kadar çıkabilir. Akımın 2835 tipi (~0.4 A) ile sınırlı tutulması ve MOSFET'in ısınmasının test edilmesi net yazılmalı, ya da 2N2222 yerine bu uyarı başlangıç testinde zorunlu kılınmalı.",
+              "minor: Şebeke tarafında sigorta ve mekanik termostat katalogda olmadığı için bağlantı listesinde yok. Uyarılarda zorunlu denmiş; BOM'a eklenmeden kurulum yapılmamalı diye bir adım olarak ilk sıraya alınmalı."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m17_curtain_opener",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "Automatic curtain opener with a 28BYJ-48 stepper motor and ULN2003 driver that opens the curtain at sunrise based on a light sensor.",
+      "expect": "28BYJ-48 + ULN2003 (4 GPIOs, 5V), BH1750 or LDR.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "bh1750",
+        "stepper_28byj48_uln2003",
+        "adapter_5v_2a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 7,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_NOT_REQUESTED"
+        ],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 23087,
+        "output_tokens": 15644,
+        "cache_read_tokens": 66959,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 73256,
+      "cost_usd": 0.0108,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Automatic curtain opener (sunrise-triggered stepper motor unit)",
+        "summary": "A mains-powered curtain opener that reads an ambient light sensor aimed at the sky and, once the light passes a set threshold at sunrise, turns a 28BYJ-48 stepper through a ULN2003 driver to pull the curtain open once per day. It has no wireless link.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "light_sensor",
+            "id": "bh1750",
+            "name": "BH1750 Ambient Light Sensor (GY-302)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "stepper_curtain",
+            "id": "stepper_28byj48_uln2003",
+            "name": "28BYJ-48 5V Stepper Motor with ULN2003 Driver Board (kit)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_5v",
+            "id": "adapter_5v_2a",
+            "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Pulley wheel and cord loop that carry the curtain carriage along the rail",
+          "Mounting bracket for the motor and pulley at the curtain rail or window frame",
+          "Housing for the controller and adapter wiring (optional, for a tidy install)"
+        ],
+        "sourcing": [],
+        "power_plan": "A single 5V 2A DC adapter (barrel jack to screw terminal) powers the whole unit. Its 5V feeds the ESP32 5V pin and the ULN2003 + terminal. The BH1750 and GPIO logic run at 3.3V from the ESP32 regulator. The stepper draws about 240-300 mA when moving and near zero when idle, so the supply is oversized for the load. All GNDs are tied together.",
+        "assumptions": [
+          "Used the ESP32-DevKitC as the controller: it is cheap, has enough free GPIOs for the four motor inputs plus I2C, and runs from the 5V adapter via its 5V pin.",
+          "Used the BH1750 digital lux sensor (I2C) instead of an LDR, so the threshold is read in lux and no ADC divider is needed. It runs from the ESP32 3.3V pin, and its I2C lines have pull-ups on the module.",
+          "Used the 28BYJ-48 5V stepper kit, which already includes its ULN2003 driver board, so no separate driver is listed. IN1-IN4 go to GPIO 14, 25, 26, 27 (avoids strapping pins), and the motor + / - are powered from the 5V adapter, not the board pin.",
+          "Power is one 5V 2A DC adapter with a barrel-jack-to-screw-terminal adapter. It feeds the board's 5V pin and the motor driver, with all GNDs tied together. No battery, since the unit sits by an outlet-fed window.",
+          "Opens once per day when light rises above a fixed threshold set in code, then stays open. Closing (at sunset or by hand) is not part of this build.",
+          "Motor stop positions are fixed step counts set in code, with no end-stop switch.",
+          "No wireless link is used, so connectivity is empty even though the ESP32 has WiFi/BLE hardware.",
+          "Optional extras left out: a light shield or hood for the sensor (useful if direct sun reaches it), an end-stop switch for calibration, a stall/resistance sensor, a manual pull-to-open override, and automatic sunset closing."
+        ],
+        "questions": [
+          "How heavy is the curtain and how is it hung (rod with rings, track, or cord)? If it is heavy, the 28BYJ-48 may need a larger pulley ratio or a different motor.",
+          "Is the adapter's 5 V / 2 A supply within reach of the window? If not, a battery pack would need a different regulator plan."
+        ],
+        "signal_wires": 8,
+        "power_wires": 4,
+        "wires": [
+          "board.GPIO13 -> stepper_curtain.IN1",
+          "board.GPIO25 -> stepper_curtain.IN2",
+          "board.GPIO26 -> stepper_curtain.IN3",
+          "board.GPIO27 -> stepper_curtain.IN4",
+          "board.GPIO21 -> light_sensor.SDA",
+          "board.GPIO22 -> light_sensor.SCL",
+          "board.3V3 -> light_sensor.VCC",
+          "board.GND -> light_sensor.GND",
+          "psu_5v.+5V -> board.5V (power)",
+          "psu_5v.GND -> board.GND (power)",
+          "psu_5v.+5V -> stepper_curtain.+ (power)",
+          "psu_5v.GND -> stepper_curtain.- (power)"
+        ],
+        "safety_warnings": [
+          "The 5V adapter is mains-powered. Keep the plug, barrel jack and screw-terminal connections enclosed and dry, and do not work on the mains side while it is plugged in.",
+          "The motor draws up to about 300 mA peak from the 5V supply. Never drive the motor from a GPIO pin; always use the ULN2003 driver and the adapter supply.",
+          "Keep the curtain cord and pulley clear of fingers and pets while the motor runs."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the core build: a BH1750 sky-facing light sensor, an ESP32-DevKitC controller, the 28BYJ-48 with ULN2003 kit, and a 5V 2A mains adapter. The pulley/cord drive and the mounting bracket are not in the catalog and are correctly listed as missing. The main gap is the sensor shielding the spec requires, which the BOM leaves out as optional.",
+            "issues": [
+              "minor: The spec says direct sun must not reach the light sensor in a way that falsely triggers it. The BOM treats a sensor hood as an optional extra left out. Add a shield or hood for the BH1750 to the missing-from-catalog list, or note that it must be built and aimed at the sky.",
+              "minor: The spec's clarifying question on curtain weight and hanging method is still open. The 28BYJ-48 may lack pulling force for a heavy curtain, so confirm the curtain weight before ordering and plan for a larger pulley ratio if needed."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring works for a beginner: the four stepper inputs, I2C sensor, 3V3 and 5V power, and shared ground are all wired, and the firmware pin map matches the wiring. The mains and motor-current warnings are present. Two minor text inconsistencies should be cleaned up before building.",
+            "issues": [
+              "minor: The BOM assumptions say IN1-IN4 go to GPIO 14, 25, 26, 27, but the wiring, firmware_pin_map and wiring notes use GPIO13 for IN1. Update the assumption text to GPIO13 so the build guide does not contradict itself.",
+              "minor: The wiring note says GPIO14 is boot-sensitive, and the safety/wiring notes tell the builder to avoid strapping pins. Only GPIO0, 2, 5, 12 and 15 are strapping pins; GPIO14 is not one, so the reason for avoiding it is imprecise. Reword it as 'GPIO14 outputs a PWM-like signal at boot, so the coil may twitch on reset', which is what matters for the motor.",
+              "minor: The wiring plan includes no pulley or cord, so the motor cannot yet pull the curtain. This is already listed under missing_from_catalog; state clearly in the build notes that the mechanical parts must be sourced before the motor is connected to the curtain."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m18_mutfak_tarti_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "HX711 ve yük hücresi ile 5 kg'a kadar ölçen dijital mutfak tartısı, sonucu OLED ekranda göstersin.",
+      "expect": "HX711 (DT/SCK to GPIO), 5 kg load cell (E+/E-/A+/A-), SSD1306 OLED.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "yzc_133_5kg_load_cell",
+        "hx711",
+        "ssd1306_oled",
+        "push_button"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [
+        "LOW_EXCITATION"
+      ],
+      "tokens": {
+        "input_tokens": 22231,
+        "output_tokens": 14258,
+        "cache_read_tokens": 39201,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 71926,
+      "cost_usd": 0.009744,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Dijital mutfak tartısı",
+        "summary": "USB ile beslenen, tek başına çalışan bir mutfak tartısı: 5 kg'a kadar ölçen yük hücresi, HX711 yükselticisi, ağırlığı gösteren OLED ekran ve dara (tare) butonu. Ölçüm ESP32 ile okunur ve sonuç OLED'de gösterilir.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "load_cell",
+            "id": "yzc_133_5kg_load_cell",
+            "name": "YZC-133 5kg Bar Load Cell (4-wire strain gauge)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "hx711",
+            "id": "hx711",
+            "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "tare_btn",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Düz ve sabit taban (ayaklar) ile yük hücresinin monte edildiği platform ve su sıçramasına dayanıklı kasa (mekanik parçalar)."
+        ],
+        "sourcing": [],
+        "power_plan": "ESP32-DevKitC, USB portundan 5 V alır ve kendi 3V3 regülatörü ile HX711 ve OLED'e 3.3 V verir. Tüketim küçüktür (kart ~80 mA, OLED ~20 mA, HX711 ~2 mA, yük hücresi ayrıca HX711 üzerinden); tek USB kaynağı yeterlidir. Ayrı güç kaynağı veya pil gerekmez.",
+        "assumptions": [
+          "ESP32-DevKitC USB portundan 5 V alır; ayrı bir adaptör veya pil eklenmedi (tezgâh üstünde sabit duran cihaz, USB beslemesi varsayıldı).",
+          "Ağırlık gram (1 g çözünürlük) olarak gösterilir; kg/g geçişi ve otomatik uyku eklenmedi (isteğe bağlı ek özellikler).",
+          "Aşırı yük (5 kg üstü) uyarısı yalnızca OLED üzerinde yazı olarak gösterilir; ayrı LED veya buzzer yok.",
+          "HX711 ve OLED 3.3 V pininden beslenir (ESP32 3.3 V mantığı). Yük hücresi 3.3 V uyarımla çalışır; mutfak tartısı için yeterli hassasiyet beklenir.",
+          "Tare butonu tek GPIO'ya bağlanır, dahili pull-up kullanılır; ek direnç gerekmez.",
+          "Kablo, kasa ve ayaklar mekanik/aksesuar olarak kabul edildi; elektronik parçalar yalnızca yukarıdakilerdir.",
+          "Kablosuz bağlantı kullanılmıyor; ESP32 Wi-Fi/BLE özelliği devre dışı kalır."
+        ],
+        "questions": [
+          "Ölçüm hassasiyeti 1 g mı yoksa 0,1 g mı olsun?",
+          "Gram ile kilogram arasında geçiş tuşu ister misiniz? (Eklenmedi; istenirse eklenebilir.)"
+        ],
+        "signal_wires": 14,
+        "power_wires": 4,
+        "wires": [
+          "load_cell.+E -> hx711.E+",
+          "load_cell.-E -> hx711.E-",
+          "load_cell.+S -> hx711.A+",
+          "load_cell.-S -> hx711.A-",
+          "hx711.DT -> board.GPIO26",
+          "hx711.SCK -> board.GPIO27",
+          "board.3V3 -> hx711.VCC",
+          "board.3V3 -> oled.VCC",
+          "board.GND -> oled.GND",
+          "board.GND -> hx711.GND",
+          "oled.SDA -> board.GPIO21",
+          "oled.SCL -> board.GPIO22",
+          "tare_btn.1 -> board.GPIO32",
+          "tare_btn.2 -> board.GND",
+          "board.3V3 -> hx711.VCC (power)",
+          "board.3V3 -> oled.VCC (power)",
+          "board.GND -> hx711.GND (power)",
+          "board.GND -> oled.GND (power)"
+        ],
+        "safety_warnings": [
+          "Şebeke voltajı kullanılmıyor; cihaz yalnızca USB 5 V kaynağı ile çalışır.",
+          "Yük hücresine 5 kg üzerinde yük bindirilmemeli; aşırı yük mekanik hasara yol açabilir.",
+          "Kısa devre riskine karşı 3V3 ve GND hatlarını bağlamadan önce kontrol edin."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "warning:LOW_EXCITATION: load_cell.+E is excited with 3-4.3V from hx711.E+, below its recommended 5-10V: the signal is smaller (calibrate after wiring)."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, 5 kg'lık yük hücresi, HX711, OLED, tare butonu ve USB güç yolunu karşılıyor; güç planı tezgâh üstü USB kullanımına uygun. Tek eksik, düz ve sabit taban ile su sıçramasına dayanıklı kasa, katalogda olmadığı için mekanik parça olarak doğru biçimde işaretlenmiş.",
+            "issues": [
+              "minor: Spec ortamda ara sıra su sıçraması ve nem olduğunu belirtiyor; katalogda kasa yok. Elektronik kartların (ESP32, HX711) ve kablo bağlantılarının mutfakta bir kasa veya kapak içinde tutulması, mekanik tarafta planlanmalı.",
+              "minor: Yük hücresinin ve HX711'nin sabit taban üzerine montajı için vida/kelepçe gibi montaj aksesuarları BOM'da yok; mekanik parça listesine eklenmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Bağlantılar çalışır durumda: HX711 veri/saat hatları, I2C OLED, dara butonu (GPIO32, dahili pull-up, GND'ye) ve ortak GND doğru. Firmware pin haritası bağlantılarla eşleşiyor. Kalan sorunlar açıklama ve renk tutarsızlıkları; bunlar düzeltilmeli ama tasarımı değiştirmiyor.",
+            "issues": [
+              "minor: wire_color ile notlar çelişiyor: load_cell +S ve -S bağlantılarının wire_color değeri 'purple' ama notlarda sırasıyla 'yeşil' ve 'beyaz' yazıyor. Yeni başlayan biri hangi rengi takacağını karıştırabilir. wire_color değerlerini gerçek tel renklerine göre düzeltin ya da notları 'mor' olarak güncelleyin.",
+              "minor: wiring_notes içindeki 'yeşil A+, beyaz A-' açıklaması ile bağlantıların wire_color değerleri (purple) uyuşmuyor. Aynı şekilde E+ ve E- için wire_color kırmızı/siyah doğru; yalnızca A hatları düzeltilmeli.",
+              "minor: Yük hücresi, validator uyarısındaki gibi HX711 E+ çıkışından yaklaşık 3-4,3 V ile uyarılıyor (önerilen 5-10 V). Hassasiyet düşük olacak. Açıklamaya 'kalibrasyon sonrası ölçüm daha az hassas olabilir' notu eklemek, beklentiyi netleştirir."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m19_ir_remote",
+      "lang": "en",
+      "difficulty": "medium",
+      "description": "Control a relay-switched desk lamp and an RGB LED strip with an old TV infrared remote.",
+      "expect": "IR receiver (VS1838B/TSOP), relay (mains warning), WS2812B with a 5V supply.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "must_include_any: none of ['ws2812b_strip']"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "vs1838b_ir_receiver",
+        "relay_1ch",
+        "mp1584_buck",
+        "adapter_12v_3a",
+        "led_strip_rgb_12v",
+        "irlz44n_mosfet",
+        "irlz44n_mosfet",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_330r",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "capacitor_1000uf"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 42460,
+        "output_tokens": 24446,
+        "cache_read_tokens": 71019,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 111810,
+      "cost_usd": 0.017179,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "IR-remote-controlled desk lamp and RGB LED strip switch",
+        "summary": "An IR-controlled box: an old TV remote switches a mains desk lamp through a relay and sets the colour and brightness of a 12 V RGB LED strip. It runs on its own from a 12 V adapter, with no phone or computer.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ir_rx",
+            "id": "vs1838b_ir_receiver",
+            "name": "VS1838B 38kHz IR Receiver Module (3-pin OUT, GND, VCC)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "relay",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rgb_strip",
+            "id": "led_strip_rgb_12v",
+            "name": "12V RGB LED Strip (analog 5050, common anode, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "mosfet_r",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "mosfet_g",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "mosfet_b",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "gate_r_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_g_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "gate_b_res",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_r",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_g",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pd_b",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "strip_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Enclosure with insulated mains compartment, cable glands and a panel for the DC barrel jack and LED strip terminals",
+          "Fuse holder and mains lamp cable, socket or plug, plus an insulated screw terminal block for the relay's mains contacts",
+          "5x20 mm 250 V 2 A slow-blow glass fuse (The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced.)"
+        ],
+        "sourcing": [
+          {
+            "request": "5x20 mm 250 V 2 A slow-blow glass fuse",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe 5x20 mm glass fuses (2 A, 250 V, slow-blow). A fuse is a passive two-terminal component with no named pinout, and none of the pages name any pin or terminal, so no pin entries can be sourced."
+          }
+        ],
+        "power_plan": "A 12 V 3 A barrel-jack adapter (mains side wired by a qualified person) feeds the LED strip directly and an MP1584 buck converter set to 5 V. The 5 V output powers the ESP32 board's 5V pin and the relay module (about 70 mA). The board's 3.3 V pin powers the IR receiver. The strip draws about 1.2 A at full white, well within the 3 A supply. Ground is common to the adapter, buck, board, MOSFET sources and strip. The lamp is switched on mains through the relay contacts only, and the mains side must be insulated and enclosed.",
+        "assumptions": [
+          "Assumed a 12 V analog common-anode RGB strip (about 1 m, 5050 type, roughly 1.2 A at full white) driven by three low-side MOSFETs from PWM pins. If the strip is addressable (WS2812), the MOSFET stage must be replaced.",
+          "Assumed the TV remote sends a common IR protocol such as NEC, decoded with the IRremote library. Each button is mapped to lamp on/off, colour and brightness in firmware.",
+          "Power: one 12 V 3 A adapter feeds the LED strip directly and, through an MP1584 buck set to 5 V, the board's 5V pin and the relay module. Board GND, strip GND and adapter GND are shared.",
+          "The 1-channel relay module is assumed to include its own driver transistor and flyback diode, so no extra transistor or diode is added for the relay coil.",
+          "Mains (lamp side) wiring, the relay's mains terminals and the fuse must be insulated and enclosed; the mains side is kept isolated from the low-voltage logic.",
+          "Optional extras, not included: a status LED, a manual override push button, and a shielded IR receiver lens. The enclosure is listed as missing below.",
+          "Assumed a 230 V or 120 V lamp load under the relay's contact rating (typically 10 A); the mains voltage and wattage are not yet confirmed."
+        ],
+        "questions": [
+          "What mains voltage do you use (230 V or 120 V) and what is the desk lamp's wattage?",
+          "Is the RGB strip analog 12 V (common anode, three channels) or addressable WS2812-type, and how many metres long is it?",
+          "Which remote buttons should do what (power for lamp, colour buttons, volume or brightness for dimming), and what is the remote's brand or model?"
+        ],
+        "signal_wires": 19,
+        "power_wires": 10,
+        "wires": [
+          "board.3V3 -> ir_rx.VCC",
+          "ir_rx.GND -> board.GND",
+          "ir_rx.OUT -> board.GPIO13",
+          "board.GPIO26 -> relay.IN",
+          "board.GPIO25 -> mosfet_r.Gate (G) via gate_r_res",
+          "board.GPIO33 -> mosfet_g.Gate (G) via gate_g_res",
+          "board.GPIO32 -> mosfet_b.Gate (G) via gate_b_res",
+          "mosfet_r.Gate (G) -> pd_r.1",
+          "pd_r.2 -> mosfet_r.Source (S)",
+          "mosfet_g.Gate (G) -> pd_g.1",
+          "pd_g.2 -> mosfet_g.Source (S)",
+          "mosfet_b.Gate (G) -> pd_b.1",
+          "pd_b.2 -> mosfet_b.Source (S)",
+          "rgb_strip.R -> mosfet_r.Drain (D)",
+          "rgb_strip.G -> mosfet_g.Drain (D)",
+          "rgb_strip.B -> mosfet_b.Drain (D)",
+          "mosfet_r.Source (S) -> board.GND",
+          "mosfet_g.Source (S) -> board.GND",
+          "mosfet_b.Source (S) -> board.GND",
+          "psu_12v.+12V -> buck_5v.IN+ (power)",
+          "psu_12v.GND -> buck_5v.IN- (power)",
+          "psu_12v.+12V -> rgb_strip.+12V (power)",
+          "strip_cap.+ -> psu_12v.+12V (power)",
+          "strip_cap.- -> psu_12v.GND (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT+ -> relay.VCC (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "relay.GND -> board.GND (power)",
+          "psu_12v.GND -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Mains voltage (230 V or 120 V) is present at the relay contacts and the lamp. Use a qualified person, a fuse in the live line (5x20 mm 250 V 2 A slow-blow), and an insulated, enclosed mains compartment separated from the low-voltage logic.",
+          "The relay contacts are mains-rated only. Keep the low-voltage side isolated from mains wiring and use insulated screw terminals.",
+          "The 12 V adapter and LED strip can deliver up to about 3 A. Use wire sized for 3 A and keep the strip connections secure.",
+          "The IRLZ44N tab is its drain and must not touch other metal. Heatsink if the MOSFETs run hot at full white.",
+          "No Li-ion cells are used in this design."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the IR-controlled lamp and RGB strip design with an ESP32, VS1838B receiver, relay module, three logic-level MOSFETs and a 12 V supply with buck converter. The remaining gaps are the mains fuse and enclosure, which the catalog cannot supply and which are already listed in missing_from_catalog, plus the unconfirmed mains voltage and strip type.",
+            "issues": [
+              "minor: The relay driver transistor and flyback diode are assumed to be inside the relay_1ch module. Check the module's datasheet before ordering. If it has no driver or flyback diode, add a 2n2222_npn_transistor_to92 with a diode_1n4007 across the coil.",
+              "minor: The mains fuse, fuse holder, lamp cable and insulated terminal block are not in the catalog. They are listed under missing_from_catalog and must be sourced separately; the mains side must not be wired without them.",
+              "minor: The mains voltage, lamp wattage, strip voltage and strip type are still unconfirmed. The BOM assumes 12 V analog RGB and a 230 V or 120 V lamp under the relay's contact rating. Confirm these answers before ordering, since an addressable strip would need a different driver stage.",
+              "minor: The three gate pull-downs use the resistor_10k_pullup part. It is a plain 10k resistor, so the label is misleading but the part works as a pull-down."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan works as wired: the IR receiver, relay, three PWM low-side MOSFET channels, pull-downs, power rails and grounds all have a valid path, and the firmware pin map matches the connections. The remaining points are minor clarity and documentation fixes, mainly about the IR receiver's output pull-up and a few labels and notes that contradict each other.",
+            "issues": [
+              "minor: ir_rx OUT depends on a pull-up that is not in the BOM. Most VS1838B modules have one onboard, but a bare part needs a 10k pull-up from OUT to 3V3. Confirm the module has it, or add a 10k resistor from GPIO13 to 3V3 so beginners do not get a dead receiver.",
+              "minor: Wiring notes say the relay's mains contacts are 'not in the BOM', but relay_1ch is listed as a mains-rated relay module. Reword the note so it refers to the missing lamp cable, socket, fuse holder and terminal block, not the relay itself.",
+              "minor: The three gate-to-source pull-down resistors use the part id 'resistor_10k_pullup', while they are wired as pull-downs. Rename the part or its description so a beginner does not buy or fit the wrong resistor type. A 10k value is fine either way.",
+              "minor: The relay trigger is 5 V logic driven from a 3.3 V GPIO, and the IRLZ44N gates get only 3.3 V. Both are already flagged in the notes. Consider a 5 V-tolerant relay check or an optional level shifter as a fallback, and confirm the strip MOSFETs stay cool at full white."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h01_farm_weather_lora",
+      "lang": "en",
+      "difficulty": "hard",
+      "description": "An off-grid weather station on a farm: wind speed (anemometer), rain gauge, temperature/humidity/pressure, sends data over LoRa every 15 minutes, runs on a solar panel and an 18650 cell.",
+      "expect": "Low-power board, RFM95W (SPI), BME280, anemometer + rain gauge (reed switch pulses), solar panel + TP4056 + 18650 + LDO.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "rfm95w_lora",
+        "bme280",
+        "davis_6410_anemometer",
+        "rain_gauge_tipping_bucket",
+        "battery_18650",
+        "tp4056_charger",
+        "mp1584_buck",
+        "mt3608_boost",
+        "solar_panel_6v",
+        "resistor_10k_pullup",
+        "voltage_divider",
+        "voltage_divider"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 7,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "PIN_CONFLICT",
+          "PIN_CONFLICT",
+          "SIGNAL_TYPE_MISMATCH",
+          "SIGNAL_TYPE_MISMATCH",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [
+        "STRAPPING_PIN_USED"
+      ],
+      "tokens": {
+        "input_tokens": 51197,
+        "output_tokens": 31673,
+        "cache_read_tokens": 41672,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 135581,
+      "cost_usd": 0.021373,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Off-grid outdoor weather station",
+        "summary": "Solar-powered, 18650-backed outdoor weather station that counts anemometer and tipping-bucket rain pulses, reads temperature, humidity and pressure, and sends a LoRa packet every 15 minutes while sleeping in between. Built around an ESP32 DevKit for deep sleep and ADC, with an RFM95W LoRa breakout.</project_summary>\n<parameter name=\"assumptions\">[\"Used the ESP32-DevKitC because it has deep sleep with timer wake-up, enough ADC pins and a 5V input for the regulator chain. The RFM95W is wired over SPI as the LoRa link, so the board itself has no LoRa.\", \"Solar path: the 6V panel feeds an MP1584 buck set to 5V, so the TP4056 input stays within 4.5-5.5V in full sun. The TP4056 charges the 18650 and provides cell protection.\", \"Board power: the MT3608 boost steps the cell (3.0-4.2V) up to 5V for the DevKit 5V pin. The DevKit's 3.3V rail powers the sensors, the RFM95W and the anemometer pull-up.\", \"Battery voltage is read through a 1k/2k divider (about 2.0-2.8V at the ADC). Solar voltage is read through a second divider on the regulated 5V rail (about 3.3V at most), because a raw 6-7V panel would exceed the 3.3V ADC range. This tracks charging, not the raw panel voltage.\", \"Anemometer: wind speed only (no direction). Its reed switch pulls up to 3V3 through a 10k resistor, and the +V wire is also tied to 3V3. Pulses are counted by an interrupt, and totals are sent with each reading.\", \"Rain gauge: the reed switch goes between a GPIO and GND, using the ESP32's internal pull-up with software debounce. No external resistor is needed.\", \"BME280 is on I2C with onboard pull-ups. Its address is 0x76 or 0x77, so there is no conflict on the bus.\", \"Not included, and optional: a status LED or display (the spec says no local UI), a wind direction sensor (not requested), and a bulk capacitor across the radio supply (the RFM95W peaks at about 120 mA, and a 1000 uF cap would help if resets occur during transmit).\", \"Deep-sleep current of the DevKit regulator and USB chip is a few mA, so a bare DevKit drains the cell faster than a bare MCU. Estimate battery life after measuring the sleep current on your board.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "lora_radio",
+            "id": "rfm95w_lora",
+            "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "env_sensor",
+            "id": "bme280",
+            "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "anemometer",
+            "id": "davis_6410_anemometer",
+            "name": "Davis 6410 Cup Anemometer (wind speed pulse output and wind direction pot, RJ11 cable)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "rain_gauge",
+            "id": "rain_gauge_tipping_bucket",
+            "name": "Tipping-Bucket Rain Gauge (reed switch, 2-wire)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "batt",
+            "id": "battery_18650",
+            "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "charger",
+            "id": "tp4056_charger",
+            "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "solar_buck",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "cell_boost",
+            "id": "mt3608_boost",
+            "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "solar_panel",
+            "id": "solar_panel_6v",
+            "name": "Small 6V Solar Panel (~1-2W)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pullup_anemo",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "vbatt_divider",
+            "id": "voltage_divider",
+            "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "vsolar_divider",
+            "id": "voltage_divider",
+            "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "IP65 (or better) weatherproof enclosure with sealed cable glands for the anemometer, rain gauge and solar wires",
+          "Radiation shield (louvred white housing) for the BME280",
+          "LoRa antenna for 868 or 915 MHz (the RFM95W must not transmit without one)",
+          "Mast or field-post mounting bracket"
+        ],
+        "sourcing": [],
+        "power_plan": "Solar panel (6V, about 1-2 W) -> MP1584 buck set to 5V -> TP4056 charger (with protection) -> 18650 cell. The cell feeds an MT3608 boost set to 5V for the ESP32-DevKitC 5V pin, and the DevKit's 3.3V rail powers the BME280, RFM95W, anemometer pull-up and rain gauge. Battery and solar voltages are read via two dividers. Sleep current of the DevKit board is the largest drain, so measure it and add a sleep-current-optimized board or a regulator-bypass if battery life is short. Autonomy and panel size depend on the answer to the first clarifying question.",
+        "assumptions": [],
+        "questions": [
+          "How many days without sun must the station survive? This sets the 18650 capacity (one 2600 mAh cell is shown) and the panel size.",
+          "Which LoRa band does your gateway use, 868 MHz (EU/TR) or 915 MHz (US)? The RFM95W must match and the antenna must be tuned to that band.",
+          "Should the station also report wind direction? It would need a 10k ADC divider and one more analog input."
+        ],
+        "signal_wires": 19,
+        "power_wires": 17,
+        "wires": [
+          "anemometer.WIND -> pullup_anemo.2",
+          "pullup_anemo.2 -> board.GPIO27",
+          "anemometer.AZIMUTH -> board.GPIO36",
+          "rain_gauge.1 -> board.GPIO26",
+          "rain_gauge.2 -> board.GND",
+          "env_sensor.SDA -> board.GPIO21",
+          "env_sensor.SCL -> board.GPIO22",
+          "lora_radio.SCK -> board.GPIO18",
+          "lora_radio.MISO -> board.GPIO19",
+          "lora_radio.MOSI -> board.GPIO23",
+          "lora_radio.NSS -> board.GPIO5",
+          "lora_radio.RESET -> board.GPIO4",
+          "lora_radio.DIO0 -> board.GPIO13",
+          "batt.BAT+ -> vbatt_divider.IN",
+          "vbatt_divider.OUT -> board.GPIO34",
+          "vbatt_divider.GND -> board.GND",
+          "solar_buck.OUT+ -> vsolar_divider.IN",
+          "vsolar_divider.OUT -> board.GPIO35",
+          "vsolar_divider.GND -> board.GND",
+          "solar_panel.V+ -> solar_buck.IN+ (power)",
+          "solar_panel.V- -> solar_buck.IN- (power)",
+          "solar_buck.OUT+ -> charger.IN+ (power)",
+          "solar_buck.OUT- -> charger.IN- (power)",
+          "batt.BAT+ -> charger.B+ (power)",
+          "batt.BAT- -> charger.B- (power)",
+          "charger.OUT+ -> cell_boost.VIN+ (power)",
+          "charger.OUT- -> cell_boost.VIN- (power)",
+          "cell_boost.VOUT+ -> board.5V (power)",
+          "cell_boost.VOUT- -> board.GND (power)",
+          "board.3V3 -> env_sensor.VIN (power)",
+          "board.3V3 -> lora_radio.3.3V (power)",
+          "board.3V3 -> anemometer.+V (power)",
+          "board.3V3 -> pullup_anemo.1 (power)",
+          "board.GND -> env_sensor.GND (power)",
+          "board.GND -> lora_radio.GND (power)",
+          "board.GND -> anemometer.COMMON (power)"
+        ],
+        "safety_warnings": [
+          "Li-ion 18650 cell: never short, puncture, reverse polarity or solder directly to the cell. Use the TP4056 with protection and a proper holder. Do not charge below 0 C.",
+          "Fuse or protect the battery branch and keep the cell away from heat. Use an enclosure rated for battery outdoor use.",
+          "Set the MP1584 and MT3608 outputs before connecting loads. A wrong setting can overvoltage the ESP32 (5V pin max about 5.25V) or the TP4056 input (max 5.5V).",
+          "Do not transmit with the RFM95W without an antenna; it can damage the radio.",
+          "Weatherproof (IP65 or better) enclosure with sealed cable glands. There is no mains connection in this design; keep all outdoor wiring away from mains."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "warning:STRAPPING_PIN_USED: board.GPIO5 is a strapping/boot-sensitive pin (Strapping pin; outputs PWM at boot)."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the sensing, LoRa link, and solar/18650 power chain the spec asks for, and the power plan fits an off-grid outdoor station. The radiation shield and IP65 enclosure are not in the catalog and are listed as missing, which is acceptable. Only minor points remain.",
+            "issues": [
+              "minor: The solar divider (1k + 2k) on the regulated 5V rail peaks at about 3.33V, slightly above the 3.3V ADC range. Use a slightly larger lower resistor ratio, or accept the small overshoot at full 5V.",
+              "minor: The must-have names a microcontroller with an integrated LoRa transceiver. The RFM95W is a discrete SPI module on the DevKit, which is a reasonable choice, but the RFM95W has no antenna in the BOM. Add a 868/915 MHz antenna and confirm the band with the user.",
+              "minor: The DevKit's on-board regulator and USB-UART chip draw several mA in deep sleep, which dominates the energy budget at a 15-minute cycle. Consider a bare-MCU board or regulator bypass later if runtime falls short.",
+              "minor: The 1000 uF bulk capacitor is only mentioned as optional. Add it across the RFM95W supply if resets occur during transmit."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring is sound for a beginner: the anemometer and rain pulse inputs are pulled up correctly, the I2C, SPI and radio control lines are complete, and the power chain and ADC dividers match the stated ranges. The remaining points are cleanup items: an unused direction wire, a strapping pin note, and a few safety and build-order details.",
+            "issues": [
+              "minor: The anemometer AZIMUTH wiper is wired to GPIO36 but nothing supplies the direction pot and no firmware reads it. This is a sensor output nobody reads and it can confuse a beginner. Leave the AZIMUTH wire disconnected for this BOM and add it back only if direction is requested.",
+              "minor: GPIO5 is a strapping pin. It is fine as RFM95W NSS because it is high at boot, but add a note to keep the NSS line from being pulled low by external hardware during reset, and avoid a long wire on it.",
+              "minor: The anemometer +V is tied to 3V3 without a check of the sensor revision. The reed-switch version needs no supply, so confirm the rated voltage before powering it from the rail, as the wiring note already says.",
+              "minor: Deep-sleep pulse counting needs RTC-capable wake pins (GPIO26 and GPIO27 are RTC-capable). The firmware must configure ext1 wake on these pins if pulses are to be counted while asleep. Mention this in the firmware notes so the beginner does not expect interrupts to work in deep sleep by default.",
+              "minor: Add a fuse or protected branch on the cell output and a note that the MT3608 boost draws quiescent current from the cell at all times. This adds to the sleep drain that the notes already mention."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h03_pen_plotter",
+      "lang": "en",
+      "difficulty": "hard",
+      "description": "A 2-axis pen plotter: two NEMA17 stepper motors with A4988 drivers, a servo to lift the pen, limit switches on both axes, 12V power supply.",
+      "expect": "2x NEMA17, 2x A4988 (STEP/DIR, VMOT 12V, 100uF cap), SG90, 2 limit switches, 12V supply + 5V for logic/servo.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "arduino_uno_r4_wifi",
+      "has_board": true,
+      "bom_ids": [
+        "arduino_uno_r4_wifi",
+        "a4988_stepper_driver",
+        "a4988_stepper_driver",
+        "nema17_17hs4401",
+        "nema17_17hs4401",
+        "push_button",
+        "push_button",
+        "sg90_servo",
+        "mp1584_buck",
+        "adapter_12v_3a",
+        "capacitor_1000uf",
+        "capacitor_1000uf"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 8,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_NOT_REQUESTED"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 39105,
+        "output_tokens": 24901,
+        "cache_read_tokens": 94717,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 109484,
+      "cost_usd": 0.017308,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "2-axis pen plotter (desktop XY drawing machine)",
+        "summary": "A desktop 2-axis pen plotter driven over USB serial. Two NEMA17 steppers move the X and Y axes through A4988 drivers, a servo lifts the pen, and one end-stop switch per axis homes the machine. Motion runs from a 12 V adapter, and the logic runs from the board's USB power.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "arduino_uno_r4_wifi",
+            "name": "Arduino Uno R4 WiFi",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "driver_x",
+            "id": "a4988_stepper_driver",
+            "name": "A4988 Stepper Motor Driver Module (Pololu-style breakout with Vref trimpot)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "driver_y",
+            "id": "a4988_stepper_driver",
+            "name": "A4988 Stepper Motor Driver Module (Pololu-style breakout with Vref trimpot)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "motor_x",
+            "id": "nema17_17hs4401",
+            "name": "NEMA 17 Bipolar Stepper Motor (17HS4401, 1.7 A, 4-wire)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "motor_y",
+            "id": "nema17_17hs4401",
+            "name": "NEMA 17 Bipolar Stepper Motor (17HS4401, 1.7 A, 4-wire)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "limit_x",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "limit_y",
+            "id": "push_button",
+            "name": "Tactile Push Button",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pen_servo",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "cap_vmot_x",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "cap_vmot_y",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Pen holder, linear rails and bearings, GT2 belts and pulleys, plotter frame and drawing bed (mechanical)"
+        ],
+        "sourcing": [
+          {
+            "request": "100 uF 25V radial aluminum electrolytic capacitor (for A4988 VMOT decoupling)",
+            "status": "known",
+            "id": "a4988_stepper_driver",
+            "reason": ""
+          }
+        ],
+        "power_plan": "A 12 V 3 A barrel-jack adapter powers the two A4988 motor supplies (VMOT) and the MP1584 buck converter. The buck is set to 5 V and powers the SG90 servo. The Uno R4 WiFi is powered over USB, which also carries the serial link, and its 5 V logic drives the A4988 logic inputs and the servo signal. Share GND between the adapter, buck, drivers and board. Keep the servo supply separate from the board's 5 V pin. Each driver's VMOT gets a 16 V+ bulk capacitor.",
+        "assumptions": [
+          "Used the Arduino Uno R4 WiFi as the controller because it is 5 V logic, matching the A4988 logic inputs and the servo signal, so no level shifter is needed. USB provides the serial link and the logic power.",
+          "No CNC shield is in the catalog, so the two A4988 drivers are wired directly to the board's digital pins. A standard Uno CNC shield could be used instead to simplify wiring (optional).",
+          "Assumed one limit switch per axis (two push-button style switches), wired to GPIO with the internal pull-up and to GND, as the spec states.",
+          "The servo runs at 5 V from a MP1584 buck converter fed by the 12 V adapter, because an SG90 needs about 4.8-6 V and can draw up to 650 mA at stall. Set the buck to 5 V with a multimeter before connecting the servo.",
+          "Each A4988 has its VMOT fed from the 12 V adapter with the motor-side ground shared. A bulk capacitor across each VMOT and GND, close to the driver, is recommended: use a 1000 uF rated 16 V or higher (not 10 V) so it tolerates 12 V.",
+          "Set each A4988 Vref for about 1 A per phase and use heatsinks on the drivers for long plots (optional but recommended).",
+          "Optional extras left out: a fuse on the 12 V input, pause/reset buttons, an enclosure with a power switch, and a spring-loaded pen holder."
+        ],
+        "questions": [
+          "Do you have one limit switch per axis (2 total) or two per axis (4 total)? Two per axis needs extra GPIO pins and wiring.",
+          "What is the maximum drawing area (A4 or larger)? This sets the rail and belt length and the steps per axis.",
+          "Do you want to use a standard Uno CNC shield to plug in the drivers instead of wiring them directly to the board?"
+        ],
+        "signal_wires": 19,
+        "power_wires": 18,
+        "wires": [
+          "board.D2 -> driver_x.STEP",
+          "board.D3 -> driver_x.DIR",
+          "board.D4 -> driver_y.STEP",
+          "board.D5 -> driver_y.DIR",
+          "driver_x.RESET -> driver_x.SLEEP",
+          "driver_y.RESET -> driver_y.SLEEP",
+          "board.D9 -> pen_servo.PWM",
+          "board.D6 -> limit_x.1",
+          "limit_x.2 -> board.GND",
+          "board.D7 -> limit_y.1",
+          "limit_y.2 -> board.GND",
+          "motor_x.A+ -> driver_x.1A",
+          "motor_x.A- -> driver_x.1B",
+          "motor_x.B+ -> driver_x.2A",
+          "motor_x.B- -> driver_x.2B",
+          "motor_y.A+ -> driver_y.1A",
+          "motor_y.A- -> driver_y.1B",
+          "motor_y.B+ -> driver_y.2A",
+          "motor_y.B- -> driver_y.2B",
+          "psu_12v.+12V -> driver_x.VMOT (power)",
+          "psu_12v.+12V -> driver_y.VMOT (power)",
+          "psu_12v.+12V -> buck_5v.IN+ (power)",
+          "psu_12v.GND -> board.GND (power)",
+          "psu_12v.GND -> driver_x.GND (power)",
+          "psu_12v.GND -> driver_y.GND (power)",
+          "psu_12v.GND -> buck_5v.IN- (power)",
+          "buck_5v.OUT+ -> pen_servo.VCC (power)",
+          "buck_5v.OUT- -> pen_servo.GND (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "board.5V -> driver_x.VDD (power)",
+          "board.5V -> driver_y.VDD (power)",
+          "driver_x.GND -> board.GND (power)",
+          "driver_y.GND -> board.GND (power)",
+          "cap_vmot_x.+ -> driver_x.VMOT (power)",
+          "cap_vmot_x.- -> driver_x.GND (power)",
+          "cap_vmot_y.+ -> driver_y.VMOT (power)",
+          "cap_vmot_y.- -> driver_y.GND (power)"
+        ],
+        "safety_warnings": [
+          "12 V adapter is mains-powered: keep it on a dry, insulated surface and use a fuse on the 12 V input if possible.",
+          "Never hot-plug or unplug NEMA17 motor wires while the A4988 is powered; this can destroy the driver.",
+          "Stall current of the motors up to 1.7 A per phase and the A4988 can overheat: use heatsinks and do not exceed the Vref setting.",
+          "Verify the buck output is 5.0 V before connecting the SG90 servo to avoid damaging it.",
+          "Check the 1000 uF capacitor polarity (longer leg +) and voltage rating (16 V or higher) to avoid rupture."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the plotter's core: two A4988 drivers, two NEMA17 motors, one end-stop per axis, an SG90 pen servo on a 5 V buck, a 12 V adapter, and a 5 V Uno R4 WiFi controller with USB serial. The remaining issues are minor: the CNC shield gap is not declared, the bulk capacitor rating is ambiguous, and the power margin is tight.",
+            "issues": [
+              "minor: The must-have 'Microcontroller board with CNC shield' is only partly met. The board is in the BOM, but no CNC shield exists in the catalog, and the BOM does not list it under missing_from_catalog. Add the shield to missing_from_catalog, or keep the direct-wiring note in the assumptions.",
+              "minor: The bulk capacitors are specified as 16 V+ in the role and assumptions, but the catalog part capacitor_1000uf is a '10V+' electrolytic. Confirm the rating when buying, or choose a 16 V-rated part, because a 10 V cap on a 12 V rail is unsafe.",
+              "minor: The 12 V 3 A adapter has little margin. Two 1.7 A-rated motors at about 1 A per phase, plus the buck and servo, can approach or exceed 3 A at peak. Consider a higher-current 12 V supply if one is available, or keep Vref conservative.",
+              "minor: A generic tactile push button is used as the end-stop. A lever or microswitch end-stop is more reliable for mechanical homing, though the push button works for a first build.",
+              "minor: The Uno R4 WiFi's wireless capability is unused in this design. This is harmless, and the Nano alternative is already listed."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The wiring gives each A4988 its STEP, DIR, enable-by-default, coil, VMOT and logic supplies, and the end-stops and servo are wired correctly with the firmware pin map matching the connections. The remaining points are minor: a misleading servo note, a tight 3 A power budget, and a few beginner clarifications.",
+            "issues": [
+              "minor: The wire note on the servo signal says \"3.3 V-level compatible\", which is misleading. The Uno R4 WiFi drives D9 at 5 V, which is fine for an SG90. Change the note to say the servo signal is 5 V logic from D9.",
+              "minor: The 12 V 3 A adapter has little margin for two 1.7 A NEMA17 motors that can move together at full coil current, plus the buck and driver losses. Consider a 5 A or larger adapter, or state clearly that the plot speed and current must be limited, and add the fuse you already suggest.",
+              "minor: MS1-MS3 are left open, so the drivers run in full-step mode, which is coarse and noisy for a pen plotter. Add a note that the user can tie MS1-MS3 high (or use firmware microstepping) for smoother lines, or accept full-step as a known tradeoff.",
+              "minor: The wire colours are all green for both step/dir and coil wires, which makes it hard for a beginner to tell the signal lines apart. Use distinct colours for STEP, DIR, coil and ground, and note that the motor coil colours are unknown until checked with a multimeter."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h06_arac_takip_tr",
+      "lang": "tr",
+      "difficulty": "hard",
+      "description": "Araç takip cihazı: GPS konumunu 4G ile sunucuya göndersin, aracın 12V aküsünden beslensin, ivme sensörüyle hareket algılasın.",
+      "expect": "SIM7600 (GNSS built in) or NEO-6M, 12V -> 5V buck (MP1584), MPU6050/ADXL345, 2A peak for the modem.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "must_include_any: none of ['mp1584_buck']",
+        "max_wiring_errors: 3 (MISSING_POWER, VOLTAGE_MISMATCH)"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "sim7600_lte",
+        "adxl345",
+        "1n5822_schottky_diode",
+        "smbj18a_tvs_diode",
+        "lm2596_buck_module",
+        "capacitor_1000uf",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "resistor_4k7_pullup"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 2
+      },
+      "calls": 17,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "checks_failed"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID",
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "VOLTAGE_MISMATCH",
+          "VOLTAGE_MISMATCH",
+          "MISSING_POWER"
+        ]
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [
+        "VOLTAGE_MISMATCH",
+        "VOLTAGE_MISMATCH",
+        "MISSING_POWER"
+      ],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 226306,
+        "output_tokens": 57073,
+        "cache_read_tokens": 174306,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 269723,
+      "cost_usd": 0.05291,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Araç takip cihazı (GPS + 4G hücresel veri)",
+        "summary": "Aracın 12V aküsünden beslenen, GPS konumunu 4G LTE üzerinden sunucuya gönderen ve ivme sensörüyle hareketi algılayan bir araç takip cihazı. Konum sıklığı hareketle artar, akü voltajı da izlenir.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "lte_modem",
+            "id": "sim7600_lte",
+            "name": "SIM7600-class 4G LTE Module (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "accel",
+            "id": "adxl345",
+            "name": "ADXL345 3-Axis Accelerometer (GY-291)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rev_diode",
+            "id": "1n5822_schottky_diode",
+            "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "tvs_clamp",
+            "id": "smbj18a_tvs_diode",
+            "name": "SMBJ18A 600W TVS Diode (18V standoff, unidirectional, SMB/DO-214AA)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "lm2596_buck_module",
+            "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "divider_top_1",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "divider_top_2",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "divider_bottom",
+            "id": "resistor_4k7_pullup",
+            "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "LTE anteni (SIM7600 için SMA konektörlü çubuk veya yapışkan anten)",
+          "GNSS anteni (aktif GPS anteni, SIM7600 GNSS girişine SMA ile bağlanır)",
+          "3A ATO/ATC blade sigorta ve yuvası (akü hattında, akü ile TVS arasında)"
+        ],
+        "sourcing": [
+          {
+            "request": "Littelfuse 0287002.DXNV 2A ATO/ATC blade fuse (32V, 12V car circuit)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe Littelfuse 0287002 blade fuses (2A, 32VDC, ATO/ATC), not the requested 0287002.DXNV. None of the pages mention the .DXNV suffix. The pages also give no pin or terminal labels for a fuse, so no pinout can be recorded."
+          },
+          {
+            "request": "SMBJ18A TVS diode (18V standoff, 600W, DO-214AA/SMB package)",
+            "status": "found",
+            "id": "smbj18a_tvs_diode",
+            "reason": ""
+          },
+          {
+            "request": "Yageo MFR-25FBF52-22K 22 kΩ 1% 1/4W metal film resistor",
+            "status": "failed",
+            "id": "",
+            "reason": "This is a fixed two-terminal resistor, not a module with a pinout. None of the pages name pins for it. Page [1] is for the 22.1K variant (MFR-25FBF52-22K1), not 22K. Page [2] is for the MFR-25FRF52-22K series, and it lists MFR-25FBF52-22K only as an alternate packaging. The other pages cover differe"
+          },
+          {
+            "request": "Yageo MFR-25FBF52-4K7 4.7 kΩ 1% 1/4W metal film resistor",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages identify the part (Yageo MFR-25FBF52-4K7, 4.7 kΩ ±1%, 1/4 W, axial metal film, 2 terminations) but give no labeled pin names or terminal designations, so no pinout can be recorded from them."
+          },
+          {
+            "request": "LM2596 adjustable DC-DC buck converter module (3A, 40V max input, trimmer output, 5V set before connecting)",
+            "status": "found",
+            "id": "lm2596_buck_module",
+            "reason": ""
+          }
+        ],
+        "power_plan": "Akü 12V (sürekli bağlı) → 3A sigorta (katalogda yok: missing_from_catalog) → SMBJ18A TVS (GND'ye) → 1N5822 Schottky (ters bağlantı) → LM2596 buck modülü 5V (trimmer ile ayarlı, ~3A) → SIM7600 VCC ve 1000 uF tampon; 5V aynı zamanda ESP32 5V pinine gider, ESP32 3V3 çıkışı ADXL345'i besler. Akü voltajı 10k+10k üst kol / 4.7k alt kol bölücüden ESP32 ADC pinine okunur. Tüm GND'ler ortaktır. Yedek batarya yok: akü kesilince cihaz kapanır.",
+        "assumptions": [
+          "GNSS (GPS) alıcısı olarak SIM7600 modülündeki dahili GNSS kullanıldı; ayrı bir NEO-6M eklenmedi. GNSS anteni ayrıca gerekir (aktif GPS anteni, SIM7600 GNSS SMA girişine).",
+          "Mikrodenetleyici olarak ESP32-DevKitC seçildi; LTE modemle UART üzerinden AT komutlarıyla haberleşir. Wi-Fi/BLE kullanılmıyor.",
+          "Hareket algılama için ADXL345 seçildi (düşük güç, I2C, hareket eşiğiyle olay üretebilir).",
+          "Akü hattına ters bağlantı koruması için 1N5822 Schottky diyot, aşırı akım için 3A sigorta, yük boşalması için SMBJ18A TVS eklendi.",
+          "Buck regulatör olarak 40V girişli LM2596 modülü kullanıldı; TVS sıkışma gerilimi (~29V) bu sınırın altında kalır. Modül çıkışı 5V'a trimmer ile ayarlanmalıdır.",
+          "Akü voltajı ADC ile okunur: 10k + 10k (seri) üst kol, 4.7k alt kol; 14.4V'ta ADC'ye yaklaşık 2.7V gelir.",
+          "SIM7600 kartlarının anlık akımı 2A'e çıkabildiği için 5V hattına 1000 uF kondansatör eklendi.",
+          "SIM kart (veri paketli) kullanıcı tarafından sağlanır.",
+          "Yedek batarya, uyku modu, kontak/ACC girişi, durum LED'i ve SD kart bu BOM'da yok; isteğe bağlı eklentilerdir."
+        ],
+        "questions": [
+          "Araç kapalıyken (kontak kapalı) da takip gerekiyor mu? Gerekirse yedek batarya ve uyku modu için güç tasarımı değişir.",
+          "Kontak/ACC sinyali okunacak mı? Bağlanırsa gönderim sıklığı motor durumuna göre belirlenebilir.",
+          "Akü bağlantısı kesilince yedek pille takip sürsün mü?"
+        ],
+        "signal_wires": 11,
+        "power_wires": 10,
+        "wires": [
+          "board.GPIO17 -> lte_modem.RXD",
+          "lte_modem.TXD -> board.GPIO16",
+          "board.GPIO21 -> accel.SDA",
+          "board.GPIO22 -> accel.SCL",
+          "board.3V3 -> accel.VCC",
+          "board.GND -> accel.GND",
+          "rev_diode.Cathode -> divider_top_1.1",
+          "divider_top_1.2 -> divider_top_2.1",
+          "divider_top_2.2 -> board.GPIO34",
+          "divider_bottom.1 -> board.GPIO34",
+          "divider_bottom.2 -> board.GND",
+          "tvs_clamp.K -> rev_diode.Anode (power)",
+          "tvs_clamp.A -> board.GND (power)",
+          "rev_diode.Cathode -> buck_5v.IN+ (power)",
+          "buck_5v.IN- -> board.GND (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "buck_5v.OUT+ -> lte_modem.VIN (power)",
+          "buck_5v.OUT- -> lte_modem.GND (power)",
+          "bulk_cap.+ -> lte_modem.VIN (power)",
+          "bulk_cap.- -> lte_modem.GND (power)"
+        ],
+        "safety_warnings": [
+          "12V araç aküsü: kısa devre akımı yüksektir. Sigortayı akü pozitifine en yakın noktaya takın ve kablo kesitini uygun seçin.",
+          "Akü kutuplarını ters bağlamayın; diyot ve buck modülü zarar görebilir.",
+          "Buck modülü yaklaşık 2A üzerinde ısınır; soğutma ve havalandırma sağlayın.",
+          "Yük boşalması TVS ile ~29V'ta kırpılır; aşağı akım devreleri bu gerilimin altında kalmalıdır.",
+          "Modem anlık 2A çekebilir; besleme hattında gerilim düşümünü kontrol edin.",
+          "Araç içi montajda kablolar hareketli parçalardan ve sıcak yüzeylerden uzak tutulmalıdır."
+        ],
+        "bom_issues": [
+          "warning:HIGH_CURRENT_LOAD: SIM7600-class 4G LTE Module (breakout) can draw ~2000 mA; add an external supply instead of powering it from the board."
+        ],
+        "wiring_issues": [
+          "error:VOLTAGE_MISMATCH: buck_5v.OUT+ supplies 1.23-37V but board.5V accepts 4.75-5.25V.",
+          "error:VOLTAGE_MISMATCH: lte_modem.VIN accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+          "error:MISSING_POWER: buck_5v power pin is wired but never reaches a supply. No supply in this plan fits it: add one to the BOM."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers every must-have that the catalog can supply: integrated GNSS and LTE on the SIM7600, an ESP32 controller, a buck regulator, the ADXL345 accelerometer, reverse-polarity and load-dump protection, and the battery-voltage divider. The fuse and both antennas are not in the catalog and are listed as missing, so they must be bought separately.",
+            "issues": [
+              "minor: The fuse (3A blade) is a must-have but is not in the catalog. It is correctly listed in missing_from_catalog, so add it to the purchase list on the battery line, between the battery and the TVS.",
+              "minor: The LM2596 module is rated 3A. The SIM7600 can burst to about 2A, and the ESP32 also draws from the same 5V rail, so the margin is thin. Keep the 1000 uF buffer capacitor close to the SIM7600 VCC pins and confirm the trimmer is set to 5V before connecting the modem.",
+              "minor: The ADXL345 interrupt pin is not mentioned in the wiring plan. Route INT1 to a free ESP32 GPIO so motion events trigger the send rate change without polling.",
+              "minor: The LTE and GNSS antennas are needed for the device to work, but they are only listed as missing. Make sure the GNSS antenna is an active GPS antenna with an SMA connector that matches the SIM7600 board."
+            ]
+          },
+          "wiring": {
+            "verdict": "checks_failed",
+            "summary": "",
+            "issues": []
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h07_hexapod",
+      "lang": "en",
+      "difficulty": "hard",
+      "description": "A 6-legged walking robot with 12 servos controlled through a PCA9685 servo driver, battery powered.",
+      "expect": "PCA9685 (I2C), 12 servos on V+ from a separate 5-6V high-current supply (BEC/buck), battery pack.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "max_wiring_errors: 13 (MISSING_POWER)"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "pca9685",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "sg90_servo",
+        "mp1584_buck",
+        "capacitor_1000uf",
+        "mts102_toggle_switch"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 2
+      },
+      "calls": 9,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "checks_failed"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "MISSING_POWER",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ]
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER",
+        "MISSING_POWER"
+      ],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 101949,
+        "output_tokens": 30787,
+        "cache_read_tokens": 46137,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 137469,
+      "cost_usd": 0.02605,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "6-legged walking robot (hexapod)",
+        "summary": "A battery-powered six-legged walking robot (hexapod) with 12 hobby servos (hip and knee per leg). An ESP32 runs a fixed tripod gait and drives all 12 servos through one PCA9685 PWM driver over I2C. The servos run from a separate battery pack, and a buck converter powers the logic.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "pca9685",
+            "id": "pca9685",
+            "name": "PCA9685 16-Channel 12-bit PWM / Servo Driver (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l1_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l1_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l2_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l2_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l3_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_l3_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r1_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r1_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r2_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r2_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r3_hip",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_r3_knee",
+            "id": "sg90_servo",
+            "name": "SG90 Micro Servo",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_logic",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "servo_bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "power_switch",
+            "id": "mts102_toggle_switch",
+            "name": "MTS-102 SPDT Toggle Switch",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "Chassis, legs and joint brackets (frame, hip and knee mounts, horns, linkages)",
+          "Battery holder and wiring for the 6 V pack (XT60 or similar connector, fuse optional)",
+          "4 x AA NiMH battery holder, 6 V (4-cell, with leads), e.g. a 4xAA holder with a 6 V output and a JST or bare-wire lead (The pages show the leads (red + and black -) and the 6 V / 4.8 V output, but none gives a current rating for the holder: ShillehTek says 'Current rating: Not published' and the other two pages give no current either. The red output pin is a power_out pin, which needs a rated output current copied fr)"
+        ],
+        "sourcing": [
+          {
+            "request": "4 x AA NiMH battery holder, 6 V (4-cell, with leads), e.g. a 4xAA holder with a 6 V output and a JST or bare-wire lead",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages show the leads (red + and black -) and the 6 V / 4.8 V output, but none gives a current rating for the holder: ShillehTek says 'Current rating: Not published' and the other two pages give no current either. The red output pin is a power_out pin, which needs a rated output current copied fr"
+          }
+        ],
+        "power_plan": "Battery: 6 V pack (4 x AA NiMH holder), through the SPDT toggle switch. It feeds the PCA9685 V+ rail and the servos directly, with the 1000 uF capacitor across V+/GND at the driver. The MP1584 buck takes the same battery line and gives 5 V to the ESP32 VIN pin. The PCA9685 logic VCC comes from the ESP32 3V3 pin. All grounds are common. Current: 12 SG90 servos can stall at about 650 mA each (up to about 7.8 A worst case), but a gait moves only a few at a time, so typical draw is well under 2 A. A 6 V pack of this size will run the robot for a short time. Use a larger pack, or a higher-capacity cell pack, if you need longer runs. Set the buck to 5 V before connecting the board. Add a fuse on the battery line for safety.",
+        "assumptions": [
+          "Assumed a 6 V battery pack for the servos (4 x AA NiMH holder, 4.8-6 V), since SG90-class servos are rated 4.8-6 V and a 2S Li-ion pack (7.4 V) would overvoltage them. A 2S pack would need a different buck and servo choice.",
+          "Assumed SG90 micro servos (about 650 mA stall each). Real peak draw can reach several amps when many servos stall at once; the 1000 uF capacitor helps with short spikes. Gait-level draw is lower because only a few servos move at a time.",
+          "Assumed the ESP32 DevKit is powered from the buck's 5 V output on its VIN/5V pin, and the PCA9685 logic VCC is powered from the ESP32 3V3 pin. The PCA9685 V+ rail is fed from the battery through the power switch.",
+          "Assumed the PCA9685 is at the default address 0x40 and its I2C lines use its on-board pull-ups.",
+          "Assumed no wireless control, as in the spec. The ESP32 radio is unused, so the connectivity list is empty. A Bluetooth or Wi-Fi remote would be an optional extra.",
+          "Optional, not included: a status LED, an OLED display, an MPU6050 IMU for fall recovery, distance sensors for obstacle avoidance, and a fuse on the battery line. Add them if wanted.",
+          "Assumed the robot is not rechargeable for now: a NiMH pack needs its own charger, which the catalog does not have. Low-voltage cutoff is not included because a NiMH pack does not need one.",
+          "Servo channel mapping (suggested): PCA9685 channels 0-5 are the hips of legs 1-6 and channels 6-11 are the knees."
+        ],
+        "questions": [
+          "Should the robot be rechargeable? If yes, I will switch to a 2S Li-ion pack with a charger and a low-voltage cutoff, and set the servo rail to suit it.",
+          "How will you control it: a phone app or Bluetooth/Wi-Fi, a handheld remote, or fully autonomous after power-on? A remote adds a wireless module.",
+          "Do you want obstacle or fall sensing (distance sensors or an IMU)? Those would add parts to the BOM."
+        ],
+        "signal_wires": 14,
+        "power_wires": 33,
+        "wires": [
+          "board.GPIO21 -> pca9685.SDA",
+          "board.GPIO22 -> pca9685.SCL",
+          "pca9685.PWM0 -> servo_l1_hip.PWM",
+          "pca9685.PWM6 -> servo_l1_knee.PWM",
+          "pca9685.PWM1 -> servo_l2_hip.PWM",
+          "pca9685.PWM7 -> servo_l2_knee.PWM",
+          "pca9685.PWM2 -> servo_l3_hip.PWM",
+          "pca9685.PWM8 -> servo_l3_knee.PWM",
+          "pca9685.PWM3 -> servo_r1_hip.PWM",
+          "pca9685.PWM9 -> servo_r1_knee.PWM",
+          "pca9685.PWM4 -> servo_r2_hip.PWM",
+          "pca9685.PWM10 -> servo_r2_knee.PWM",
+          "pca9685.PWM5 -> servo_r3_hip.PWM",
+          "pca9685.PWM11 -> servo_r3_knee.PWM",
+          "power_switch.COM -> buck_logic.IN+ (power)",
+          "power_switch.NO -> pca9685.V+ (power)",
+          "buck_logic.OUT+ -> board.5V (power)",
+          "board.3V3 -> pca9685.VCC (power)",
+          "board.GND -> pca9685.GND (power)",
+          "board.GND -> buck_logic.IN- (power)",
+          "board.GND -> buck_logic.OUT- (power)",
+          "servo_bulk_cap.+ -> pca9685.V+ (power)",
+          "servo_bulk_cap.- -> pca9685.GND (power)",
+          "pca9685.V+ -> servo_l1_hip.VCC (power)",
+          "pca9685.GND -> servo_l1_hip.GND (power)",
+          "pca9685.V+ -> servo_l1_knee.VCC (power)",
+          "pca9685.GND -> servo_l1_knee.GND (power)",
+          "pca9685.V+ -> servo_l2_hip.VCC (power)",
+          "pca9685.GND -> servo_l2_hip.GND (power)",
+          "pca9685.V+ -> servo_l2_knee.VCC (power)",
+          "pca9685.GND -> servo_l2_knee.GND (power)",
+          "pca9685.V+ -> servo_l3_hip.VCC (power)",
+          "pca9685.GND -> servo_l3_hip.GND (power)",
+          "pca9685.V+ -> servo_l3_knee.VCC (power)",
+          "pca9685.GND -> servo_l3_knee.GND (power)",
+          "pca9685.V+ -> servo_r1_hip.VCC (power)",
+          "pca9685.GND -> servo_r1_hip.GND (power)",
+          "pca9685.V+ -> servo_r1_knee.VCC (power)",
+          "pca9685.GND -> servo_r1_knee.GND (power)",
+          "pca9685.V+ -> servo_r2_hip.VCC (power)",
+          "pca9685.GND -> servo_r2_hip.GND (power)",
+          "pca9685.V+ -> servo_r2_knee.VCC (power)",
+          "pca9685.GND -> servo_r2_knee.GND (power)",
+          "pca9685.V+ -> servo_r3_hip.VCC (power)",
+          "pca9685.GND -> servo_r3_hip.GND (power)",
+          "pca9685.V+ -> servo_r3_knee.VCC (power)",
+          "pca9685.GND -> servo_r3_knee.GND (power)"
+        ],
+        "safety_warnings": [
+          "Servo stall current can reach several amps total. Use wire gauge suitable for this load and keep battery leads short.",
+          "Add a fuse on the battery positive line to protect against shorts.",
+          "Do not connect servos to the ESP32 3V3 or 5V pins; they must be powered from the PCA9685 V+ rail.",
+          "Observe electrolytic capacitor polarity; a reversed capacitor can fail or vent.",
+          "Do not connect the buck output to the ESP32 before setting it to 5 V."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "error:MISSING_POWER: servo_l1_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l1_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_l1_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l1_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_l2_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l2_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_l2_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l2_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_l3_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l3_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_l3_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_l3_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r1_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r1_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r1_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r1_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r2_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r2_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r2_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r2_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r3_hip power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r3_hip's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: servo_r3_knee power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), buck_logic.OUT+ (5V). Wire servo_r3_knee's power pin to one of them (directly or through a switch's COM -> NO).",
+          "error:MISSING_POWER: buck_logic power pin is wired but never reaches a supply. No supply in this plan fits it: add one to the BOM."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers the core hexapod build: 12 SG90 servos, a PCA9685 driver on I2C, an ESP32 controller, an MP1584 buck for the logic, a bulk capacitor and a power switch. Two points are weaker: the servo battery pack is not in the catalog, and low-voltage protection was skipped on a rationale the spec does not support. Neither blocks ordering.",
+            "issues": [
+              "minor: Low-voltage protection for the battery is a must-have, but the BOM omits it on the grounds that NiMH does not need a cutoff. Over-discharge of a 4xAA pack still damages cells and can brown out the servos. Add a low-voltage cutoff module if one is available, or note this as a deliberate deviation from the must-have list.",
+              "minor: With a fresh 4xAA NiMH pack (about 4.8 V nominal, 4.0-4.8 V under load), the MP1584 cannot hold 5 V output. Its input must exceed its output, so the ESP32 VIN rail will sag, and the ESP32 3.3 V regulator may brown out under WiFi load. Consider a 5-cell pack or a higher-voltage battery with the buck, or confirm the rail under load before relying on it.",
+              "minor: Common ground is a wiring requirement rather than a catalog part. Make sure the battery negative, buck GND, ESP32 GND, PCA9685 GND and servo GND all tie together at the PCA9685 and that the power switch is on the positive line only."
+            ]
+          },
+          "wiring": {
+            "verdict": "checks_failed",
+            "summary": "",
+            "issues": []
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h09_ari_kovani_tr",
+      "lang": "tr",
+      "difficulty": "hard",
+      "description": "Arı kovanı izleme sistemi: kovan ağırlığı (yük hücresi), iç sıcaklık ve nem, dış sıcaklık, LoRa ile 2 km uzaktaki eve veri göndersin, güneş paneliyle çalışsın.",
+      "expect": "HX711 + load cell(s), SHT31/BME280 inside, DS18B20 outside, RFM95W, solar + TP4056 + 18650.",
+      "passed": false,
+      "first_try": false,
+      "failed_checks": [
+        "max_wiring_errors: 3 (UNCONNECTED_REQUIRED_PIN)"
+      ],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "rfm95w_lora",
+        "hx711",
+        "sht31",
+        "ds18b20_waterproof",
+        "resistor_4k7_pullup",
+        "voltage_divider",
+        "solar_panel_6v",
+        "mp1584_buck",
+        "tp4056_charger",
+        "battery_18650",
+        "mt3608_boost"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 1,
+        "bom": 0,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 2
+      },
+      "calls": 11,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "checks_failed"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [
+          "RESEARCH_TOO_MANY"
+        ],
+        "bom": [],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ]
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [
+        "UNCONNECTED_REQUIRED_PIN",
+        "UNCONNECTED_REQUIRED_PIN",
+        "UNCONNECTED_REQUIRED_PIN"
+      ],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 121103,
+        "output_tokens": 44671,
+        "cache_read_tokens": 104697,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 188048,
+      "cost_usd": 0.035493,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Açık hava arı kovanı izleme cihazı (LoRa verici, güneş enerjili)",
+        "summary": "Güneş enerjili, pilli, açık hava kovan izleme cihazı: kovan ağırlığını (50 kg bar yük hücresi + HX711), iç sıcaklık ve nemi (SHT31), dış sıcaklığı (DS18B20) ölçer ve pil seviyesiyle birlikte 868 MHz LoRa ile yaklaşık 2 km uzaktaki eve gönderir. Ölçümler arada derin uykuda beklenerek yapılır.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "lora_radio",
+            "id": "rfm95w_lora",
+            "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "scale_amp",
+            "id": "hx711",
+            "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "inside_thp",
+            "id": "sht31",
+            "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "outside_temp",
+            "id": "ds18b20_waterproof",
+            "name": "DS18B20 Waterproof Temperature Probe",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "owire_pullup",
+            "id": "resistor_4k7_pullup",
+            "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "batt_divider",
+            "id": "voltage_divider",
+            "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "solar_panel",
+            "id": "solar_panel_6v",
+            "name": "Small 6V Solar Panel (~1-2W)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "solar_buck",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "charger",
+            "id": "tp4056_charger",
+            "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "battery",
+            "id": "battery_18650",
+            "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "boost_5v",
+            "id": "mt3608_boost",
+            "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "50 kg kapasiteli 4 telli bar yük hücresi (ör. YZC-133 50 kg): tam kovan ağırlığını ölçmek için; HX711'e E+, E-, A+, A- ile bağlanır. Katalogdaki 5 kg'lık parça yetersiz.",
+          "IP65 veya üzeri su geçirmez elektronik kutu (kablo rakorları ve havalandırma delikleri dahil); ESP32, pil, şarj ve boost kartları bu kutunun içine girer.",
+          "Kovan standı ve yük hücresi montaj parçaları (yük platformu, bağlantı braketleri, vidalar): kovanın tamamını yük hücresine oturtmak için.",
+          "868 MHz LoRa anteni (SMA veya uygun konnektörlü): RFM95W kartına takılır; anten olmadan verici çalıştırılmamalı.",
+          "Kovan içi SHT31 probu için kablo ve koruyucu kılıf (arıların zarar görmeyeceği, nemi geçirmeyen malzeme).",
+          "Güneş paneli montaj braketi ve kablo rakorları: paneli kutunun üstüne veya yakınına güneşe dönük sabitlemek için."
+        ],
+        "sourcing": [
+          {
+            "request": "50 kg bar load cell, 4-wire strain gauge (e.g. YZC-133 50kg, half/full bridge, ~1 mV/V), 5 V excitation",
+            "status": "known",
+            "id": "yzc_133_5kg_load_cell",
+            "reason": ""
+          }
+        ],
+        "power_plan": "Güneş paneli (6 V) -> MP1584 buck (5 V) -> TP4056 şarj ve koruma -> 18650 Li-ion pil. Pil -> MT3608 boost (5 V) -> ESP32-DevKitC 5 V girişi; ESP32 kendi regülatörüyle 3.3 V üretir ve LoRa (RFM95W), HX711, SHT31 ve DS18B20 bu rayı kullanır. Ortalama tüketim uyku modunda birkaç mA; ölçüm ve LoRa gönderiminde kısa süreli ~100-200 mA. 10-15 dk aralıkla gönderimde pil geceleri birkaç gün dayanır, güneşli günlerde şarj olur. Boost'un uyku sırasında kapatılması değerlendirilmeli. Kış için panel ve pil kapasitesi güneş alımına göre artırılmalıdır.",
+        "assumptions": [
+          "Türkiye için 868 MHz LoRa modülü seçildi (915 MHz ABD için). Evde bir LoRa alıcı (gateway veya alıcı modül) olduğu varsayıldı.",
+          "Mikrodenetleyici olarak ESP32-DevKitC seçildi: LoRa, HX711, sensörler ve derin uyku için yeterli; Wi-Fi/BLE kullanılmayacak.",
+          "Yük hücresi: katalogdaki 5 kg'lık YZC-133 tam kovan için yetersiz olduğu için BOM'a yerleştirilmedi. Tam kovan (20-60 kg) için 50 kg'lık, 4 telli bar yük hücresi gerekir; HX711 bağlantısı (E+, E-, A+, A-) aynıdır. Kapasiteyi onaylamanız gerekiyor.",
+          "HX711, 3.3 V besleme ile çalışır (DT hattı 3.3 V seviyesinde kalır). Ölçüm çözünürlüğü biraz düşük olabilir; 5 V'a geçilirse DT hattı için seviye dönüştürücü gerekir.",
+          "İç sıcaklık ve nem için SHT31 seçildi: DHT22'den daha doğru ve I2C ile hızlı okunur; dahili pull-up'ları var. Kovan içine kablolu prob olarak yerleştirilecek; bu probun kablosu ve koruyucu kılıfı ayrıca temin edilmeli (missing_from_catalog'da listelendi).",
+          "Dış sıcaklık için su geçirmez DS18B20 probu seçildi; 1-Wire veri hattı için 4.7k pull-up eklendi.",
+          "Pil seviyesi ölçümü için 1k/2k bölücü ile ESP32 ADC pinine okunur; ölçüm sırasında etkinleştirilip sonra kapatılırsa bölücü kaçağı azalır.",
+          "Güneş paneli 6 V açık devre gerilimi ~7 V'a çıkabildiği için MP1584 buck ile 5 V'a düşürülüp TP4056 girişine verildi. TP4056 korumalı ve 1 A şarj yapar.",
+          "Pil (18650) ESP32'nin 5 V girişi için MT3608 boost ile 5 V'a yükseltildi. Boost sürekli çalışırsa boşta tüketim derin uyku süresini azaltır; uyku sırasında boost'un kapatılması (ör. ESP32 GPIO ile kontrollü enable) veya düşük boşta akımlı regülatör değerlendirilmeli. Bu kontrol devresi BOM'a eklenmedi.",
+          "Ekran, buton ve LED yok; ayarlar uzaktan yapılır. Opsiyonel (BOM'a dahil edilmedi): kutu içinde nem kontrollü havalandırma, panel akım/gerilim ölçümü, kovan içi hareket sayacı için kızılötesi sensör.",
+          "Yazılımda yük hücresi sıcaklık kompanzasyonu ve uyku döngüsü (10-15 dk) yapılacak; bu katalog dışında kalan yazılım işidir."
+        ],
+        "questions": [
+          "Kovanın toplam ağırlığı kaç kg olacak? Tam kovan için 50 kg'lık bar yük hücresi öneriyorum; onaylıyor musunuz?",
+          "Kış aylarında kovanın yerinde günde ortalama kaç saat güneş alıyor? Panel ve pil kapasitesi buna göre artırılabilir ya da azaltılabilir.",
+          "Kovan içi sensör probu için kablo uzunluğu ne kadar olacak?"
+        ],
+        "signal_wires": 25,
+        "power_wires": 10,
+        "wires": [
+          "board.GPIO18 -> lora_radio.SCK",
+          "board.GPIO19 -> lora_radio.MISO",
+          "board.GPIO23 -> lora_radio.MOSI",
+          "board.GPIO4 -> lora_radio.NSS",
+          "board.GPIO16 -> lora_radio.RESET",
+          "lora_radio.DIO0 -> board.GPIO27",
+          "board.GPIO21 -> inside_thp.SDA",
+          "board.GPIO22 -> inside_thp.SCL",
+          "scale_amp.DT -> board.GPIO32",
+          "board.GPIO33 -> scale_amp.SCK",
+          "scale_amp.E- -> board.GND",
+          "board.GPIO25 -> outside_temp.DATA",
+          "board.GPIO25 -> owire_pullup.1",
+          "board.3V3 -> owire_pullup.2",
+          "battery.BAT+ -> batt_divider.IN",
+          "batt_divider.OUT -> board.GPIO36",
+          "batt_divider.GND -> board.GND",
+          "solar_panel.V+ -> solar_buck.IN+",
+          "solar_panel.V- -> solar_buck.IN-",
+          "solar_buck.OUT+ -> charger.IN+",
+          "solar_buck.OUT- -> charger.IN-",
+          "charger.B+ -> battery.BAT+",
+          "charger.B- -> battery.BAT-",
+          "charger.OUT+ -> boost_5v.VIN+",
+          "charger.OUT- -> boost_5v.VIN-",
+          "board.3V3 -> lora_radio.3.3V (power)",
+          "board.3V3 -> scale_amp.VCC (power)",
+          "board.3V3 -> inside_thp.VIN (power)",
+          "board.3V3 -> outside_temp.VDD (power)",
+          "board.GND -> lora_radio.GND (power)",
+          "board.GND -> scale_amp.GND (power)",
+          "board.GND -> inside_thp.GND (power)",
+          "board.GND -> outside_temp.GND (power)",
+          "boost_5v.VOUT+ -> board.5V (power)",
+          "boost_5v.VOUT- -> board.GND (power)"
+        ],
+        "safety_warnings": [
+          "Li-ion 18650 hücre: kısa devre, delme, lehimleme veya ters bağlantı yapmayın; koruma kartlı TP4056 ve tutucu kullanın.",
+          "Buck ve boost modüllerinin çıkış gerilimi bağlantıdan önce 5.0 V'a ayarlanmalı; yanlış ayarda ESP32 ve LoRa kartı zarar görebilir.",
+          "Anten takılmadan LoRa verici çalıştırılmamalı (RF hasarı riski).",
+          "Kutu IP65 veya üzeri olmalı; nem ve yağmur pil ve elektronik için tehlikelidir.",
+          "Yüksek akım hattı yok; pil çıkışı yaklaşık 1 A ile sınırlı. Mains voltajı kullanılmıyor."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "error:UNCONNECTED_REQUIRED_PIN: scale_amp.E+ must be connected.",
+          "error:UNCONNECTED_REQUIRED_PIN: scale_amp.A+ must be connected.",
+          "error:UNCONNECTED_REQUIRED_PIN: scale_amp.A- must be connected."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, kovan ağırlığı, iç ve dış sıcaklık/nem, LoRa, güneş-pil enerjisi ve mikrodenetleyici gereksinimlerini karşılıyor. Ana eksik, katalogda olmayan 50 kg yük hücresi; BOM bunu missing_from_catalog'da doğru biçimde belirtiyor. Kalan notlar küçük iyileştirmeler.",
+            "issues": [
+              "minor: Kovanın tamamını (20-60 kg) ölçmek için gereken yük hücresi katalogda yok; BOM 5 kg'lık YZC-133'ü çıkarıp 50 kg'lık parçayı missing_from_catalog'a yazmış. Tedarik sırasında 50 kg, 4 telli bar yük hücresi satın alınmalı ve kapasite kullanıcı tarafından onaylanmalı.",
+              "minor: MT3608 boost uyku sırasında açık kalırsa boşta akımı derin uyku tüketimini artırır. Uyku sırasında boost'u kapatacak bir enable kontrolü (ör. ESP32 GPIO ile kontrollü anahtar) veya düşük boşta akımlı bir regülatör eklenmeli; şu an BOM'da bu yok.",
+              "minor: Kovan içi SHT31 probu için kablo ve koruyucu kılıf, IP65 kutu, LoRa anteni, montaj parçaları ve panel braketi katalogda yok; missing_from_catalog'da listelenmiş, sipariş öncesi temin edilmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "checks_failed",
+            "summary": "",
+            "issues": []
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "h10_printer_enclosure",
+      "lang": "en",
+      "difficulty": "hard",
+      "description": "A 3D printer enclosure controller: two temperature sensors, a 12V fan controlled by PWM through a MOSFET, an LED strip for lighting, a smoke sensor that cuts the printer's mains power with a relay, and an OLED status screen.",
+      "expect": "2 temp sensors (DS18B20 x2 on one bus), 12V fan + logic-level MOSFET module + flyback, WS2812B or 12V strip, MQ-2, relay (mains warning), SSD1306, 12V supply + buck.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ds18b20_waterproof",
+        "ds18b20_waterproof",
+        "resistor_4k7_pullup",
+        "ssd1306_oled",
+        "mq2",
+        "voltage_divider",
+        "relay_1ch",
+        "fan_12v",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "diode_1n4007",
+        "led_strip_12v",
+        "irlz44n_mosfet",
+        "resistor_330r",
+        "resistor_10k_pullup",
+        "mp1584_buck",
+        "adapter_12v_3a"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 7,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNKNOWN_INSTANCE",
+          "UNCONNECTED_REQUIRED_PIN",
+          "MISSING_POWER",
+          "MISSING_GROUND",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 80284,
+        "output_tokens": 28981,
+        "cache_read_tokens": 14011,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 122225,
+      "cost_usd": 0.022659,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "3D printer enclosure controller",
+        "summary": "A standalone 3D printer enclosure controller that reads two DS18B20 temperature probes and an MQ-2 smoke sensor, sets a 12V fan speed by PWM through a MOSFET, switches a 12V LED strip, cuts the printer's mains power with a relay on smoke, and shows status on an SSD1306 OLED.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ds_enclosure",
+            "id": "ds18b20_waterproof",
+            "name": "DS18B20 Waterproof Temperature Probe",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ds_bed",
+            "id": "ds18b20_waterproof",
+            "name": "DS18B20 Waterproof Temperature Probe",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "ds_pullup",
+            "id": "resistor_4k7_pullup",
+            "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "oled",
+            "id": "ssd1306_oled",
+            "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "smoke",
+            "id": "mq2",
+            "name": "MQ-2 Gas/Smoke Sensor (module)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "smoke_divider",
+            "id": "voltage_divider",
+            "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "relay_mains",
+            "id": "relay_1ch",
+            "name": "1-Channel 5V Relay Module (opto-isolated)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "fan",
+            "id": "fan_12v",
+            "name": "12V DC Brushless Fan (2-wire, 40-80 mm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "fan_mosfet",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "fan_gate_r",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "fan_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "fan_flyback",
+            "id": "diode_1n4007",
+            "name": "1N4007 Diode (flyback)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_strip",
+            "id": "led_strip_12v",
+            "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_mosfet",
+            "id": "irlz44n_mosfet",
+            "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "led_gate_r",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_pulldown",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "adapter_12v",
+            "id": "adapter_12v_3a",
+            "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "Mains-rated enclosure with clearance and strain relief for the relay and mains wiring (housing, not an electronic part)",
+          "Mains inlet/outlet hardware (IEC inlet and socket) for the printer's mains connection",
+          "Inline fuse on the 12V rail and on the mains input (fuse holders and fuses)"
+        ],
+        "sourcing": [],
+        "power_plan": "A 12V 3A DC adapter (mains side wired by a qualified person) powers the 12V fan and the 12V LED strip, each switched low-side by an IRLZ44N MOSFET. An MP1584 buck converter, set to 5V with a multimeter before connecting, makes the 5V rail for the ESP32 board, the relay module and the MQ-2 heater (about 150 mA). The 3V3 pin from the board powers the OLED and the DS18B20 pull-up. All grounds are common. The mains side of the relay must be enclosed and separated from low-voltage wiring.",
+        "assumptions": [
+          "Standalone device with no wireless or USB link, so no WiFi/BLE/USB is used although the ESP32 board has them.",
+          "Powered from a 12V 3A adapter: the 12V rail feeds the fan, the LED strip and a MP1584 buck converter that makes 5V for the ESP32 board and the MQ-2 heater.",
+          "Two DS18B20 waterproof probes share one data pin with a single 4.7k pull-up: one inside the enclosure, one at the bed or electronics bay.",
+          "Fan is a 2-wire 12V fan switched low-side by an IRLZ44N with a 330 ohm gate resistor and a 10k pull-down; a 1N4007 flyback diode sits across the fan. The fan's PWM is generated by the ESP32 PWM pin.",
+          "LED strip is switched on/off (and dimmed by PWM) by a second IRLZ44N low-side MOSFET on the 12V rail, with its own gate resistor and pull-down.",
+          "The 1-channel relay module is assumed to have its own coil driver and flyback diode (typical for opto-isolated modules); it is active LOW, so check that it switches reliably from the 3.3V GPIO.",
+          "MQ-2 analog output can reach 5V, so the 1k/2k divider brings it to about 3.3V for the ADC; 10k/20k values are a better choice if the reading is needed at higher accuracy. MQ-2 needs 24-48 h burn-in before readings are meaningful.",
+          "Fail-safe as in the spec: sensor faults are shown on the OLED; the printer stays powered unless firmware sets a fault condition.",
+          "Optional extras left out: piezo buzzer, status LED, rotary encoder or buttons for local settings, fuses (listed as missing hardware), and a thermal cutoff fuse."
+        ],
+        "questions": [
+          "Do you want buttons or a rotary encoder on the device to change the fan curve, light level or smoke threshold, or should these stay fixed in firmware?",
+          "Should the relay cut only the heater and motors, or the whole printer? A mains-rated relay module in an enclosed housing with a qualified installer is needed either way."
+        ],
+        "signal_wires": 17,
+        "power_wires": 24,
+        "wires": [
+          "board.GPIO25 -> fan_gate_r.1",
+          "fan_gate_r.2 -> fan_mosfet.Gate (G)",
+          "fan_mosfet.Gate (G) -> fan_pulldown.1",
+          "fan_pulldown.2 -> fan_mosfet.Source (S)",
+          "board.GPIO33 -> led_gate_r.1",
+          "led_gate_r.2 -> led_mosfet.Gate (G)",
+          "led_mosfet.Gate (G) -> led_pulldown.1",
+          "led_pulldown.2 -> led_mosfet.Source (S)",
+          "board.GPIO27 -> ds_enclosure.DATA",
+          "board.GPIO27 -> ds_bed.DATA",
+          "ds_pullup.2 -> board.GPIO27",
+          "board.GPIO22 -> oled.SCL",
+          "board.GPIO21 -> oled.SDA",
+          "smoke.AOUT -> smoke_divider.IN",
+          "smoke_divider.OUT -> board.GPIO34",
+          "smoke_divider.GND -> board.GND",
+          "board.GPIO26 -> relay_mains.IN",
+          "adapter_12v.+12V -> fan.FAN+ (power)",
+          "adapter_12v.+12V -> led_strip.LED+ (power)",
+          "adapter_12v.+12V -> buck_5v.IN+ (power)",
+          "adapter_12v.+12V -> fan_flyback.K (power)",
+          "fan_flyback.A -> fan_mosfet.Drain (D) (power)",
+          "fan.FAN- -> fan_mosfet.Drain (D) (power)",
+          "led_strip.LED- -> led_mosfet.Drain (D) (power)",
+          "fan_mosfet.Source (S) -> board.GND (power)",
+          "led_mosfet.Source (S) -> board.GND (power)",
+          "adapter_12v.GND -> board.GND (power)",
+          "adapter_12v.GND -> buck_5v.IN- (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "board.5V -> relay_mains.VCC (power)",
+          "board.5V -> smoke.VCC (power)",
+          "smoke.GND -> board.GND (power)",
+          "relay_mains.GND -> board.GND (power)",
+          "board.3V3 -> oled.VCC (power)",
+          "oled.GND -> board.GND (power)",
+          "board.3V3 -> ds_enclosure.VDD (power)",
+          "board.3V3 -> ds_bed.VDD (power)",
+          "ds_enclosure.GND -> board.GND (power)",
+          "ds_bed.GND -> board.GND (power)",
+          "board.3V3 -> ds_pullup.1 (power)"
+        ],
+        "safety_warnings": [
+          "Mains voltage: the relay switches the printer's mains supply. Only a qualified person should wire it, inside a mains-rated enclosure with strain relief and clearance from low-voltage wiring.",
+          "No fuse is in the BOM: fit fuses on the 12V rail and on the mains input.",
+          "High current: the 12V 3A adapter and LED strip (up to 1.2 A) must be kept within the adapter rating; keep the IRLZ44N away from other metal and heatsink it if it runs warm.",
+          "Flyback diode must be oriented correctly across the fan (cathode to +12V) or it will short the supply.",
+          "Set the MP1584 to 5.0 V before connecting the board, to avoid damaging the ESP32 (GPIO pins are not 5V tolerant)."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "The BOM covers all seven must-have features with a sound 12V/5V power plan, a low-side MOSFET fan and LED drive with flyback protection, a shared 1-Wire bus for two probes, and an OLED on I2C. Remaining points are minor: confirm the relay module's mains rating and enclosure, and tighten the smoke divider ratio.",
+            "issues": [
+              "minor: relay_mains is a generic 5V opto-isolated relay module. Before ordering, confirm its contacts are rated for mains voltage and current, or use a mains-rated relay in the enclosure. The enclosure and clearance are already listed as missing hardware.",
+              "minor: The 1k/2k divider gives about 3.33 V at the ADC when the MQ-2 output is at 5 V, slightly above the ESP32's 3.3 V limit. Consider a ratio that keeps the output below about 3.0 V, such as 2k/3k, or accept the small overshoot at full scale.",
+              "minor: fan_pulldown and led_pulldown reuse the resistor_10k_pullup part id. That is a 10k resistor, so it works, but the id name is misleading for a gate pull-down."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan is buildable: both MOSFET stages are low-side with correct gate resistors, pull-downs and flyback orientation, the DS18B20 bus has one pull-up, the MQ-2 divider feeds an input-only ADC pin, and the firmware pin map matches the wiring. The remaining points are minor clarity and naming issues, plus the relay's power-up behaviour, which should be explained to the builder.",
+            "issues": [
+              "minor: Relay fail-safe logic is easy to misread. The module is active LOW and the NO contact closes when energised, so the printer is powered only while GPIO26 is held LOW. GPIO26 may float during boot, and a reset or power loss drops the relay and cuts the printer. State this clearly in wiring_notes, and have firmware drive GPIO26 HIGH or use a pull-up to a known level as early as possible in boot.",
+              "minor: Component ids for the two 10k gate pull-downs are named 'resistor_10k_pullup', although they are pull-downs. Rename the id or the label so the beginner does not look for a pull-up.",
+              "minor: The IRLZ44N is driven from 3.3V GPIO. Its on-resistance at 3.3V gate drive is higher than its datasheet figure at 4-5V, so the fan and LED stages will run warmer. Add a note to check the MOSFET temperature at full duty, and keep the LED strip current within the MOSFET's limit.",
+              "minor: The wiring notes call the 1k/2k divider 'wired as in the BOM' and say 10k/20k would load the MQ-2 less. Clarify that the 1k/2k values are the BOM choice and that 10k/20k is an optional upgrade needing a check of the ADC reading. This avoids confusion over which values to buy."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    }
+  ]
+}

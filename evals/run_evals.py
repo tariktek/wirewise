@@ -20,6 +20,7 @@ import re
 import sys
 import threading
 import time
+import traceback
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -149,6 +150,7 @@ def run_case(case: dict, generator: Any, catalog: Catalog, depth: str = "detaile
             resp = pipeline.recommend(case["description"], Constraints(**case.get("constraints", {})),
                                       generator=generator, catalog=catalog, depth=depth)
     except Exception as e:  # an eval run keeps going and reports the failure
+        rec["traceback"] = traceback.format_exc()[-3000:]
         rec.update(passed=False, first_try=False, failed_checks=[f"exception: {type(e).__name__}: {e}"],
                    latency_ms=int((time.perf_counter() - t0) * 1000), cost_usd=0.0, has_board=False,
                    repair_rounds={}, initial_error_codes={}, bom_error_codes=[], wiring_error_codes=[],

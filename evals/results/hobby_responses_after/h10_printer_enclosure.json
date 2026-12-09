@@ -1,0 +1,1328 @@
+{
+ "spec": {
+  "product_type": "3D printer enclosure controller",
+  "summary": "A controller that mounts on a 3D printer enclosure. It reads two temperature sensors and a smoke sensor, sets the fan speed to manage heat, switches the enclosure lighting, and shows status on an OLED screen. If smoke is detected, it cuts the printer's mains power with a relay.",
+  "use": "Hobbyist or maker mounts it on or beside a 3D printer enclosure, sets it up once, then leaves it running unattended while prints run. The user checks the OLED screen and may adjust settings with local controls.",
+  "environment": "Indoor, next to a running 3D printer. Air inside the enclosure can reach about 60 °C, and the device may be exposed to printing fumes and occasional dust. Mains wiring is present, so the relay section needs proper isolation and clearance from low-voltage parts.</environment>\n<parameter name=\"inputs\">[\"2 temperature sensors (one inside the enclosure, one for a second location such as the heated bed area or the electronics bay)\", \"1 smoke sensor\"]",
+  "inputs": [
+   "2 temperature sensors (one inside the enclosure, one for a second location such as the heated bed area or the electronics bay)",
+   "1 smoke sensor"
+  ],
+  "outputs": [
+   "12V fan with PWM speed control through a MOSFET",
+   "LED strip for enclosure lighting",
+   "Relay that cuts the printer's mains power when smoke is detected",
+   "OLED status screen showing temperatures, fan speed, light state and alarms"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Mounted in one place, so it runs from a mains adapter (12V DC output for the fan and LED strip) rather than a battery",
+   "No remote connection is stated, so it works standalone with no wifi, BLE or USB link",
+   "The OLED screen is the only status display; no separate buzzer or status LED is added",
+   "The fan is a standard 12V PC-style fan with a PWM control wire, and the MOSFET is a low-side switch on the fan's ground",
+   "The LED strip is a 12V strip, switched on and off (and optionally dimmed) by the controller",
+   "Fan speed rises automatically with the enclosure temperature reading; the exact temperature curve is set in firmware",
+   "Smoke sensor is a standard gas/particle type that gives a digital or analog reading",
+   "The relay is a mains-rated relay in an enclosed housing, and the mains section is kept physically separate from the low-voltage circuit",
+   "A fail-safe is assumed: if the smoke sensor or temperature sensor fails, the controller shows a fault on the OLED and keeps the printer powered unless a fault condition is set in firmware",
+   "No physical controls are stated; the design assumes the screen is read-only unless buttons are added later"
+  ],
+  "clarifying_questions": [
+   "Should the controller send alerts or status to a phone or computer (for example by wifi, BLE or USB), or should it work only with the OLED screen?",
+   "Is the mains relay supposed to cut power to the whole printer, or only to the heater and motors? Should a mains-rated module be used, or a separate certified safety device?",
+   "Do you want buttons or a rotary knob on the device to change the fan curve, light level or alarm threshold, or should these settings be fixed in firmware?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "temperature sensors (2x) for enclosure and second location",
+    "why": "Chamber temperature must be read to drive fan speed and to detect overheating; the second sensor covers the bed or electronics bay.",
+    "sources": [
+     "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32",
+     "https://1c3d.com/projects/build-diy-heated-enclosure-fdm-3d-printer"
+    ]
+   },
+   {
+    "feature": "PWM fan driver MOSFET with flyback protection",
+    "why": "The 12V fan speed is controlled by PWM through a low-side MOSFET; a logic-level MOSFET and gate resistor are needed, and a flyback diode protects against inductive spikes from the fan motor.",
+    "sources": [
+     "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32"
+    ]
+   },
+   {
+    "feature": "smoke sensor input",
+    "why": "Smoke detection is the safety trigger that cuts printer power; without the sensor input the relay cut-off cannot work.",
+    "sources": [
+     "https://blog.prusa3d.com/cheap-simple-3d-printer-enclosure",
+     "https://1c3d.com/projects/build-diy-heated-enclosure-fdm-3d-printer"
+    ]
+   },
+   {
+    "feature": "mains relay with isolation and clearance",
+    "why": "A relay is needed to cut mains power to the printer on smoke; it must be mains-rated, enclosed and separated from low-voltage parts for safety.",
+    "sources": [
+     "https://github.com/martyvona/petc"
+    ]
+   },
+   {
+    "feature": "12V DC mains adapter and power regulation",
+    "why": "The fan and LED strip run from a 12V supply, and the controller logic needs a regulated low-voltage rail, so an adapter with fusing is required.",
+    "sources": [
+     "https://www.electromaker.io/project/view/diy-smart-3d-printer-enclosure",
+     "https://blog.prusa3d.com/cheap-simple-3d-printer-enclosure"
+    ]
+   },
+   {
+    "feature": "OLED status display with I2C interface",
+    "why": "The user reads temperatures, fan speed, light state and alarms on the OLED; it is the only status output in this design.",
+    "sources": [
+     "https://hackaday.com/tag/3d-printer-enclosure/feed"
+    ]
+   },
+   {
+    "feature": "LED strip switching output",
+    "why": "The 12V LED strip is switched on and off (and optionally dimmed) by a MOSFET or relay output on the controller.",
+    "sources": [
+     "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "rotary encoder or buttons for local settings",
+    "why": "Lets the user adjust the fan curve, light level or alarm threshold at the device without a phone link.",
+    "sources": [
+     "https://hackaday.com/tag/3d-printer-enclosure/feed",
+     "https://github.com/martyvona/petc"
+    ]
+   },
+   {
+    "feature": "piezo buzzer for alarms",
+    "why": "Gives an audible alarm when smoke or overtemperature is detected; the spec lists it as not added, so it is optional.",
+    "sources": [
+     "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32"
+    ]
+   },
+   {
+    "feature": "status LED",
+    "why": "A simple indicator shows power and alarm state at a glance even when the OLED is off.",
+    "sources": []
+   },
+   {
+    "feature": "fuse on the 12V rail and on the mains input",
+    "why": "Protects the adapter, wiring and the printer from overcurrent faults.",
+    "sources": [
+     "https://1c3d.com/projects/build-diy-heated-enclosure-fdm-3d-printer"
+    ]
+   },
+   {
+    "feature": "thermal cutoff / high-temperature fuse",
+    "why": "Provides a hardware backup against overheating if the software or sensors fail.",
+    "sources": [
+     "https://1c3d.com/projects/build-diy-heated-enclosure-fdm-3d-printer"
+    ]
+   },
+   {
+    "feature": "wifi or BLE link for remote alerts",
+    "why": "Sends status and alarms to a phone or computer; the spec does not require it.",
+    "sources": [
+     "https://hackaday.com/tag/3d-printer-enclosure/feed"
+    ]
+   },
+   {
+    "feature": "addressable RGB LED strip option",
+    "why": "Allows effects or temperature-based colours on the enclosure light.",
+    "sources": [
+     "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "GitHub - MarvinBeym/3D-Printer_Enclosure-Controller_ESP32 · GitHub",
+    "url": "https://github.com/MarvinBeym/3D-Printer_Enclosure-Controller_ESP32"
+   },
+   {
+    "title": "How to build a simple, cheap enclosure for your 3D printer - Original Prusa 3D Printers",
+    "url": "https://blog.prusa3d.com/cheap-simple-3d-printer-enclosure"
+   },
+   {
+    "title": "3D Printer Enclosure Build Guide: Temperature and Fume - Zbotic",
+    "url": "https://zbotic.in/3d-printer-enclosure-build-temperature-and-fume-control"
+   },
+   {
+    "title": "Build a DIY Heated Enclosure for FDM 3D Printers · Projects · 1c3d://",
+    "url": "https://1c3d.com/projects/build-diy-heated-enclosure-fdm-3d-printer"
+   },
+   {
+    "title": "GitHub - martyvona/petc: Printer Enclosure Temperature Controller · GitHub",
+    "url": "https://github.com/martyvona/petc"
+   },
+   {
+    "title": "Diy Smart 3d Printer Enclosure",
+    "url": "https://www.electromaker.io/project/view/diy-smart-3d-printer-enclosure"
+   },
+   {
+    "title": "3d printer enclosure – Hackaday",
+    "url": "https://hackaday.com/tag/3d-printer-enclosure/feed"
+   },
+   {
+    "title": "Reddit - The heart of the internet",
+    "url": "https://www.reddit.com/r/3Dprinting/comments/c0h9yz/diy_smart_3d_printer_enclosure_improve_your"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all seven must-have features with a sound 12V/5V power plan, a low-side MOSFET fan and LED drive with flyback protection, a shared 1-Wire bus for two probes, and an OLED on I2C. Remaining points are minor: confirm the relay module's mains rating and enclosure, and tighten the smoke divider ratio.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "relay_mains is a generic 5V opto-isolated relay module. Before ordering, confirm its contacts are rated for mains voltage and current, or use a mains-rated relay in the enclosure. The enclosure and clearance are already listed as missing hardware.",
+     "instance_ids": [
+      "relay_mains"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 1k/2k divider gives about 3.33 V at the ADC when the MQ-2 output is at 5 V, slightly above the ESP32's 3.3 V limit. Consider a ratio that keeps the output below about 3.0 V, such as 2k/3k, or accept the small overshoot at full scale.",
+     "instance_ids": [
+      "smoke_divider"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "fan_pulldown and led_pulldown reuse the resistor_10k_pullup part id. That is a 10k resistor, so it works, but the id name is misleading for a gate pull-down.",
+     "instance_ids": [
+      "fan_pulldown",
+      "led_pulldown"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "temperature sensors (2x) for enclosure and second location",
+     "status": "covered",
+     "instance_ids": [
+      "ds_enclosure",
+      "ds_bed",
+      "ds_pullup"
+     ]
+    },
+    {
+     "feature": "PWM fan driver MOSFET with flyback protection",
+     "status": "covered",
+     "instance_ids": [
+      "fan_mosfet",
+      "fan_gate_r",
+      "fan_pulldown",
+      "fan_flyback",
+      "fan"
+     ]
+    },
+    {
+     "feature": "smoke sensor input",
+     "status": "covered",
+     "instance_ids": [
+      "smoke",
+      "smoke_divider"
+     ]
+    },
+    {
+     "feature": "mains relay with isolation and clearance",
+     "status": "covered",
+     "instance_ids": [
+      "relay_mains"
+     ]
+    },
+    {
+     "feature": "12V DC mains adapter and power regulation",
+     "status": "covered",
+     "instance_ids": [
+      "adapter_12v",
+      "buck_5v"
+     ]
+    },
+    {
+     "feature": "OLED status display with I2C interface",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "LED strip switching output",
+     "status": "covered",
+     "instance_ids": [
+      "led_strip",
+      "led_mosfet",
+      "led_gate_r",
+      "led_pulldown"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan is buildable: both MOSFET stages are low-side with correct gate resistors, pull-downs and flyback orientation, the DS18B20 bus has one pull-up, the MQ-2 divider feeds an input-only ADC pin, and the firmware pin map matches the wiring. The remaining points are minor clarity and naming issues, plus the relay's power-up behaviour, which should be explained to the builder.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Relay fail-safe logic is easy to misread. The module is active LOW and the NO contact closes when energised, so the printer is powered only while GPIO26 is held LOW. GPIO26 may float during boot, and a reset or power loss drops the relay and cuts the printer. State this clearly in wiring_notes, and have firmware drive GPIO26 HIGH or use a pull-up to a known level as early as possible in boot.",
+     "instance_ids": [
+      "relay_mains",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Component ids for the two 10k gate pull-downs are named 'resistor_10k_pullup', although they are pull-downs. Rename the id or the label so the beginner does not look for a pull-up.",
+     "instance_ids": [
+      "fan_pulldown",
+      "led_pulldown"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The IRLZ44N is driven from 3.3V GPIO. Its on-resistance at 3.3V gate drive is higher than its datasheet figure at 4-5V, so the fan and LED stages will run warmer. Add a note to check the MOSFET temperature at full duty, and keep the LED strip current within the MOSFET's limit.",
+     "instance_ids": [
+      "fan_mosfet",
+      "led_mosfet"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring notes call the 1k/2k divider 'wired as in the BOM' and say 10k/20k would load the MQ-2 less. Clarify that the 1k/2k values are the BOM choice and that 10k/20k is an optional upgrade needing a check of the ADC reading. This avoids confusion over which values to buy.",
+     "instance_ids": [
+      "smoke_divider"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone 3D printer enclosure controller that reads two DS18B20 temperature probes and an MQ-2 smoke sensor, sets a 12V fan speed by PWM through a MOSFET, switches a 12V LED strip, cuts the printer's mains power with a relay on smoke, and shows status on an SSD1306 OLED.",
+  "assumptions": [
+   "Standalone device with no wireless or USB link, so no WiFi/BLE/USB is used although the ESP32 board has them.",
+   "Powered from a 12V 3A adapter: the 12V rail feeds the fan, the LED strip and a MP1584 buck converter that makes 5V for the ESP32 board and the MQ-2 heater.",
+   "Two DS18B20 waterproof probes share one data pin with a single 4.7k pull-up: one inside the enclosure, one at the bed or electronics bay.",
+   "Fan is a 2-wire 12V fan switched low-side by an IRLZ44N with a 330 ohm gate resistor and a 10k pull-down; a 1N4007 flyback diode sits across the fan. The fan's PWM is generated by the ESP32 PWM pin.",
+   "LED strip is switched on/off (and dimmed by PWM) by a second IRLZ44N low-side MOSFET on the 12V rail, with its own gate resistor and pull-down.",
+   "The 1-channel relay module is assumed to have its own coil driver and flyback diode (typical for opto-isolated modules); it is active LOW, so check that it switches reliably from the 3.3V GPIO.",
+   "MQ-2 analog output can reach 5V, so the 1k/2k divider brings it to about 3.3V for the ADC; 10k/20k values are a better choice if the reading is needed at higher accuracy. MQ-2 needs 24-48 h burn-in before readings are meaningful.",
+   "Fail-safe as in the spec: sensor faults are shown on the OLED; the printer stays powered unless firmware sets a fault condition.",
+   "Optional extras left out: piezo buzzer, status LED, rotary encoder or buttons for local settings, fuses (listed as missing hardware), and a thermal cutoff fuse."
+  ],
+  "clarifying_questions": [
+   "Do you want buttons or a rotary encoder on the device to change the fan curve, light level or smoke threshold, or should these stay fixed in firmware?",
+   "Should the relay cut only the heater and motors, or the whole printer? A mains-rated relay module in an enclosed housing with a qualified installer is needed either way."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads sensors, drives fan PWM, LED and relay, and drives the OLED",
+    "interface": "gpio",
+    "why": "Enough GPIO, I2C for the OLED, ADC for the smoke sensor and a 5V input for the rest of the modules; the cheapest option that covers all functions.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ds_enclosure",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Temperature probe inside the enclosure (fan control and overheat alarm)",
+    "interface": "onewire",
+    "why": "Waterproof probe rated to 125 C, suited to the 60 C enclosure air and fumes, and its 1-Wire bus needs only one pin for two probes.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ds_bed",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Second temperature probe at the bed or electronics bay",
+    "interface": "onewire",
+    "why": "Same probe type on the shared 1-Wire bus, so the second location costs no extra GPIO.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ds_pullup",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "1-Wire pull-up from DATA to 3V3 for both DS18B20 probes",
+    "interface": "onewire",
+    "why": "The bare DS18B20 probes have no pull-up, so one is required on the shared data line.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Status screen showing temperatures, fan speed, light state and alarms",
+    "interface": "i2c",
+    "why": "Small I2C OLED with on-board pull-ups; the only status display in this design.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "smoke",
+    "id": "mq2",
+    "quantity": 1,
+    "role": "Smoke and gas sensor that triggers the printer power cut",
+    "interface": "adc",
+    "why": "Common, cheap smoke sensor with an analog output that the ESP32 ADC can read after level conversion.",
+    "name": "MQ-2 Gas/Smoke Sensor (module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "smoke_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Brings the MQ-2 analog output (up to 5V) down to the ESP32 3.3V ADC input",
+    "interface": "adc",
+    "why": "The ESP32 pins are not 5V tolerant, so the MQ-2 output needs a divider.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_mains",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Cuts the printer's mains supply when smoke is detected",
+    "interface": "gpio",
+    "why": "Opto-isolated relay module that keeps the mains side separate from the ESP32; it is a 5V module, so the board's 5V rail drives it.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan",
+    "id": "fan_12v",
+    "quantity": 1,
+    "role": "Enclosure cooling fan with PWM speed control",
+    "interface": "power",
+    "why": "12V 2-wire fan at 40-80 mm that matches the 12V rail and the requested fan control.",
+    "name": "12V DC Brushless Fan (2-wire, 40-80 mm)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_mosfet",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Low-side PWM switch for the fan on the fan's ground",
+    "interface": "pwm",
+    "why": "Logic-level MOSFET that carries the fan current; it is rated well above the fan's 0.3 A peak.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "fan_gate_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series gate resistor for the fan MOSFET",
+    "interface": "gpio",
+    "why": "Limits gate ringing and in-rush current from the PWM pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_pulldown",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-to-source pull-down that keeps the fan off during boot",
+    "interface": "gpio",
+    "why": "Keeps the MOSFET off while the ESP32 boots and its pins float.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Flyback diode across the fan",
+    "interface": "power",
+    "why": "Protects the MOSFET from the fan motor's inductive spikes.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "led_strip_12v",
+    "quantity": 1,
+    "role": "Enclosure lighting",
+    "interface": "power",
+    "why": "Plain 12V single-colour strip that matches the spec: on/off and dimming by PWM.",
+    "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_mosfet",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "Low-side switch for the LED strip on the strip's ground, with PWM dimming",
+    "interface": "pwm",
+    "why": "Logic-level MOSFET suited to the strip's current of about 0.4 to 1.2 A.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "led_gate_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series gate resistor for the LED MOSFET",
+    "interface": "gpio",
+    "why": "Limits gate ringing from the PWM pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_pulldown",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Gate-to-source pull-down that keeps the LED off during boot",
+    "interface": "gpio",
+    "why": "Stops the strip from lighting while the ESP32 boots.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Converts the 12V adapter rail to 5V for the ESP32 board, relay module and MQ-2 heater",
+    "interface": "power",
+    "why": "Efficient buck converter (about 2 A) that gives the 5V rail the board and modules need from the 12V adapter.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "12V DC supply for the fan, LED strip and buck converter",
+    "interface": "power",
+    "why": "3 A is enough for the fan (about 0.3 A), the LED strip (up to 1.2 A) and the 5V rail together.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "diode_1n4007",
+    "with_id": "1n5822_schottky_diode",
+    "tradeoff": "A fast Schottky clamps PWM-driven fan spikes better, with a lower forward drop, but costs a little more and needs correct orientation."
+   },
+   {
+    "replace_id": "mp1584_buck",
+    "with_id": "lm2596_buck_module",
+    "tradeoff": "LM2596 gives 3 A and more input headroom but runs warmer and needs a heatsink above about 2 A; the MP1584 is smaller and enough for this load."
+   },
+   {
+    "replace_id": "voltage_divider",
+    "with_id": "level_shifter_bss138",
+    "tradeoff": "A bidirectional level shifter is not needed for a one-way analog signal, so the divider is simpler and cheaper here."
+   },
+   {
+    "replace_id": "ssd1306_oled",
+    "with_id": "epaper_29",
+    "tradeoff": "E-paper keeps the image with no power and is easy to read but refreshes slowly (about 2 s), and it needs SPI and more wiring."
+   }
+  ],
+  "power_plan": "A 12V 3A DC adapter (mains side wired by a qualified person) powers the 12V fan and the 12V LED strip, each switched low-side by an IRLZ44N MOSFET. An MP1584 buck converter, set to 5V with a multimeter before connecting, makes the 5V rail for the ESP32 board, the relay module and the MQ-2 heater (about 150 mA). The 3V3 pin from the board powers the OLED and the DS18B20 pull-up. All grounds are common. The mains side of the relay must be enclosed and separated from low-voltage wiring.",
+  "missing_from_catalog": [
+   "Mains-rated enclosure with clearance and strain relief for the relay and mains wiring (housing, not an electronic part)",
+   "Mains inlet/outlet hardware (IEC inlet and socket) for the printer's mains connection",
+   "Inline fuse on the 12V rail and on the mains input (fuse holders and fuses)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "fan_gate_r",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Fan PWM from ESP32 PWM pin into gate resistor"
+   },
+   {
+    "from": {
+     "instance_id": "fan_gate_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "fan_mosfet",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "330 ohm series gate resistor to fan MOSFET gate"
+   },
+   {
+    "from": {
+     "instance_id": "fan_mosfet",
+     "pin": "Gate (G)"
+    },
+    "to": {
+     "instance_id": "fan_pulldown",
+     "pin": "1"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "green",
+    "note": "10k gate-to-source pull-down, keeps fan off during boot"
+   },
+   {
+    "from": {
+     "instance_id": "fan_pulldown",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "fan_mosfet",
+     "pin": "Source (S)"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-down returns to source / GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "led_gate_r",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED PWM from ESP32 PWM pin into gate resistor"
+   },
+   {
+    "from": {
+     "instance_id": "led_gate_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "330 ohm series gate resistor to LED MOSFET gate"
+   },
+   {
+    "from": {
+     "instance_id": "led_mosfet",
+     "pin": "Gate (G)"
+    },
+    "to": {
+     "instance_id": "led_pulldown",
+     "pin": "1"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "green",
+    "note": "10k gate-to-source pull-down, keeps LED off during boot"
+   },
+   {
+    "from": {
+     "instance_id": "led_pulldown",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Source (S)"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-down returns to source / GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "ds_enclosure",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "blue",
+    "note": "1-Wire bus, enclosure probe"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "ds_bed",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "blue",
+    "note": "1-Wire bus, second probe"
+   },
+   {
+    "from": {
+     "instance_id": "ds_pullup",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "blue",
+    "note": "4.7k pull-up on DATA line to 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock, OLED onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data"
+   },
+   {
+    "from": {
+     "instance_id": "smoke",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "smoke_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "MQ-2 analog output into divider top (5V side)"
+   },
+   {
+    "from": {
+     "instance_id": "smoke_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divided ~3.3V to ADC1 input-only pin"
+   },
+   {
+    "from": {
+     "instance_id": "smoke_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Divider ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "relay_mains",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Active LOW: firmware drives LOW to keep printer powered, HIGH to cut on smoke"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "oled_i2c",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "onboard OLED pull-ups"
+   },
+   {
+    "type": "onewire",
+    "name": "temp_onewire",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "ds_enclosure",
+     "ds_bed"
+    ],
+    "pullups": "ds_pullup 4.7k from DATA to 3V3"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "fan",
+     "pin": "FAN+"
+    },
+    "note": "12V to fan positive"
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "LED+"
+    },
+    "note": "12V to LED strip positive"
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "12V feeds buck input"
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "fan_flyback",
+     "pin": "K"
+    },
+    "note": "Flyback cathode to +12V"
+   },
+   {
+    "from": {
+     "instance_id": "fan_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "fan_mosfet",
+     "pin": "Drain (D)"
+    },
+    "note": "Flyback anode to fan negative node"
+   },
+   {
+    "from": {
+     "instance_id": "fan",
+     "pin": "FAN-"
+    },
+    "to": {
+     "instance_id": "fan_mosfet",
+     "pin": "Drain (D)"
+    },
+    "note": "Fan low-side switched through MOSFET drain"
+   },
+   {
+    "from": {
+     "instance_id": "led_strip",
+     "pin": "LED-"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Drain (D)"
+    },
+    "note": "LED strip negative to MOSFET drain"
+   },
+   {
+    "from": {
+     "instance_id": "fan_mosfet",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "MOSFET source to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "led_mosfet",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "MOSFET source to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between 12V supply and board"
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Buck input ground"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck output ground to board"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V rail from buck (set to 5.0V with multimeter before connecting)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "relay_mains",
+     "pin": "VCC"
+    },
+    "note": "Relay module supply from 5V rail"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "smoke",
+     "pin": "VCC"
+    },
+    "note": "MQ-2 heater supply from 5V rail"
+   },
+   {
+    "from": {
+     "instance_id": "smoke",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "MQ-2 ground"
+   },
+   {
+    "from": {
+     "instance_id": "relay_mains",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED from 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "OLED ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ds_enclosure",
+     "pin": "VDD"
+    },
+    "note": "Probe supply from 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ds_bed",
+     "pin": "VDD"
+    },
+    "note": "Probe supply from 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "ds_enclosure",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Probe ground"
+   },
+   {
+    "from": {
+     "instance_id": "ds_bed",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Probe ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ds_pullup",
+     "pin": "1"
+    },
+    "note": "Pull-up top to 3V3"
+   }
+  ],
+  "firmware_pin_map": {
+   "FAN_PWM_PIN": "GPIO25",
+   "LED_PWM_PIN": "GPIO33",
+   "ONEWIRE_DATA_PIN": "GPIO27",
+   "SMOKE_ADC_PIN": "GPIO34",
+   "RELAY_IN_PIN": "GPIO26",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Set the MP1584 output to 5.0 V with a multimeter before connecting anything else to it.",
+   "Build the 12V and ground network first, then the 5V rail, then the logic and sensors.",
+   "Relay: the module is active LOW and the firmware keeps GPIO26 LOW so the NO contact stays closed (printer powered). On smoke, firmware drives GPIO26 HIGH to open the contact. Check that the module releases reliably at 3.3V logic; if not, use a 3.3V-trigger relay module. GPIO26 may float briefly during boot.",
+   "Relay mains wiring is not part of the BOM: COM goes to the mains live from the inlet, NO goes to the printer hot lead, NC stays free. Only a qualified person should do this, inside an enclosed housing.",
+   "MQ-2 needs 24-48 h burn-in before readings are meaningful; it gives relative readings only.",
+   "The 1k/2k divider is wired as in the BOM; 10k/20k values would load the MQ-2 output less.",
+   "Fan: keep duty above about 30% to avoid stalling.",
+   "Only one 4.7k pull-up on the 1-Wire bus; do not add a second one.",
+   "Fuses are missing from the BOM: add an inline fuse on the 12V rail and on the mains input before powering up."
+  ],
+  "safety_warnings": [
+   "Mains voltage: the relay switches the printer's mains supply. Only a qualified person should wire it, inside a mains-rated enclosure with strain relief and clearance from low-voltage wiring.",
+   "No fuse is in the BOM: fit fuses on the 12V rail and on the mains input.",
+   "High current: the 12V 3A adapter and LED strip (up to 1.2 A) must be kept within the adapter rating; keep the IRLZ44N away from other metal and heatsink it if it runs warm.",
+   "Flyback diode must be oriented correctly across the fan (cathode to +12V) or it will short the supply.",
+   "Set the MP1584 to 5.0 V before connecting the board, to avoid damaging the ESP32 (GPIO pins are not 5V tolerant)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 201,
+    "output_tokens": 1588,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8587,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3880,
+    "output_tokens": 1523,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 6372,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 30839,
+    "output_tokens": 6119,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 25757,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5490,
+    "output_tokens": 2446,
+    "cache_read_tokens": 5000,
+    "cache_write_tokens": 0,
+    "latency_ms": 11407,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 31171,
+    "output_tokens": 14300,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 53320,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8703,
+    "output_tokens": 3005,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 14343,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 122225,
+  "est_cost_usd": 0.022659
+ },
+ "sourcing": []
+}

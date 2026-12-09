@@ -1,0 +1,1206 @@
+{
+ "spec": {
+  "product_type": "Açık hava arı kovanı izleme cihazı (LoRa verici, güneş enerjili)",
+  "summary": "Kovanın ağırlığını, iç sıcaklığını ve nemini, ayrıca dış sıcaklığını ölçüp bu verileri LoRa ile yaklaşık 2 km uzaktaki eve gönderir. Cihaz güneş paneli ve pil ile uzun süre dışarıda kendi kendine çalışır.</product_type>\n<parameter name=\"use\">Arıcı, kovanın yanına veya üstüne monte edilmiş bir kutuya cihazı yerleştirir. Ölçümler belirli aralıklarla otomatik alınır ve eve gönderilir; arıcı verileri evdeki alıcıdan takip eder. Cihaz bakım gerektirmeden mevsim boyunca çalışmalıdır.</use>\n<environment>Açık hava: yağmur, nem, çiy, doğrudan güneş ışığı ve gece soğuğu. Sıcaklık aralığı yaklaşık -15 °C ile +45 °C arası. Elektronik kısımlar su geçirmez (en az IP65) bir kutuda olmalı; kovan ağırlığını ölçen yük hücresi ve sensörler kutu dışındaki kısımlarla bağlanmalı. Kovanın titreşimi ve arıların hareketi ölçümü etkileyebilir.</environment>\n<inputs>[\"Yük hücresi (kovan ağırlığı, yük hücresi amplifikatörü ile)\", \"İç sıcaklık ve nem sensörü (kovan içinde, arılara zarar vermeyecek şekilde)\", \"Dış sıcaklık sensörü (gölgede, kutu dışında)\"]</inputs>\n<outputs>[\"LoRa ile ölçüm verisi (ağırlık, iç sıcaklık, iç nem, dış sıcaklık) evdeki alıcıya\", \"Pil seviyesi bilgisi de veri paketi içinde\"]</outputs>\n<link>[\"lora\"]</link>\n<power>battery_solar</power>\n<assumptions>[\"Tek bir kovan için tasarlandı; birden fazla kovan için her kovana ayrı cihaz gerekir.\", \"Ölçüm aralığı yaklaşık 10-15 dakika; uyku modu ile pil tasarrufu yapılır.\", \"Yük hücresi, kovanın standına bağlanacak şekilde tasarlanır; kovanın tamamı yükte olmalı, ağırlık değişimi (nektar, bal, arı) izlenir.\", \"Evde LoRa alıcı (gateway veya alıcı modül) bulunduğu varsayıldı; veriler bir bilgisayar veya telefon uygulamasında gösterilir.\", \"Güneş paneli ve pil, kış ayında az güneş alan yerler için yeterli kapasitede seçilir.\", \"Cihaz kovanın yanında ayakta durur; kutu düşmeye ve yağmura karşı korunur.\", \"Ekran, buton ve LED yok; kurulum ve kontrol uzaktan yapılır.\", \"Yük hücresi sıcaklık kompanzasyonu yazılımla yapılır.\"]</assumptions>\n<clarifying_questions>[\"Evde veriyi nasıl görmek istiyorsunuz: bilgisayarda web sayfası, telefonda uygulama, yoksa sadece kayıt mı? (Alıcı tipini ve maliyetini belirler.)\", \"Kaç kovan izlenecek? Her kovan için ayrı cihaz mı gerekecek?\", \"Kovanın yerinde güneş ışığı kış aylarında ne kadar? Pil ve panel boyutu buna göre değişir.\"]</clarifying_questions>\n",
+  "use": "\n",
+  "environment": "\n",
+  "inputs": [],
+  "outputs": [],
+  "link": [],
+  "power": "battery_solar",
+  "assumptions": [],
+  "clarifying_questions": [],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "yük hücresi (kovan ağırlığı)",
+    "why": "Kovanın ağırlık değişimi nektar, bal ve arı hareketini izlemenin temel yoludur.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "yük hücresi amplifikatörü (ör. HX711)",
+    "why": "Yük hücresinin çok küçük sinyalini mikrodenetleyicinin okuyabileceği dijital değere çevirmek için gerekir.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "iç sıcaklık ve nem sensörü",
+    "why": "Kovan içindeki sıcaklık ve nem, arı kolonisinin sağlığını gösterir; dayanıklı bir sensör bu ölçümü yapar.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "dış sıcaklık sensörü (kutu dışında, gölgede)",
+    "why": "Dış sıcaklık ölçümü ve kovan iç sıcaklığıyla karşılaştırma için gerekir; sensör dış ortama açık olmalıdır.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "LoRa radyo modülü",
+    "why": "Ev ile kovan arasındaki yaklaşık 2 km mesafe için Wi-Fi veya Bluetooth yetmez; LoRa uzun menzilli kablosuz veri iletimi sağlar.",
+    "sources": [
+     "https://argekip.com/tarla-tracking-systems.html",
+     "https://bee-track.com"
+    ]
+   },
+   {
+    "feature": "mikrodenetleyici ve uyku modu (düşük güç)",
+    "why": "Ölçümü periyodik yapıp aralarda uyumak pil ve güneş enerjisini idare etmek için gerekir.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "güneş paneli ve şarj kontrol devresi",
+    "why": "Cihaz dışarıda bakımsız çalışacağı için pili güneş enerjisiyle sürekli şarj etmek ve aşırı şarj/deşarjdan korumak gerekir.",
+    "sources": [
+     "https://aqicn.org/gaia/overview/tr",
+     "https://argekip.com/tarla-tracking-systems.html",
+     "https://www.hepsiburada.com/ari-kovan-takip-sistemi-full-set-pm-HBC000088S3ZV"
+    ]
+   },
+   {
+    "feature": "şarj edilebilir pil",
+    "why": "Güneş ışığı olmayan gece ve kötü hava günlerinde cihazın çalışmasını sürdürmek için gerekir.",
+    "sources": [
+     "https://aqicn.org/gaia/overview/tr",
+     "https://argekip.com/tarla-tracking-systems.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "IP65 veya üstü su geçirmez kutu",
+    "why": "Elektronik yağmur, çiy ve neme karşı korunmalıdır; bu kutu dış ortam koşullarına dayanıklılık sağlar.",
+    "sources": [
+     "https://argekip.com/tarla-tracking-systems.html"
+    ]
+   },
+   {
+    "feature": "pil seviyesi ölçümü (gerilim okuma)",
+    "why": "Pil durumunu uzaktan izlemek bakım planlamasını kolaylaştırır; spec veri paketinde istiyor.",
+    "sources": [
+     "https://aqicn.org/gaia/overview/tr"
+    ]
+   },
+   {
+    "feature": "kovan içi arı hareketi sayacı",
+    "why": "Uçuş aktivitesini ölçerek ağırlık verisini yorumlamaya yardımcı olur.",
+    "sources": [
+     "https://arduinoexpert.com/iot-projects/smart-beehive-monitoring-system-development-service"
+    ]
+   },
+   {
+    "feature": "dış ortam ışık sensörü (ör. I2C lüminans)",
+    "why": "Güneş enerjisi üretimini ve panel durumunu yorumlamak için kullanılabilir.",
+    "sources": [
+     "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+    ]
+   },
+   {
+    "feature": "panel gerilim/akım ölçümü",
+    "why": "Panelin ne kadar enerji ürettiğini görmek, kış aylarında pil yeterliliğini değerlendirmek için faydalıdır.",
+    "sources": [
+     "https://aqicn.org/gaia/overview/tr"
+    ]
+   },
+   {
+    "feature": "dış anten",
+    "why": "Anten kazancı ve yüksekliği 2 km kapsamayı iyileştirir.",
+    "sources": [
+     "https://argekip.com/tarla-tracking-systems.html"
+    ]
+   },
+   {
+    "feature": "kutu havalandırması (nem kontrollü)",
+    "why": "Kutu içinde yoğuşmayı azaltarak elektroniği korur.",
+    "sources": [
+     "https://argekip.com/tarla-tracking-systems.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "GAIA Hava Kalitesi Sensörleri",
+    "url": "https://aqicn.org/gaia/overview/tr"
+   },
+   {
+    "title": "Arı Kovan Takip Sistemi-Full Set Fiyatı - Taksit Seçenekleri",
+    "url": "https://www.hepsiburada.com/ari-kovan-takip-sistemi-full-set-pm-HBC000088S3ZV"
+   },
+   {
+    "title": "Open Ruche: Solar LoRaWAN Beehive Monitoring System - Hackster.io",
+    "url": "https://www.hackster.io/diopdedecouro/open-ruche-solar-lorawan-beehive-monitoring-system-676347"
+   },
+   {
+    "title": "BeeTrack — Akıllı Kovan Takip Sistemi",
+    "url": "https://bee-track.com"
+   },
+   {
+    "title": "Advanced Metering Infrastructure That Uses LoRaWAN® - Vision Metering",
+    "url": "https://www.visionmetering.com/lora-ami"
+   },
+   {
+    "title": "Tarla ve Sera Takip Sistemi | Zirai Ortam İzleme Çözümleri | ARGEKİP",
+    "url": "https://argekip.com/tarla-tracking-systems.html"
+   },
+   {
+    "title": "Beehive Monitoring System Development Services | Arduino Expert - Arduino Expert",
+    "url": "https://arduinoexpert.com/iot-projects/smart-beehive-monitoring-system-development-service"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, kovan ağırlığı, iç ve dış sıcaklık/nem, LoRa, güneş-pil enerjisi ve mikrodenetleyici gereksinimlerini karşılıyor. Ana eksik, katalogda olmayan 50 kg yük hücresi; BOM bunu missing_from_catalog'da doğru biçimde belirtiyor. Kalan notlar küçük iyileştirmeler.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Kovanın tamamını (20-60 kg) ölçmek için gereken yük hücresi katalogda yok; BOM 5 kg'lık YZC-133'ü çıkarıp 50 kg'lık parçayı missing_from_catalog'a yazmış. Tedarik sırasında 50 kg, 4 telli bar yük hücresi satın alınmalı ve kapasite kullanıcı tarafından onaylanmalı.",
+     "instance_ids": [
+      "scale_amp"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "MT3608 boost uyku sırasında açık kalırsa boşta akımı derin uyku tüketimini artırır. Uyku sırasında boost'u kapatacak bir enable kontrolü (ör. ESP32 GPIO ile kontrollü anahtar) veya düşük boşta akımlı bir regülatör eklenmeli; şu an BOM'da bu yok.",
+     "instance_ids": [
+      "boost_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kovan içi SHT31 probu için kablo ve koruyucu kılıf, IP65 kutu, LoRa anteni, montaj parçaları ve panel braketi katalogda yok; missing_from_catalog'da listelenmiş, sipariş öncesi temin edilmeli.",
+     "instance_ids": [
+      "inside_thp",
+      "lora_radio",
+      "solar_panel"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "yük hücresi (kovan ağırlığı)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "yük hücresi amplifikatörü (ör. HX711)",
+     "status": "covered",
+     "instance_ids": [
+      "scale_amp"
+     ]
+    },
+    {
+     "feature": "iç sıcaklık ve nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "inside_thp"
+     ]
+    },
+    {
+     "feature": "dış sıcaklık sensörü (kutu dışında, gölgede)",
+     "status": "covered",
+     "instance_ids": [
+      "outside_temp",
+      "owire_pullup"
+     ]
+    },
+    {
+     "feature": "LoRa radyo modülü",
+     "status": "covered",
+     "instance_ids": [
+      "lora_radio"
+     ]
+    },
+    {
+     "feature": "mikrodenetleyici ve uyku modu (düşük güç)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "güneş paneli ve şarj kontrol devresi",
+     "status": "covered",
+     "instance_ids": [
+      "solar_panel",
+      "solar_buck",
+      "charger"
+     ]
+    },
+    {
+     "feature": "şarj edilebilir pil",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "boost_5v"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Güneş enerjili, pilli, açık hava kovan izleme cihazı: kovan ağırlığını (50 kg bar yük hücresi + HX711), iç sıcaklık ve nemi (SHT31), dış sıcaklığı (DS18B20) ölçer ve pil seviyesiyle birlikte 868 MHz LoRa ile yaklaşık 2 km uzaktaki eve gönderir. Ölçümler arada derin uykuda beklenerek yapılır.",
+  "assumptions": [
+   "Türkiye için 868 MHz LoRa modülü seçildi (915 MHz ABD için). Evde bir LoRa alıcı (gateway veya alıcı modül) olduğu varsayıldı.",
+   "Mikrodenetleyici olarak ESP32-DevKitC seçildi: LoRa, HX711, sensörler ve derin uyku için yeterli; Wi-Fi/BLE kullanılmayacak.",
+   "Yük hücresi: katalogdaki 5 kg'lık YZC-133 tam kovan için yetersiz olduğu için BOM'a yerleştirilmedi. Tam kovan (20-60 kg) için 50 kg'lık, 4 telli bar yük hücresi gerekir; HX711 bağlantısı (E+, E-, A+, A-) aynıdır. Kapasiteyi onaylamanız gerekiyor.",
+   "HX711, 3.3 V besleme ile çalışır (DT hattı 3.3 V seviyesinde kalır). Ölçüm çözünürlüğü biraz düşük olabilir; 5 V'a geçilirse DT hattı için seviye dönüştürücü gerekir.",
+   "İç sıcaklık ve nem için SHT31 seçildi: DHT22'den daha doğru ve I2C ile hızlı okunur; dahili pull-up'ları var. Kovan içine kablolu prob olarak yerleştirilecek; bu probun kablosu ve koruyucu kılıfı ayrıca temin edilmeli (missing_from_catalog'da listelendi).",
+   "Dış sıcaklık için su geçirmez DS18B20 probu seçildi; 1-Wire veri hattı için 4.7k pull-up eklendi.",
+   "Pil seviyesi ölçümü için 1k/2k bölücü ile ESP32 ADC pinine okunur; ölçüm sırasında etkinleştirilip sonra kapatılırsa bölücü kaçağı azalır.",
+   "Güneş paneli 6 V açık devre gerilimi ~7 V'a çıkabildiği için MP1584 buck ile 5 V'a düşürülüp TP4056 girişine verildi. TP4056 korumalı ve 1 A şarj yapar.",
+   "Pil (18650) ESP32'nin 5 V girişi için MT3608 boost ile 5 V'a yükseltildi. Boost sürekli çalışırsa boşta tüketim derin uyku süresini azaltır; uyku sırasında boost'un kapatılması (ör. ESP32 GPIO ile kontrollü enable) veya düşük boşta akımlı regülatör değerlendirilmeli. Bu kontrol devresi BOM'a eklenmedi.",
+   "Ekran, buton ve LED yok; ayarlar uzaktan yapılır. Opsiyonel (BOM'a dahil edilmedi): kutu içinde nem kontrollü havalandırma, panel akım/gerilim ölçümü, kovan içi hareket sayacı için kızılötesi sensör.",
+   "Yazılımda yük hücresi sıcaklık kompanzasyonu ve uyku döngüsü (10-15 dk) yapılacak; bu katalog dışında kalan yazılım işidir."
+  ],
+  "clarifying_questions": [
+   "Kovanın toplam ağırlığı kaç kg olacak? Tam kovan için 50 kg'lık bar yük hücresi öneriyorum; onaylıyor musunuz?",
+   "Kış aylarında kovanın yerinde günde ortalama kaç saat güneş alıyor? Panel ve pil kapasitesi buna göre artırılabilir ya da azaltılabilir.",
+   "Kovan içi sensör probu için kablo uzunluğu ne kadar olacak?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici: ölçümleri alır, HX711, SHT31, DS18B20 ve LoRa modülünü sürer, derin uykuda bekler.",
+    "interface": "spi",
+    "why": "LoRa (SPI), HX711 (GPIO), I2C ve 1-Wire için yeterli pin var; derin uyku ile pil tüketimi düşük tutulur.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lora_radio",
+    "id": "rfm95w_lora",
+    "quantity": 1,
+    "role": "868 MHz LoRa verici: ölçüm paketini yaklaşık 2 km uzaktaki alıcıya gönderir.",
+    "interface": "spi",
+    "why": "Uzun menzil ve düşük güç için LoRa; 3.3 V ile ESP32'ye doğrudan bağlanır, seviye dönüştürücü gerekmez.",
+    "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+    "category": "communication",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "scale_amp",
+    "id": "hx711",
+    "quantity": 1,
+    "role": "Yük hücresi amplifikatörü: bar yük hücresinin küçük sinyalini ESP32'nin okuyacağı dijital değere çevirir.",
+    "interface": "gpio",
+    "why": "Yük hücresi için standart ve ucuz 24-bit amplifikatör; DT ve SCK iki GPIO'ya bağlanır.",
+    "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "inside_thp",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Kovan içi sıcaklık ve nem ölçümü (kablolu prob olarak kovan içine yerleştirilir).",
+    "interface": "i2c",
+    "why": "Doğru nem ölçümü, hızlı I2C okuma ve dahili pull-up'lar; koloni sağlığı için güvenilir veri verir.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "outside_temp",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Dış sıcaklık ölçümü: kutu dışında, gölgede su geçirmez prob.",
+    "interface": "onewire",
+    "why": "Su geçirmez ve yağmur/çiyde dayanıklı; dış ortam için en basit çözüm.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "owire_pullup",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "DS18B20 veri hattı ile 3.3 V arasında pull-up direnci.",
+    "interface": "onewire",
+    "why": "Çıplak DS18B20 probunun dahili pull-up'ı yoktur; 1-Wire için 4.7k gerekir.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Pil gerilimini ESP32 ADC pinine güvenli seviyeye indirir (pil seviyesi veri paketinde gönderilir).",
+    "interface": "adc",
+    "why": "Pil 4.2 V'a çıkar; ADC 3.3 V'u aşamaz. 1k/2k bölücü pil ölçümünü güvenli yapar.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_panel",
+    "id": "solar_panel_6v",
+    "quantity": 1,
+    "role": "Güneş enerjisi kaynağı: pili şarj eder.",
+    "interface": "power",
+    "why": "Küçük, dış ortama uygun 6 V panel; cihazın ortalama tüketimini karşılamak için yeterli.",
+    "name": "Small 6V Solar Panel (~1-2W)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_buck",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Panel gerilimini (6-7 V) TP4056 girişi için 5 V'a düşürür.",
+    "interface": "power",
+    "why": "Panelin açık devre gerilimi TP4056 giriş sınırını (5.5 V) aşabilir; buck regülatör bunu önler.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Li-ion pil şarj devresi: 5 V girişten pili şarj eder, korumalı.",
+    "interface": "power",
+    "why": "Korumalı şarj modülü; aşırı şarj ve deşarjı önler.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Gece ve kötü hava günlerinde cihazı çalıştıran enerji deposu.",
+    "interface": "power",
+    "why": "2600 mAh hücre; mevsimlik bakımsız çalışma için panelle birlikte yeterli.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pil gerilimini (3.0-4.2 V) ESP32'nin 5 V girişi için 5 V'a yükseltir.",
+    "interface": "power",
+    "why": "ESP32-DevKitC 5 V pinden beslenir; pil tek başına 5 V vermez.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "sht31",
+    "with_id": "dht22",
+    "tradeoff": "Daha ucuz ve tek hatla çalışır; ancak nem doğruluğu düşük ve okuma en fazla 2 sn'de bir yapılabilir."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "RP2040 kartı; ucuz ama sadece 3 ADC kanalı var ve derin uyku için ESP32 daha uygun."
+   }
+  ],
+  "power_plan": "Güneş paneli (6 V) -> MP1584 buck (5 V) -> TP4056 şarj ve koruma -> 18650 Li-ion pil. Pil -> MT3608 boost (5 V) -> ESP32-DevKitC 5 V girişi; ESP32 kendi regülatörüyle 3.3 V üretir ve LoRa (RFM95W), HX711, SHT31 ve DS18B20 bu rayı kullanır. Ortalama tüketim uyku modunda birkaç mA; ölçüm ve LoRa gönderiminde kısa süreli ~100-200 mA. 10-15 dk aralıkla gönderimde pil geceleri birkaç gün dayanır, güneşli günlerde şarj olur. Boost'un uyku sırasında kapatılması değerlendirilmeli. Kış için panel ve pil kapasitesi güneş alımına göre artırılmalıdır.",
+  "missing_from_catalog": [
+   "50 kg kapasiteli 4 telli bar yük hücresi (ör. YZC-133 50 kg): tam kovan ağırlığını ölçmek için; HX711'e E+, E-, A+, A- ile bağlanır. Katalogdaki 5 kg'lık parça yetersiz.",
+   "IP65 veya üzeri su geçirmez elektronik kutu (kablo rakorları ve havalandırma delikleri dahil); ESP32, pil, şarj ve boost kartları bu kutunun içine girer.",
+   "Kovan standı ve yük hücresi montaj parçaları (yük platformu, bağlantı braketleri, vidalar): kovanın tamamını yük hücresine oturtmak için.",
+   "868 MHz LoRa anteni (SMA veya uygun konnektörlü): RFM95W kartına takılır; anten olmadan verici çalıştırılmamalı.",
+   "Kovan içi SHT31 probu için kablo ve koruyucu kılıf (arıların zarar görmeyeceği, nemi geçirmeyen malzeme).",
+   "Güneş paneli montaj braketi ve kablo rakorları: paneli kutunun üstüne veya yakınına güneşe dönük sabitlemek için."
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "lora"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "SCK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "LoRa SPI saat hattı (varsayılan VSPI SCK)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "MISO"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "LoRa SPI MISO (varsayılan VSPI MISO)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "MOSI"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "LoRa SPI MOSI (varsayılan VSPI MOSI)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "NSS"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "LoRa chip select; strapping pini olmayan GPIO4 seçildi."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "RESET"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LoRa donanım reset hattı."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "DIO0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "TX/RX bitişi kesmesi (giriş olarak okunur)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "inside_thp",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri; varsayılan SDA pini. SHT31 kartında pull-up'lar var."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "inside_thp",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat; varsayılan SCL pini."
+   },
+   {
+    "from": {
+     "instance_id": "scale_amp",
+     "pin": "DT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HX711 veri çıkışı (DT), 3.3 V seviyesinde."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "scale_amp",
+     "pin": "SCK"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "HX711 saat (PD_SCK) çıkışı."
+   },
+   {
+    "from": {
+     "instance_id": "scale_amp",
+     "pin": "E-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Yük hücresi uyarım eksi (E-) ortak toprağa; yük hücresi siyah tel."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "outside_temp",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "DS18B20 1-Wire veri hattı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "owire_pullup",
+     "pin": "1"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "4.7k pull-up: 1-Wire hattından 3V3'e; DATA ile paralel."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "owire_pullup",
+     "pin": "2"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pull-up direncinin üst ucu 3V3 rayına."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "batt_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Pil gerilimi bölücünün girişine (1k/2k)."
+   },
+   {
+    "from": {
+     "instance_id": "batt_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Bölücü çıkışı ADC1 (VP) pinine; GPIO36 yalnızca giriştir, uygun."
+   },
+   {
+    "from": {
+     "instance_id": "batt_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Bölücü ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Panel pozitifi buck girişine (kurulumdan önce buck çıkışı 5 V'a ayarlanmalı)."
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V-"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Panel negatifi buck toprağına."
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "5 V şarj girişi TP4056'ya."
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Şarj girişi toprağı."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Şarj çıkışı pil artısına."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Şarj çıkışı pil eksisine."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı pil çıkışı boost girişine."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Boost giriş toprağı."
+   }
+  ],
+  "buses": [
+   {
+    "type": "spi",
+    "name": "LoRa_SPI",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "lora_radio"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "i2c",
+    "name": "I2C_Sensorler",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "inside_thp"
+    ],
+    "pullups": "SHT31 kartının üzerindeki dahili pull-up'lar"
+   },
+   {
+    "type": "onewire",
+    "name": "OneWire_DS18B20",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "outside_temp"
+    ],
+    "pullups": "4.7k direnç (owire_pullup), DATA ile 3V3 arasında"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "3.3V"
+    },
+    "note": "LoRa modülü 3.3 V rayından beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "scale_amp",
+     "pin": "VCC"
+    },
+    "note": "HX711 3.3 V ile çalışır (DT 3.3 V seviyesinde kalır)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "inside_thp",
+     "pin": "VIN"
+    },
+    "note": "SHT31 3.3 V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "outside_temp",
+     "pin": "VDD"
+    },
+    "note": "DS18B20 3.3 V (kırmızı tel)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "scale_amp",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "inside_thp",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "outside_temp",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak (siyah tel)."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boost 5 V çıkışı ESP32 5V pinine (kurulumdan önce 5.0 V'a ayarlanmalı)."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost çıkış toprağı ESP32 GND'ye."
+   }
+  ],
+  "firmware_pin_map": {
+   "LORA_SCK": "GPIO18",
+   "LORA_MISO": "GPIO19",
+   "LORA_MOSI": "GPIO23",
+   "LORA_NSS": "GPIO4",
+   "LORA_RST": "GPIO16",
+   "LORA_DIO0": "GPIO27",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "HX711_DT": "GPIO32",
+   "HX711_SCK": "GPIO33",
+   "ONEWIRE_DATA": "GPIO25",
+   "BATT_ADC": "GPIO36"
+  },
+  "wiring_notes": [
+   "Önce MP1584 buck çıkışını ve MT3608 boost çıkışını multimetreyle 5.0 V'a ayarlayın; sonra sisteme bağlayın.",
+   "E+, A+ ve A- HX711 pinleri BOM'daki bir yük hücresine bağlı olmalıdır, ancak BOM'da yük hücresi yok (50 kg'lık 4 telli bar eksik). Yük hücresi eklenene kadar bu üç pin bağlı değil: E+ kırmızı, A+ yeşil, A- beyaz. Renkler üreticinin föyüne göre kontrol edilmeli.",
+   "HX711 VCC 3.3 V rayından beslenir; E+ yaklaşık 3.3 V'un biraz altında olur, bu kabul edilebilir.",
+   "RFM95W anteni takılmadan verici çalıştırılmamalı.",
+   "LoRa NSS için GPIO4 kullanıldı; GPIO5 gibi strapping pinlerden kaçınıldı. GPIO6-11 flash'a bağlı olduğu için kullanılmadı.",
+   "Yazılımda boost'u uyku sırasında kapatmak için kontrollü enable değerlendirilmeli (bu devre BOM'da yok).",
+   "SHT31 kablolu probunun kablosu ve kılıfı ayrıca temin edilmeli.",
+   "Tüm toprak hatları (pil, panel, buck, TP4056, boost, sensörler, ESP32 GND) ortak olmalı.",
+   "Bağlantıları yapmadan önce devreyi kontrol edin; pil bağlanmadan önce kutbu doğrulayın."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 hücre: kısa devre, delme, lehimleme veya ters bağlantı yapmayın; koruma kartlı TP4056 ve tutucu kullanın.",
+   "Buck ve boost modüllerinin çıkış gerilimi bağlantıdan önce 5.0 V'a ayarlanmalı; yanlış ayarda ESP32 ve LoRa kartı zarar görebilir.",
+   "Anten takılmadan LoRa verici çalıştırılmamalı (RF hasarı riski).",
+   "Kutu IP65 veya üzeri olmalı; nem ve yağmur pil ve elektronik için tehlikelidir.",
+   "Yüksek akım hattı yok; pil çıkışı yaklaşık 1 A ile sınırlı. Mains voltajı kullanılmıyor."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~21 h (2600 mAh at ~98 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "scale_amp.E+ must be connected.",
+     "instance_ids": [
+      "scale_amp"
+     ],
+     "pins": [
+      "scale_amp.E+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "scale_amp.A+ must be connected.",
+     "instance_ids": [
+      "scale_amp"
+     ],
+     "pins": [
+      "scale_amp.A+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "scale_amp.A- must be connected.",
+     "instance_ids": [
+      "scale_amp"
+     ],
+     "pins": [
+      "scale_amp.A-"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 210,
+    "output_tokens": 1818,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 10462,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 11994,
+    "output_tokens": 3896,
+    "cache_read_tokens": 2500,
+    "cache_write_tokens": 0,
+    "latency_ms": 16125,
+    "initial_error_codes": [
+     "RESEARCH_TOO_MANY"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 36175,
+    "output_tokens": 16695,
+    "cache_read_tokens": 83274,
+    "cache_write_tokens": 0,
+    "latency_ms": 68418,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 12286,
+    "output_tokens": 4939,
+    "cache_read_tokens": 9914,
+    "cache_write_tokens": 0,
+    "latency_ms": 23858,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 60438,
+    "output_tokens": 17323,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 66674,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 188048,
+  "est_cost_usd": 0.035493
+ },
+ "sourcing": [
+  {
+   "request": "50 kg bar load cell, 4-wire strain gauge (e.g. YZC-133 50kg, half/full bridge, ~1 mV/V), 5 V excitation",
+   "status": "known",
+   "id": "yzc_133_5kg_load_cell",
+   "name": "YZC-133 5kg Bar Load Cell (4-wire strain gauge)",
+   "urls": [],
+   "reason": ""
+  }
+ ]
+}

@@ -1,0 +1,287 @@
+{
+  "mode": "llm",
+  "depth": "detailed",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "max_repair_rounds": 2,
+  "date": "2026-12-09T15:21:26",
+  "summary": {
+    "cases": 1,
+    "not_run": 0,
+    "passed": 1,
+    "pass_rate": 1.0,
+    "first_try_pass_rate": 0.0,
+    "wiring_valid_rate": 1.0,
+    "avg_repair_rounds": 1.0,
+    "avg_calls": 9.0,
+    "top_initial_error_codes": [
+      [
+        "UNCONNECTED_REQUIRED_PIN",
+        4
+      ]
+    ],
+    "top_final_error_codes": [],
+    "total_cost_usd": 0.0323,
+    "avg_cost_usd": 0.03235,
+    "avg_latency_ms": 190996,
+    "tokens": {
+      "input_tokens": 91462,
+      "output_tokens": 45536,
+      "cache_read_tokens": 43191,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "h02_dengeleyen_robot_tr",
+      "lang": "tr",
+      "difficulty": "hard",
+      "description": "İki tekerlekli kendi kendini dengeleyen robot; MPU6050, iki adet enkoderli DC motor ve motor sürücü, 2S Li-ion pil.",
+      "expect": "MPU6050, 2 encoder gear motors (e.g. JGA25-370 / N20 with hall encoder), TB6612FNG or similar, 2S pack, buck to 5V.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "mpu6050",
+        "jgb37_520_12v_encoder_motor_1_90",
+        "jgb37_520_12v_encoder_motor_1_90",
+        "bts7960_driver",
+        "bts7960_driver",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "resistor_10k_pullup",
+        "battery_18650",
+        "mp1584_buck",
+        "mts102_toggle_switch"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 1,
+        "wiring_review": 0
+      },
+      "calls": 9,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "revise"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN",
+          "UNCONNECTED_REQUIRED_PIN"
+        ],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [
+        "RAIL_OVERCURRENT"
+      ],
+      "tokens": {
+        "input_tokens": 91462,
+        "output_tokens": 45536,
+        "cache_read_tokens": 43191,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 190996,
+      "cost_usd": 0.032346,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "İki tekerlekli kendi kendini dengeleyen robot",
+        "summary": "İki tekerlekli kendi kendini dengeleyen robot: ESP32 denge döngüsünü çalıştırır, MPU6050 gövde eğimini ölçer, iki enkoderli DC motor BTS7960 sürücülerle sürülür ve 2S Li-ion pil hem motorları hem 5V regülatörü besler.</project_summary>\n<parameter name=\"assumptions\">[\"Denge döngüsü ESP32 üzerinde çalışır; kumanda, telefon uygulaması veya kablosuz bağlantı belirtilmediği için bağlantı yok (connectivity boş). Kartın WiFi/BLE özelliği ileride kumanda eklenirse kullanılabilir.\",\"Motorlar JGB37-520 12V enkoderli motor seçildi (spec'te motor tipi yoktu). 2S pil ~7,4-8,4 V verdiğinden motorlar nominal hızının altında döner; 6V'luk bir enkoderli motor daha uygun olabilir.\",\"Motor sürücü olarak BTS7960 seçildi: motor stall akımı 2,3 A'e kadar çıkabildiği için TB6612FNG yetersiz kalabilir. Her motor için bir sürücü modülü (iki adet) kullanılır; EN pinleri sürekli HIGH bağlanabilir.\",\"Enkoderler 3,3 V ile beslenir; çıkışları açık kollektör olduğu için her kanala 10k pull-up eklendi (4 adet).\",\"MPU6050 I2C üzerinden bağlanır; modül pull-up'ları kendi üzerinde olduğundan ek direnç yok.\",\"2S pil için tek hücreli TP4056 yeterli değildir; 2S BMS (aşırı deşarj/şarj koruması) istenen parça olarak eklendi.\",\"Pil şarjı için 2S dengeleyici şarj cihazı dışarıdan takılır kabul edildi (BMS balans kablosuna); pil ölçümü (ADC bölücü) isteğe bağlı olduğu için eklenmedi.\",\"Güç anahtarı pil artı hattında, tüm sistemi keser olarak eklendi.\",\"Durum LED'i, buzzer, ekran ve mesafe sensörü eklenmedi (isteğe bağlı). Robotun gövdesi, tekerlekleri ve pil yuvası mekanik parçalardır ve missing_from_catalog'da belirtildi.\",\"Kart pinleri ESP32'de enkoder sinyalleri için kesme (interrupt) destekli GPIO'lara bağlanmalıdır.\"]",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "imu",
+            "id": "mpu6050",
+            "name": "MPU6050 6-Axis Accelerometer/Gyroscope (GY-521)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "motor_left",
+            "id": "jgb37_520_12v_encoder_motor_1_90",
+            "name": "JGB37-520 12V DC Geared Motor with Encoder (1:90, 111RPM, 10kg·cm)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "motor_right",
+            "id": "jgb37_520_12v_encoder_motor_1_90",
+            "name": "JGB37-520 12V DC Geared Motor with Encoder (1:90, 111RPM, 10kg·cm)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "driver_left",
+            "id": "bts7960_driver",
+            "name": "BTS7960 43A H-Bridge Motor Driver Module (IBT-2)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "driver_right",
+            "id": "bts7960_driver",
+            "name": "BTS7960 43A H-Bridge Motor Driver Module (IBT-2)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "enc_pullup_left_a",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "enc_pullup_left_b",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "enc_pullup_right_a",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "enc_pullup_right_b",
+            "id": "resistor_10k_pullup",
+            "name": "10k ohm Resistor (pull-up/pull-down)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "battery_pack",
+            "id": "battery_18650",
+            "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+            "quantity": 2,
+            "learned": false
+          },
+          {
+            "instance_id": "buck_5v",
+            "id": "mp1584_buck",
+            "name": "MP1584 Adjustable Buck Converter Module",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "power_switch",
+            "id": "mts102_toggle_switch",
+            "name": "MTS-102 SPDT Toggle Switch",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [],
+        "sourcing": [],
+        "power_plan": "2S Li-ion paket (2 x 18650, ~7,4 V nominal, 8,4 V dolu) ana anahtar üzerinden 2S BMS'ye bağlanır (aşırı deşarj/şarj ve kısa devre koruması). Anahtardan çıkan pil hattı iki yere gider: BTS7960 sürücülerin B+ girişine (motorlar) ve MP1584 buck regülatöre. Buck çıkışı 5 V'a ayarlanır ve ESP32 5V pinine ile iki BTS7960'ın VCC girişine verilir. MPU6050 ve enkoderler ESP32 3V3 rayından beslenir. Tüm GND'ler ortaktır. Motor akımı pilden doğrudan çekilir; mantık devresi ayrı 5 V rayda kalır. Pil ömrü için ölçüm yapılmadı.\"],\"missing_from_catalog\":[\"Robot gövdesi, şasi, tekerlekler ve pil yuvası (mekanik parçalar; 2S 18650 yuva ayrıca gerekli)\"],\"part_requests\":[{\"request_id\":\"bms_2s_li_ion\",\"what\":\"2S 8.4V 15A Li-ion BMS protection board with balance (18650, 7.4V pack, B-/B1/B+/P- pins)\",\"why\":\"2S Li-ion paketi aşırı deşarj, aşırı şarj ve kısa devreye karşı korur; TP4056 yalnızca tek hücre içindir.\",\"connects\":[\"B+\",\"B1\",\"B-\",\"P-\"]}],\"connectivity\":[]",
+        "assumptions": [],
+        "questions": [
+          "Motorların 2S pil (7,4-8,4 V) ile yeterli hızda çalışması için 6V'luk enkoderli bir motor kabul eder misiniz, yoksa 12V motor ile devam mı edelim?",
+          "Robotu kumanda etmek ister misiniz (Bluetooth telefon uygulaması, kızılötesi veya RF)? Seçim gelirse kablosuz bağlantı eklenecek.",
+          "Pili nasıl şarj edeceksiniz: robot üzerinde şarj konektörü mü, yoksa her seferinde dışarıdan 2S şarj cihazı mı?"
+        ],
+        "signal_wires": 14,
+        "power_wires": 32,
+        "wires": [
+          "imu.SDA -> board.GPIO21",
+          "imu.SCL -> board.GPIO22",
+          "driver_left.RPWM -> board.GPIO25",
+          "driver_left.LPWM -> board.GPIO26",
+          "driver_right.RPWM -> board.GPIO27",
+          "driver_right.LPWM -> board.GPIO13",
+          "motor_left.C1 -> enc_pullup_left_a.2",
+          "enc_pullup_left_a.2 -> board.GPIO34",
+          "motor_left.C2 -> enc_pullup_left_b.2",
+          "enc_pullup_left_b.2 -> board.GPIO35",
+          "motor_right.C1 -> enc_pullup_right_a.2",
+          "enc_pullup_right_a.2 -> board.GPIO36",
+          "motor_right.C2 -> enc_pullup_right_b.2",
+          "enc_pullup_right_b.2 -> board.GPIO39",
+          "battery_pack.BAT+ -> power_switch.COM (power)",
+          "power_switch.NO -> buck_5v.IN+ (power)",
+          "power_switch.NO -> driver_left.B+ (power)",
+          "power_switch.NO -> driver_right.B+ (power)",
+          "battery_pack.BAT- -> buck_5v.IN- (power)",
+          "battery_pack.BAT- -> driver_left.B- (power)",
+          "battery_pack.BAT- -> driver_right.B- (power)",
+          "battery_pack.BAT- -> board.GND (power)",
+          "buck_5v.OUT+ -> board.5V (power)",
+          "buck_5v.OUT+ -> driver_left.VCC (power)",
+          "buck_5v.OUT+ -> driver_right.VCC (power)",
+          "buck_5v.OUT- -> board.GND (power)",
+          "driver_left.GND -> board.GND (power)",
+          "driver_right.GND -> board.GND (power)",
+          "driver_left.R_EN -> board.5V (power)",
+          "driver_left.L_EN -> board.5V (power)",
+          "driver_right.R_EN -> board.5V (power)",
+          "driver_right.L_EN -> board.5V (power)",
+          "driver_left.M+ -> motor_left.M+ (power)",
+          "driver_left.M- -> motor_left.M- (power)",
+          "driver_right.M+ -> motor_right.M+ (power)",
+          "driver_right.M- -> motor_right.M- (power)",
+          "board.3V3 -> imu.VCC (power)",
+          "board.GND -> imu.GND (power)",
+          "board.3V3 -> motor_left.VCC (power)",
+          "board.GND -> motor_left.GND (power)",
+          "board.3V3 -> motor_right.VCC (power)",
+          "board.GND -> motor_right.GND (power)",
+          "board.3V3 -> enc_pullup_left_a.1 (power)",
+          "board.3V3 -> enc_pullup_left_b.1 (power)",
+          "board.3V3 -> enc_pullup_right_a.1 (power)",
+          "board.3V3 -> enc_pullup_right_b.1 (power)"
+        ],
+        "safety_warnings": [
+          "Li-ion 2S paket: kısa devre, delme, lehimleme ve ters bağlantıdan kaçının; BMS olmadan şarj/deşarj yapmayın ve pili bağlamayın.",
+          "Motorlar stall'da 2,3 A'e kadar çeker; sigorta (~5 A) ve kablo kesiti bu akıma göre seçilmeli, motor asla stall'da bırakılmamalı.",
+          "Buck çıkışı 5 V'a ayarlanmadan ESP32 ve sürücüler bağlanmamalı (aşırı gerilim ESP32'yi yakar).",
+          "Pil yüksek akım verebilir; ana anahtar kapalıyken bağlantı değişikliği yapılmalı.",
+          "Şebeke gerilimi kullanılmıyor; şarj için dış, korumalı 2S dengeleyici şarj cihazı kullanılmalı."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [
+          "warning:RAIL_OVERCURRENT: Parts on board.3V3 can draw ~90605 mA at peak, above its ~500 mA limit; use an external supply."
+        ],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "Denge robotunun ana yapısı (ESP32, MPU6050, iki BTS7960 sürücü, enkoderli motorlar, MP1584 5 V regülatör, pil yuvası, anahtar) doğru ve isteğe uygun. Eksik kalan tek önemli nokta 2S pil koruma devresi; katalogda yok, ama missing_from_catalog listesine eklenmeli.",
+            "issues": [
+              "minor: Pil koruma devresi (2S BMS) yalnızca part_requests içinde duruyor; missing_from_catalog listesinde yok. Katalogda karşılığı olmadığı için 'Pil koruma devresi' özelliği şu an karşılanmıyor. Bunu missing_from_catalog'a ekleyin ve 2S BMS'i dışarıdan temin edilecek parça olarak işaretleyin.",
+              "minor: JGB37-520 12V motorlar 7,4-8,4 V'luk 2S pilde nominal hızlarının altında döner (yaklaşık 2/3 hız). Denge için çalışabilir, ama BOM'un kendi notu da 6 V'luk bir motorun daha uygun olduğunu söylüyor. Mümkünse 6 V enkoderli motora geçilmesi önerilir.",
+              "minor: İki adet 43 A BTS7960 sürücü, 2,3 A stall akımlı küçük motorlar için gereğinden büyük olabilir; TB6612FNG yeterli olabilir (alternatif zaten listede). Zorunlu değil."
+            ]
+          },
+          "wiring": {
+            "verdict": "revise",
+            "summary": "Sinyal ve motor bağlantıları (I2C, PWM, enkoder pull-up, sürücü GND/B+/M±) doğru ve tutarlı. Ana sorun güç yolu: 2S BMS BOM'da bulunmadan pil doğrudan anahtara ve yüklere bağlanmış durumda, bu da korumasız bir kurulum üretiyor.</parameter>\n<parameter name=\"issues\">[{\"severity\":\"major\",\"message\":\"Güç yolu BMS olmadan çizilmiş: battery_pack BAT+ doğrudan power_switch COM'a, BAT- doğrudan buck IN-, driver_left/right B- ve board GND'ye bağlı. Bu haliyle 2S pil aşırı deşarj, aşırı şarj ve kısa devre korumasız kalır. Wiring'e 2S BMS komponenti eklenmeli (B-, B1, B+, P-): BAT+ -> BMS B+, BAT- -> BMS B-, BMS P+ -> power_switch COM, BMS P- -> buck IN-, driver B- ve board GND. Balans kablosu B1 BMS'e bağlanmalı. Mevcut doğrudan bağlantılar kaldırılmalı.\",\"instance_ids\":[\"battery_pack\",\"power_switch\",\"buck_5v\",\"driver_left\",\"driver_right\",\"board\"]},{\"severity\":\"minor\",\"message\":\"Pil artı hattında sigorta hem wiring_notes'ta önerilmiş hem safety_warnings'ta istenmiş, ama BOM'da ve bağlantılarda yok. Pil artı (BMS P+ öncesi) hattına ~5 A sigorta komponenti eklenip bağlanmalı.\",\"instance_ids\":[\"battery_pack\",\"power_switch\"]},{\"severity\":\"minor\",\"message\":\"Enkoder motorlarının VCC pinine 3V3 bağlanıyor; bu pin yalnızca enkoder beslemesi olmalı. Motor güç uçlarının (M+/M-) sürücüden geldiğini ve VCC'nin 3V3'e gittiğini kurulum sırasında kontrol etmek için motor_left/motor_right pin adlarının üretici datasheet'iyle eşleştirildiği doğrulanmalı.\",\"instance_ids\":[\"motor_left\",\"motor_right\"]}]",
+            "issues": []
+          }
+        },
+        "strong_model_steps": []
+      }
+    }
+  ]
+}

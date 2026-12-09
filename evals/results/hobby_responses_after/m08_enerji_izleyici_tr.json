@@ -1,0 +1,803 @@
+{
+ "spec": {
+  "product_type": "Güneş paneli enerji izleyici (gömülü ölçüm cihazı)",
+  "summary": "Güneş panelinden aküye giden akımı ve gerilimi sürekli ölçer ve bu değerleri (ve hesaplanan anlık gücü) OLED ekranda gösterir.",
+  "use": "Güneş paneli ile akü sisteminin yanına sabit olarak monte edilir; kullanıcı ekrana bakarak şarj durumunu izler. Cihaz tek başına çalışır, bilgisayara veya telefona bağlanmaz.",
+  "environment": "Dışarıda kullanım olasılığı var; nem, toz ve sıcaklık değişimine karşı muhafazalı montaj gerekebilir. Ayrıntılar belirlenmedi.",
+  "inputs": [
+   "Güneş paneli çıkışından aküye giden akımı ölçen akım sensörü (şönt veya Hall etkili)",
+   "Panel gerilimi ölçümü (gerilim bölücü ile)",
+   "Akü gerilimi ölçümü (gerilim bölücü ile)"
+  ],
+  "outputs": [
+   "OLED ekranda akım (A), gerilim (V) ve güç (W) gösterimi"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz kendi beslemesini 5 V USB adaptöründen alır; ölçüm devresi ayrı bir yalıtılmış güç kaynağı gerektirmez.",
+   "Ölçülen sistem akü gerilimi 12 V sınıfındadır (ör. 12 V akü, 18-20 V panel); gerilim bölücü buna göre seçilir.",
+   "Ölçüm yalnızca şarj yönünde (panelden aküye) yapılır; ters akım yönü ölçülmez.",
+   "Ekran tek satır/birkaç değer gösteren küçük bir OLED'dir; dokunmatik giriş yoktur.",
+   "Kayıt (log) veya uzaktan veri aktarımı yoktur; sadece anlık değerler gösterilir.",
+   "Cihaz pil ile çalışmaz; sabit montajlıdır.",
+   "Yüksek akım yolu (şönt) ve sensör, panel çıkış akımının ölçülebileceği şekilde seçilir."
+  ],
+  "clarifying_questions": [
+   "Cihaz nerede çalışacak: dışarıda mı (yağmur, güneş, sıcaklık) yoksa kapalı bir kutuda mı? Muhafaza gereksinimi buna göre belirlenir.",
+   "Cihazın kendi gücü nereden gelecek: 5 V USB adaptörü mü, yoksa akü/panel sisteminden 12 V'tan regüle mi? Bu güç katının tasarımını değiştirir.",
+   "Maksimum panel akımı ne kadar? (ör. 5 A, 10 A, 20 A) Akım sensörünün aralığı buna göre seçilir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Akım sensörü (Hall etkili veya şönt)",
+    "why": "Panelden aküye giden akımı ölçmek cihazın temel işlevidir; ölçüm olmadan güç hesaplanamaz.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+    ]
+   },
+   {
+    "feature": "Panel ve akü gerilimi için gerilim bölücü",
+    "why": "Mikrodenetleyicinin ADC girişi düşük gerilim aldığı için 12 V sınıfındaki panel ve akü gerilimleri bölünerek ölçülür.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (ör. ESP32) ile ADC ve hesaplama",
+    "why": "Sensör değerlerini okuyup gücü (W) hesaplamak ve ekrana göndermek için bir işlemci gerekir.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system",
+     "https://www.pcbway.com/project/shareproject/DIY_Solar_Panel_Monitoring_System_V2_0_08c396e5.html"
+    ]
+   },
+   {
+    "feature": "OLED ekran",
+    "why": "Akım, gerilim ve güç değerlerini yerinde göstermek için ekran gerekir; kullanıcı şarj durumunu buradan izler.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+    ]
+   },
+   {
+    "feature": "5 V USB besleme girişi ve regülatör",
+    "why": "Cihaz kendi gücünü 5 V USB adaptöründen alır; mikrodenetleyici ve ekran için gerilimi uygun seviyeye indirmek gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Panel giriş sigortası veya aşırı akım koruması",
+    "why": "Panel ve akü hattında arıza durumunda kısa devre ve aşırı akımdan korunmak için koruma gerekir.",
+    "sources": [
+     "https://lsp.global/tr/how-much-energy-does-a-solar-panel-produce"
+    ]
+   },
+   {
+    "feature": "Ölçüm devresinde ortak toprak ve izolasyon ayrımı",
+    "why": "Yüksek akım yolu ile mikrodenetleyici arasında güvenli ve doğru ölçüm için ayrım ve doğru topraklama gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Muhafazalı montaj kutusu",
+    "why": "Cihaz dışarıda veya nemli, tozlu ortamda kullanılabilir; elektronik kutuya alınmalıdır.",
+    "sources": [
+     "https://www.opengreenenergy.com/solar-panel-monitoring-system-v2"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Ortam sıcaklık sensörü (ör. DS18B20)",
+    "why": "Sıcaklık, panel verimini ve sistem durumunu yorumlamak için yararlı bir ek ölçümdür.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+    ]
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Cihazın çalıştığını ve ölçüm yaptığını hızlıca göstermek için kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Kablosuz bağlantı modülü (Wi-Fi/Bluetooth)",
+    "why": "Uzaktan izleme için kullanılır; spec'te bağlantı istenmediğinden isteğe bağlıdır.",
+    "sources": [
+     "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+    ]
+   },
+   {
+    "feature": "Panel gerilimi ve akım için TVS/varistör aşırı gerilim koruması",
+    "why": "Güneş panelleri yüksek açık devre gerilimi üretebildiği için aşırı gerilimden koruma eklenebilir.",
+    "sources": [
+     "https://lsp.global/tr/how-much-energy-does-a-solar-panel-produce"
+    ]
+   },
+   {
+    "feature": "3D baskı veya ticari görünümlü muhafaza",
+    "why": "Montajı profesyonel göstermek ve kapak/vidalı kapatma sağlamak için tercih edilir.",
+    "sources": [
+     "https://www.opengreenenergy.com/solar-panel-monitoring-system-v2"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bir Güneş Paneli Ne Kadar Enerji Üretir? Gerçek Dünya Çıktısı ve Yatırım Getirisi Açıklandı - LSP",
+    "url": "https://lsp.global/tr/how-much-energy-does-a-solar-panel-produce"
+   },
+   {
+    "title": "DIY Solar Panel Monitoring System – V2.0 - Open Green Energy",
+    "url": "https://www.opengreenenergy.com/solar-panel-monitoring-system-v2"
+   },
+   {
+    "title": "Multimetre Olmadan Güneş Paneli Nasıl Test Edilir? - TERLI Yeni Enerji Teknolojileri Ltd.",
+    "url": "https://www.terli.net/tr/blog/how-to-test-a-solar-panel-without-a-multimeter.html"
+   },
+   {
+    "title": "DIY Solar Panel Monitoring System | Hackaday.io",
+    "url": "https://hackaday.io/project/185117-diy-solar-panel-monitoring-system"
+   },
+   {
+    "title": "Güneş paneli test cihazı: Fotovoltaik (PV) analiz cihazı - Fluke",
+    "url": "https://www.fluke.com/tr-tr/urunler/elektrik-testleri/en-iyi-gunes-enerjisi-endustrisi-araclari"
+   },
+   {
+    "title": "DIY Solar Panel Monitoring System – V2.0 - Share Project - PCBWay",
+    "url": "https://www.pcbway.com/project/shareproject/DIY_Solar_Panel_Monitoring_System_V2_0_08c396e5.html"
+   },
+   {
+    "title": "Güneş Paneli Ölçüleri",
+    "url": "https://poweron.com.tr/blog/gunes-paneli-olculeri"
+   },
+   {
+    "title": "Güneş Paneli Test Cihazları",
+    "url": "https://www.sanayipazari.com/gunes-paneli-test-cihazlari"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, ACS712 akım ölçümü, ESP32 ADC/hesaplama, gerilim bölücüler ve SSD1306 OLED ile ana ölçüm ve gösterim işlevlerini karşılıyor. Eksikler katalogda olmayan koruma sigortası ve muhafaza; bunlar missing_from_catalog içinde belirtilmiş. Dikkat edilmesi gerekenler küçük: alt dirençler ve 5 V USB adaptörü listede değil.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Gerilim bölücülerin alt dirençleri (panel için 1.5k, akü için 2.7k) katalogda olmadığı için BOM'da yok. Satın alma listesine elle eklenmeli; katalogdaki 4.7k gibi yakın değerler kullanılırsa oranlar yeniden hesaplanmalı.",
+     "instance_ids": [
+      "pv_divider_top",
+      "bat_divider_top"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec 5 V USB adaptörü istiyor ancak BOM'da adaptör yok; varsayım metninde kullanıcıya bırakılmış. Katalogdaki adapter_5v_2a eklenebilir veya bu kararın açıkça onaylanması istenebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Gerilim bölücü hatları ile ESP32 GND ortaklanıyor; akım tarafında ACS712 Hall izolasyonu sağlıyor, gerilim hatlarında galvanik izolasyon yok. Spec ayrı yalıtılmış güç kaynağı gerektirmediği için kabul edilebilir, ama bu sınırlama kullanıcıya not edilmeli.",
+     "instance_ids": [
+      "pv_divider_top",
+      "bat_divider_top",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Panel hattı için PTC sigorta (MF-R100 12V 10A) kataloğa yok ve kaynak sayfalar farklı bir parçayı tarif ediyor; 20 A'e kadar ölçen ACS712 ile 10 A'lik PTC uyumsuz olabilir. Panel akımı netleşince değer yeniden seçilmeli.",
+     "instance_ids": [
+      "current_sensor"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Akım sensörü (Hall etkili veya şönt)",
+     "status": "covered",
+     "instance_ids": [
+      "current_sensor"
+     ]
+    },
+    {
+     "feature": "Panel ve akü gerilimi için gerilim bölücü",
+     "status": "covered",
+     "instance_ids": [
+      "pv_divider_top",
+      "bat_divider_top"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (ör. ESP32) ile ADC ve hesaplama",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED ekran",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "5 V USB besleme girişi ve regülatör",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Panel giriş sigortası veya aşırı akım koruması",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Ölçüm devresinde ortak toprak ve izolasyon ayrımı",
+     "status": "covered",
+     "instance_ids": [
+      "current_sensor",
+      "board"
+     ]
+    },
+    {
+     "feature": "Muhafazalı montaj kutusu",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Pin eşlemesi ve akım/gerilim bölücü oranları doğru, ancak iki büyük eksik var: panel ve akü negatif uçları ESP32 GND'ye bağlanmıyor ve 20 A'lik panel hattında hiçbir sigorta bağlantısı tanımlı değil. Bu iki nokta düzeltilmeden ölçümler güvenilmez olur ve montaj güvenli değildir.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "Panel negatifi ve akü negatifi ESP32 GND'ye bağlanmıyor. wiring_notes 'ortak GND' diyor, ancak connections ve power_connections içinde yalnızca akım sensörü, OLED ve bölücünün GND'leri board GND'ye gidiyor. Bu durumda gerilim bölücüler panel+ ve akü+ değerlerini topraksız bir referansa göre okur ve sonuçlar anlamsız olur. Panel (-) ve akü (-) uçlarını board GND'ye bağlayan bir bağlantı eklenmeli (ör. akü (-) -> board GND, panel (-) -> aynı ortak GND).",
+     "instance_ids": [
+      "board",
+      "current_sensor",
+      "current_divider"
+     ]
+    },
+    {
+     "severity": "major",
+     "message": "Panel (+) hattındaki sigorta bağlantı listesinde yok. wiring_notes sigortanın 'zorunlu' olduğunu ve panel (+) -> sigorta -> IP+ düğümü olması gerektiğini söylüyor, ama BOM'da sigorta parçası yok ve connections'da bağlantı tanımlı değil. Sigorta için 30 V DC dereceli, 20 A sensör sınırının altında bir parça eklenmeli ve panel (+) ile IP+/pv_divider_top düğümü arasına bağlanmalı. Akü tarafı için de bir koruma tanımlanmalı.",
+     "instance_ids": [
+      "current_sensor",
+      "pv_divider_top",
+      "bat_divider_top"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "'resistor_10k_pullup' etiketi yanıltıcı: iki 10k direnç de gerilim bölücünün üst direnci, pull-up değil. Etiket 'resistor_10k_divider_top' gibi değiştirilmeli; wiring_notes bunu zaten belirtiyor ama BOM'da kafa karıştırır.",
+     "instance_ids": [
+      "pv_divider_top",
+      "bat_divider_top"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Akım bölücüsünün 1k ve 2k dirençleri BOM'da açıkça listelenmemiş; 'voltage_divider' parçasının içinde mi yoksa ayrı mı temin edileceği belirsiz. Bölücüde kullanılacak iki direnç (1k ve 2k) ayrıca belirtilmeli.",
+     "instance_ids": [
+      "current_divider"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Güneş panelinden aküye giden akımı ve gerilimi ölçüp akım, gerilim ve anlık gücü OLED ekranda gösteren, USB 5 V ile çalışan sabit montajlı enerji izleyici.",
+  "assumptions": [
+   "Cihaz 5 V USB adaptörüyle beslenir; ESP32 DevKit'in USB portu kullanılır. Ayrı bir adaptör parçası listeye eklenmedi.",
+   "Akım ölçümü için ACS712ELCTR-20A-T Hall sensörü seçildi (spec'te ±20 A aralığı varsayıldı). Maksimum panel akımı 20 A'i aşarsa daha yüksek aralıklı bir şönt gerekir.",
+   "ACS712 çıkışı 5 V sinyal üretebildiği için ESP32 ADC pinine 1k/2k gerilim bölücü ile bağlandı (2/3 oranı, 10k/20k ile aynı).",
+   "Gerilim bölücülerin üst direnci 10k olarak listelendi. Alt dirençler katalogda yok: akü hattı için 2.7k (14.4 V → ~3.06 V), panel hattı için 1.5k (24 V açık devre → ~3.1 V) kullanılmalı. Bu alt dirençleri elle temin etmeniz gerekir.",
+   "ADC pinleri: panel gerilimi GPIO34, akü gerilimi GPIO35, akım sensörü GPIO32 (ADC1 pinleri; Wi-Fi kullanılmadığı için sorun yok). OLED I2C (GPIO21 SDA, GPIO22 SCL) üzerinde; modülün kendi pull-up dirençleri var.",
+   "Akım sensörü ve OLED kartın 5 V / 3V3 pinlerinden beslenir; motor, röle veya yük olmadığı için ek sürücü gerekmez.",
+   "Ölçüm yalnızca şarj yönündedir; ters akım tasarımda yoktur.",
+   "Opsiyonel (eklenmedi): DS18B20 sıcaklık sensörü, durum LED'i, panel tarafı TVS/varistör aşırı gerilim koruması. Kablosuz bağlantı spec'te istenmediği için kullanılmadı.",
+   "Sigorta yerine resetlenebilir PTC sigorta önerildi; panel hattına seri bağlanmalı."
+  ],
+  "clarifying_questions": [
+   "Maksimum panel akımı kaç amper? (5 A, 10 A, 20 A) Bu, akım sensörünün aralığını ve sigorta değerini belirler.",
+   "Panel açık devre gerilimi ve akü tipi nedir (12 V kurşun-asit mi, LiFePO4 mü)? Gerilim bölücü alt dirençleri buna göre kesinleşir.",
+   "Cihaz kapalı bir kutuda mı, yoksa doğrudan yağmura ve güneşe açık mı monte edilecek? Kutu IP derecesi bu cevaba göre seçilir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: ADC ile akım ve gerilimleri okur, gücü hesaplar, OLED'e yazar",
+    "interface": "adc",
+    "why": "ADC pinleri, I2C ve 5 V USB girişi var; Wi-Fi gerekmediği için ADC1 pinleri sorunsuz kullanılır.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "current_sensor",
+    "id": "acs712_20a_current_sensor",
+    "quantity": 1,
+    "role": "Panel-akü hattındaki şarj akımını ölçer (IP+/IP- seri bağlantı)",
+    "interface": "adc",
+    "why": "Hall etkili olduğu için yük hattını kesmeden ölçer; ±20 A aralığı tipik panel akımlarını karşılar.",
+    "name": "ACS712ELCTR-20A-T Hall-Effect Current Sensor Breakout (+/-20 A)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/acs712-current-sensor"
+   },
+   {
+    "instance_id": "current_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "ACS712 OUT sinyalini (5 V'a kadar) 3.3 V ADC aralığına indirir",
+    "interface": "adc",
+    "why": "ACS712 5 V ile çalıştığı için çıkışı ESP32 ADC pinini korumak adına bölmek gerekir.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pv_divider_top",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Panel gerilimi bölücüsünün üst direnci (10k); alt direnç 1.5k elle eklenecek",
+    "interface": "adc",
+    "why": "Panel 18-20 V gerilimini ESP32 ADC aralığına indirmek için.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bat_divider_top",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Akü gerilimi bölücüsünün üst direnci (10k); alt direnç 2.7k elle eklenecek",
+    "interface": "adc",
+    "why": "12 V akü gerilimini ADC aralığına indirmek için.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Akım (A), gerilim (V) ve güç (W) değerlerini gösterir",
+    "interface": "i2c",
+    "why": "I2C tek hatla bağlanır, küçük ve düşük güçlüdür; spec'teki küçük OLED ihtiyacını karşılar.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla ADC kanalı ve RAM sunar, ancak daha pahalıdır; bu proje için ESP32 yeterlidir."
+   }
+  ],
+  "power_plan": "5 V USB adaptörü ESP32 DevKit'in USB portuna bağlanır. ESP32'nin 5 V pini akım sensörünü (~10 mA) besler; OLED 3V3 pininden çalışır (~20 mA). Panel ve akü gerilimleri yalnızca gerilim bölücüler üzerinden ölçülür, enerji kaynağı olarak kullanılmaz. Panel hattına seri PTC sigorta bağlanır; tüm GND'ler ESP32 GND ile ortaklanır. Toplam tüketim yaklaşık 100 mA'dir; cihaz pil ile çalışmaz.",
+  "missing_from_catalog": [
+   "Dış ortam için IP65 veya benzeri plastik muhafaza kutusu, kablo rakorları ve montaj tutucusu",
+   "MF-R100 PTC resettable fuse 12V 10A (radial, 2-lead) (The pages describe the MF-R010 (60V, 100mA hold, 200mA trip, 2-lead radial PTC), not the requested MF-R100 12V 10A part. No page gives MF-R100 ratings or pinout, so its entry cannot be filled from these sources.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "current_sensor",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "current_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "ACS712 OUT (2.5 V sıfır akım, 20 A'de 4.5 V) bölücünün IN ucuna. Bölücü: IN-OUT arası 1k, OUT-GND arası 2k; oran 2/3."
+   },
+   {
+    "from": {
+     "instance_id": "current_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Bölücü çıkışı ADC1 GPIO32'ye. Sıfır akımda ADC ~1.67 V okur, 20 A'de ~3.0 V."
+   },
+   {
+    "from": {
+     "instance_id": "current_sensor",
+     "pin": "IP+"
+    },
+    "to": {
+     "instance_id": "pv_divider_top",
+     "pin": "1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "red",
+    "note": "IP+ panel (+) düğümüne bağlanır. Panel (+) ile IP+ arasına PTC sigorta eklenmesi zorunludur (BOM'da yok, aşağıdaki nota bakın); pv gerilim bölücüsünün 10k üst direnci bu düğüme lehimlenir."
+   },
+   {
+    "from": {
+     "instance_id": "current_sensor",
+     "pin": "IP-"
+    },
+    "to": {
+     "instance_id": "bat_divider_top",
+     "pin": "1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "red",
+    "note": "IP- akü (+) düğümüne bağlanır; akü gerilim bölücüsünün 10k üst direnci aynı düğüme lehimlenir."
+   },
+   {
+    "from": {
+     "instance_id": "pv_divider_top",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Panel bölücüsünün orta noktası. Alt direnç (1.5k, katalogda yok) bu orta nokta ile GND arasına elle eklenmeli; 24 V Voc'ta ADC ~3.1 V."
+   },
+   {
+    "from": {
+     "instance_id": "bat_divider_top",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Akü bölücüsünün orta noktası. Alt direnç (2.7k, katalogda yok) bu orta nokta ile GND arasına elle eklenmeli; 14.4 V'ta ADC ~3.06 V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; modül pull-up dirençleri mevcut."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı; modül pull-up dirençleri mevcut."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "OLED_I2C",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED modülünün üzerindeki pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "current_sensor",
+     "pin": "VCC"
+    },
+    "note": "ACS712 5 V ile beslenir (4.5-5.5 V aralığı); USB 5 V hattından, ~10 mA."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3V3 ile beslenir, ~20 mA. VCC ve GND sırası modülde kontrol edilmeli."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "current_sensor",
+     "pin": "GND"
+    },
+    "note": "Ortak GND (sinyal toprağı)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "current_divider",
+     "pin": "GND"
+    },
+    "note": "Bölücü GND ortak toprağa bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "PV_VOLTAGE_PIN": "GPIO34",
+   "BAT_VOLTAGE_PIN": "GPIO35",
+   "CURRENT_PIN": "GPIO32",
+   "OLED_SDA_PIN": "GPIO21",
+   "OLED_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "PTC sigorta eksik: BOM'da bu hat için sigorta yok ve katalogdaki MF-R100 (12 V, 10 A) panel gerilimine uygun değil. Montajdan önce en az 30 V DC dereceli, akım değeri 20 A sensör sınırının altında kalan bir resetlenebilir sigorta ekleyin. Yol: panel (+) -> sigorta -> IP+ ve pv bölücüsünün 10k üst ucu (sigortadan sonra, IP+ ile aynı düğüm).",
+   "Panel-akü hattı: sensör IP+ hatta, IP- akü tarafında seri olmalı; VCC veya GND'ye bağlanmaz. Akü hattı için ayrı bir sigorta BOM'da yoktur; akü koruması ayrıca sağlanmalıdır.",
+   "Gerilim bölücülerin üst dirençleri (10k, BOM'da 'pullup' etiketli ama burada pull-up değil) panel ve akü (+) düğümlerine, alt dirençler (panel 1.5k, akü 2.7k) orta nokta ile GND arasına takılır. Alt dirençler takılmadan ADC'ye gerilim uygulanmaz.",
+   "Panel negatifi ve akü negatifi ortak GND'de birleştirilmeli; ESP32 GND bu ortak hatta bağlanmalı.",
+   "Akım bölücüsü: IN (ACS712 OUT) -> 1k -> OUT (GPIO32) -> 2k -> GND. Sensör çıkışı 2.5 V'tan başlar; ADC sıfır akımda ~1.67 V, 20 A'de ~3.0 V okur.",
+   "Akım sensörünü 5 V ile besleyin, 3V3 ile değil. Hat kalınlığı ve konektörler 20 A'e dayanıklı olmalı; sensör iletkeni sürekli akımda ısınabilir.",
+   "ADC okumalarında birkaç örneği ortalayın; ACS712 çıkışı gürültülüdür. Sıfır nokta için ~2.5 V kalibrasyonu yapın, hassasiyet 0.100 V/A.",
+   "GPIO34 ve GPIO35 yalnızca giriştir; ADC1 pinleri Wi-Fi ile çakışmaz, ancak okumalar için örnek ortalama yine gereklidir."
+  ],
+  "safety_warnings": [
+   "Panel açık devre gerilimi ~18-20 V DC (24 V'a kadar); akü hattı 12 V DC. Alt dirençler takılmadan ADC pinlerine ve bölücü noktalarına dokunmayın.",
+   "Akü ve panel kısa devresinde yüksek akım oluşabilir; panel hattı sigortalı olmalı (eksik sigorta eklenmeden montaj yapılmaz), kablo kesiti 20 A'e uygun seçilmelidir.",
+   "Sensör ve kablolar yüksek akım taşıdığında ısınabilir; bağlantı noktalarını gevşek bırakmayın.",
+   "Cihaz dış ortama monte edilecekse uygun IP dereceli kutu kullanın ve kablo girişlerini mühürleyin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1760,
+    "output_tokens": 1723,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10356,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3956,
+    "output_tokens": 2010,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9566,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13611,
+    "output_tokens": 10051,
+    "cache_read_tokens": 55516,
+    "cache_write_tokens": 0,
+    "latency_ms": 45988,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 21903,
+    "output_tokens": 1023,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9540,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3984,
+    "output_tokens": 3515,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 16044,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 62403,
+    "output_tokens": 18107,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 70441,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 16633,
+    "output_tokens": 11373,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 56945,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 222233,
+  "est_cost_usd": 0.037078
+ },
+ "sourcing": [
+  {
+   "request": "MF-R100 PTC resettable fuse 12V 10A (radial, 2-lead)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe the MF-R010 (60V, 100mA hold, 200mA trip, 2-lead radial PTC), not the requested MF-R100 12V 10A part. No page gives MF-R100 ratings or pinout, so its entry cannot be filled from these sources."
+  }
+ ]
+}

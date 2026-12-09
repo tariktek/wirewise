@@ -69,7 +69,7 @@ _ELECTRICAL_WORDS = (
     "motor servo stepper solenoid pump fan heater buzzer speaker microphone camera sensor encoder hall "
     "switch button joystick keypad potentiometer load-cell relay driver h-bridge esc controller module "
     "breakout shield board display screen lcd oled led amplifier converter regulator charger battery "
-    "transceiver radio antenna usb rfid nfc gps adc dac mosfet transistor diode resistor capacitor ic chip "
+    "transceiver radio usb rfid nfc gps adc dac mosfet transistor diode resistor capacitor ic chip "
     "sensör sürücü modül enkoder buton düğme potansiyometre röle ekran pil batarya şarj regülatör hoparlör "
     "mikrofon kamera pompa ısıtıcı hücre kart devre power-supply psu adapter güç-kaynağ adaptör")
 
@@ -84,7 +84,8 @@ _MECHANICAL, _ELECTRICAL = _word_re(_MECHANICAL_WORDS), _word_re(_ELECTRICAL_WOR
 # too ("enclosure for the ESP32 board", "servo bracket", "USB-C cable", "LED diffuser", "battery holder").
 _ACCESSORY = _word_re(
     "enclosure housing casing case bracket mount mounting holder cable cables jumper knob diffuser standoff "
-    "lid cover strap kasa kutu kutusu muhafaza braket tutucu kablo kablosu topuz difüzör montaj kapak kılıf")
+    "lid cover strap antenna aerial kasa kutu kutusu muhafaza braket tutucu kablo kablosu topuz difüzör montaj "
+    "kapak kılıf anten anteni")
 
 
 def screen_request(req: PartRequest) -> str:
@@ -97,6 +98,10 @@ def screen_request(req: PartRequest) -> str:
     mech = _MECHANICAL.search(text)
     if mech and not _ELECTRICAL.search(text):
         return f"a mechanical part ({mech.group(0)}): Wirewise plans the electronics only, not looked up"
+    acc = _ACCESSORY.search(text)
+    if acc and not _ELECTRICAL.search(text):
+        # Seen with Haiku: an LTE antenna learned with one "SMA" pin that no wire could reach.
+        return f"an accessory ({acc.group(0)}): it plugs onto or holds a part, no wires to plan, not looked up"
     if not has_model_number(req.what):
         # A rating alone ("24V high-torque DC motor") finds shop listings and articles, not one datasheet.
         return ("too vague: it names no model number or standard size (e.g. RS-775, JGB37-520, NEMA 17, "

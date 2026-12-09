@@ -1,0 +1,701 @@
+{
+ "spec": {
+  "product_type": "Kapı önü hareket algılamalı kamera (ESP32-CAM tabanlı)",
+  "summary": "Kapının önüne biri gelince PIR sensör hareketi algılar, ESP32-CAM bir fotoğraf çekip Wi-Fi üzerinden telefona gönderir.",
+  "use": "Ev sahibi kapı önüne bakacak şekilde kapıya ya da duvara sabit monte eder. Biri kapının önüne geldiğinde telefonuna fotoğraf bildirimi alır. Cihaz sürekli kayıt yapmaz, yalnızca harekette çekim yapar.</environment>\n<parameter name=\"environment\">Kapı dışı, açık hava: yağmur ve nem, kış ve yaz sıcaklık değişimleri (yaklaşık -10 ile +40 °C). Kasa hava koşullarına dayanıklı olmalı ve kamera merceği suya karşı korunmalı.",
+  "environment": "Kapı önü, açık hava: yağmur ve nem, kış ve yaz sıcaklık değişimleri (yaklaşık -10 ile +40 °C). Kasa hava koşullarına dayanıklı olmalı ve kamera merceği suya karşı korunmalı.",
+  "inputs": [
+   "PIR hareket sensörü (kapı önündeki hareketi algılar)"
+  ],
+  "outputs": [
+   "Hareket anında çekilen fotoğrafın telefona gönderilmesi (Wi-Fi üzerinden)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz sabit monte edilir ve kapı önünde elektrik prizi ya da 5 V adaptör ile beslenir; pil kullanılmaz.",
+   "ESP32-CAM kartının kendi kamera modülü (OV2640 benzeri) kullanılır.",
+   "Ev Wi-Fi ağına bağlanır; telefona bildirim, bir mesajlaşma servisi (ör. Telegram) ya da e-posta ile fotoğraf gönderilir.",
+   "Hareket algılandığında kısa aralıklarla tekrar çekimi engelleyen bir bekleme süresi (ör. 10-30 saniye) olur.",
+   "Gece çekimi için ek aydınlatma (LED/IR) bu sürümde yoktur; kamera ortam ışığıyla çalışır.",
+   "Kamera kayıt yapmaz, yalnızca hareket anında tek fotoğraf çeker.",
+   "Durum LED'i veya ekran eklenmez; cihaz telefon bildirimiyle geri bildirim verir.",
+   "Kasa ve kamera koruması için hava koşullarına dayanıklı bir kutu kullanılacağı varsayılır."
+  ],
+  "clarifying_questions": [
+   "Gece de çekim yapılsın mı? Gerekiyorsa karanlıkta görüntü için IR/LED aydınlatma eklenmeli.",
+   "Fotoğrafı telefona nasıl almak istiyorsunuz: Telegram, e-posta, yoksa kendi yazdığınız bir uygulama mı?",
+   "Kamera dışarıda mı yoksa kapının içinde, cam arkasında mı duracak? Bu, kasa ve PIR sensörün yerini değiştirir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "PIR motion sensor",
+    "why": "Detects a person approaching the door and triggers the capture; without it the device cannot know when to shoot.",
+    "sources": [
+     "https://www.hub360.cc/blog/hub360-projects-1/motion-triggered-camera-240",
+     "https://dev.to/david_thomas/building-a-motion-detection-camera-with-esp32-cam-that-emails-you-instantly-4j68",
+     "https://kronika.ac/wp-content/uploads/39-KKJ3162.pdf"
+    ]
+   },
+   {
+    "feature": "ESP32-CAM board with OV2640 camera module",
+    "why": "Provides the camera, Wi-Fi link and image processing in one board, as used in the motion-triggered camera projects.",
+    "sources": [
+     "https://www.hub360.cc/blog/hub360-projects-1/motion-triggered-camera-240",
+     "https://circuitofthings.com/how-to-build-an-ai-security-camera-using-esp32-cam"
+    ]
+   },
+   {
+    "feature": "Wi-Fi connectivity",
+    "why": "Needed to send the photo to the owner's phone over the home network.",
+    "sources": [
+     "https://circuitofthings.com/how-to-build-an-ai-security-camera-using-esp32-cam",
+     "https://www.hub360.cc/blog/hub360-projects-1/motion-triggered-camera-240"
+    ]
+   },
+   {
+    "feature": "5 V power input from adapter",
+    "why": "The board and camera need a stable 5 V supply; the spec specifies adapter power with no battery, so a regulated adapter input is required.",
+    "sources": [
+     "https://shillehtek.com/blogs/news/esp32-cam-ov2640-wifi-surveillance-robot"
+    ]
+   },
+   {
+    "feature": "USB-to-TTL programming interface",
+    "why": "The ESP32-CAM has no USB port, so a serial adapter header is needed to flash the firmware.",
+    "sources": [
+     "https://shillehtek.com/blogs/news/esp32-cam-ov2640-wifi-surveillance-robot"
+    ]
+   },
+   {
+    "feature": "Weatherproof enclosure with protected lens",
+    "why": "The device is mounted outdoors in rain and -10 to +40 °C, so the housing and a lens cover are needed to keep it working.",
+    "sources": []
+   },
+   {
+    "feature": "Single-shot capture with cooldown timer",
+    "why": "Software-driven hold-off (10-30 s) prevents repeated photos from one passer-by; the frame buffer must also be released after each shot to avoid crashes.",
+    "sources": [
+     "https://www.hub360.cc/blog/hub360-projects-1/motion-triggered-camera-240"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Night illumination (IR or white LED)",
+    "why": "Lets the camera capture usable images in darkness; the spec currently excludes it but it is a common extra.",
+    "sources": [
+     "https://circuitofthings.com/how-to-build-an-ai-security-camera-using-esp32-cam"
+    ]
+   },
+   {
+    "feature": "MicroSD card slot",
+    "why": "Allows storing captured photos locally as a backup if phone delivery fails.",
+    "sources": [
+     "https://kronika.ac/wp-content/uploads/39-KKJ3162.pdf",
+     "https://circuitofthings.com/how-to-build-an-ai-security-camera-using-esp32-cam"
+    ]
+   },
+   {
+    "feature": "Status LED",
+    "why": "Shows power and Wi-Fi state during installation and testing, though the spec currently omits it.",
+    "sources": [
+     "https://dev.to/david_thomas/building-a-motion-detection-camera-with-esp32-cam-that-emails-you-instantly-4j68"
+    ]
+   },
+   {
+    "feature": "Reset button",
+    "why": "Allows restarting the board or re-entering the Wi-Fi/config mode without unplugging the power.",
+    "sources": []
+   },
+   {
+    "feature": "Surge or reverse-polarity protection on power input",
+    "why": "Protects the board from outdoor supply spikes and wiring mistakes at the door.",
+    "sources": []
+   },
+   {
+    "feature": "Mounting bracket with adjustable angle",
+    "why": "Lets the owner aim the camera at the doorstep for a useful field of view.",
+    "sources": [
+     "https://shillehtek.com/blogs/news/esp32-cam-ov2640-wifi-surveillance-robot"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "MOTION TRIGGERED-CAMERA | Hub360",
+    "url": "https://www.hub360.cc/blog/hub360-projects-1/motion-triggered-camera-240"
+   },
+   {
+    "title": "Build The Most EQUIPPED Security Camera with ESP32-CAM",
+    "url": "https://www.youtube.com/watch?v=Ul0h5Maeoeg&vl=en"
+   },
+   {
+    "title": "ESP32-CAM Project: AI Security Camera Build",
+    "url": "https://circuitofthings.com/how-to-build-an-ai-security-camera-using-esp32-cam"
+   },
+   {
+    "title": "How to Make DIY ESP32 Cam Surveillance Robot - Hackster.io",
+    "url": "https://www.hackster.io/1NextPCB/how-to-make-diy-esp32-cam-surveillance-robot-6fdc0d"
+   },
+   {
+    "title": "Building a Motion Detection Camera with ESP32-CAM That Emails You Instantly - DEV Community",
+    "url": "https://dev.to/david_thomas/building-a-motion-detection-camera-with-esp32-cam-that-emails-you-instantly-4j68"
+   },
+   {
+    "title": "How To Make Diy Esp32 Cam Surveillance Robot",
+    "url": "https://www.electromaker.io/project/view/how-to-make-diy-esp32-cam-surveillance-robot"
+   },
+   {
+    "title": "https://kronika.ac/wp-content/uploads/39-KKJ3162.pdf",
+    "url": "https://kronika.ac/wp-content/uploads/39-KKJ3162.pdf"
+   },
+   {
+    "title": "ESP32-CAM OV2640: Build a WiFi Surveillance Robot | ShillehTek",
+    "url": "https://shillehtek.com/blogs/news/esp32-cam-ov2640-wifi-surveillance-robot"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan kapı önü PIR tetikli, ESP32-CAM tabanlı tek fotoğraf kamerasını karşılıyor ve zorunlu özelliklerin çoğu parçalarla kapanıyor. Tek açık nokta hava koşullarına dayanıklı kasa ve mercek penceresi; katalogda olmadığı için missing_from_catalog'da doğru biçimde belirtilmiş.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "HC-SR501'in Fresnel mercek yüzeyi de dış ortamda yağmur ve nemden korunmalı; kasa planında PIR için de şeffaf pencere öngörülmeli (yalnızca kamera merceği değil).",
+     "instance_ids": [
+      "pir_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Varsayımlarda isteğe bağlı 1N5822 Schottky diyot anılıyor ancak BOM'da yok. Eklenecekse parça listesine açıkça yazılmalı; eklenmeyecekse varsayım metninden çıkarılmalı.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "HC-SR501 ve DS18B20 gibi dış ortam parçalarının çalışma sıcaklığı (-10/+40 °C) ve nem toleransı kontrol edilmeli; kasa içi sıcaklık yükselmesi (güneş alan kapı) göz önünde bulundurulmalı.",
+     "instance_ids": [
+      "pir_sensor",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "PIR motion sensor",
+     "status": "covered",
+     "instance_ids": [
+      "pir_sensor"
+     ]
+    },
+    {
+     "feature": "ESP32-CAM board with OV2640 camera module",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Wi-Fi connectivity",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5 V power input from adapter",
+     "status": "covered",
+     "instance_ids": [
+      "psu_adapter"
+     ]
+    },
+    {
+     "feature": "USB-to-TTL programming interface",
+     "status": "covered",
+     "instance_ids": [
+      "prog_uart"
+     ]
+    },
+    {
+     "feature": "Weatherproof enclosure with protected lens",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Single-shot capture with cooldown timer",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "PIR çıkışı GPIO13'e, 5V adaptör kartın 5V pinine ve PIR VCC'ye, GND'ler ortak bağlanmış; çalışma devresi doğru ve spec'e uyuyor. Düzeltilmesi gereken bir şey yok, ancak programlama adımında iki küçük netleştirme yapılmalı.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Programlama sırasında CP2102 VCC jumperı 5V'a alınırsa TXD çıkışı 5V seviyesinde olur ve kartın 3.3V'luk GPIO3 (U0RXD) pinine doğrudan gider. Daha güvenli kurulum: jumperı 3.3V konumuna alın, CP2102 VCC'yi kartın 5V pinine bağlamayın (kart zaten adaptörden beslenir) ve wiring_notes'taki 'CP2102 RXD 3.3V mantıklıdır' cümlesini 'CP2102 TXD 3.3V seviyesinde olmalı' şeklinde düzeltin.",
+     "instance_ids": [
+      "prog_uart"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO0-GND programlama kısa devresi yalnızca notlarda anlatılıyor, bağlantı listesinde yok. Beginner için bunu bir adım olarak açıkça belirtin (ör. 'Programlama için GPIO0 ile GND arasına geçici jumper takın, kurulumdan sonra çıkarın').",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO1 ve GPIO3 strapping/boot pinleridir; bu UART programlama için standarttır ancak uyarı çıktısının etkisini azaltmak için notlarda 'bu pinler yalnızca programlama sırasında kullanılır, çalışma sırasında bağlı kalmasın' diye belirtin. Bu bağlantılar kurulumdan sonra çıkarılmalı.",
+     "instance_ids": [
+      "board",
+      "prog_uart"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Kapı önüne bakan, PIR sensörle hareket algılayıp ESP32-CAM ile tek fotoğraf çekip Wi-Fi üzerinden telefona gönderen hava koşullarına dayanıklı kamera. Kart, PIR sensör ve 5 V adaptör ana parçalardır; programlama için harici bir USB-UART adaptörü gerekir.",
+  "assumptions": [
+   "Cihaz şebeke prizine yakın, sabit monte edilir ve 5 V adaptörle beslenir; pil, şarj devresi ve regülatör eklenmedi.",
+   "Fotoğraf Telegram botu üzerinden gönderilir (ESP32-CAM Wi-Fi ile HTTPS isteği yapar); ek donanım gerekmez. E-posta veya özel uygulama da yazılımla yapılabilir.",
+   "PIR sensör (HC-SR501) ESP32-CAM'in 5V pininden beslenir; çıkışı 3.3V olduğu için ESP32-CAM GPIO13'e doğrudan bağlanır. GPIO13 kamera ve SD pinleriyle çakışmayan boş pinlerden biridir.",
+   "Programlama için USB-UART adaptörü yalnızca yazılım yüklerken takılır; GPIO0 programlama sırasında GND'ye kısa devre yapılır (ek parça gerektirmez). Kurulumdan sonra çıkarılır. Adaptörün VCC jumperı 5V'a alınmalı veya ESP32-CAM'in 5V/GND pinleri kullanılmalıdır; TX/RX çapraz bağlanır.",
+   "Gece çekimi için IR/LED aydınlatma yok (spec'e uygun). İstenirse ESP32-CAM'in üzerindeki flaş LED'i (GPIO4) kullanılabilir ama dış ortamda yetersiz kalabilir.",
+   "Durum LED'i, reset butonu, microSD kart ve bağlama braketi isteğe bağlı olarak bırakıldı; eklemek isterseniz küçük değişikliklerle eklenebilir.",
+   "Ters kutup/aşırı gerilim koruması için adaptör çıkışına isteğe bağlı 1N5822 Schottky diyot eklenebilir; zorunlu değil.",
+   "Adaptör 5V 2A seçildi: ESP32-CAM'in tepe akımı ~400 mA ve PIR ihmal edilebilir düzeyde."
+  ],
+  "clarifying_questions": [
+   "Telefona fotoğrafı Telegram mı, e-posta mı yoksa kendi uygulamanız mı ile göndermek istiyorsunuz?",
+   "Gece de çekim gerekiyor mu? Gerekiyorsa IR/LED aydınlatma eklenmesi gerekir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_cam",
+    "quantity": 1,
+    "role": "Kamera, Wi-Fi bağlantısı ve fotoğraf çekme/gönderme kontrolü",
+    "interface": "camera",
+    "why": "OV2640 kamera ve Wi-Fi tek kartta; spec'teki ESP32-CAM tabanlı tasarımla birebir uyumlu.",
+    "name": "ESP32-CAM (AI-Thinker) with OV2640",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pir_sensor",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "Kapı önündeki hareketi algılayıp ESP32-CAM'e tetikleme sinyali verir",
+    "interface": "gpio",
+    "why": "Ucuz ve yaygın PIR modül; çıkışı 3.3V olduğu için ESP32-CAM GPIO'suna doğrudan bağlanabilir. Hassasiyet ve süre potansiyometreleri ayarlanabilir.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Ana güç kaynağı: ESP32-CAM ve PIR'e 5V sağlar",
+    "interface": "power",
+    "why": "Spec'teki adaptör gücü; 2A kapasite ESP32-CAM'in Wi-Fi tepe akımını (~400 mA) rahatça karşılar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "prog_uart",
+    "id": "cp2102_usb_c_uart_ttl_3v3_5v",
+    "quantity": 1,
+    "role": "Firmware yüklemek için USB'den seri programlama arayüzü (yalnızca kurulumda takılır)",
+    "interface": "uart",
+    "why": "ESP32-CAM'in USB portu yoktur; CP2102 köprüsü TXD/RXD ile programlama sağlar. VCC jumperı 5V'a alınarak ESP32-CAM ile uyumlu çalışır.",
+    "name": "Waveshare CP2102 USB-C to UART TTL Board (6-pin, 3.3V/5V VCC jumper)",
+    "category": "communication",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.electrokit.com/en/usb-c-to-uart-ttladapter-3.3/5v-withcp2102"
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "5V 2A adaptör, barrel jack-vidalı terminal adaptörü üzerinden ESP32-CAM'in 5V pinine ve HC-SR501'in VCC'sine bağlanır; GND ortaktır. ESP32-CAM tepe akımı ~400 mA, PIR ~0.1 mA; toplam kapasite bol. USB-UART adaptörü yalnızca programlama sırasında takılır.",
+  "missing_from_catalog": [
+   "Hava koşullarına dayanıklı (IP65 veya üstü) plastik kasa; PIR ve kamera mercek penceresi (şeffaf kapak) için delik/pencere, kablo rakoru ve kapı/duvara montaj braketi"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pir_sensor",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "PIR 3.3V çıkış; doğrudan GPIO13'e bağlanır (hareket = HIGH). GPIO13 microSD DATA3 ile ortak, SD kullanılmadığı için serbest."
+   },
+   {
+    "from": {
+     "instance_id": "prog_uart",
+     "pin": "TXD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO3"
+    },
+    "signal": "uart_tx_to_board_rx",
+    "via": [],
+    "wire_color": "white",
+    "note": "Yalnızca programlama sırasında. Çapraz bağlantı: CP2102 TXD -> kart U0RXD (GPIO3)."
+   },
+   {
+    "from": {
+     "instance_id": "prog_uart",
+     "pin": "RXD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO1"
+    },
+    "signal": "uart_rx_from_board_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "Yalnızca programlama sırasında. Çapraz bağlantı: kart U0TXD (GPIO1) -> CP2102 RXD. CP2102 RXD 3.3V mantıklıdır, kart 3.3V çıkışı verir."
+   },
+   {
+    "from": {
+     "instance_id": "prog_uart",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Programlama sırasında ortak GND."
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "prog_uart",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "board",
+     "prog_uart"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V 2A adaptör ESP32-CAM 5V girişine (barrel jack-vidalı terminal adaptörü üzerinden). Kart 5V girişi 4.75-5.25V aralığında olmalı."
+   },
+   {
+    "from": {
+     "instance_id": "psu_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "VCC"
+    },
+    "note": "HC-SR501 5V ile beslenir; çıkışı 3.3V olduğu için GPIO13'e güvenlidir."
+   },
+   {
+    "from": {
+     "instance_id": "psu_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "GND"
+    },
+    "note": "PIR GND adaptör GND'ye bağlı."
+   },
+   {
+    "from": {
+     "instance_id": "prog_uart",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Jumper 5V konumunda; yalnızca programlama sırasında. Adaptör takılıyken USB'yi takmayın; çalışma sırasında bu hat boştadır (5V rayı adaptörden beslenir)."
+   }
+  ],
+  "firmware_pin_map": {
+   "PIR_PIN": "GPIO13"
+  },
+  "wiring_notes": [
+   "Önce programlama: CP2102 VCC jumperını 5V'a alın; CP2102 TXD->GPIO3, RXD->GPIO1, GND->GND bağlayın ve VCC'yi kartın 5V pinine verin (yalnızca programlama sırasında).",
+   "Programlama modu: yazılım yüklerken GPIO0 ile GND arasını geçici kısa devre yapın, kartı resetleyin, yükleme bitince GPIO0-GND kısa devresini ve USB-UART bağlantısını kaldırın.",
+   "Kurulumdan sonra adaptörü takın; PIR'in ısınması için yaklaşık 1 dakika bekleyin, hassasiyet ve süre potansiyometrelerini ayarlayın.",
+   "Sensör kablosu ile adaptör kablosunu ayrı tutun; brownout olmaması için kısa ve kalın kablo kullanın.",
+   "Dış ortam için IP65 veya üstü kasa, kamera ve PIR için şeffaf pencere, kablo rakoru ve duvar braketi kullanın; kasa içinde nem olmamalı.",
+   "Kartın 3V3 pinine harici yük bağlamayın; GPIO16 kullanılmamalı."
+  ],
+  "safety_warnings": [
+   "Adaptör şebeke gerilimine (230V AC) bağlanır: şebeke tarafı yalıtımlı ve dış mekan korumalı olmalı, prize yağmur/su gelmeyecek şekilde monte edin; şebeke bağlantısı yetkili kişi tarafından yapılmalı.",
+   "5V 2A adaptör üzerinden tek hat kullanılır; kısa devre riskine karşı kablolarda sigorta/koruma düşünün.",
+   "Ters kutup için isteğe bağlı 1N5822 Schottky diyot eklenebilir; zorunlu değildir.",
+   "Pil veya Li-ion hücre kullanılmıyor; bu tasarımda pil şarj devresi yoktur."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO1 is a strapping/boot-sensitive pin (U0TXD: programming via USB-TTL adapter).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO1"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO3 is a strapping/boot-sensitive pin (U0RXD: programming via USB-TTL adapter).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO3"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 169,
+    "output_tokens": 1692,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 9196,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4039,
+    "output_tokens": 1446,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6192,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 30714,
+    "output_tokens": 5245,
+    "cache_read_tokens": 22184,
+    "cache_write_tokens": 0,
+    "latency_ms": 23825,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9447,
+    "output_tokens": 3427,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 21135,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3524,
+    "output_tokens": 2053,
+    "cache_read_tokens": 4262,
+    "cache_write_tokens": 0,
+    "latency_ms": 10017,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13618,
+    "output_tokens": 6459,
+    "cache_read_tokens": 4902,
+    "cache_write_tokens": 0,
+    "latency_ms": 26796,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4189,
+    "output_tokens": 2824,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 14041,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 112806,
+  "est_cost_usd": 0.018537
+ },
+ "sourcing": [
+  {
+   "request": "CP2102 USB-to-TTL UART adapter module (USB-C veya micro-USB, 3.3V/5V seçilebilir logic)",
+   "status": "found",
+   "id": "cp2102_usb_c_uart_ttl_3v3_5v",
+   "name": "Waveshare CP2102 USB-C to UART TTL Board (6-pin, 3.3V/5V VCC jumper)",
+   "urls": [
+    "https://www.electrokit.com/en/usb-c-to-uart-ttladapter-3.3/5v-withcp2102"
+   ],
+   "reason": ""
+  }
+ ]
+}

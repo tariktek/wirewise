@@ -1,0 +1,713 @@
+{
+ "spec": {
+  "product_type": "Lazer ışın güvenlik bariyeri (kapı/pencere/koridor için)",
+  "summary": "Lazer ışını bir ışık sensörüne düşer; ışın kesildiğinde yerel alarm çalar ve WiFi üzerinden bildirim gönderilir.",
+  "use": "Bir kapı, pencere veya koridorda sabit olarak montajlanır. Lazer ve sensör karşılıklı duran iki uçta yer alır; kimse ışını kestiğinde sistem devreye girer. Kullanıcı bildirimi telefonundan takip eder.",
+  "environment": "İç mekân, sabit montaj. Doğrudan güneş ışığının sensörü etkilemeyeceği bir yerde kurulmalı. Nem veya toz yoğun değilse ek koruma gerekmez.</environment>\n<parameter name=\"inputs\">[\"Işık sensörü (fotodiyot veya LDR), lazer ışınını algılar\", \"WiFi ağ bağlantısı (yapılandırma ve durum için)\"]",
+  "inputs": [
+   "Işık sensörü (fotodiyot veya LDR), lazer ışınını algılar"
+  ],
+  "outputs": [
+   "Yerel alarm (buzzer veya siren) ışın kesilince çalar",
+   "Lazer diyot sürücüsü (ışın üretici, sensör ucunun karşısındaki lazer modülünü besler)",
+   "WiFi üzerinden alarm bildirimi (telefon uygulaması veya mesaj)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Sabit montajlı olduğu için güç adaptörle (şebeke) sağlanır; pil yalnızca yedek olarak düşünülebilir.",
+   "Lazer modülü düşük güçlü (sınıf 2 veya altı) seçilir ve göze doğrudan bakılmayacak şekilde konumlandırılır.",
+   "Sensör ve lazer aynı ünitede değil, karşılıklı iki uçta; ancak bu cihaz sensör tarafını ve kontrol birimini içerir. Lazer modülünün nerede olduğu netleştirilmeli.",
+   "Alarm ışını kesildiğinde anında tetiklenir; ışın kısa süreli titreşim veya yansımayla kesilirse küçük bir gecikme (ör. birkaç yüz ms) filtresi eklenir.",
+   "Bildirim, WiFi ağına bağlı bir sunucu veya bulut servisi üzerinden telefona gider; cihazın kendisi telefon uygulaması barındırmaz.",
+   "Ortam ışığı etkisini azaltmak için sensör önünde dar bir açı veya filtre düşünülür.",
+   "Durum göstergesi LED'i kullanıcı istemediği sürece eklenmez."
+  ],
+  "clarifying_questions": [
+   "Lazer modülü bu cihazın içinde mi olacak, yoksa ayrı bir lazer mi kullanılacak? Mesafe (ör. 2 m mi, 10 m mi) ne kadar?",
+   "Bildirim nereye gitsin: bir telefon uygulaması, Telegram gibi bir mesajlaşma servisi, e-posta mı?",
+   "Alarm yalnızca cihazda ses olarak mı çalsın, yoksa uzaktan mı da tetiklensin; ayrıca cihaz üzerinde bir durum LED'i veya ekran ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Işık sensörü (fotodiyot veya LDR)",
+    "why": "Lazer ışınının kesilip kesilmediğini algılamak için sensör gerekir.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm",
+     "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+    ]
+   },
+   {
+    "feature": "Lazer diyot sürücüsü ve lazer modülü",
+    "why": "Sensörün karşısında sürekli bir ışın olmalıdır; lazer sürücüsü olmadan ışın kesilmesi algılanamaz.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm",
+     "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+    ]
+   },
+   {
+    "feature": "Ortam ışığı filtresi / dar açılı sensör mahfazası",
+    "why": "Ortam ve güneş ışığı sensörü yanıltmamalı; siyah iç yüzeyli tüp veya filtre yansımaları ve dış ışığı azaltır.",
+    "sources": [
+     "https://laserpointerforums.com/threads/laser-safety-perimeter-fence-experts-please-help-rookie-here.82962"
+    ]
+   },
+   {
+    "feature": "Yerel alarm (buzzer veya siren)",
+    "why": "Işın kesildiğinde cihazın kendisinde sesli uyarı verilmesi gerekir.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm",
+     "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+    ]
+   },
+   {
+    "feature": "Alarm karar devresi (transistör veya mikrodenetleyici) ve gecikme filtresi",
+    "why": "Sensör sinyalini alarm tetiklemesine çevirmek ve kısa titreşim/yansımalara karşı yanlış alarmı önlemek için gerekir.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm",
+     "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+    ]
+   },
+   {
+    "feature": "WiFi bağlantı modülü",
+    "why": "Alarm bildirimi ve yapılandırma için cihazın ağa bağlanması gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Adaptör güç girişi ve güç regülatörü",
+    "why": "Sabit montajlı cihaz şebeke adaptörüyle beslenir; lazer, sensör ve kontrol birimi için sabit gerilim gerekir.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm"
+    ]
+   },
+   {
+    "feature": "Lazer güvenlik uyarısı ve kullanım kısıtı (lazer sınıfı 2 veya altı, göze bakılmayacak montaj)",
+    "why": "Lazerin kullanıcı gözüne zarar vermemesi için düşük sınıf seçilmeli ve ışın doğrudan göze gelmeyecek şekilde konumlandırılmalıdır.",
+    "sources": [
+     "https://www.csgb.gov.tr/Media/zz3jmh2x/lazer-guvenlik-rehberi_21062021.pdf"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Durum LED'i",
+    "why": "Cihazın çalışıp çalışmadığını ve ışının hizalı olduğunu göstermek için kullanılır.",
+    "sources": [
+     "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+    ]
+   },
+   {
+    "feature": "Yedek pil",
+    "why": "Şebeke kesildiğinde alarmın çalışmaya devam etmesini sağlar.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm"
+    ]
+   },
+   {
+    "feature": "Lazer uyarı işareti",
+    "why": "Lazer kontrollü alanlarda uyarı işaretleri bulunması önerilir.",
+    "sources": [
+     "https://www.csgb.gov.tr/Media/zz3jmh2x/lazer-guvenlik-rehberi_21062021.pdf"
+    ]
+   },
+   {
+    "feature": "Hizalama için montaj yuvası / ayar mekanizması",
+    "why": "Lazer ve sensörün karşılıklı hizalanması sistemin doğru çalışması için gerekir.",
+    "sources": [
+     "https://www.megoras.com.tr/projelerimiz/lazer-makinasi-guvenlik-isik-bariyeri"
+    ]
+   },
+   {
+    "feature": "Ekran veya uzaktan alarm bildirimi",
+    "why": "Kullanıcı durumu cihazda görmek veya uzaktan bildirim almak isteyebilir.",
+    "sources": [
+     "https://www.bagyapi.com.tr/urunlerimiz/diger/opto-lazer-alt-emniyet-sis"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Opto Lazer Alt Emniyet Sistemleri",
+    "url": "https://www.bagyapi.com.tr/urunlerimiz/diger/opto-lazer-alt-emniyet-sis"
+   },
+   {
+    "title": "Laser Light Security Alarm | Full DIY Electronics Project",
+    "url": "https://www.electronicsforu.com/electronics-projects/prototypes/laser-light-security-alarm"
+   },
+   {
+    "title": "Makine Güvenlik Işın Bariyeri | MEGORAS Teknoloji",
+    "url": "https://www.megoras.com.tr/projelerimiz/lazer-makinasi-guvenlik-isik-bariyeri"
+   },
+   {
+    "title": "Laser Security System Explained and Why You Need One – IEM Robotics",
+    "url": "https://www.iemrobotics.com/blogs/science-kits-blogs/laser-security-alarm-explained-and-why-you-need-one"
+   },
+   {
+    "title": "https://www.csgb.gov.tr/Media/zz3jmh2x/lazer-guvenlik-rehberi_21062021.pdf",
+    "url": "https://www.csgb.gov.tr/Media/zz3jmh2x/lazer-guvenlik-rehberi_21062021.pdf"
+   },
+   {
+    "title": "Laser Safety Perimeter Fence, experts please help! Rookie here! | Laser Pointer Forums - Discuss Laser Pointers | High Power Lasers",
+    "url": "https://laserpointerforums.com/threads/laser-safety-perimeter-fence-experts-please-help-rookie-here.82962"
+   },
+   {
+    "title": "laservision laser safety barriers",
+    "url": "https://www.uvex-laservision.de/en/large-area-laser-protection/laser-safety-barriers"
+   },
+   {
+    "title": "Laser Based Home Security System made with electronic chips.pptx",
+    "url": "https://www.slideshare.net/slideshow/laser-based-home-security-system-made-with-electronic-chips-pptx/281056062"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Parça listesi lazer ışın bariyerinin ana işlevlerini karşılıyor: LDR algılama, KY-008 lazer, KY-012 buzzer, ESP32 ile karar, gecikme filtresi ve WiFi bildirimi, adaptörlü güç. Eksik kalan ortam ışığı kalkanı ve lazer uyarı etiketi katalogda yok ve eksik listesinde belirtilmiş; bunlar mekanik/etiket işleri olarak eklenmeli.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Ortam ışığı filtresi (dar açılı siyah tüp / mahfaza) için katalogda parça yok; eksik listesinde var. LDR önüne eklenmesi ve montajda planlanması gerekir.",
+     "instance_ids": [
+      "ldr_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Lazer güvenlik uyarısı (sınıf 2 etiketi ve göze bakılmayacak montaj notu) için katalogda parça yok; eksik listesinde var. Etiket ve montaj talimatı eklenmeli.",
+     "instance_ids": [
+      "laser_module"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec'e göre lazer ve sensör karşılıklı iki uçta; lazer ucuna 5V ve GND kablosu uzatılması gerekiyor. Uzun kablo için gerilim düşümü ve kablo kesiti netleştirilmeli; mesafe kullanıcı tarafından henüz belirtilmedi.",
+     "instance_ids": [
+      "laser_module",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Bildirim kanalı (telefon uygulaması, Telegram, e-posta) kullanıcı tarafından yanıtlanmadı; BOM bulut/sunucu bağlantısını varsayıyor. Kanal seçimi yazılımı etkiler, netleştirilmeli.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "KY-012 buzzer GPIO'dan doğrudan sürülüyor; bazı varyantlar 25-30 mA çektiği için 2N2222 sürücü ile korunması önerilebilir (zaten BOM'da mevcut parça).",
+     "instance_ids": [
+      "alarm_buzzer"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Işık sensörü (fotodiyot veya LDR)",
+     "status": "covered",
+     "instance_ids": [
+      "ldr_sensor"
+     ]
+    },
+    {
+     "feature": "Lazer diyot sürücüsü ve lazer modülü",
+     "status": "covered",
+     "instance_ids": [
+      "laser_module"
+     ]
+    },
+    {
+     "feature": "Ortam ışığı filtresi / dar açılı sensör mahfazası",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Yerel alarm (buzzer veya siren)",
+     "status": "covered",
+     "instance_ids": [
+      "alarm_buzzer"
+     ]
+    },
+    {
+     "feature": "Alarm karar devresi (transistör veya mikrodenetleyici) ve gecikme filtresi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "WiFi bağlantı modülü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Adaptör güç girişi ve güç regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "feature": "Lazer güvenlik uyarısı ve kullanım kısıtı (lazer sınıfı 2 veya altı, göze bakılmayacak montaj)",
+     "status": "missing",
+     "instance_ids": [
+      "laser_module"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: LDR DO çıkışı GPIO27'ye, buzzer S pini GPIO26'ya bağlı, lazer 5V ile sürekli açık ve tüm GND'ler ortak. Firmware pin haritası (LDR_DO_PIN=GPIO27, BUZZER_PIN=GPIO26) bağlantılarla eşleşiyor. Aşağıdaki iyileştirmeler kurulumu kolaylaştırır ama planı değiştirmek zorunda değildir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Lazer S pinini doğrudan ESP32 5V rayına bağlamak 'laser_enable' sinyali gibi etiketlenmiş; bu bir kontrol hattı değil, sürekli açık tutma bağlantısıdır. Beginner'ın kafasını karıştırmamak için not metnini 'lazer sürekli açık (S pini 5V'ye bağlı)' olarak netleştirin ve bu bağlantının GPIO ile kontrol edilemeyeceğini belirtin.",
+     "instance_ids": [
+      "laser_module",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Buzzer tarafında 'Middle' pininin VCC olup olmadığı belirsiz (varyanta göre değişiyor). Kurulumdan önce pin etiketini multimetreyle doğrulayın; Middle bağlı değilse buzzer 5V almaz. Transistörlü/transistörsüz ayrımını da tek cümlede netleştirin.",
+     "instance_ids": [
+      "alarm_buzzer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "LDR DO çıkışının mantığı (eşik altında/üstünde LOW veya HIGH) modül ve potansiyometre konumuna göre değişir. Yazılımda ışın kesildiğinde hangi seviyenin alarm olduğu, test adımıyla birlikte kısaca yazılmalı.",
+     "instance_ids": [
+      "ldr_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Lazer ve LDR arasındaki kablo uzunluğu henüz belli değil; uzun 5V/GND kablosunda gerilim düşümü ve gürültü olabilir. Kurulum öncesi mesafe netleştirilmeli (açık soru olarak zaten var).",
+     "instance_ids": [
+      "laser_module",
+      "psu"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Lazer ışın güvenlik bariyeri: karşıdaki lazer ışını LDR modülüne düşer, ışın kesilince cihazdaki buzzer alarm verir ve ESP32 WiFi üzerinden bildirim gönderir. Sabit montajlı, şebeke adaptörüyle beslenen iç mekân cihazı.",
+  "assumptions": [
+   "Kontrol birimi ESP32-DevKitC; WiFi bildirimi için yeterli ve kolay bulunur.",
+   "Işın kesilme algılaması için KY-018 LDR modülünün DO (dijital) çıkışı kullanıldı; eşik mavi potansiyometreyle ayarlanır. Parlaklık değeri gerekirse AO pini ADC ile okunabilir.",
+   "Ortam ışığı etkisini azaltmak için LDR önüne siyah iç yüzeyli dar açılı tüp eklenmesi önerilir; bu mekanik bir parçadır ve eksik listesinde.",
+   "Kısa titreşim/yansımaya karşı birkaç yüz ms'lik gecikme filtresi yazılımda (firmware) uygulanır; ek donanım gerekmez.",
+   "Lazer modülü (KY-008, 5 mW, sınıf 2) sürekli açık kabul edildi; S pini 5V rayına bağlanır. Pin etiketleri bazı partilerde yanlış olabileceğinden kablolamadan önce multimetreyle kontrol edilmelidir.",
+   "Lazer, sensörün karşısındaki uçta olduğu için 5V ve GND kablosunun o uca uzatılması gerekir; bu kablo uzunluğu kurulum planını etkiler.",
+   "Güç: 5V 2A adaptör, barrel jack-vidalı terminal adaptörüyle beslenir. ESP32 5V pinine ve lazer/buzzer'a 5V verilir; LDR modülü ESP32 3V3 pininden beslenir (DO çıkışı 3.3V ile sınırlı kalır).",
+   "Pil, durum LED'i, uzaktan alarm ve ekran isteğe bağlı ek özelliklerdir; BOM'a eklenmedi. Pil eklenirse TP4056 + 18650 + yükseltici gerekir.",
+   "Buzzer (KY-012) GPIO'dan doğrudan sürüldü; bazı varyantlar 25-30 mA çeker, sorun çıkarsa 2N2222 transistörle sürülebilir."
+  ],
+  "clarifying_questions": [
+   "Lazer ile LDR arasındaki mesafe ve lazer ucuna kablo uzunluğu ne kadar olacak (ör. 2 m mi, 10 m mi)? Uzun kablo için kablo kesiti ve gerilim düşümü hesaba katılmalı.",
+   "Bildirim nereye gitsin: telefon uygulaması, Telegram gibi bir mesajlaşma servisi veya e-posta? Bu, yazılımdaki bulut/sunucu bağlantısını belirler."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Kontrol birimi: LDR sinyalini okur, gecikme filtresini uygular, buzzer'ı sürer ve WiFi üzerinden bildirim gönderir.",
+    "interface": "gpio",
+    "why": "WiFi'li, bol GPIO'lu ve 5V/3V3 raylı kart; ek yetenek gerekmediği için en basit seçim.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ldr_sensor",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Işın algılama: lazer ışını LDR'ye düştüğünde DO çıkışı durum değiştirir.",
+    "interface": "gpio",
+    "why": "Hazır LM393 karşılaştırıcılı LDR modülü; 3.3V ile çalışır, DO çıkışı ESP32 için güvenli ve eşik potansiyometreyle ayarlanabilir.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "laser_module",
+    "id": "ky_008_laser_transmitter",
+    "quantity": 1,
+    "role": "650 nm, 5 mW (sınıf 2) lazer ışını üretir; sensörün karşısında sürekli açık kalır.",
+    "interface": "gpio",
+    "why": "Düşük güçlü, 5V ile çalışan ve doğrudan 5V raylından beslenebilen hazır lazer modülü.",
+    "name": "KY-008 650nm 5mW Laser Transmitter Module (5V)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://hobbycomponents.com/sensors/742-ky-008-650nm-5v-laser-sensor-module"
+   },
+   {
+    "instance_id": "alarm_buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Işın kesilince yerel sesli alarm çalar.",
+    "interface": "gpio",
+    "why": "Sabit ~2.5 kHz tonlu aktif buzzer; PWM gerektirmez, tek GPIO ile açılıp kapanır.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Sabit montaj için 5V besleme; ESP32, lazer ve buzzer'ı besler.",
+    "interface": "power",
+    "why": "5V 2A toplam yük (yaklaşık 300 mA tepe) için fazlasıyla yeterli; barrel jack-vidalı terminal adaptörüyle kablolanır.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım kapasitesi (4A) ve UL listeli; ancak şebeke bağlantısı gerektirir ve adaptör daha büyük ve pahalıdır. Bu cihazın ihtiyacı için 2A yeterli."
+   }
+  ],
+  "power_plan": "Şebeke → 5V 2A adaptör (barrel jack-vidalı terminal adaptörü) → 5V ray: ESP32 5V/VIN pini, KY-008 lazer (S pini de 5V'a), KY-012 buzzer. KY-018 LDR modülü ESP32 3V3 pininden beslenir. Tüm GND'ler ortak bağlanır. Toplam yük yaklaşık 80 mA tipik, 300 mA tepe; 2A bolca yeterli. Yedek pil bu BOM'da yok (isteğe bağlı).",
+  "missing_from_catalog": [
+   "Siyah iç yüzeyli dar açılı tüp (mekanik ışık kalkanı; LDR önüne, dış ve ortam ışığını azaltmak için)",
+   "Lazer uyarı etiketi (sınıf 2 lazer için görünür uyarı işareti)",
+   "Montaj braketleri ve hizalama yuvası (lazer ile LDR'nin karşılıklı hizalanması için)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "ldr_sensor",
+     "pin": "D0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LDR modülü DO çıkışı kesilme sinyali. Lazer ışını düşerken DO seviyesini kablolamadan önce multimetreyle ve gerçek lazerle test edin; mantık ters çıkarsa yazılımda tersine çevirin."
+   },
+   {
+    "from": {
+     "instance_id": "alarm_buzzer",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzzer tetik girişi. Buzzer varyantı yerleşik transistörsüz ise 30 mA sorun olabilir; o durumda 2N2222 ile sürün."
+   },
+   {
+    "from": {
+     "instance_id": "laser_module",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "laser_enable",
+    "via": [],
+    "wire_color": "red",
+    "note": "Lazer S pini 5V rayına bağlanarak lazer sürekli açık tutulur. Pin etiketlerini multimetreyle doğrulayın; ortadaki bağlantısız pin varsa boş bırakın."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V adaptör çıkışı ESP32 5V pinine (barrel jack-vidalı terminal adaptörü ile)."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND, ESP32 GND ile ortak olmalı."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "laser_module",
+     "pin": "VCC"
+    },
+    "note": "Lazer 5V rayından beslenir; etiketi multimetreyle doğrulayın."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "laser_module",
+     "pin": "GND"
+    },
+    "note": "Lazer GND ortak toprağa. Lazer uca uzatılırken kablo kesiti ve gerilim düşümü kontrol edilmeli."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "alarm_buzzer",
+     "pin": "Middle"
+    },
+    "note": "Buzzer VCC (varyanta göre); Middle bağlantısız varyantta bu bağlantı yapılmaz."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "alarm_buzzer",
+     "pin": "-"
+    },
+    "note": "Buzzer GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ldr_sensor",
+     "pin": "VCC"
+    },
+    "note": "LDR modülü ESP32 3V3 pininden beslenir (3.3V max 500 mA paylaşımlı)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ldr_sensor",
+     "pin": "GND"
+    },
+    "note": "LDR modülü GND ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "LDR_DO_PIN": "GPIO27",
+   "BUZZER_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Önce adaptörü kablolamadan çıkarın; barrel jack-vidalı terminal adaptörünün +5V ve GND uçlarını multimetreyle doğrulayın.",
+   "Lazer modülünün VCC, GND ve S pinlerini multimetreyle tespit edin; etiketler yanlış olabilir. Ortadaki bağlantısız pin varsa boş bırakın.",
+   "Lazer ve LDR'yi karşılıklı hizalayın; lazer ucuna 5V ve GND kablosunu uzatın, LDR tarafına 3V3 ve GND gider.",
+   "Lazer ışınını LDR'ye ayarlayıp KY-018 mavi potansiyometresiyle DO eşiğini ayarlayın; ışın kesildiğinde DO durumunun değiştiğini test edin.",
+   "Buzzer varyantını kontrol edin: Middle pini VCC ise 5V'a bağlayın; değilse 2N2222 transistörle sürün.",
+   "Yazılımda kesilme algısına birkaç yüz ms gecikme filtresi uygulayın.",
+   "GPIO6-11 flash bağlantılıdır, kullanılmamalıdır; ADC2 pinleri WiFi ile kullanılmaz."
+  ],
+  "safety_warnings": [
+   "Adaptör şebeke gerilimi (230V AC) taşır; kurulum sırasında fişi çekili tutun ve yalıtımlı kutu kullanın.",
+   "Lazer sınıf 2 (5 mW, 650 nm): ışına doğrudan bakmayın, insan ve hayvanlara doğrultmayın; uyarı etiketi ekleyin.",
+   "5V 2A adaptör yaklaşık 300 mA tepe yük için yeterlidir; kısa devre yapmayın.",
+   "ESP32 GPIO pinleri 5V toleranslı değildir; 5V sinyal doğrudan GPIO'ya bağlanmamalıdır.",
+   "Li-ion pil bu BOM'da yoktur; pil eklenirse TP4056 ve koruma devresi kullanılmalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 180,
+    "output_tokens": 1837,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 10637,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4242,
+    "output_tokens": 1837,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 7998,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 11274,
+    "output_tokens": 7341,
+    "cache_read_tokens": 52628,
+    "cache_write_tokens": 0,
+    "latency_ms": 32425,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4179,
+    "output_tokens": 2307,
+    "cache_read_tokens": 4692,
+    "cache_write_tokens": 0,
+    "latency_ms": 15743,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6690,
+    "output_tokens": 3789,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 17463,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4615,
+    "output_tokens": 2242,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 11988,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 99054,
+  "est_cost_usd": 0.013432
+ },
+ "sourcing": []
+}

@@ -1,0 +1,704 @@
+{
+ "spec": {
+  "product_type": "Otomatik gece lambası (karanlıkta açılan ışık)",
+  "summary": "Ortam ışığı azalıp karardığında LED'i otomatik olarak yakan, hava aydınlandığında ise söndüren bir gece lambası. Kullanıcının ayrıca bir şey yapması gerekmez.",
+  "use": "Ev içinde (yatak odası, koridor, banyo girişi gibi) bir prize veya rafa sabitlenir. Kimse elle dokunmadan, gün batınca kendiliğinden yanar ve sabah olunca söner.",
+  "environment": "İç mekan, normal oda sıcaklığı, kuru ortam. Özel bir koruma gerekmez.",
+  "inputs": [
+   "Ortam ışık sensörü (karanlık/aydınlık algılama)"
+  ],
+  "outputs": [
+   "Beyaz veya sıcak beyaz LED ile gece aydınlatması"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Güç kaynağı USB (5 V) olacak; kullanıcı lambayı bir USB şarj adaptörüyle prize takacak.",
+   "Lamba sabit yerde duracak (prize veya raf); pille çalışmayacak.",
+   "Açma/kapama eşiği sabit ve önceden ayarlı olacak; kullanıcı arayüzü (düğme, uygulama) yok.",
+   "Tek bir LED yeterli; parlaklık sabit olacak, ayarlanabilir olmayacak.",
+   "Lamba karardığında yanıp aydınlıkta sönecek; zamanlayıcı veya uyku modu yok.",
+   "Durum göstergesi (ek LED, ekran, buzzer) eklenmeyecek; cihaz ışığın kendisiyle çalışıyor.",
+   "İç mekanda kullanılacağı için su geçirmezlik gerekmez."
+  ],
+  "clarifying_questions": [
+   "Lamba prize doğrudan takılı mı olacak, yoksa bir rafa/köşeye konup USB kablosuyla mı beslenecek? Bu, kasa ve kablo tasarımını değiştirir.",
+   "Işık rengi ve parlaklığı ne olsun? Sıcak beyaz ve düşük parlaklık mı, yoksa daha güçlü beyaz mı?",
+   "Karanlık algılama eşiği ayarlanabilir olsun mu (ör. küçük bir potansiyometre ile), yoksa sabit mi kalsın?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Ortam ışık sensörü (LDR veya fotodiyot)",
+    "why": "Lambanın karanlığı algılayıp açıp kapatması için ortam ışığını ölçen bir sensör şarttır.",
+    "sources": [
+     "https://tr.benweilight.com/ceiling-lighting/flat-led-panel/chauvet-dj-cast-panel-pack-vlogging-lighting.html",
+     "https://www.circuits-diy.com?p=10445",
+     "https://www.circuits-diy.com/tag/night-lamp",
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_DrAUxcFGsXVY_Kalp-Gece-Lambas-Otomatik-Alacakaranl-k-Sens-r-S-cak-I-k-Enerji-Verimli-Mekan-Lamba-Fabrika-Toptan-zel-Logo-Mevcut.html"
+    ]
+   },
+   {
+    "feature": "Açma/kapama anahtarlama katı (transistör veya MOSFET) ile LED sürücüsü",
+    "why": "Sensörün sinyali LED'i güvenle açıp kapatmak için bir transistör veya benzeri anahtar ile sürülmelidir.",
+    "sources": [
+     "https://www.circuits-diy.com?p=10445",
+     "https://www.youtube.com/watch?v=fnV05QyNwhw"
+    ]
+   },
+   {
+    "feature": "LED akım sınırlama direnci (veya sabit akım sürücü)",
+    "why": "Beyaz LED'in aşırı akımdan zarar görmemesi ve USB 5 V'tan düzgün çalışması için akımın sınırlanması gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "USB 5 V güç girişi (mikro USB veya USB-C konnektörü)",
+    "why": "Lamba USB şarj adaptörüyle beslendiği için 5 V giriş konnektörü ve kablo bağlantısı gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Eşik ayarı için sabit gerilim bölücü (direnç ağı)",
+    "why": "Karanlık eşiğini belirleyen direnç ağı olmadan sensör hangi seviyede açılacağını bilemez; sabit eşik için bu yeterlidir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=fnV05QyNwhw",
+     "https://www.circuits-diy.com?p=10363"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Eşik ayarı için potansiyometre",
+    "why": "Kullanıcının karanlık eşiğini sonradan ayarlayabilmesi için ayar potansiyometresi kullanılır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=fnV05QyNwhw",
+     "https://www.circuits-diy.com?p=10363"
+    ]
+   },
+   {
+    "feature": "Histerezis (karşılaştırıcı/op-amp) ile titremesiz geçiş",
+    "why": "Eşik civarında ışık değişirken LED'in sürekli açılıp kapanmasını önlemek için histerezis devresi kullanılır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=fnV05QyNwhw"
+    ]
+   },
+   {
+    "feature": "Ters kutup ve aşırı akım koruması (diyot, sigorta)",
+    "why": "USB bağlantısında yanlış takma veya kısa devreye karşı koruma sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Güç filtreleme kondansatörü",
+    "why": "USB gücündeki dalgalanmayı azaltarak sensör ve sürücü devresinin kararlı çalışmasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Sıcak beyaz LED",
+    "why": "Gece lambalarında göz yormayan sıcak beyaz ışık tercih edilir.",
+    "sources": [
+     "https://tr.benweilight.com/ceiling-lighting/flat-led-panel/chauvet-dj-cast-panel-pack-vlogging-lighting.html",
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_DrAUxcFGsXVY_Kalp-Gece-Lambas-Otomatik-Alacakaranl-k-Sens-r-S-cak-I-k-Enerji-Verimli-Mekan-Lamba-Fabrika-Toptan-zel-Logo-Mevcut.html"
+    ]
+   },
+   {
+    "feature": "Işığı yayan difüzör ve kasa",
+    "why": "Sensörü ve devreyi koruyan, LED ışığını yumuşatan bir kasa gece lambalarında yaygındır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=fnV05QyNwhw",
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_DrAUxcFGsXVY_Kalp-Gece-Lambas-Otomatik-Alacakaranl-k-Sens-r-S-cak-I-k-Enerji-Verimli-Mekan-Lamba-Fabrika-Toptan-zel-Logo-Mevcut.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Çin Gece Lambaları Duvara Takılır 2-Alacakaranlıktan Şafağa Sensörlü Paket 3000K Sıcak Beyaz Vintage Hareket Sensörlü Gece Lambaları - 1W Tedarikçiler, Üreticiler, Fabrika - En İyi Fiyat - BENWEI",
+    "url": "https://tr.benweilight.com/ceiling-lighting/flat-led-panel/chauvet-dj-cast-panel-pack-vlogging-lighting.html"
+   },
+   {
+    "title": "Automatic Night Lamp with BT136 TRIAC",
+    "url": "https://www.circuits-diy.com?p=10363"
+   },
+   {
+    "title": "Kalp Gece Lambası Otomatik Alacakaranlık Sensörü Sıcak Işık Enerji Verimli İç Mekan Lamba Fabrika Toptan Özel Logo Mevcut nedir hakkında videolar",
+    "url": "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_DrAUxcFGsXVY_Kalp-Gece-Lambas-Otomatik-Alacakaranl-k-Sens-r-S-cak-I-k-Enerji-Verimli-Mekan-Lamba-Fabrika-Toptan-zel-Logo-Mevcut.html"
+   },
+   {
+    "title": "DIY Automatic Evening Light With Cut-Off Timer | Electronics For You",
+    "url": "https://www.youtube.com/watch?v=fnV05QyNwhw"
+   },
+   {
+    "title": "Xiaomi Mijia Smart Home Hareket Sensörlü Gece Lambası 2 - Fotoselli Fiyatı - Pasaj",
+    "url": "https://www.turkcell.com.tr/pasaj/ev-yasam/akilli-ev-cozumleri/aydinlatma-urunleri/xiaomi-mijia-smart-home-hareket-sensorlu-gece-lambasi-2-fotoselli"
+   },
+   {
+    "title": "Simple Automatic Day Night Switch using LDR",
+    "url": "https://www.circuits-diy.com?p=10445"
+   },
+   {
+    "title": "Mi Hareket Sensörlü Gece Lambası 2 - Bilmeniz Gerekenler – BIKMAN TECH",
+    "url": "https://bikmantech.com/tr/blogs/blogs/mi-motion-activated-night-light-2-everything-you-need-to-know"
+   },
+   {
+    "title": "Tag: night lamp",
+    "url": "https://www.circuits-diy.com/tag/night-lamp"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, spec ve zorunlu özelliklerin tamamını karşılıyor: LDR tabanlı KY-018 sensör, 2N2222 transistör ile LED sürümü, 330 ohm LED direnci ve USB 5 V beslemesi. Küçük iyileştirmeler (USB konnektörü tipi, MCU gereksinimi, sıcak beyaz LED seçimi) öneriliyor ama tasarım bunlarsız da çalışır.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Güç girişi Arduino Nano'nun mini-USB portu üzerinden. Zorunlu özellik mikro USB veya USB-C konnektörü istiyor. Modern şarj adaptörleriyle uyum için katalogdaki usb_c_female_breakout_geekworm_yg003 eklenip Nano'ya 5 V/GND hattıyla bağlanabilir.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Basit bir gece-aç/kapa işi için Arduino Nano gereksiz güçlü olabilir. KY-018 DO çıkışı (5 V) 10k taban direnci üzerinden transistörü doğrudan sürebilir; bu durumda MCU ve iki 10k direnç yerine tek bir direnç yeterli olur. Mevcut çözüm de çalışır, sadece maliyet ve karmaşıklık fazlalığı.",
+     "instance_ids": [
+      "board",
+      "base_resistor",
+      "base_pulldown"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec sıcak beyaz LED istiyor, ancak led_5mm genel bir LED. Sıcak beyaz 5 mm LED seçildiğini sipariş notunda belirtin.",
+     "instance_ids": [
+      "led_light"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Transistörün TO-92 pinout'u (E-B-C) sipariş öncesi kontrol edilmeli; yanlış bağlanırsa LED çalışmaz.",
+     "instance_ids": [
+      "switch_transistor"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Ortam ışık sensörü (LDR veya fotodiyot)",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "Açma/kapama anahtarlama katı (transistör veya MOSFET) ile LED sürücüsü",
+     "status": "covered",
+     "instance_ids": [
+      "switch_transistor",
+      "base_resistor",
+      "base_pulldown"
+     ]
+    },
+    {
+     "feature": "LED akım sınırlama direnci (veya sabit akım sürücü)",
+     "status": "covered",
+     "instance_ids": [
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "USB 5 V güç girişi (mikro USB veya USB-C konnektörü)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Eşik ayarı için sabit gerilim bölücü (direnç ağı)",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: D2 sensör DO'yu okuyor, D4 taban direnci üzerinden 2N2222'yi sürüyor, LED 5 V'tan 330 ohm ile seri ve transistör kollektöründe düşük taraf anahtarı olarak bağlı, emiter GND'de. Aşağıdaki iyileştirmeler zorunlu değil, ama bir acemiyi yanıltabilecek noktaları düzeltir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Sıcak beyaz LED'lerin ileri gerilimi genellikle yaklaşık 3 V'tur. Bu durumda akım (5 - 3 - 0,2) / 330 ≈ 5 mA olur, 9 mA değil. LED yine yanar ama daha loş olur. Wiring notları ve BOM'daki 9 mA hesabı bu varsayımla düzeltilmeli ya da direnç 220 ohm'a çekilmeli.",
+     "instance_ids": [
+      "led_light",
+      "led_resistor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Taban sürüşü zayıf. D4 yüksekken 10k taban direnci ile 10k pull-down bir bölücü oluşturur, taban yaklaşık 2,5 V'a iner ve taban akımı yaklaşık 0,18 mA olur. Bu, 9 mA için hFE'nin en az yaklaşık 50 olmasını gerektirir. Wiring notundaki 1k önerisi doğru; BOM'da da taban direnci için 1k (veya pull-down'ı 100k'ya çıkarmak) önerilmeli.",
+     "instance_ids": [
+      "base_resistor",
+      "base_pulldown",
+      "switch_transistor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "KY-018 DO çıkış mantığı belirtilmemiş. Birçok modülde karanlıkta DO HIGH, aydınlıkta LOW olur, ama bu modülden modüle değişebilir. Firmware'in hangi seviyede LED'i açacağı (D4 HIGH = LED açık) netleştirilmeli ve potansiyometre ayarı bu seviyeye göre anlatılmalı.",
+     "instance_ids": [
+      "light_sensor",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "İki direnç de aynı katalog kimliği olan 'resistor_10k_pullup' ile tanımlanmış. Taban direnci ile pull-down'ın adlarını ayırmak, malzeme listesinde karışıklığı önler (örneğin 'resistor_10k_base' ve 'resistor_10k_pulldown').",
+     "instance_ids": [
+      "base_resistor",
+      "base_pulldown"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Nano'nun mini-USB girişi ile USB adaptör kablosunun uyumu belirsiz; yeni Nano sürümleri USB-C kullanır. Kart sürümünü ve gerekli kabloyu belirtmek acemiyi bağlantı sorunundan korur.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Karanlıkta kendiliğinden yanan, aydınlıkta sönen USB beslemeli bir gece lambası. Bir LDR ışık sensörü ortamın karardığını algılar, Arduino Nano bir transistör üzerinden LED'i açar veya kapatır.",
+  "assumptions": [
+   "Denetleyici olarak Arduino Nano kullanıldı; sensör çıkışı (DO) dijital olarak okunuyor. Eşik, KY-018 modülündeki mavi potansiyometre ile bir kez ayarlanacak ve sabit kalacak (spec'e uygun). Eşik bölücü ayrı bir parça değil, modülün kendi LDR ve potansiyometre bölücüsüdür.",
+   "Güç: kullanıcının 5 V USB şarj adaptörü Nano'nun mini-USB portuna takılır. Adaptörün kablo ucunun Nano'nun mini-USB girişine uyması gerekir; ayrı USB-C veya mikro USB konnektörü eklenmedi.",
+   "LED, 2N2222 NPN transistörle açılıp kapanıyor: 5 V -> 330 ohm -> LED -> kollektör, emiter GND. Taban, Nano pininden 10k direnç ile sürülür; 10k'lık bir pull-down direnci taban ile GND arasında, açılış sırasında transistörün yanlışlıkla açılmasını önler. Transistör TO-92 pinout'u (E-B-C veya C-B-E) parça işaretine göre kontrol edilmeli.",
+   "Yaklaşık 5 V'ta 330 ohm ile LED akımı yaklaşık 9 mA; bu yeterli. Sıcak beyaz bir 5 mm LED seçilmeli; katalogdaki led_5mm genel bir LED'dir.",
+   "Histerezis (titreme önleme) ve ters kutup koruması eklenmedi. Titreme olursa 1000 uF kondansatör veya küçük bir histerezis eklenebilir; bunlar isteğe bağlı.",
+   "Kablosuz bağlantı, durum göstergesi, zamanlayıcı ve parlaklık ayarı yok (spec gereği)."
+  ],
+  "clarifying_questions": [
+   "Lamba prize doğrudan takılacak mı, yoksa rafa konup USB kablosuyla mı beslenecek? Bu kasa ve kablo tasarımını etkiler.",
+   "Karanlık eşiği sabit mi kalsın, yoksa kullanıcı potansiyometreyle sonradan ayarlayabilsin mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana denetleyici: sensörün DO çıkışını okur ve transistör üzerinden LED'i sürer",
+    "interface": "gpio",
+    "why": "Küçük, ucuz ve 5 V ile çalışır; USB'den beslenir. Basit bir açma/kapama mantığı için yeterli, kablosuz gerekmiyor.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Ortam ışık sensörü: LDR ve LM393 karşılaştırıcı; karanlıkta DO sinyali üretir. Eşik modül üzerindeki potansiyometreyle bir kez ayarlanır",
+    "interface": "gpio",
+    "why": "LDR, karşılaştırıcı ve eşik bölücüyü tek modülde verir; ek direnç ağı gerektirmez. 5 V ile beslenerek Nano ile doğrudan uyumludur.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "led_light",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Gece aydınlatma LED'i (sıcak beyaz tercih edilir)",
+    "interface": "gpio",
+    "why": "Basit, düşük akımlı bir gece ışığı için yeterli parlaklık sağlar.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci (LED ile seri)",
+    "interface": "gpio",
+    "why": "5 V'ta yaklaşık 9 mA akım verir; LED'i korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "switch_transistor",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "Açma/kapama anahtarı: LED hattını emiter GND'ye bağlayarak Nano pininden LED'i açar/kapatır",
+    "interface": "gpio",
+    "why": "Açma/kapama katı gereksinimini karşılar; LED akımı Nano pininden çekilmez, pin yükü azalır.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "base_resistor",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Nano pini ile transistör tabanı arasındaki taban direnci",
+    "interface": "gpio",
+    "why": "Taban akımını sınırlar; 5 mA'lık LED yükünü doyuma sürmek için yeterlidir.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "base_pulldown",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Taban ile GND arasında pull-down; Nano açılırken transistörün kendiliğinden açılmasını önler",
+    "interface": "gpio",
+    "why": "Açılış ve reset sırasında LED'in yanlış yanmasını engeller.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/BLE ile uzaktan kontrol eklenebilir, ama daha pahalı ve bu iş için gereksiz güçlü; 3.3 V mantık olduğundan KY-018 3.3 V ile beslenmeli."
+   },
+   {
+    "replace_id": "led_resistor",
+    "with_id": "resistor_330r",
+    "tradeoff": "Aynı parça; 220 ohm seçilirse LED biraz daha parlak olur, akım yaklaşık 12 mA'ya çıkar."
+   }
+  ],
+  "power_plan": "Kullanıcının 5 V USB şarj adaptörü Nano'nun mini-USB portuna bağlanır. Nano'nun 5 V pininden KY-018 modülü ve LED hattı beslenir. Toplam akım yaklaşık 30 mA (Nano ~20 mA, sensör ~1 mA, LED ~9 mA), bu bir USB adaptörü için fazlasıyla yeterlidir. Ayrı güç kaynağı, pil veya şarj devresi gerekmez. Tüm bileşenler ortak GND kullanır.",
+  "missing_from_catalog": [
+   "Lamba kasası ve ışık difüzörü (mekanik; prize veya rafa sabitlenecek gövde, LED'i yumuşatmak ve sensörü korumak için)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "D0"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "KY-018 DO (karanlıkta sinyal) Nano D2 pinine. Dijital giriş, 5 V mantık uyumlu."
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_light",
+     "pin": "A"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "330 ohm direncinden LED anoduna (5 V -> direnç -> LED)."
+   },
+   {
+    "from": {
+     "instance_id": "led_light",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "switch_transistor",
+     "pin": "C"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LED katodu transistör kollektörüne. Transistör pin sırası işarete göre doğrulanmalı (PN2222A: E-B-C, P2N2222A: C-B-E)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "switch_transistor",
+     "pin": "B"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "base_resistor",
+      "note": "10k taban direnci, D4 ile transistör tabanı arasında seri"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Nano D4 -> 10k -> taban. Açma/kapama GPIO çıkışı."
+   },
+   {
+    "from": {
+     "instance_id": "base_pulldown",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "switch_transistor",
+     "pin": "B"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-down direnci: taban düğümüne bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "base_pulldown",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pull-down direncinin diğer ucu ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "switch_transistor",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Transistör emiteri ortak GND'ye."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "note": "KY-018 modülü Nano 5V pininden beslenir (3.3-5 V aralığında)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensör ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "note": "LED hattı 5 V rayından, 330 ohm direnç üzerinden LED'e. Toplam akım yaklaşık 30 mA."
+   }
+  ],
+  "firmware_pin_map": {
+   "LIGHT_SENSOR_DO_PIN": "D2",
+   "LED_DRIVE_PIN": "D4"
+  },
+  "wiring_notes": [
+   "Transistörün marka işaretini kontrol edin: PN2222A (E-B-C) veya P2N2222A (C-B-E). Bacakları bağlamadan önce multimetre ile doğrulayın.",
+   "Önce 5 V rayı ve GND'yi bağlayın, sonra sensör VCC/GND, sonra D2 ve LED hattı. Kısa devre riskine karşı her bağlantıyı kontrol edin.",
+   "KY-018 modülündeki mavi potansiyometreyi bir kez ayarlayın: ortam karardığında DO sinyali (D2) değişecek şekilde eşik belirlenir.",
+   "Taban direnci 10k ile sürüş zayıf olabilir (taban akımı yaklaşık 0.2 mA). LED tam parlak olmazsa taban direncini 1k ile değiştirin; bu transistörü doyuma sürer.",
+   "Pull-down (10k taban-GND) açılış sırasında transistörün yanlışlıkla iletime geçmesini önler.",
+   "D0 ve D1 (boot_sensitive, USB seri) kullanılmadı. D13 de kullanılmadı.",
+   "Sıcak beyaz 5 mm LED seçin; LED'i bir difüzör/kasa ile yumuşatın."
+  ],
+  "safety_warnings": [
+   "Mains şebeke voltajı kullanılmıyor; lamba prize takılırsa güç yalnızca 5 V USB adaptöründen gelmelidir. Adaptörü ve kablo uçlarını kontrol edin, kısa devre yapmayın.",
+   "Li-ion pil veya şarj devresi yok.",
+   "Toplam akım yaklaşık 30 mA; USB adaptörü için düşük yük, yüksek akım riski yok. Transistör kollektör akımı 600 mA'nın çok altında kalır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 152,
+    "output_tokens": 1314,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8477,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4451,
+    "output_tokens": 2575,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 12668,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 9517,
+    "output_tokens": 6748,
+    "cache_read_tokens": 51308,
+    "cache_write_tokens": 0,
+    "latency_ms": 31699,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 6863,
+    "output_tokens": 5832,
+    "cache_read_tokens": 9182,
+    "cache_write_tokens": 0,
+    "latency_ms": 30335,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5569,
+    "output_tokens": 3631,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 17109,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4495,
+    "output_tokens": 3015,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 15663,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 117836,
+  "est_cost_usd": 0.015332
+ },
+ "sourcing": []
+}

@@ -1,0 +1,597 @@
+{
+ "spec": {
+  "product_type": "Oda termostatı (röleli fan kontrolcüsü)",
+  "summary": "Oda sıcaklığını ölçer; sıcaklık 28 °C'yi geçince röle üzerinden bir vantilatörü açar, sıcaklık altına inince kapatır.",
+  "use": "Bir odada sabit bir yere (duvar ya da raf) monte edilir. Kullanıcı bir şey kurmaz; cihaz 28 °C eşiğine göre kendi kendine çalışır.",
+  "environment": "İç mekân, kuru ortam. Sıcaklık aralığı yaklaşık 0–50 °C. Röle ana şebeke gerilimini anahtarladığı için yalıtımlı kutu ve güvenli kablo bağlantısı gerekir.</environment>\n<parameter name=\"inputs\">[\"Sıcaklık sensörü (oda sıcaklığı ölçümü)\"]",
+  "inputs": [],
+  "outputs": [
+   "Röle çıkışı (vantilatör açma/kapama)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Eşik değeri sabit 28 °C; kullanıcı ayarlayamaz.",
+   "Histerezis uygulanır: fan 28 °C'de açılır, yaklaşık 27 °C'nin altına inince kapanır. Eşik civarında sürekli açılıp kapanmayı önler.",
+   "Vantilatör şebeke gerilimiyle çalışan bir fan varsayıldı; röle, fanın besleme hattını anahtarlar.",
+   "Cihaz sabit bir yerde durduğu için güç kaynağı (adaptör) seçildi; pil ya da güneş enerjisi gerekmez.",
+   "Ağ bağlantısı, uzaktan izleme ve kayıt yok; cihaz tek başına çalışır.",
+   "Durum LED'i ya da ekran eklenmedi; fanın açık/kapalı olması durumu gösterir."
+  ],
+  "clarifying_questions": [
+   "Vantilatör şebeke gerilimiyle (220 V AC) mi çalışıyor, yoksa 12 V / 5 V DC bir fan mı? Bu, röle ve güç kaynağını doğrudan belirler.",
+   "Eşik 28 °C kalsın mı, yoksa kullanıcı bir düğme ya da ekranla eşiği değiştirebilsin mi?",
+   "Cihazda bir durum göstergesi (LED ya da ekran) istiyor musunuz, yoksa sadece fanın dönmesi yeterli mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Oda sıcaklık sensörü",
+    "why": "Cihazın 28 °C eşiğini karşılaştırabilmesi için ortam sıcaklığını doğru ölçen bir sensör şarttır; oda termostatları hassas sıcaklık ölçümüne dayanır.",
+    "sources": [
+     "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+    ]
+   },
+   {
+    "feature": "Röle çıkışı, fan yükü için uygun akım/gerilim derecesinde kontak",
+    "why": "Röle, şebeke gerilimindeki fan besleme hattını anahtarlar; kontak, fanın akımına ve 220 V şebekeye uygun derecelendirilmiş olmalıdır (termostat röleleri 24–230 V, SPDT kontak ile tanımlanır).",
+    "sources": [
+     "https://www.reddit.com/r/embedded/comments/wq0v3n/diy_smart_thermostat_questions",
+     "https://tanerultanir.com/gunsan-kanal-fiyat"
+    ]
+   },
+   {
+    "feature": "Yalıtımlı, şebeke gerilimine uygun muhafaza",
+    "why": "Röle 220 V şebeke gerilimini anahtarladığı için kullanıcıya temas engelleyen yalıtımlı bir kutu zorunludur.",
+    "sources": []
+   },
+   {
+    "feature": "Güvenli şebeke kablo bağlantı klemensi ve kablo sabitleme",
+    "why": "Gevşek ya da açıkta kalan şebeke bağlantıları yangın ve elektrik çarpma riski doğurduğu için sabit, güvenli klemens bağlantısı gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Adaptör ile besleme ve gerilim düzenleyici",
+    "why": "Mikrodenetleyici ve sensör, sabit bir düşük gerilim beslemesine ihtiyaç duyar; spec adaptörle çalışmayı öngörür.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Durum LED'i (fan açık/kapalı)",
+    "why": "Kullanıcıya rölenin açık ya da kapalı olduğunu göstermek için kullanılabilir; spec'te eklenmedi ama tanılamayı kolaylaştırır.",
+    "sources": [
+     "https://www.reddit.com/r/embedded/comments/wq0v3n/diy_smart_thermostat_questions"
+    ]
+   },
+   {
+    "feature": "Eşik ayar düğmesi (döner potansiyometre)",
+    "why": "Eşiği 28 °C'den farklı bir değere ayarlamak isteyen kullanıcılar için döner düğme, termostatlarda yaygın bir kontrol elemanıdır.",
+    "sources": [
+     "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+    ]
+   },
+   {
+    "feature": "Dijital ekran (LCD)",
+    "why": "Ölçülen sıcaklığı ve eşik değerini göstermek için LCD ekran kullanılır; spec'te istenmedi.",
+    "sources": [
+     "https://izmirteknik-isitma-sogutma.com/oda-termostati",
+     "https://www.warmhaus.com/tr/urunler/aksesuarlar/oda-termostatlari"
+    ]
+   },
+   {
+    "feature": "Sigorta ya da aşırı akım koruması",
+    "why": "Fan arızasında ya da kısa devrede röle ve kabloyu korumak için hat üzerine sigorta eklenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Manuel aç/kapa anahtarı",
+    "why": "Kullanıcının fanı eşikten bağımsız olarak elle açıp kapatabilmesi için basit bir anahtar faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Sıcaklık kalibrasyon ayarı",
+    "why": "Sensör sapmasını düzeltmek için kalibrasyon imkânı, oda termostatlarında yaygın bir özelliktir.",
+    "sources": [
+     "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Oda Termostatı Modelleri, Çeşitleri ve Fiyatları - İzmir Teknik Isıtma Soğutma İklimlendirme",
+    "url": "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+   },
+   {
+    "title": "DIY Smart Thermostat Questions",
+    "url": "https://www.reddit.com/r/embedded/comments/wq0v3n/diy_smart_thermostat_questions"
+   },
+   {
+    "title": "Oda Termostatı Blog | GENERAL Life",
+    "url": "https://generallife.com.tr/category/blog"
+   },
+   {
+    "title": "Mekanik FCU Termostatları | Kontrolyum",
+    "url": "https://www.kontrolyum.com/mekanik-fan-coil-fcu-oda-termostatlari"
+   },
+   {
+    "title": "Bosch CR11 Kablolu Oda Termostatı",
+    "url": "https://www.pazarici.com/urun/bosch-cr11-kablolu-oda-termostati"
+   },
+   {
+    "title": "Oda Termostatı Yapımı | DonanımHaber Forum",
+    "url": "https://forum.donanimhaber.com/oda-termostati-yapimi--140581420"
+   },
+   {
+    "title": "Oda Termostatları: Evinizin Sıcaklığı Kontrolünüzde | Warmhaus",
+    "url": "https://www.warmhaus.com/tr/urunler/aksesuarlar/oda-termostatlari"
+   },
+   {
+    "title": "HONEYWELL 2025 FİYAT LİSTESİ | Taner Ultanır",
+    "url": "https://tanerultanir.com/gunsan-kanal-fiyat"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, 28 °C eşikli oda termostatı için çalışır durumda: sensör, röle, 5 V adaptör ve kontrolcü eksiksiz. Kalan işler, yalıtımlı muhafaza ile şebeke klemens/kablo sabitlemesi, katalogda olmadığı için eklenmeli; fanın akımı ve gerilimi henüz bilinmediği için röle kontağı sipariş öncesi doğrulanmalı.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Fanın gerilimi ve akımı bilinmiyor. relay_1ch kontağının (genelde 250 VAC / 10 A) fan yüküne uygun olduğu fanın etiket değeriyle doğrulanmalı; kalkış akımı yüksek bir fansa rölenin derecesi bunu da karşılamalı.",
+     "instance_ids": [
+      "relay_fan"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Şebeke tarafı için yalıtımlı muhafaza, vidalı klemens bloğu ve kablo rakoru katalogda yok. Röle ve şebeke bağlantıları bu kutunun içinde kalmalı; sensör kısmı dışarı açık bırakılabilir. Bunlar BOM'a harici parça olarak eklenmeli.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "adapter_5v_2a'nın vidalı klemens tarafının şebeke (giriş) mi yoksa 5 V (çıkış) mı olduğu açık değil. Adaptör şebekeye bağlanıyorsa girişin kutu içinde korunması ve sigortalanması gerekir.",
+     "instance_ids": [
+      "psu_5v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Fan hattına sigorta eklenmesi önerilmiş ama BOM'a girilmemiş. Fanın akımına uygun bir sigorta ve tutucu eklenmesi güvenlik için faydalı olur.",
+     "instance_ids": [
+      "relay_fan"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Oda sıcaklık sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "temp_room"
+     ]
+    },
+    {
+     "feature": "Röle çıkışı, fan yükü için uygun akım/gerilim derecesinde kontak",
+     "status": "covered",
+     "instance_ids": [
+      "relay_fan"
+     ]
+    },
+    {
+     "feature": "Yalıtımlı, şebeke gerilimine uygun muhafaza",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Güvenli şebeke kablo bağlantı klemensi ve kablo sabitleme",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Adaptör ile besleme ve gerilim düzenleyici",
+     "status": "covered",
+     "instance_ids": [
+      "psu_5v"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Pin bağlantıları ve firmware pin haritası (DHT_PIN D2, FAN_RELAY_PIN D7) tutarlı; DHT22 veri hattı ve aktif-LOW röle girişi doğru sürülüyor. Kalan sorunlar küçük: açılış anındaki röle davranışı ve sigorta önerisi netleştirilmeli.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes: 'Açılışta röle yanlış tetiklenmesin diye D7'yi kurulumda önce HIGH yapın' ifadesi yanıltıcı. Arduino açılışta pinleri giriş (yüksek empedans) olarak başlatır; röle bu sırada kısa süre çekebilir. Firmware'de setup() başında önce digitalWrite(D7, HIGH), sonra pinMode(D7, OUTPUT) yapılmalı. Notta bu sıra açıkça yazılmalı.",
+     "instance_ids": [
+      "relay_fan",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Fan 220 V AC ile çalıştığı için şebeke hattına sigorta (veya devre kesici) önerisi 'opsiyonel' bırakılmış. Fan hattına uygun akımda sigorta eklenmesi, güvenlik açısından bu kurulum için varsayılan olarak önerilmeli.",
+     "instance_ids": [
+      "relay_fan"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Oda sıcaklığını ölçen ve sıcaklık 28 °C'yi geçince röle üzerinden fanı açan, altına inince (histerezisle yaklaşık 27 °C) kapatan sabit bir oda termostatı.",
+  "assumptions": [
+   "Fan şebeke gerilimiyle (220 V AC) çalışıyor varsayıldı; röle yalnızca fanın besleme hattını anahtarlar. Fanın akımı rölenin kontak değerini belirler, bu yüzden röle kontağı fanın akımına göre kontrol edilmeli.",
+   "Mikrodenetleyici olarak 5 V mantıklı Arduino Nano seçildi; 5 V röle modülü ve DHT22 doğrudan 5 V ile çalışır, 3.3 V tetikleme sorunu yoktur.",
+   "Sıcaklık sensörü olarak 3-pin DHT22 modülü seçildi; modülde pull-up dahil, ek direnç gerekmez. Sensör 2 saniyede bir okunur.",
+   "Eşik 28 °C sabit, histerezis yazılımda yaklaşık 27 °C'ye ayarlanır. Kullanıcı eşiği değiştiremez (spec'e göre).",
+   "Güç: Nano'nun 5 V pinine bağlanan 5 V 2 A adaptör (vidalı klemens çıkışlı) kullanıldı; Nano'nun barrel jack'i 7.5 V ister, bu yüzden adaptör 5 V pinine bağlanmalı.",
+   "Opsiyonel, eklenmedi: fan hattına sigorta, manuel aç/kapa anahtarı, durum LED'i, eşik ayar potansiyometresi, LCD ekran, kalibrasyon ayarı. İstenirse eklenebilir.",
+   "Ağ bağlantısı, uzaktan izleme ve kayıt yok."
+  ],
+  "clarifying_questions": [
+   "Fan 220 V AC mi çalışıyor, yoksa 12 V / 5 V DC mi? Fanın akımı (A) nedir? Bu, röle kontağını ve güç kaynağını değiştirir.",
+   "Eşik 28 °C sabit mi kalsın, yoksa kullanıcı bir düğmeyle eşiği değiştirebilsin mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Sıcaklığı okuyup rölenin açma/kapama mantığını ve histerezisi yürüten ana kontrolcü",
+    "interface": "gpio",
+    "why": "5 V mantık seviyesi, 5 V röle ve DHT22 ile doğrudan uyumlu; küçük, ucuz ve bu kontrol işi için yeterli. Kablosuz bağlantı gerekmiyor.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_room",
+    "id": "dht22",
+    "quantity": 1,
+    "role": "Oda sıcaklığı ölçümü (eşik karşılaştırması için)",
+    "interface": "gpio",
+    "why": "Oda sıcaklığı için yeterli doğrulukta (yaklaşık ±0.5 °C), 3-pin modül pull-up içerir ve tek bir GPIO ile bağlanır.",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_fan",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Fanın şebeke besleme hattını açıp kapatan röle",
+    "interface": "gpio",
+    "why": "Opto-izole, 5 V tetiklemeli tek kanallı röle modülü; Nano'nun 5 V mantığıyla doğrudan çalışır. Kontak değeri fanın akımına göre doğrulanmalı.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Nano, DHT22 ve röle modülü için 5 V besleme",
+    "interface": "power",
+    "why": "Adaptör ile besleme spec'te istendi; 2 A, Nano + sensör + röle bobini için yeterli. Vidalı klemens çıkışı 5 V pinine bağlanabilir.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "dht22",
+    "with_id": "sht31",
+    "tradeoff": "Daha doğru ve hızlı I2C okuma; ama I2C bağlantısı ve 3.3 V seviye gerektirir, Nano'da ek pin ve dikkat ister."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "WiFi/BLE ile uzaktan izleme eklenebilir; ancak 5 V röle modülünün 3.3 V tetiklemeli olması gerekir ve kart 5 V ile beslenir, daha fazla iş çıkarır."
+   },
+   {
+    "replace_id": "psu_5v",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım (4 A) ve ana şebekeye doğrudan bağlanan 5 V kaynağı; ama şebeke tarafı kalifiye kişi tarafından bağlanmalı ve daha büyük bir kutu gerektirir."
+   }
+  ],
+  "power_plan": "Şebeke 5 V 2 A adaptörden (vidalı klemens çıkışı) beslenir. 5 V hattı Nano'nun 5 V pinine ve DHT22 ile röle modülünün VCC'sine ortaktır; GND'ler ortaktır. Toplam tüketim küçüktür (Nano ~20 mA, DHT22 ~1.5 mA, röle bobini ~70 mA). Fanın gücü ayrı olarak, röle kontakları üzerinden şebekeden geçer; fanın akımı röle kontağının derecesini belirler.",
+  "missing_from_catalog": [
+   "Yalıtımlı plastik kutu (şebeke gerilimi için, kullanıcının temasını engelleyen, havalandırmalı, sensör kısmı dışarıya açık)",
+   "Şebeke tarafı için vidalı klemens bloğu ve kablo rakoru/sabitleme (fan ve şebeke kabloları için)",
+   "Fan hattına uygun akımda sigorta (opsiyonel ama önerilir) ve kablo sabitleme aksesuarları"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "temp_room",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "DHT22 modülü 5 V ile beslenir (3-pin modülde pull-up dahil)."
+   },
+   {
+    "from": {
+     "instance_id": "temp_room",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "temp_room",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tek hatlı DHT22 veri hattı; ek direnç gerekmez."
+   },
+   {
+    "from": {
+     "instance_id": "relay_fan",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle modülü 5 V ile beslenir (bobin yaklaşık 70 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "relay_fan",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "relay_fan",
+     "pin": "IN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle IN aktif LOW: fanı açmak için D7 LOW, kapatmak için HIGH sürülür."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V 2 A adaptörün +5V çıkışı Nano'nun 5V pinine bağlanır; DHT22 ve röle VCC bu hattan beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si Nano GND'sine bağlanır (ortak toprak)."
+   }
+  ],
+  "firmware_pin_map": {
+   "DHT_PIN": "D2",
+   "FAN_RELAY_PIN": "D7"
+  },
+  "wiring_notes": [
+   "Önce adaptörü Nano'nun 5V ve GND pinlerine bağlayın, sonra DHT22 ve röle modülünü 5V/GND hatlarına takın. Güç vermeden önce tüm bağlantıları kontrol edin.",
+   "Röle IN aktif LOW'dur: yazılımda D7 LOW iken röle çeker (fan açılır). Açılışta röle yanlış tetiklenmesin diye D7'yi kurulumda önce HIGH yapın.",
+   "DHT22 okuması en fazla 2 saniyede bir yapılmalıdır. Histerezis: 28 °C üzerinde fan açılır, 27 °C altına inince kapanır.",
+   "Fan (220 V AC) röle kontaklarına bağlanır: fanın faz hattı COM terminaline, fana giden uç NO terminaline bağlanır. NC boş bırakılır. Fan bu BOM'da yer almadığı için bu bağlantı harici yapılır.",
+   "Röle kontağının nominal akımı fanın akımından yüksek olmalıdır; fanın akımı netleşene kadar montaj yapılmamalıdır.",
+   "Bağlantıyı yalnızca enerji kesik iken yapın. Sensör kısmı havalandırmalı şekilde dışarıda kalmalıdır."
+  ],
+  "safety_warnings": [
+   "Fan 220 V AC şebeke gerilimiyle çalışıyorsa şebeke tarafı yalnızca kalifiye bir elektrikçi tarafından bağlanmalıdır; röle kontakları ve klemensler yalıtımlı, kapalı bir kutu içinde olmalıdır.",
+   "Şebeke hattına uygun akımda sigorta takılmalıdır (önerilir). Kablo rakorları ve klemensler kablo çekmesine karşı sabitlenmelidir.",
+   "Fanın akımı röle kontağının derecesini geçmemelidir; aksi halde kontak yapışabilir veya yangın riski oluşabilir.",
+   "Bu devrede Li-ion pil yoktur."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 156,
+    "output_tokens": 1571,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8709,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4468,
+    "output_tokens": 2208,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11549,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2273,
+    "output_tokens": 3564,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 17488,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3530,
+    "output_tokens": 2068,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 10532,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4700,
+    "output_tokens": 2598,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 12413,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4025,
+    "output_tokens": 1801,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13430,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 80786,
+  "est_cost_usd": 0.009191
+ },
+ "sourcing": []
+}

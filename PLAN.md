@@ -209,14 +209,24 @@ diagram, without the code writer. Goal: that pipeline works cleanly, checked on 
       switch named in `via`) and QUANTITY_NEEDS_INSTANCES (2 motors / 3 buttons on one BOM line); curated
       `keypad_4x4_membrane` and `stepper_28byj48_uln2003`; part finder no longer reads "(for 28BYJ-48)" as the
       part's own model; an answer cut off at the output limit is a repair round (TRUNCATED), not a failed plan
-- [ ] Next: m18-m20 and h01-h10 on the baseline worktree, then re-run every wrong/partial case
-      on this branch and fill the "After" columns. Commands (from the repo root):
-      `git worktree add ../wirewise-baseline b996451` (already there), copy `evals/run_evals.py` and
-      `evals/hobby_cases.json` into it, run it with `--reuse --responses <repo>/evals/results/hobby_responses_run1`,
-      then here: `python evals/run_evals.py --mode llm --cases evals/hobby_cases.json --only <ids>
-      --responses evals/results/hobby_responses_after --tag hobby-after --workers 3` and
-      `python evals/export_xlsx.py <run1>.json --after <after>.json --review evals/results/hobby_review.json
-      -o evals/results/hobby_projects.xlsx`
+- [x] Haiku on all 50 (this branch, after I15-I23; Claude Haiku 5.5 only, no strong model): 37/50 pass the
+      checks (easy 19/20, medium 14/20, hard 4/10), 38/50 correct by hand, final wiring valid in 88%; $1.05
+      in all, about $0.02 per project. Merged result: `evals/results/2026-12-09_llm_claude-haiku-5-5_hobby-haiku-all.json`,
+      Excel `evals/results/hobby_projects_v3.xlsx` (run 1 next to the Haiku run)
+- [x] Fixes from the Haiku run (I25-I32, each with tests): `known_part` no longer reads "4-pin" / "4-wire" /
+      "24-bit" / "128x64" / "V3.0" as model numbers and ignores models inside parentheses of a holder
+      (shield, kit); curated `hx711`, `pca9685` (16 channels), `led_strip_12v`, `led_strip_rgb_12v`, `fan_12v`,
+      `nema17_17hs4401`, `rain_gauge_tipping_bucket`, `adapter_12v_3a`; a bridge sensor fed below its
+      recommended excitation is the warning LOW_EXCITATION; antennas are accessories, not looked up; the
+      part finder gets a second pass for requests not seen before; the MISSING_POWER hint leaves out what
+      the part feeds itself; research and wiring prompts carry a `<language_sample>`; a wrongly shaped
+      part answer is a repair round, not a crash; the runner saves the traceback of an exception
+- [x] Re-run of the 13 Haiku failures after I25-I32 ($0.34): 47/50 overall (easy 20/20, medium 20/20,
+      hard 7/10), final wiring valid in 94%. e06 and m19 were valid designs the checks did not accept (checks
+      widened). Final result: `evals/results/2026-12-09_llm_claude-haiku-5-5_hobby-haiku-final.json`
+- [x] I33: curated `lm2596_buck`, `vehicle_12v_supply`, `battery_pack_4xaa`, `load_cell_bar` for the three
+      left (h06 car tracker, h07 hexapod, h09 beehive scale); these three are not re-run yet
+- [ ] Then the second set, `evals/hobby_cases_2.json` (50 new projects), once the user has checked it
 
 ## Decisions log
 - 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and

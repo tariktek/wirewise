@@ -1,0 +1,631 @@
+{
+ "spec": {
+  "product_type": "Desk temperature and humidity display",
+  "summary": "A small desk device that measures room temperature and relative humidity and shows both readings on a small OLED screen. It runs on its own and updates the readings continuously.",
+  "use": "Placed on a desk or shelf at home or in an office. The user glances at it to check the room's temperature and humidity. No buttons are needed for normal use.",
+  "environment": "Indoor, room temperature and normal indoor humidity. Kept dry, with no water exposure and no vibration.",
+  "inputs": [
+   "Temperature and humidity sensor (digital, measures air temperature and relative humidity)"
+  ],
+  "outputs": [
+   "Small OLED display showing temperature and relative humidity"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Indoor desk use, so it is powered by USB (5 V from a phone charger or computer) and needs no battery.",
+   "Works on its own with no wireless link, no phone app and no computer connection.",
+   "The OLED is the only display; no extra status LED or buzzer is added.",
+   "Temperature is shown in degrees Celsius and humidity in percent relative humidity.",
+   "Readings refresh about once every few seconds, which is enough for room conditions.",
+   "Measuring range covers normal room conditions, roughly 0 to 50 °C and 0 to 100 % RH.",
+   "No data logging, no memory of past readings and no alarms."
+  ],
+  "clarifying_questions": [
+   "Should the screen show Fahrenheit as well as, or instead of, Celsius?",
+   "Do you want the device to be portable and run on batteries, or will it always stay plugged in on the desk?",
+   "Do you want to see readings on a phone or computer, or log them over time, or is the screen enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Temperature and humidity sensor (digital)",
+    "why": "The device's whole purpose is measuring air temperature and relative humidity, and digital sensors like DHT11 are the common choice for this.",
+    "sources": [
+     "https://mozelectronics.com/tutorials/esp32-c3-oled-dht11-temperature-humidity-monitor-beginner",
+     "https://www.youtube.com/watch?v=pEEJh0nXgws",
+     "https://medium.com/@makermuse3/diy-weather-station-build-your-own-mini-climate-monitor-with-arduino-96a56d49c894"
+    ]
+   },
+   {
+    "feature": "Small OLED display",
+    "why": "The readings must be shown to the user at a glance, and small OLED modules are a common, low-power display for desk monitors.",
+    "sources": [
+     "https://mozelectronics.com/tutorials/esp32-c3-oled-dht11-temperature-humidity-monitor-beginner",
+     "https://www.reddit.com/r/esp32/comments/1u5e2mt/esp32_smart_desk_display_project_clock"
+    ]
+   },
+   {
+    "feature": "Microcontroller (e.g. ESP32 or Arduino-class board)",
+    "why": "Something must read the sensor, drive the OLED and keep updating the readings continuously.",
+    "sources": [
+     "https://mozelectronics.com/tutorials/esp32-c3-oled-dht11-temperature-humidity-monitor-beginner",
+     "https://medium.com/@makermuse3/diy-weather-station-build-your-own-mini-climate-monitor-with-arduino-96a56d49c894"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input",
+    "why": "The device is always plugged in on the desk, so a USB connector and regulated 5 V supply power it.",
+    "sources": [
+     "https://www.reddit.com/r/esp32/comments/1u5e2mt/esp32_smart_desk_display_project_clock"
+    ]
+   },
+   {
+    "feature": "Sensor and display wiring with pull-up resistors",
+    "why": "The digital sensor and I2C OLED need correct wiring, and the sensor data line usually needs a pull-up resistor to work reliably.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Reverse-polarity or overcurrent protection on USB input",
+    "why": "Protects the board and display if a faulty charger or cable is connected.",
+    "sources": []
+   },
+   {
+    "feature": "Power LED",
+    "why": "Shows the device is powered on, though the spec excludes extra status LEDs.",
+    "sources": []
+   },
+   {
+    "feature": "Wi-Fi link",
+    "why": "Lets readings reach a phone or computer, but the spec says the device works standalone.",
+    "sources": [
+     "https://www.reddit.com/r/esp32/comments/1u5e2mt/esp32_smart_desk_display_project_clock"
+    ]
+   },
+   {
+    "feature": "Enclosure or case",
+    "why": "A case protects the sensor and board and gives the device a finished desk look.",
+    "sources": [
+     "https://github.com/educ8s/ESP32-E-Paper-Thermometer-with-Web-Dashboard"
+    ]
+   },
+   {
+    "feature": "Sensor ventilation openings in the case",
+    "why": "Lets room air reach the humidity sensor so readings are accurate while the sensor is kept out of the heat of the board.",
+    "sources": []
+   },
+   {
+    "feature": "Comfort level indicator icons",
+    "why": "Icons such as DRY/COMFORT/WET help the user read humidity at a glance.",
+    "sources": [
+     "https://top5best.com/temperature-and-humidity-monitor"
+    ]
+   },
+   {
+    "feature": "Tactile button for display mode or units",
+    "why": "Lets the user switch between Celsius and Fahrenheit without an app, though the spec says no buttons are needed.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "GitHub - educ8s/ESP32-E-Paper-Thermometer-with-Web-Dashboard: A desk thermometer whitch features a tri-color E-paper display powered by an ESP32, with Web Dashboard · GitHub",
+    "url": "https://github.com/educ8s/ESP32-E-Paper-Thermometer-with-Web-Dashboard"
+   },
+   {
+    "title": "🌦️ EnviroMeter: Temperature & Humidity Measurement Station with Arduino! 🌡️",
+    "url": "https://www.youtube.com/watch?v=pEEJh0nXgws"
+   },
+   {
+    "title": "ESP32 Smart Desk Display Project – Clock, Temperature & Humidity Monitor : r/esp32",
+    "url": "https://www.reddit.com/r/esp32/comments/1u5e2mt/esp32_smart_desk_display_project_clock"
+   },
+   {
+    "title": "Build a Real-Time Temp & Humidity Display with ESP32 ... - Instagram",
+    "url": "https://www.instagram.com/reel/DCDyNhMxKEF?hl=en"
+   },
+   {
+    "title": "Top 5 Best Temperature And Humidity Monitor (Popular Sellers (2026))",
+    "url": "https://top5best.com/temperature-and-humidity-monitor"
+   },
+   {
+    "title": "Medium",
+    "url": "https://medium.com/@makermuse3/diy-weather-station-build-your-own-mini-climate-monitor-with-arduino-96a56d49c894"
+   },
+   {
+    "title": "GitHub",
+    "url": "https://www.qubitro.com/product/device-templates/ers-desk"
+   },
+   {
+    "title": "How to Build a Simple ESP32-C3 Temperature Monitor with OLED and DHT11 | MOZ Electronics",
+    "url": "https://mozelectronics.com/tutorials/esp32-c3-oled-dht11-temperature-humidity-monitor-beginner"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the spec: a USB-powered ESP32-DevKitC reads an SHT31 over I2C and drives a 0.96-inch SSD1306 OLED, with no battery or wireless part, which fits a plugged-in desk device. The one loose end is the I2C pull-ups, which the BOM assumes come on the modules rather than adding them.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The must-have calls for pull-up resistors on the sensor and display wiring. The BOM relies on on-board pull-ups on the SHT31 and SSD1306 modules, which is unverified (verified is false). To make this explicit, add two resistor_4k7_pullup parts (SDA and SCL to 3V3). Parallel pull-ups are harmless if the modules already have them, and this removes the risk of a bus that is too weak or missing pull-ups.",
+     "instance_ids": [
+      "th_sensor",
+      "oled"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The USB 5 V input is the ESP32-DevKitC's own micro-USB port, so no separate power-input part is needed. Confirm the chosen devkit's USB connector is a usable 5 V input for the desk.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Temperature and humidity sensor (digital)",
+     "status": "covered",
+     "instance_ids": [
+      "th_sensor"
+     ]
+    },
+    {
+     "feature": "Small OLED display",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Microcontroller (e.g. ESP32 or Arduino-class board)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB 5 V power input",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Sensor and display wiring with pull-up resistors",
+     "status": "covered",
+     "instance_ids": [
+      "th_sensor",
+      "oled"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a USB-powered temperature and humidity display. Both I2C modules share GPIO21/GPIO22 with on-board pull-ups, the firmware pin map matches the wiring, and the power and ground paths are complete. The remaining points are wording and wire-colour clarity.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The wiring notes say to avoid the strapping pins for I2C, which could make a beginner think GPIO21 and GPIO22 are strapping pins. They are not. Reword it to say these two pins are general-purpose and the strapping pins are a separate concern.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Both SDA and SCL wires are coloured blue, so a beginner may mix them up. Use a different colour for SCL (for example yellow) and state the colour pairing in the notes.",
+     "instance_ids": [
+      "board",
+      "th_sensor",
+      "oled"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note that extra pull-ups would 'lower the bus impedance' is confusing. Say instead that extra pull-ups are unnecessary and can make the bus misbehave if stacked with the modules' own pull-ups.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered desk device that reads room temperature and relative humidity from a digital SHT31 sensor and shows both values on a 0.96-inch I2C OLED, updating every few seconds with no wireless link.",
+  "assumptions": [
+   "Used as a standalone desk device powered by USB (5 V from a phone charger or computer), so no battery, charger or boost converter is included.",
+   "No Wi-Fi, BLE or app is used, so the ESP32 radio stays off. The ESP32-DevKitC was chosen because it is cheap, has a 5 V pin for USB power and a 3.3 V rail for the sensor and OLED.",
+   "The SHT31 is chosen over the DHT22 because it is more accurate for humidity, reads quickly over I2C and has on-board pull-ups. Its address 0x44 and the OLED's 0x3C do not conflict, so both share one I2C bus.",
+   "Both the SHT31 and the SSD1306 modules are assumed to have on-board I2C pull-ups, so no extra resistors are added.",
+   "Optional extras left out per the spec: an enclosure or case (a mechanical part, so it is only named here), sensor ventilation openings in that case, a power LED, a buzzer, a Fahrenheit or comfort-level display feature and a mode button. Each can be added later if wanted.",
+   "Reverse-polarity or overcurrent protection on the USB input is optional and not included."
+  ],
+  "clarifying_questions": [
+   "Should the screen show Fahrenheit as well as Celsius? This only changes the firmware, but a mode button would need one extra part.",
+   "Do you want a case or enclosure? It is a mechanical item, so it is not in the parts list, but its ventilation openings should be planned so the sensor gets room air."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the SHT31 over I2C, drives the OLED and runs the update loop, powered from USB through its 5 V pin.",
+    "interface": "i2c",
+    "why": "Cheap, widely available, has a 5 V input and a 3.3 V rail for the sensor and display, and has plenty of spare I2C pins. Wi-Fi is not used.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "th_sensor",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Measures air temperature and relative humidity, read over I2C at address 0x44.",
+    "interface": "i2c",
+    "why": "Digital, accurate humidity sensing with fast I2C reads and on-board pull-ups. Better than a DHT22 for a display that is glanced at often.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the temperature in Celsius and the relative humidity in percent, at I2C address 0x3C.",
+    "interface": "i2c",
+    "why": "Small, low-power, common 128x64 OLED that is easy to read at a glance and works at 3.3 V.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "th_sensor",
+    "with_id": "dht22",
+    "tradeoff": "Cheaper and also digital, with a 3-pin module that has its own pull-up. It is less accurate for humidity and reads only once every 2 s, and its data line needs a 3.3 V supply on this board."
+   },
+   {
+    "replace_id": "board",
+    "with_id": "pico_w",
+    "tradeoff": "Also cheap and USB-powered, with good MicroPython support. It has 3.3 V I2C and enough pins, but the ESP32 DevKit is more common in maker kits and has a 5 V pin."
+   }
+  ],
+  "power_plan": "USB 5 V (phone charger or computer) goes into the ESP32-DevKitC's USB port. The board's 3V3 rail powers the SHT31 (about 1 mA) and the SSD1306 OLED (about 20 mA typical, 30 mA peak). The total draw is about 100 mA, well within a USB port's rating. No battery or regulator is needed. Grounds are shared on the board's GND.",
+  "missing_from_catalog": [
+   "Enclosure or desk case with ventilation openings for the SHT31 (mechanical, optional)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "VIN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3 V rail powers the SHT31 (about 1 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground for the SHT31"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C clock, shared bus, SHT31 at 0x44"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data, shared bus, SHT31 at 0x44"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3 V rail powers the SSD1306 (about 20 mA typical, 30 mA peak). Check that VCC and GND are not swapped on the module."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground for the OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C clock, shared bus, OLED at 0x3C"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data, shared bus, OLED at 0x3C"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "th_sensor",
+     "oled"
+    ],
+    "pullups": "On-board pull-ups on the SHT31 and SSD1306 modules; no extra resistors"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "VIN"
+    },
+    "note": "3.3 V rail from the USB-powered board to the SHT31 (about 1 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "3.3 V rail from the USB-powered board to the OLED (about 20 mA typ, 30 mA peak). Total load about 100 mA with the ESP32, within USB limits and the 500 mA 3V3 rating."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Power the ESP32-DevKitC from USB (5 V phone charger or computer) through its micro-USB port. The board's 3V3 rail supplies both modules; no regulator or battery is needed.",
+   "Wire the I2C bus first: GPIO21 (SDA) and GPIO22 (SCL) go to both the SHT31 and the SSD1306 in parallel. Both modules have on-board pull-ups, so do not add resistors. Adding extra pull-ups would lower the bus impedance and is unnecessary.",
+   "Confirm the SSD1306 pin order (VCC, GND, SCL, SDA) before powering, because some modules swap VCC and GND. A swap can destroy the OLED.",
+   "Addresses: SHT31 at 0x44 and SSD1306 at 0x3C. They do not conflict. Scan the bus at startup to confirm both answer.",
+   "Keep the wires short. Do not use GPIO6-11 (SPI flash pins). Avoid the strapping pins for I2C.",
+   "The SHT31 should sit where it gets room air, away from the ESP32 and OLED heat, so the readings are not biased. This matters if you add an enclosure with ventilation openings."
+  ],
+  "safety_warnings": [
+   "USB-powered, low-voltage build only (5 V in, 3.3 V logic). No mains voltage is involved.",
+   "Total load is about 100 mA from the USB port; a standard USB port or charger supplies this. Do not connect 5 V directly to the SHT31 or the 3.3 V-only pins of the ESP32."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 144,
+    "output_tokens": 950,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 5565,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2978,
+    "output_tokens": 1269,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 5279,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1579,
+    "output_tokens": 2112,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 10639,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2332,
+    "output_tokens": 1639,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 7450,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4658,
+    "output_tokens": 2528,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 9910,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3343,
+    "output_tokens": 1137,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 5637,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 47117,
+  "est_cost_usd": 0.006688
+ },
+ "sourcing": []
+}

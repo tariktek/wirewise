@@ -1,0 +1,1020 @@
+{
+ "spec": {
+  "product_type": "Obstacle-avoiding robot car",
+  "summary": "A small battery-powered robot car that drives on its own and steers around obstacles. An ultrasonic distance sensor mounted on a servo scans left and right ahead of the car to pick a clear path.",
+  "use": "Hobby or learning project, used indoors on a flat floor (table, room floor) by a beginner. The user switches it on and it drives around by itself.",
+  "environment": "Indoor, dry, flat smooth floor; room temperature.",
+  "inputs": [
+   "Ultrasonic distance sensor mounted on a rotating servo head",
+   "Power on/off switch"
+  ],
+  "outputs": [
+   "Two DC drive motors (left and right wheels) through a motor driver",
+   "Servo that pans the ultrasonic sensor left, centre and right"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Runs fully autonomously; no remote control, phone app or wireless link",
+   "Two driven wheels with a caster or passive third support, differential steering",
+   "Battery pack of about 4 to 6 cells (e.g. 4xAA or a small Li-ion pack) with a voltage regulator for the logic side",
+   "Motor driver module sized for two small DC gear motors",
+   "Sensor scans left, centre and right with the servo, then turns toward the side with more clear distance",
+   "No status LED or display; the car is usable without one",
+   "Obstacle detection range roughly 2 cm to 3 m, indoor use only",
+   "Chassis, wheels and mounting made from a commercial or 3D-printed kit"
+  ],
+  "clarifying_questions": [
+   "Should it also have a way to be controlled by a phone or PC (for example Bluetooth or USB), or is fully autonomous operation enough?",
+   "Do you want a status LED, buzzer or display, or a simple on/off switch only?",
+   "Which battery do you plan to use (AA pack, Li-ion or LiPo), and roughly how long should one charge last?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ultrasonic distance sensor (HC-SR04 type)",
+    "why": "Measures distance to obstacles ahead, which is the core sensing needed to avoid them.",
+    "sources": [
+     "https://medium.com/@makermuse3/diy-ultrasonic-obstacle-avoidance-car-build-a-smart-robot-that-navigates-on-its-own-6bd0989731d6",
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car",
+     "https://www.youtube.com/watch?v=KAz3unFIwUI"
+    ]
+   },
+   {
+    "feature": "pan servo for sensor head",
+    "why": "Rotates the ultrasonic sensor left, centre and right so the car can pick a clear path.",
+    "sources": [
+     "https://medium.com/@makermuse3/diy-ultrasonic-obstacle-avoidance-car-build-a-smart-robot-that-navigates-on-its-own-6bd0989731d6",
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car",
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   },
+   {
+    "feature": "motor driver module (e.g. L298N or L293D)",
+    "why": "A microcontroller cannot drive DC motors directly, so a driver is needed to switch motor current and set direction and speed.",
+    "sources": [
+     "https://medium.com/@makermuse3/diy-ultrasonic-obstacle-avoidance-car-build-a-smart-robot-that-navigates-on-its-own-6bd0989731d6",
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car"
+    ]
+   },
+   {
+    "feature": "two DC gear motors with wheels",
+    "why": "Provide drive; differential steering of the two driven wheels turns the car.",
+    "sources": [
+     "https://medium.com/@makermuse3/diy-ultrasonic-obstacle-avoidance-car-build-a-smart-robot-that-navigates-on-its-own-6bd0989731d6",
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car"
+    ]
+   },
+   {
+    "feature": "microcontroller board (e.g. Arduino Uno)",
+    "why": "Runs the obstacle-avoidance logic, reads the sensor and drives the servo and motor driver.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car",
+     "https://electricalbro.in/product/diy-obstacle-avoiding-car-kit"
+    ]
+   },
+   {
+    "feature": "battery pack with power switch",
+    "why": "Powers the car untethered; the switch lets the user turn it on and off.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car",
+     "https://electricalbro.in/product/diy-obstacle-avoiding-car-kit"
+    ]
+   },
+   {
+    "feature": "voltage regulator for logic side",
+    "why": "Battery voltage is higher than the logic board and sensor need, so a regulator keeps the controller and sensor at a safe supply.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "caster or passive third wheel support",
+    "why": "A two-wheel drive chassis needs a passive support so the car stays level and turns smoothly.",
+    "sources": [
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   },
+   {
+    "feature": "rear ultrasonic sensor",
+    "why": "Lets the car check behind before reversing so it does not back into objects.",
+    "sources": [
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   },
+   {
+    "feature": "status LED or buzzer",
+    "why": "Gives the beginner a visual or audible sign of power or state, though the spec says it is optional.",
+    "sources": []
+   },
+   {
+    "feature": "Bluetooth module",
+    "why": "Allows phone control or monitoring, though the spec excludes wireless control.",
+    "sources": [
+     "https://electricalbro.in/product/diy-obstacle-avoiding-car-kit",
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   },
+   {
+    "feature": "line-following sensors",
+    "why": "Common add-on for robot cars that follow a track, not required for obstacle avoidance.",
+    "sources": [
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   },
+   {
+    "feature": "wheel speed encoders",
+    "why": "Measure speed and distance travelled for more accurate driving.",
+    "sources": [
+     "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Obstacle-Avoiding Robot Car | Arjun’s Innovation at MoonBattle 2024",
+    "url": "https://www.youtube.com/watch?v=KAz3unFIwUI"
+   },
+   {
+    "title": "Medium",
+    "url": "https://medium.com/@makermuse3/diy-ultrasonic-obstacle-avoidance-car-build-a-smart-robot-that-navigates-on-its-own-6bd0989731d6"
+   },
+   {
+    "title": "OBSTACLE AVOIDING ROBOT CAR",
+    "url": "https://ijsret.com/wp-content/uploads/IJSRET_V11_ISSUE%205_lcamc_126..pdf"
+   },
+   {
+    "title": "Arduino Based Obstacle Avoiding Robot Car - The DIY Life",
+    "url": "https://the-diy-life.com/arduino-based-obstacle-avoiding-robot-car"
+   },
+   {
+    "title": "Medium",
+    "url": "https://medium.com/@fatehmehmood/building-a-line-following-obstacle-avoiding-car-with-remote-voice-and-app-control-14b4a60efc32"
+   },
+   {
+    "title": "Arduino Based Obstacle Avoiding Robot Car - The DIY Life",
+    "url": "https://www.the-diy-life.com/arduino-based-obstacle-avoiding-robot-car"
+   },
+   {
+    "title": "GitHub - thingerbits/4wd_Obstacle-Avoiding-Robot: 4WD Robotic Car with built-in Obstacle Avoidance · GitHub",
+    "url": "https://github.com/thingerbits/4wd_Obstacle-Avoiding-Robot"
+   },
+   {
+    "title": "03 DIY Obstacle Avoiding Car Kit | Amazing Project Kit | Electrical Bro | Electrical Bro",
+    "url": "https://electricalbro.in/product/diy-obstacle-avoiding-car-kit"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for an autonomous obstacle-avoiding robot car: HC-SR04 on a pan servo, a TB6612FNG driver, two TT gear motors, an Arduino Nano, a battery with a power switch, and a 5V boost for the logic side. The main open point is the 5V rail's headroom when the servo stalls, which the BOM already flags.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The MT3608 is a boost converter, not a dedicated logic regulator. It does give a regulated 5V rail for the Nano, HC-SR04 and SG90, so it is accepted as covering the regulator must-have. If you want a cleaner logic supply, an AMS1117-3.3 or a second regulator could be added, but this is optional.",
+     "instance_ids": [
+      "boost_5v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BOM itself notes that a stalled SG90 (up to 650 mA) can brown out the Nano on the 1 A boost. Add the capacitor_1000uf that is already in the catalog across the servo supply now, rather than waiting for a brown-out to show it is needed.",
+     "instance_ids": [
+      "pan_servo",
+      "boost_5v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Battery runtime and the 3.0-4.2V motor supply mean the TT motors will run slower than at their 6V rating. This is a conscious trade-off and is acceptable for an indoor hobby car, but the user should know about it.",
+     "instance_ids": [
+      "motor_left",
+      "motor_right",
+      "cell"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ultrasonic distance sensor (HC-SR04 type)",
+     "status": "covered",
+     "instance_ids": [
+      "ultrasonic"
+     ]
+    },
+    {
+     "feature": "pan servo for sensor head",
+     "status": "covered",
+     "instance_ids": [
+      "pan_servo"
+     ]
+    },
+    {
+     "feature": "motor driver module (e.g. L298N or L293D)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_driver"
+     ]
+    },
+    {
+     "feature": "two DC gear motors with wheels",
+     "status": "covered",
+     "instance_ids": [
+      "motor_left",
+      "motor_right"
+     ]
+    },
+    {
+     "feature": "microcontroller board (e.g. Arduino Uno)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "battery pack with power switch",
+     "status": "covered",
+     "instance_ids": [
+      "cell",
+      "power_switch",
+      "charger"
+     ]
+    },
+    {
+     "feature": "voltage regulator for logic side",
+     "status": "covered",
+     "instance_ids": [
+      "boost_5v"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is sound: every motor-driver direction, speed and standby pin is driven, the HC-SR04 and servo signals are correct at 5V, grounds are common, and firmware_pin_map matches the wiring. The remaining points are minor clarity and robustness improvements.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The charging instructions contradict each other. The charger_wiring says to charge with the switch off, but the note also says 'remove the cell from loads if preferred'. Tell the beginner plainly: switch OFF, cell in the TP4056, micro-USB plugged in, and never run the robot from USB while the cell is charging.",
+     "instance_ids": [
+      "charger",
+      "power_switch"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add a 100 uF or larger electrolytic capacitor across the TB6612FNG VM and GND pins, close to the chip. Motor switching spikes otherwise can reset the Nano or disturb the 5V rail.",
+     "instance_ids": [
+      "motor_driver"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The TB6612FNG has two GND pins and only one is wired. Connect the second GND pin to the common ground too, so the return current is not forced through one pin.",
+     "instance_ids": [
+      "motor_driver"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add the 1000 uF capacitor across the servo supply now, not only if a brownout occurs. The MT3608 is near its 1 A limit during servo stalls, and this is cheap insurance.",
+     "instance_ids": [
+      "pan_servo",
+      "boost_5v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Note that the Nano 5V pin is fed from the boost output while the Nano's USB port is also a 5V source. Warn the beginner not to plug USB in while the battery is powering the board, to avoid back-feeding the 5V rail.",
+     "instance_ids": [
+      "board",
+      "boost_5v"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered, fully autonomous obstacle-avoiding robot car. An HC-SR04 ultrasonic sensor on a pan servo scans left, centre and right, and the two TT gear motors steer the car toward the clearer side.",
+  "assumptions": [
+   "Arduino Nano chosen as the 5V controller: it is enough for this logic, cheap, and its 5V logic matches the HC-SR04 ECHO output with no level shifting.",
+   "TB6612FNG chosen over an L298N: it is more efficient, has built-in flyback diodes, and runs its motor supply directly from the battery cell (2.7-5.5V).",
+   "Power is one 18650 Li-ion cell with a TP4056 charger (charged by its micro-USB input) and an MT3608 boost converter that makes 5V for the Nano, HC-SR04 and servo. The motors run straight from the cell through the TB6612FNG VM pin. The spec's 4xAA pack is not in the catalog, so a Li-ion cell was used instead.",
+   "The MTS-102 toggle switch in the battery line is the power on/off switch from the spec.",
+   "The MT3608 is rated about 1 A at 5V, which is enough for the Nano, the HC-SR04 and the SG90 at rest, but a stalled servo (up to 650 mA) may brown out the Nano. If that happens, add a 1000 uF capacitor across the servo supply or power the servo from a separate 5V source.",
+   "Optional extras left out: a status LED, a buzzer (KY-012) and a rear ultrasonic sensor. Add them if wanted.",
+   "Connectivity is none, because the spec excludes phone or PC control."
+  ],
+  "clarifying_questions": [
+   "Do you want a 4xAA pack instead of the 18650 cell? That changes the regulator: 4xAA gives about 6V, so the motors and the logic would need different regulation.",
+   "Do you need phone or PC control (Bluetooth), or is fully autonomous operation enough?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Main controller: runs the avoidance logic, reads the HC-SR04, drives the servo and the motor driver",
+    "interface": "pwm",
+    "why": "5V logic matches the HC-SR04 and TB6612 inputs, small, cheap, and enough I/O for this design",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ultrasonic",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Measures distance to obstacles ahead, mounted on the pan servo",
+    "interface": "gpio",
+    "why": "Standard low-cost ranging sensor, 2 cm to about 4 m, and 5V logic matches the Nano",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pan_servo",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Pans the ultrasonic sensor left, centre and right",
+    "interface": "pwm",
+    "why": "Cheap micro servo that is enough for a small sensor head; powered from the 5V boost rail",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_driver",
+    "id": "tb6612fng",
+    "quantity": 1,
+    "role": "Dual H-bridge that drives the left and right drive motors with direction and speed",
+    "interface": "pwm",
+    "why": "Efficient, built-in flyback diodes, and rated for the TT motors' current; the motor supply is the battery",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_left",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Left drive wheel motor",
+    "interface": "power",
+    "why": "3-6V gear motor sized for a small robot car",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_right",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Right drive wheel motor",
+    "interface": "power",
+    "why": "Matching motor so the car drives straight and turns by differential steering",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Rechargeable power source for the whole car",
+    "interface": "power",
+    "why": "One Li-ion cell gives enough capacity for a small car and is easy to recharge",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 cell over micro-USB and protects it",
+    "interface": "power",
+    "why": "Simple protected charger for one Li-ion cell",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the cell voltage to 5V for the Nano, HC-SR04 and servo",
+    "interface": "power",
+    "why": "Cell voltage (3.0-4.2V) is below 5V, so a boost converter is needed for the 5V logic and servo rail",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Turns the car on and off",
+    "interface": "power",
+    "why": "Simple on/off switch in the battery line, as the spec requires",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "More RAM, a 5V board with a Uno shield footprint and native USB, but larger and more expensive; WiFi is not used"
+   },
+   {
+    "replace_id": "mt3608_boost",
+    "with_id": "mp1584_buck",
+    "tradeoff": "Only works if the battery is higher than the output (for example a 4xAA or 6V pack), not from a single Li-ion cell's full range"
+   }
+  ],
+  "power_plan": "One 18650 Li-ion cell (about 2600 mAh) charged via the TP4056 over micro-USB and switched by the MTS-102. The cell feeds the TB6612FNG VM pin directly for the two TT motors (3.0-4.2V, so they run slower than at 6V). The MT3608 boost makes 5V for the Nano, HC-SR04 and SG90 (about 1 A limit). Grounds are shared. Battery life is roughly 2-3 hours of mixed driving, estimated from the motor stall current and cell capacity.",
+  "missing_from_catalog": [
+   "Chassis with wheels and mounts (commercial or 3D-printed robot car kit)",
+   "Passive caster or third support wheel",
+   "Servo mounting bracket for the ultrasonic sensor head"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D11"
+    },
+    "to": {
+     "instance_id": "ultrasonic",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Ultrasonic trigger pulse from the Nano (5V logic, no level shift needed)"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D12"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR04 ECHO is 5V and the Nano is 5V logic, so it connects directly with no divider"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "pan_servo",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Pan servo 50 Hz control signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "PWMA"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Left motor speed"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "AIN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Left motor direction"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "AIN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Left motor direction"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "PWMB"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Right motor speed"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D8"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "BIN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Right motor direction"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "BIN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Right motor direction"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D10"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "STBY"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HIGH enables the driver"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "AO1"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M+"
+    },
+    "signal": "motor_drive",
+    "via": [],
+    "wire_color": "red",
+    "note": "Left motor positive"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "AO2"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M-"
+    },
+    "signal": "motor_drive",
+    "via": [],
+    "wire_color": "black",
+    "note": "Left motor negative"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "BO1"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M+"
+    },
+    "signal": "motor_drive",
+    "via": [],
+    "wire_color": "red",
+    "note": "Right motor positive"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "BO2"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M-"
+    },
+    "signal": "motor_drive",
+    "via": [],
+    "wire_color": "black",
+    "note": "Right motor negative"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell positive to the protected charger/protection board"
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Cell negative to the protection board"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Protected battery output into the on/off switch"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "VM"
+    },
+    "note": "Switched battery rail feeds the TB6612 motor supply directly (3.0-4.2V)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "Switched battery rail feeds the MT3608 input"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Regulated 5V into the Nano 5V pin (set to 5.0V before connecting)"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "ultrasonic",
+     "pin": "VCC"
+    },
+    "note": "5V rail feeds the HC-SR04"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "pan_servo",
+     "pin": "VCC"
+    },
+    "note": "5V rail feeds the SG90 (stall peak up to 650 mA; add 1000 uF across it if the Nano browns out)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "VCC"
+    },
+    "note": "TB6612 logic supply at 3.3V to match its 3.3V logic level (about 2 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground from the battery negative side"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost output ground to the Nano ground"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "note": "Boost input ground to the battery negative"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "note": "Motor driver ground shares the common battery ground"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sensor ground to common ground"
+   },
+   {
+    "from": {
+     "instance_id": "pan_servo",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Servo ground to common ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "SERVO_PIN": "D9",
+   "TRIG_PIN": "D11",
+   "ECHO_PIN": "D12",
+   "MOTOR_L_PWM": "D3",
+   "MOTOR_L_IN1": "D4",
+   "MOTOR_L_IN2": "D2",
+   "MOTOR_R_PWM": "D5",
+   "MOTOR_R_IN1": "D8",
+   "MOTOR_R_IN2": "D7",
+   "MOTOR_STBY": "D10"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0V with a multimeter before connecting anything to its output (the Nano 5V pin and the servo/HC-SR04 must not see more than 5.25V).",
+   "Connect the 18650 to the TP4056 B+/B- first, then the switched output to the loads. Keep the switch OFF during assembly.",
+   "The ECHO line is 5V into a 5V Nano, so no divider is needed. Do not feed 5V into the 3V3 pin; the 3V3 pin only supplies the TB6612 logic (about 2 mA).",
+   "Motors run from the cell through VM, so they get slower as the cell drops below about 3.5V. The Nano and servo are on the boosted 5V rail.",
+   "Share one common ground between the battery negative, boost, TB6612, Nano, HC-SR04 and servo.",
+   "Charge the cell through the TP4056 micro-USB input only while the robot is switched off and the cell is removed from the loads if preferred.",
+   "Optional items left out: status LED, buzzer, rear sensor. Chassis, caster and servo bracket are still needed from the catalog gap list.",
+   "Open question for the user: a 4xAA pack would change the regulator choice (MP1584 buck would then be used), and phone/PC control would need a Bluetooth module."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion cell: never short, puncture, reverse or solder directly to the cell. Use the TP4056 protection board and a proper holder.",
+   "Charge only with the TP4056 at its 1A setting and never leave the cell charging unattended.",
+   "Motor stall current can reach about 1A per motor and the servo peaks near 650 mA; the MT3608 is limited to about 1A total, so keep stalls short.",
+   "Set the MT3608 to 5.0V before connecting the Nano, otherwise the board can be damaged."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~6 h (2600 mAh at ~348 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 157,
+    "output_tokens": 821,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 4140,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3471,
+    "output_tokens": 1587,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6341,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1686,
+    "output_tokens": 4059,
+    "cache_read_tokens": 21039,
+    "cache_write_tokens": 0,
+    "latency_ms": 18573,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3310,
+    "output_tokens": 1877,
+    "cache_read_tokens": 4008,
+    "cache_write_tokens": 0,
+    "latency_ms": 8380,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6329,
+    "output_tokens": 5807,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 23397,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5767,
+    "output_tokens": 2761,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13633,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 77017,
+  "est_cost_usd": 0.010843
+ },
+ "sourcing": []
+}

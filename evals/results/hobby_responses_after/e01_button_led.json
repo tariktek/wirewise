@@ -1,0 +1,518 @@
+{
+ "spec": {
+  "product_type": "Push-button LED toggle",
+  "summary": "A small standalone device where each press of one push button switches a single LED on or off. Each press flips the LED's state.",
+  "use": "A beginner learning project, used by one person at a desk. The user presses the button and watches the LED change.",
+  "environment": "",
+  "inputs": [
+   "1 push button (momentary, normally open)"
+  ],
+  "outputs": [
+   "1 LED (on/off, toggled by each press)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Indoor use on a desk or shelf, so USB power is enough.",
+   "Each button press (not hold) toggles the LED once; holding the button does not toggle it repeatedly.",
+   "The button press is debounced in software so one press counts as one toggle.",
+   "The LED starts off when the device powers up.",
+   "One standard indicator-size LED with a current-limiting resistor is used.",
+   "No display, buzzer or other feedback is needed beyond the LED itself.",
+   "The device works on its own and does not connect to a computer, phone or network."
+  ],
+  "clarifying_questions": [
+   "Will the device be carried around or used on battery power? If so, a battery supply would replace USB power.",
+   "Should the LED stay in its last state after the device is unplugged and plugged back in?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "momentary push button (normally open)",
+    "why": "The toggle is driven by a press, and a momentary switch returns to its resting state on release, so each press produces one clean edge.",
+    "sources": [
+     "https://electronifyindia.com/blogs/news/push-button-vs-toggle-switches-which-one-to-use",
+     "https://m.blog.naver.com/dev4unet/220979275431"
+    ]
+   },
+   {
+    "feature": "microcontroller board with digital input and output pins",
+    "why": "Something must read each press and remember whether the LED is on or off, and a microcontroller such as an Arduino does this with digitalRead and digitalWrite.",
+    "sources": [
+     "https://www.circuits-diy.com/button-toggle-led-arduino-tutorial"
+    ]
+   },
+   {
+    "feature": "current-limiting resistor for the LED",
+    "why": "Without a series resistor the LED draws excessive current and can burn out, so a resistor (for example 330 ohm) is standard.",
+    "sources": [
+     "https://www.circuits-diy.com/push-button-led-circuit-basic-electronics"
+    ]
+   },
+   {
+    "feature": "pull-up or pull-down resistor on the button input",
+    "why": "Without a defined resting level the digital input floats and reads random presses, so a pull-up or pull-down resistor (or the MCU's internal pull-up) is needed.",
+    "sources": []
+   },
+   {
+    "feature": "USB power supply",
+    "why": "The device needs a stable 5 V supply, and the spec sets USB as the power source for desk use.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "battery holder power option",
+    "why": "Lets the device run without a computer or USB outlet if the user later wants to carry it around.",
+    "sources": [
+     "https://www.circuits-diy.com/push-button-led-circuit-basic-electronics"
+    ]
+   },
+   {
+    "feature": "breadboard or prototype board",
+    "why": "Provides a convenient, reusable place to wire the button, LED, resistor and board together for a beginner.",
+    "sources": [
+     "https://www.circuits-diy.com/push-button-led-circuit-basic-electronics"
+    ]
+   },
+   {
+    "feature": "illuminated push button",
+    "why": "A button with a built-in LED shows the state at the switch itself, though the spec asks for a separate single LED.",
+    "sources": [
+     "https://www.chinacdoe.com/news/what-are-the-advantages-of-using-an-illuminated-pushbutton-switch-on-the-device"
+    ]
+   },
+   {
+    "feature": "hardware reset button",
+    "why": "Lets the user restart the board and return the LED to its off state without unplugging the USB cable.",
+    "sources": []
+   },
+   {
+    "feature": "enclosure or mounting base for the button and LED",
+    "why": "Protects the wiring and gives the button a stable position on a desk.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "News - Advantages of Illuminated Push Button Switches: Enhanced Visibility and User Experience",
+    "url": "https://www.chinacdoe.com/news/what-are-the-advantages-of-using-an-illuminated-pushbutton-switch-on-the-device"
+   },
+   {
+    "title": "Push Button LED Circuit - Basic Electronics",
+    "url": "https://www.circuits-diy.com/push-button-led-circuit-basic-electronics"
+   },
+   {
+    "title": "What is a switch push button? Switch push button LED",
+    "url": "https://www.metal-domes.com/blog/2025/05/16/what-is-a-switch-push-button-switch-push-button-led"
+   },
+   {
+    "title": "Button Toggle LED - Arduino Tutorial",
+    "url": "https://www.circuits-diy.com/button-toggle-led-arduino-tutorial"
+   },
+   {
+    "title": "Push-Button vs. Toggle Switches: Which One to Use? – ElectronifyIndia",
+    "url": "https://electronifyindia.com/blogs/news/push-button-vs-toggle-switches-which-one-to-use"
+   },
+   {
+    "title": "[부품] LED 택트 스위치 - Led Tact Switch ( Push Button, tactile push button switch ) : 네이버 블로그",
+    "url": "https://m.blog.naver.com/dev4unet/220979275431"
+   },
+   {
+    "title": "Understanding and Wiring Push Button Switches Made Easy - Cantak",
+    "url": "https://cantakswitch.com/wiring-push-button-switches-made-easy"
+   },
+   {
+    "title": "On-Off-On-Off Alternating Power Button / Pushbutton 3-Way Toggle : Adafruit Industries, Unique & fun DIY electronics and kits",
+    "url": "https://adafruit.com/product/1684"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM matches the spec: an Arduino Nano reads one momentary push button, debounces it in software, and toggles a 5 mm LED through a 330 ohm resistor, all powered over USB. Only minor points remain, mainly an optional breadboard listed without need.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "breadboard_kit is listed as optional, but the spec does not require it. Keep it only if the user needs a way to wire the parts; otherwise drop it to avoid an unneeded purchase.",
+     "instance_ids": [
+      "breadboard_kit"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The Nano's USB port supplies power, but the catalog has no USB cable part. Confirm the user has a USB cable to connect the Nano to a computer or USB charger.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec's clarifying question on keeping the LED state after power-off is left to firmware (EEPROM) and does not change the parts. Confirm the user's answer before the firmware is written.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "momentary push button (normally open)",
+     "status": "covered",
+     "instance_ids": [
+      "btn"
+     ]
+    },
+    {
+     "feature": "microcontroller board with digital input and output pins",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "current-limiting resistor for the LED",
+     "status": "covered",
+     "instance_ids": [
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "pull-up or pull-down resistor on the button input",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "btn"
+     ]
+    },
+    {
+     "feature": "USB power supply",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a beginner. The button is wired D2 to GND with INPUT_PULLUP in firmware, and the LED is wired D4 through 330 ohm to the anode with the cathode to GND. The firmware pin map matches the connections, and the safety notes fit a 5V USB-only build.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk toggle: each press of one momentary push button switches a single LED on or off, powered over USB. The board reads the button in software, debounces it, and flips the LED state on each press.",
+  "assumptions": [
+   "Arduino Nano chosen as the board: it is small, 5V, USB-powered and cheap, and it has plenty of digital pins for one button and one LED.",
+   "The button uses the Nano's internal pull-up (INPUT_PULLUP), so no external pull-up resistor is needed. The button wires between the input pin and GND.",
+   "The LED with its 330 ohm resistor is wired from a digital output pin to GND, with the resistor in series.",
+   "Power comes from the USB cable into the Nano, so no battery, charger or separate supply is added.",
+   "Optional: a breadboard and jumper wires (breadboard_kit) can be used to wire the parts together. They are not required for the circuit itself.",
+   "Optional: the state could be saved in EEPROM so the LED keeps its last state after power-off. This needs no extra parts, but it is not included in the spec's default (LED starts off)."
+  ],
+  "clarifying_questions": [
+   "Should the LED stay in its last state after the device is unplugged and plugged back in (this only changes the firmware, not the parts)?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Reads the button press, debounces it in software and drives the LED on or off with each toggle.",
+    "interface": "gpio",
+    "why": "Small 5V board powered by USB with enough digital pins. Simple to program for a beginner.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary normally-open button; each press creates one toggle event.",
+    "interface": "gpio",
+    "why": "Simple momentary switch that returns to rest on release, giving one clean press per toggle.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Single indicator LED showing the on/off state.",
+    "interface": "gpio",
+    "why": "Standard 5 mm LED, matching the spec's single indicator-size LED.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current-limiting resistor in series with the LED.",
+    "interface": "gpio",
+    "why": "Keeps the LED current at a safe level for a 5V-driven digital pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "WiFi/BLE-capable 3.3V board with more memory, but it is not 5V tolerant and is more than this project needs."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Full-size 5V Uno-style board, easier to wire on a breadboard with larger headers, but costs more."
+   }
+  ],
+  "power_plan": "USB cable powers the Arduino Nano at 5V through its USB port. The board's 5V and GND supply the LED and button circuit. Total current is only a few mA, so no extra supply is needed.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "btn",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button input. Internal pull-up enabled in firmware (INPUT_PULLUP), so no external resistor."
+   },
+   {
+    "from": {
+     "instance_id": "btn",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button closes to GND when pressed."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm series current-limiting resistor between D4 and LED anode"
+     }
+    ],
+    "wire_color": "green",
+    "note": "D4 drives the LED through the series resistor. LED anode is the long leg."
+   },
+   {
+    "from": {
+     "instance_id": "led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode (short leg, flat side) to GND."
+   }
+  ],
+  "buses": [],
+  "power_connections": [],
+  "firmware_pin_map": {
+   "BUTTON_PIN": "D2",
+   "LED_PIN": "D4"
+  },
+  "wiring_notes": [
+   "Power the Nano over its USB cable. The parts draw only a few mA from the GPIO pins, so no external supply or battery is needed.",
+   "Wire the button between D2 and GND. In firmware, call pinMode(BUTTON_PIN, INPUT_PULLUP): the button reads LOW when pressed.",
+   "Wire D4 to the LED anode through the 330 ohm resistor, and the LED cathode to GND. Drive D4 HIGH to light the LED.",
+   "Debounce the button in software (about 20-50 ms), and toggle the LED state on each debounced press (falling edge).",
+   "Optional: use a breadboard and jumper wires to hold the parts. Keep the USB cable connected while testing.",
+   "Do not use D0/D1: they are shared with USB serial and boot-sensitive."
+  ],
+  "safety_warnings": [
+   "Only USB power at 5V is used. No mains voltage, Li-ion cells or high currents are involved.",
+   "Check LED polarity: the long leg (anode) goes to the resistor side, the flat-side short leg (cathode) goes to GND."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 135,
+    "output_tokens": 787,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 4920,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3474,
+    "output_tokens": 1550,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 7712,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1293,
+    "output_tokens": 1690,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 7784,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1832,
+    "output_tokens": 1114,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 5235,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3132,
+    "output_tokens": 1470,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 7682,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2130,
+    "output_tokens": 783,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 4283,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 40243,
+  "est_cost_usd": 0.005264
+ },
+ "sourcing": []
+}

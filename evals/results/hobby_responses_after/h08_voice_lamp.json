@@ -1,0 +1,1008 @@
+{
+ "spec": {
+  "product_type": "Voice-controlled desk lamp",
+  "summary": "A desk lamp that listens for a spoken keyword and turns on, off or changes its light. The LED strip is both the light and the status display, and a small speaker gives spoken replies.",
+  "use": "Indoors, on a desk or shelf, used by one person at a time who speaks a keyword near the lamp to control it. Works without a phone or computer.",
+  "environment": "Indoor, dry, normal room temperature. No water, vibration or outdoor exposure.",
+  "inputs": [
+   "I2S digital microphone for keyword listening"
+  ],
+  "outputs": [
+   "WS2812B addressable LED strip (the lamp light and status indication)",
+   "MAX98357A I2S amplifier driving a small speaker for spoken answers"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Keyword recognition runs on the ESP32-S3 itself, so no internet or Wi-Fi link is needed",
+   "The LED strip is the only status indicator; no separate status LED, display or buttons are added",
+   "Power comes from a mains-to-5V DC adapter because the LED strip and speaker draw more current than a desk USB port reliably gives",
+   "Speaker replies are short prerecorded phrases, not cloud text-to-speech",
+   "Lamp is mounted in one place on a desk and is not moved or handheld",
+   "Single keyword and a small set of commands such as on, off and brightness",
+   "Light colour and brightness are set by voice command, with a default warm white at power-up"
+  ],
+  "clarifying_questions": [
+   "Should keyword recognition run fully on the device, or should the lamp send audio to a cloud or phone service? A cloud service would require Wi-Fi.",
+   "How long is the LED strip (number of LEDs) and how bright should the lamp be? This sets the power adapter size and the heat management.",
+   "Do you want a physical on/off switch or touch control as a backup when voice does not work?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "I2S digital microphone",
+    "why": "The lamp must hear the spoken keyword, and an I2S microphone gives clean digital audio to the controller.",
+    "sources": [
+     "https://www.hackster.io/mcmchris/voice-controlled-ai-mood-lamp-5917ca"
+    ]
+   },
+   {
+    "feature": "On-device keyword recognition processor (ESP32-S3)",
+    "why": "Offline voice control needs a microcontroller that runs the keyword model locally, so no phone or internet link is required.",
+    "sources": [
+     "https://www.everychina.com/p-z52fac08-122161156-smart-voice-controlled-usb-powered-portable-led-desk-lamp-offline-voice-recognition-reading-study-bedroom-light.html",
+     "https://www.hackster.io/mcmchris/voice-controlled-ai-mood-lamp-5917ca"
+    ]
+   },
+   {
+    "feature": "WS2812B addressable LED strip with data line from the controller",
+    "why": "The strip is the light and the only status indicator, and it needs a dedicated data pin driven by the controller to set colour and brightness per command.",
+    "sources": [
+     "https://www.hackster.io/mcmchris/voice-controlled-ai-mood-lamp-5917ca"
+    ]
+   },
+   {
+    "feature": "I2S audio amplifier and small speaker",
+    "why": "Spoken replies need an amplifier to drive the speaker at audible level from the controller's I2S audio output.",
+    "sources": []
+   },
+   {
+    "feature": "5V DC power supply (mains adapter) with a suitably rated barrel or terminal input",
+    "why": "The LED strip and speaker draw more current than a desk USB port reliably supplies, so a rated 5V adapter is needed.",
+    "sources": [
+     "https://www.everychina.com/p-z52fac08-122161156-smart-voice-controlled-usb-powered-portable-led-desk-lamp-offline-voice-recognition-reading-study-bedroom-light.html"
+    ]
+   },
+   {
+    "feature": "Onboard 5V to 3.3V regulation and bulk decoupling capacitors",
+    "why": "The controller, microphone and amplifier need a stable 3.3V rail, and the LED strip's current surges need bulk capacitance to avoid resets and noise.",
+    "sources": []
+   },
+   {
+    "feature": "Overcurrent protection (fuse or polyfuse) on the 5V input and LED supply",
+    "why": "A fault in the LED strip or speaker wiring could overheat or start a fire on a mains-powered lamp, so the supply needs protection.",
+    "sources": []
+   },
+   {
+    "feature": "Level shifter or series resistor on the LED data line",
+    "why": "WS2812B strips expect a 5V data signal, while the ESP32-S3 outputs 3.3V, so a level shift helps reliable colour data.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Physical on/off switch as backup",
+    "why": "A manual switch lets the user turn the lamp on or off when voice recognition fails, as the clarifying questions suggest.",
+    "sources": []
+   },
+   {
+    "feature": "Voice-activated timer / auto shutdown",
+    "why": "Some voice lamps offer a timer that switches the light off after a set time, which needs no extra hardware beyond the controller.",
+    "sources": [
+     "https://www.everychina.com/p-z52fac08-122161156-smart-voice-controlled-usb-powered-portable-led-desk-lamp-offline-voice-recognition-reading-study-bedroom-light.html"
+    ]
+   },
+   {
+    "feature": "Multiple colour temperature and brightness presets",
+    "why": "Several preset modes for reading, relaxation and sleep are common in voice desk lamps and are set by the same LED control.",
+    "sources": [
+     "https://www.everychina.com/p-z52fac08-122161156-smart-voice-controlled-usb-powered-portable-led-desk-lamp-offline-voice-recognition-reading-study-bedroom-light.html"
+    ]
+   },
+   {
+    "feature": "Touch or capacitive control backup",
+    "why": "Touch controls are a common alternative input on desk lamps, useful if voice recognition is unreliable.",
+    "sources": [
+     "https://www.modishhaven.com/blog/how-to-choose-right-desk-lamp-home-office"
+    ]
+   },
+   {
+    "feature": "Heat sink or ventilation for the LED strip and supply",
+    "why": "High-power LED strips and adapters get warm, so a heat sink or vent keeps them within safe temperature limits.",
+    "sources": []
+   },
+   {
+    "feature": "Speaker volume control",
+    "why": "Adjustable speaker volume lets the user keep spoken replies at a comfortable level in a quiet room.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Smart Voice-Controlled USB-Powered Portable LED Desk Lamp Offline Voice Recognition Reading & Study Bedroom Light - jmk-tech1",
+    "url": "https://www.everychina.com/p-z52fac08-122161156-smart-voice-controlled-usb-powered-portable-led-desk-lamp-offline-voice-recognition-reading-study-bedroom-light.html"
+   },
+   {
+    "title": "3ders.org - 5 fun DIY 3D printing projects: spool for 3D pen, 'JOY' controller, 'OKAY' synth, voice control lamp, mini GameCube Classic | 3D Printer News & 3D Printing News",
+    "url": "https://www.3ders.org/articles/20171010-5-fun-diy-3d-printing-projects-spool-for-3d-pen-joy-controller-okay-synth-voice-control-lamp-mini-gamecube-classic.html"
+   },
+   {
+    "title": "10 Best Desk Lamps for Home Offices (Buyer's Guide) · Modish Haven",
+    "url": "https://www.modishhaven.com/blog/how-to-choose-right-desk-lamp-home-office"
+   },
+   {
+    "title": "DIY Voice-Controlled Desk Lamp - Boardor",
+    "url": "https://boardor.com/blog/diy-voice-controlled-desk-lamp"
+   },
+   {
+    "title": "10 Features to Look for in a Smart LED Desk Lamp – Peloite",
+    "url": "https://www.peloitepro.com/blogs/news/10-features-to-look-for-in-a-smart-led-desk-lamp"
+   },
+   {
+    "title": "Build a Voice-Controlled Lamp | Science Project",
+    "url": "https://www.sciencebuddies.org/science-fair-projects/project-ideas/Elec_p093/electricity-electronics/arduino-voice-controlled-lamp"
+   },
+   {
+    "title": "Elegant Smart Voice Dimmable LED Desk Lamp - B / EU Plug | Lampada da scrivania, Luce notturna, Lampade da tavolo",
+    "url": "https://www.pinterest.com/pin/elegant-smart-voice-dimmable-led-desk-lamp--1099089484083977621"
+   },
+   {
+    "title": "Voice controlled AI Mood Lamp - Hackster.io",
+    "url": "https://www.hackster.io/mcmchris/voice-controlled-ai-mood-lamp-5917ca"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core voice-lamp design: ESP32-S3 keyword processing, I2S mic, I2S amp with speaker, WS2812B strip with level shifting and series resistor, and a 5V adapter. Remaining issues are wiring and sizing clarifications, plus the polyfuse that the catalog cannot supply.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The MAX98357A is inconsistent between sections. The assumptions say the amp runs from the DevKit's 3.3V rail, but the power plan feeds it from the 5V adapter. Connect the amp's VIN to the 5V rail. The DevKit's 3.3V regulator cannot supply a 3W speaker's peaks.",
+     "instance_ids": [
+      "amp",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The power plan calls for a resettable polyfuse on the 5V input, but no fuse line is in the BOM. Add it as an off-catalog part, since the catalog cannot supply it, and make sure it also covers the LED supply branch.",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "A 5V 2A adapter cannot run the 60-LED strip at full white (about 3.6 A). The BOM limits the lamp to about 20 to 30 LEDs or moderate brightness. Either confirm the LED count and cap brightness in firmware, or upsize the adapter (for example 5V 4A) before ordering.",
+     "instance_ids": [
+      "adapter",
+      "led_strip"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Bulk decoupling is thin. Only one 1000 uF capacitor sits on the strip supply. Add a bulk capacitor on the 5V rail near the amp and the 3.3V rail near the INMP441 mic.",
+     "instance_ids": [
+      "c_strip",
+      "board",
+      "mic",
+      "amp"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "I2S digital microphone",
+     "status": "covered",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "feature": "On-device keyword recognition processor (ESP32-S3)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "WS2812B addressable LED strip with data line from the controller",
+     "status": "covered",
+     "instance_ids": [
+      "led_strip",
+      "board"
+     ]
+    },
+    {
+     "feature": "I2S audio amplifier and small speaker",
+     "status": "covered",
+     "instance_ids": [
+      "amp",
+      "speaker"
+     ]
+    },
+    {
+     "feature": "5V DC power supply (mains adapter) with a suitably rated barrel or terminal input",
+     "status": "covered",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "feature": "Onboard 5V to 3.3V regulation and bulk decoupling capacitors",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "c_strip"
+     ]
+    },
+    {
+     "feature": "Overcurrent protection (fuse or polyfuse) on the 5V input and LED supply",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Level shifter or series resistor on the LED data line",
+     "status": "covered",
+     "instance_ids": [
+      "ls_data",
+      "r_data"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is sound for a beginner: the microphone, amplifier, speaker and LED data path each have a complete, correctly routed connection, and the firmware pin map matches the wiring. Fix the misleading polyfuse description and the unwired amplifier SD_MODE pin, and confirm the LED count before powering the strip from the 2A adapter.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The power_plan says a resettable polyfuse on the 5V input limits overcurrent, but no polyfuse is in the BOM or the wiring. Either remove that claim or state clearly that overcurrent protection is not yet fitted. Add a 2A-class polyfuse in series on the adapter +5V line once its pinout is confirmed.",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MAX98357A SD_MODE pin is not wired. Leaving it floating can give unpredictable enable or channel behaviour on some boards. Tie SD_MODE to 3V3 for always-on operation, or note the intended state and check it against your breakout board. GAIN can stay unconnected for the default 9 dB gain.",
+     "instance_ids": [
+      "amp"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LED strip is connected straight to the 2A adapter with no current limit in firmware. Until the LED count is confirmed, cap brightness in firmware, for example a global brightness limit, so a full-white strip cannot overload the adapter.",
+     "instance_ids": [
+      "led_strip",
+      "adapter"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A voice-controlled desk lamp: an ESP32-S3 runs an on-device keyword model on audio from an I2S microphone, a WS2812B strip is both the light and the status display, and a MAX98357A amplifier with a small speaker plays short spoken replies. It runs from a 5V mains adapter with no network link.",
+  "assumptions": [
+   "Keyword recognition runs fully on the ESP32-S3 (offline keyword model, e.g. ESP-SR), so no Wi-Fi or BLE link is used.",
+   "Speaker replies are short prerecorded phrases stored in flash or on the board.",
+   "The ESP32-S3 DevKit's 5V pin is fed from the 5V adapter, and its onboard regulator provides the 3.3V rail for the INMP441 microphone and MAX98357A amplifier, so no separate regulator is added.",
+   "The 5V 2A adapter is sized for a strip of roughly 20 to 30 LEDs at moderate brightness; a full 60-LED strip at full white (about 3.6 A) needs a bigger adapter.",
+   "The WS2812B strip is driven from the adapter 5V rail with a 1000 uF capacitor across its supply, and the data line has a 330 ohm resistor and one channel of the BSS138 level shifter.",
+   "Optional extras left out of the BOM: a physical on/off switch, touch backup, speaker volume control, and a heat sink or vent for the strip and adapter."
+  ],
+  "clarifying_questions": [
+   "How many LEDs will the strip have, and how bright should the lamp get? This decides whether the 2A adapter is enough or a larger one is needed.",
+   "Do you want a physical on/off switch as a backup when voice recognition fails?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_s3_devkitc",
+    "quantity": 1,
+    "role": "Main controller: runs keyword recognition, drives the LED strip data line, and sends I2S audio to the amplifier.",
+    "interface": "i2s",
+    "why": "The S3 has I2S, enough RAM for an on-device keyword model, and free GPIOs, as the spec requires.",
+    "name": "ESP32-S3-DevKitC-1",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mic",
+    "id": "inmp441",
+    "quantity": 1,
+    "role": "I2S digital microphone that picks up the spoken keyword.",
+    "interface": "i2s",
+    "why": "A 3.3V digital mic that connects straight to the S3's I2S pins with clean audio.",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "amp",
+    "id": "max98357a",
+    "quantity": 1,
+    "role": "I2S class-D amplifier that drives the speaker for spoken replies.",
+    "interface": "i2s",
+    "why": "Takes I2S audio directly from the S3 and delivers up to 3W into the speaker with no extra parts.",
+    "name": "MAX98357A I2S Class-D Amplifier (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "speaker",
+    "id": "speaker_4ohm_3w",
+    "quantity": 1,
+    "role": "Small speaker for spoken answers.",
+    "interface": "power",
+    "why": "A 4 ohm 3W speaker matches the MAX98357A output.",
+    "name": "Speaker 4 ohm 3W",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "Lamp light and status indicator, driven from one GPIO.",
+    "interface": "gpio",
+    "why": "Addressable LEDs give per-command colour and brightness control with one data pin.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ls_data",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "Raises the S3's 3.3V LED data signal to the strip's 5V logic level (one channel used).",
+    "interface": "gpio",
+    "why": "Gives reliable colour data on a 5V WS2812B strip driven from a 3.3V board.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_data",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor in the WS2812B data line to damp ringing.",
+    "interface": "gpio",
+    "why": "Protects the first LED's data input, as the strip spec requires.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "c_strip",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the LED strip supply near the strip.",
+    "interface": "power",
+    "why": "Absorbs the LED current surges so the board does not reset or flicker.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Mains-to-5V DC supply for the board, speaker amplifier and LED strip.",
+    "interface": "power",
+    "why": "The strip and speaker draw more current than USB reliably gives, as the spec requires.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "level_shifter_bss138",
+    "with_id": "resistor_330r",
+    "tradeoff": "Dropping the level shifter and keeping only the 330 ohm resistor is cheaper and simpler, but the 3.3V data signal is marginal on a 5V strip and may cause colour errors."
+   }
+  ],
+  "power_plan": "Mains adapter (5V, 2A, barrel jack to screw terminal) feeds the ESP32-S3 DevKit 5V pin, the MAX98357A amplifier, and the WS2812B strip. The DevKit's onboard regulator makes the 3.3V rail for the INMP441 microphone and MAX98357A logic. A 1000 uF capacitor sits across the strip supply. A resettable polyfuse on the 5V input limits overcurrent. Grounds are shared. Keep the strip at a power level the 2A adapter can supply (about 20 to 30 LEDs at moderate brightness) until the LED count is confirmed.",
+  "missing_from_catalog": [
+   "Lamp housing, shade and diffuser (mechanical part for the desk lamp body)",
+   "MF-R200 (2A hold, 30V) resettable polyfuse (PTC fuse), through-hole or radial (The pages do not describe an MF-R200. They cover the Bourns MF-R020-2 (0.2 A hold, 60 V), the R+O H30-200 (2 A hold, 30 V, a different manufacturer's part number) and the Bourns MF-R250-0-10 (2.5 A hold, 30 V). None of them is the MF-R200, and none gives a pinout for it.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "VDD"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "INMP441 supply from the board 3.3V rail (about 1.4 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground for the microphone."
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "L/R"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Tie L/R to GND to select the left channel."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "WS"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Mic word select (I2S RX bus)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "SCK"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Mic bit clock (I2S RX bus)."
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO6"
+    },
+    "signal": "i2s_data",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Mic serial data into the S3."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO7"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "LRC"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Amplifier word select (I2S TX bus)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO15"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "BCLK"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Amplifier bit clock (I2S TX bus)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "DIN"
+    },
+    "signal": "i2s_data",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Audio data from the S3 to the amplifier."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground for the amplifier."
+   },
+   {
+    "from": {
+     "instance_id": "amp",
+     "pin": "SPK+"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK+"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "green",
+    "note": "Bridged speaker output, positive side."
+   },
+   {
+    "from": {
+     "instance_id": "amp",
+     "pin": "SPK-"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK-"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "green",
+    "note": "Bridged speaker output, negative side. Never connect SPK- to GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "ls_data",
+     "pin": "LV1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "3.3V LED data from the S3 into the low-voltage side of the level shifter."
+   },
+   {
+    "from": {
+     "instance_id": "ls_data",
+     "pin": "HV1"
+    },
+    "to": {
+     "instance_id": "r_data",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "5V-side LED data from the level shifter into the series resistor."
+   },
+   {
+    "from": {
+     "instance_id": "r_data",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "330 ohm damped data line into the first LED. Path: GPIO17 -> level shifter -> 330R -> DIN."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ls_data",
+     "pin": "LV"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Low-voltage side reference, 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "ls_data",
+     "pin": "HV"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "High-voltage side reference, 5V from the adapter."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ls_data",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground for the level shifter."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2s",
+    "name": "MIC_I2S_RX",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO5",
+    "members": [
+     "mic"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "i2s",
+    "name": "AMP_I2S_TX",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO15",
+    "members": [
+     "amp"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adapter 5V feeds the DevKit 5V pin, which powers the onboard regulator (3.3V rail)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adapter ground shared with the board."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "VIN"
+    },
+    "note": "MAX98357A powered from the 5V adapter rail (peak about 650 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "LED strip power from the adapter 5V rail; keep brightness within the 2A budget."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "note": "Strip ground shared with the adapter and board."
+   },
+   {
+    "from": {
+     "instance_id": "c_strip",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "1000 uF bulk capacitor across the strip supply, close to the strip; longer leg to +5V."
+   },
+   {
+    "from": {
+     "instance_id": "c_strip",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "note": "Capacitor negative (stripe side) to strip ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "MIC_WS_PIN": "GPIO4",
+   "MIC_SCK_PIN": "GPIO5",
+   "MIC_SD_PIN": "GPIO6",
+   "AMP_LRC_PIN": "GPIO7",
+   "AMP_BCLK_PIN": "GPIO15",
+   "AMP_DIN_PIN": "GPIO16",
+   "LED_DATA_PIN": "GPIO17"
+  },
+  "wiring_notes": [
+   "Assemble and check the 5V and GND rails first, then the 3.3V microphone and level-shifter supplies.",
+   "Mic and amplifier use separate I2S buses (RX on GPIO4/5/6, TX on GPIO7/15/16) to keep the two streams independent.",
+   "The LED data path is GPIO17 -> level shifter LV1, HV1 -> 330 ohm resistor -> strip DIN. The level shifter HV side uses the 5V pin.",
+   "Put the 1000 uF capacitor across the strip 5V and GND close to the strip, with the + leg on 5V.",
+   "Keep the speaker wires separate from the LED data and power wires to reduce noise.",
+   "The MF-R200 polyfuse is not in the catalog and is not wired here. Add a suitable 2A-class resettable polyfuse on the adapter 5V line if one is available (the Bourns MF-R250-0-10 or R+O H30-200 are listed options), then confirm its pinout before wiring.",
+   "Power budget: the 5V 2A adapter cannot supply a full 60-LED strip at white (about 3.6 A peak). Limit the LED count or brightness, or use a larger adapter, before connecting the strip at full power.",
+   "Strapping/boot-sensitive pins (GPIO0, 3, 43, 44, 45, 46) are not used, so no boot conflicts are expected.",
+   "Confirm the LED count and brightness target before finalizing the adapter size."
+  ],
+  "safety_warnings": [
+   "Mains voltage is present at the 5V adapter. Use a certified adapter, keep the mains side enclosed, and do not open it.",
+   "The LED strip can draw up to about 3.6 A at full white, which exceeds the 2A adapter. Limit brightness or LED count to avoid overload and overheating.",
+   "Keep the adapter and strip ventilated; no heat sink or vent is included in this BOM.",
+   "Never connect the MAX98357A SPK- output to GND; the speaker outputs are bridged.",
+   "No Li-ion cells are used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 186,
+    "output_tokens": 1253,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6908,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3503,
+    "output_tokens": 2082,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 9759,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 27659,
+    "output_tokens": 3794,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 17054,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 16726,
+    "output_tokens": 1413,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 9933,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3343,
+    "output_tokens": 3661,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 16125,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 21031,
+    "output_tokens": 9921,
+    "cache_read_tokens": 4902,
+    "cache_write_tokens": 0,
+    "latency_ms": 36612,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5761,
+    "output_tokens": 2515,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13305,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 112445,
+  "est_cost_usd": 0.020316
+ },
+ "sourcing": [
+  {
+   "request": "MF-R200 (2A hold, 30V) resettable polyfuse (PTC fuse), through-hole or radial",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not describe an MF-R200. They cover the Bourns MF-R020-2 (0.2 A hold, 60 V), the R+O H30-200 (2 A hold, 30 V, a different manufacturer's part number) and the Bourns MF-R250-0-10 (2.5 A hold, 30 V). None of them is the MF-R200, and none gives a pinout for it."
+  }
+ ]
+}

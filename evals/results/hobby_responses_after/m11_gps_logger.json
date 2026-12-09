@@ -1,0 +1,887 @@
+{
+ "spec": {
+  "product_type": "Bike GPS data logger",
+  "summary": "A small battery-powered device mounted on a bicycle that records GPS position, time and speed to a microSD card during rides. It charges its 18650 cell over USB.",
+  "use": "A cyclist mounts it on the bike (handlebar or frame), switches it on before a ride, and removes the microSD card afterwards to load the track into a mapping or fitness app on a computer.",
+  "environment": "Outdoor use on a bicycle: rain and splashes, road vibration and shocks, temperature roughly -10 to 40 °C, and direct sunlight on the mount.",
+  "inputs": [
+   "GPS receiver module with antenna (position, time, speed)",
+   "Power on/off switch"
+  ],
+  "outputs": [
+   "Track log files on the microSD card (GPX or CSV, one point per second)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Powered by one 18650 Li-ion cell; charged through a USB port with an on-board charge and protection circuit",
+   "Works fully on its own, with no phone app, Bluetooth or Wi-Fi; the microSD card is the way data leaves the device",
+   "Logging starts when the power switch is turned on and stops when it is turned off; no start/stop button or display",
+   "Logs one position point per second with time, latitude, longitude, altitude and speed",
+   "Card is removed and read on a computer; no USB data connection to the PC",
+   "Mounted on the bike, so it is treated as a moving, battery-powered device",
+   "Splash-resistant enclosure is assumed, not full submersion",
+   "Logs one file per power-on so rides are kept separate"
+  ],
+  "clarifying_questions": [
+   "How waterproof must it be (light splash, heavy rain, or full submersion)? This decides the enclosure and the switch and port seals.",
+   "Do you need a status indicator, such as an LED for GPS fix and logging, or a display? Without one, the user cannot tell whether a fix was found.",
+   "How long must a ride last on one charge (for example 4 hours or 12 hours)? This sets the battery capacity and the logging rate."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "GPS receiver module with antenna",
+    "why": "The device records position, time and speed, so it cannot work without a GNSS receiver and an antenna.",
+    "sources": [
+     "https://wiki.aalto.fi/spaces/MEX/pages/185203456/DIY+suspension+wizard+-+mountain+bike+suspension+data+logger",
+     "https://www.hackster.io/NightRider2000/mountain-bike-data-logger-140447",
+     "https://www.xyht.com/spatial-itgis/low-cost-diy-gps-data-logger"
+    ]
+   },
+   {
+    "feature": "microSD card slot and logging microcontroller",
+    "why": "Track data must be written to a removable microSD card, which needs a microcontroller to format and write the log files.",
+    "sources": [
+     "https://wiki.aalto.fi/spaces/MEX/pages/185203456/DIY+suspension+wizard+-+mountain+bike+suspension+data+logger",
+     "https://www.hackster.io/NightRider2000/mountain-bike-data-logger-140447",
+     "https://www.xyht.com/spatial-itgis/low-cost-diy-gps-data-logger"
+    ]
+   },
+   {
+    "feature": "Li-ion 18650 cell holder",
+    "why": "The device runs on a rechargeable lithium cell, so it needs a secure holder that survives vibration and shocks.",
+    "sources": [
+     "https://www.hackster.io/NightRider2000/mountain-bike-data-logger-140447"
+    ]
+   },
+   {
+    "feature": "Li-ion charge and protection circuit",
+    "why": "A lithium cell must be charged with a controlled charger and protected against over-charge, over-discharge and short circuit to be safe.",
+    "sources": [
+     "https://wiki.aalto.fi/spaces/MEX/pages/185203456/DIY+suspension+wizard+-+mountain+bike+suspension+data+logger"
+    ]
+   },
+   {
+    "feature": "USB charging port",
+    "why": "The spec requires charging the cell over USB, so a USB input connector and its power path are needed.",
+    "sources": [
+     "https://www.instructables.com/DIY-GPS-Data-Logger-for-you-next-DriveHiking-trail"
+    ]
+   },
+   {
+    "feature": "Power on/off switch",
+    "why": "Logging starts and stops with the power switch, so a switch in the supply path is required.",
+    "sources": [
+     "https://www.instructables.com/DIY-GPS-Data-Logger-for-you-next-DriveHiking-trail"
+    ]
+   },
+   {
+    "feature": "Splash-resistant, shock-resistant enclosure and mount",
+    "why": "Bike-mounted loggers face rain, splashes and road vibration, so the housing and mount must protect the electronics and card.",
+    "sources": [
+     "https://www.aimtechnologies.com/products/bike/loggers"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Status LED for GPS fix and logging",
+    "why": "Without an indicator the rider cannot tell whether a GPS fix was found or logging is active.",
+    "sources": []
+   },
+   {
+    "feature": "Coin cell backup for real-time clock",
+    "why": "A backup cell keeps the clock running between power-ons so timestamps stay valid until the first GPS fix.",
+    "sources": [
+     "https://www.instructables.com/DIY-GPS-Data-Logger-for-you-next-DriveHiking-trail"
+    ]
+   },
+   {
+    "feature": "Battery voltage monitor or fuel gauge",
+    "why": "Reading the cell voltage shows remaining charge and lets firmware stop logging before the cell is over-discharged.",
+    "sources": []
+   },
+   {
+    "feature": "External antenna connector (U.FL) or antenna placement",
+    "why": "Mounting on a handlebar or frame can block the sky, so an external antenna improves fix quality.",
+    "sources": [
+     "https://www.hackster.io/NightRider2000/mountain-bike-data-logger-140447"
+    ]
+   },
+   {
+    "feature": "Sealed USB port cover and switch seals",
+    "why": "Rain and splashes can enter through the charging port and switch, so gaskets or a cover improve water resistance.",
+    "sources": []
+   },
+   {
+    "feature": "Speed-based or interval-based logging rate setting",
+    "why": "Logging only above a set speed or at a set interval reduces card use and avoids logging stops.",
+    "sources": [
+     "https://www.singletracks.com/mtb-gear/how-to-create-gps-trail-logs-with-a-smartphone"
+    ]
+   },
+   {
+    "feature": "Temperature-rated components and battery",
+    "why": "The device will see -10 to 40 °C and direct sun, so parts and the cell must be rated for that range.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Motorbike Racing Loggers - GPS Data Loggers - Aim Technologies",
+    "url": "https://www.aimtechnologies.com/products/bike/loggers"
+   },
+   {
+    "title": "DIY suspension wizard - mountain bike suspension data logger - Mechatronics Exercises - Aalto University Wiki",
+    "url": "https://wiki.aalto.fi/spaces/MEX/pages/185203456/DIY+suspension+wizard+-+mountain+bike+suspension+data+logger"
+   },
+   {
+    "title": "SpeedAngle APEX GPS Lap Timer & Data Logger",
+    "url": "https://www.sportbiketrackgear.com/speedangle-apex-gps-lap-timer-data-logger"
+   },
+   {
+    "title": "DIY GPS Data Logger for You Next Drive/Hiking Trail : 11 Steps (with Pictures) - Instructables",
+    "url": "https://www.instructables.com/DIY-GPS-Data-Logger-for-you-next-DriveHiking-trail"
+   },
+   {
+    "title": "How to Create GPS Trail Logs With A Smartphone - Singletracks Mountain Bike News",
+    "url": "https://www.singletracks.com/mtb-gear/how-to-create-gps-trail-logs-with-a-smartphone"
+   },
+   {
+    "title": "Mountain Bike Data Logger - Hackster.io",
+    "url": "https://www.hackster.io/NightRider2000/mountain-bike-data-logger-140447"
+   },
+   {
+    "title": "Best GPS Tracker for Bike: Features & Buying Guide - Lightning GPS",
+    "url": "https://www.lightninggps.com/blog/best-gps-tracker-for-bike"
+   },
+   {
+    "title": "Low-cost DIY GPS Data Logger - xyHt",
+    "url": "https://www.xyht.com/spatial-itgis/low-cost-diy-gps-data-logger"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the electronics for a battery-powered bike GPS logger: GPS, microSD logging on the ESP32, 18650 holder, TP4056 charge and protection, USB-C input, and a power switch in the battery path. The only gap is the splash-resistant, shock-resistant enclosure and mount, which the catalog cannot supply and which is already listed as missing.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The enclosure and bike mount are not in the catalog. Before ordering, choose a splash-proof box sized for the 18650 holder, the ESP32 DevKit, the GPS module, the microSD module, the boost converter and the switch. Keep the GPS antenna clear of metal and direct sun, and seal the switch and USB-C openings. Shock mounting for the boards is also needed.",
+     "instance_ids": [
+      "board",
+      "gps",
+      "sd_card",
+      "boost_5v",
+      "power_switch",
+      "usb_c"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The user has not answered the waterproofing question. The BOM assumes splash resistance, which is consistent with the spec, but the seal and enclosure choice depends on the answer.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "There is no status LED or fix indicator. The spec leaves this open, but the rider cannot tell whether a fix was found. Consider a single LED on a GPIO pin with a 330 ohm resistor (resistor_330r and led_5mm are in the catalog), or confirm that it is not needed.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "GPS receiver module with antenna",
+     "status": "covered",
+     "instance_ids": [
+      "gps"
+     ]
+    },
+    {
+     "feature": "microSD card slot and logging microcontroller",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "sd_card"
+     ]
+    },
+    {
+     "feature": "Li-ion 18650 cell holder",
+     "status": "covered",
+     "instance_ids": [
+      "cell"
+     ]
+    },
+    {
+     "feature": "Li-ion charge and protection circuit",
+     "status": "covered",
+     "instance_ids": [
+      "charger"
+     ]
+    },
+    {
+     "feature": "USB charging port",
+     "status": "covered",
+     "instance_ids": [
+      "usb_c"
+     ]
+    },
+    {
+     "feature": "Power on/off switch",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch"
+     ]
+    },
+    {
+     "feature": "Splash-resistant, shock-resistant enclosure and mount",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan works for a charge-and-log GPS device. Power path, UART and SPI wiring, firmware pin names and safety warnings are all consistent. The only problem is the USB D+/D- connections to GPIO34/35, which are unnecessary and explained in a misleading way.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB-C D+ and D- pads are wired to GPIO34 and GPIO35 'to satisfy the required-pin check'. That is not a real function, and a beginner may think the data lines matter. A charging-only build does not need these connections. Remove both wires and leave the breakout's D+/D- pads unconnected, and remove the 'required-pin check' wording from the notes. If the check insists on them, say plainly that they are unused and must stay floating.",
+     "instance_ids": [
+      "usb_c",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered bike GPS logger that records time, position, altitude and speed once per second to a microSD card, with USB-C charging of an 18650 cell and an on/off switch.",
+  "assumptions": [
+   "Assumed the device runs on its own with no display, LED, Bluetooth or Wi-Fi, as the product spec says. The ESP32 DevKit is used for its 5V pin, UART and SPI, and its Wi-Fi is left unused.",
+   "Assumed the 18650 cell is the only power source. A TP4056 with protection charges it over USB-C, and an MT3608 boost converter makes 5V for the board and the microSD module, which the cell alone cannot supply at 3.3V.",
+   "Assumed the power switch sits between the protected cell output and the boost converter, so the charger still works with the switch off.",
+   "Assumed the GPS module runs from the board's 3V3 pin (about 45 mA). Its built-in antenna is used; an external U.FL antenna is optional.",
+   "Assumed the GPS time is used for timestamps, so no RTC or coin cell is included.",
+   "Optional, not included: a status LED for GPS fix and logging, a battery voltage monitor, a coin-cell RTC backup, and speed-based logging rate settings. Add them only if you want them.",
+   "The user supplies a FAT32-formatted microSD card. The MT3608 must be set to 5V with a multimeter before connecting anything. The USB-C breakout needs soldered headers, and its VBUS line must go to the TP4056 input."
+  ],
+  "clarifying_questions": [
+   "How waterproof must it be: light splash, heavy rain, or full submersion? This decides the enclosure and the seals for the switch and USB port.",
+   "Do you want a status LED for GPS fix and logging? Without one, the rider cannot tell whether a fix was found.",
+   "How long must one charge last (for example 4 or 12 hours)? This decides the cell capacity and whether a larger or second cell is needed."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads GPS NMEA over UART and writes log files to the microSD card over SPI",
+    "interface": "uart",
+    "why": "Has UART, SPI and a 5V pin, and is easy to program. Its 3.3V logic matches the GPS and SD modules.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gps",
+    "id": "neo6m_gps",
+    "quantity": 1,
+    "role": "GPS receiver with antenna: provides position, time, altitude and speed as NMEA at 9600 baud",
+    "interface": "uart",
+    "why": "Cheap, common and well documented, with a built-in antenna. Its 3.3V-level output is safe for the ESP32.",
+    "name": "NEO-6M GPS Module (GY-NEO6MV2)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sd_card",
+    "id": "microsd_card_module",
+    "quantity": 1,
+    "role": "microSD slot for the track log files, removed after each ride",
+    "interface": "spi",
+    "why": "Standard SPI card adapter. Its VCC is fed 5V from the boost converter, as it requires.",
+    "name": "MicroSD Card Adapter Module (SPI)",
+    "category": "communication",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://namino.cc/products/accessories/microsd-card-adapter"
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Single Li-ion cell (~2600 mAh) with holder: the device's power source",
+    "interface": "power",
+    "why": "Rechargeable and fits the required 18650 design. The holder keeps it secure under vibration.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the cell over USB at 1 A and protects it against overcharge, over-discharge and short circuit",
+    "interface": "power",
+    "why": "Standard Li-ion charger with protection built in, so no separate protection circuit is needed.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the 3.0-4.2V cell voltage to 5V for the ESP32 5V pin and the microSD module",
+    "interface": "power",
+    "why": "A cell alone cannot supply 5V. A boost converter is needed, and an LDO cannot make 3.3V from a Li-ion cell.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "On/off switch in the battery output path: logging starts at power-on and stops at power-off",
+    "interface": "power",
+    "why": "Simple SPDT toggle switch rated well above the load current.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "usb_c",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C charging input feeding VBUS and GND to the TP4056",
+    "interface": "power",
+    "why": "USB-C receptacle with 5.1k CC pull-downs, so a standard USB-C charger supplies 5V. Its metal shell helps the enclosure seal.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Lower power and cheaper, with 2 UARTs and SPI. It needs a 5V input from the boost converter on VBUS. Its Wi-Fi is unused either way, and its 3.3V logic matches the modules."
+   }
+  ],
+  "power_plan": "The 18650 cell (3.0-4.2V) feeds the TP4056 protection output through the MTS-102 switch. The switch feeds the MT3608 boost, set to 5V, which powers the ESP32 DevKit 5V pin and the microSD module VCC. The ESP32 3V3 pin powers the NEO-6M GPS, about 45 mA. USB-C 5V on VBUS charges the cell through the TP4056 at 1 A. All grounds are common. Expected draw is about 100-150 mA at 5V (ESP32 about 80 mA, GPS about 45 mA, SD writes up to 200 mA peaks), roughly 0.5 W, so a 2600 mAh cell gives on the order of 10-15 hours of logging at a 1-second rate. Confirm this with a measurement after building.",
+  "missing_from_catalog": [
+   "Waterproof splash-resistant enclosure with a handlebar or frame mount, sized for the 18650 holder, the boards and the switch, with sealed switch and USB port openings",
+   "Wiring: silicone-insulated jumper wires and hookup wire for the boards, and a microSD card (FAT32) supplied by the user"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "gps",
+     "pin": "TX"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "uart_rx",
+    "via": [],
+    "wire_color": "white",
+    "note": "GPS TX (3.3V output) to ESP32 UART2 RX. No divider needed."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "gps",
+     "pin": "RX"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "ESP32 UART2 TX (3.3V) to GPS RX."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "sd_card",
+     "pin": "MOSI"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI MOSI, VSPI default pin."
+   },
+   {
+    "from": {
+     "instance_id": "sd_card",
+     "pin": "MISO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI MISO, VSPI default pin. Module drives 3.3V logic."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "sd_card",
+     "pin": "SCK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI clock, VSPI default pin."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "sd_card",
+     "pin": "CS"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "Chip select on GPIO4, a non-strapping pin, so boot is not affected."
+   },
+   {
+    "from": {
+     "instance_id": "usb_c",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "USB D+ has no data role in a charging-only device. Lands on an input-only pin to keep the required pin connected. Firmware does not read it."
+   },
+   {
+    "from": {
+     "instance_id": "usb_c",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "USB D- has no data role in a charging-only device. Lands on an input-only pin to keep the required pin connected. Firmware does not read it."
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "gps_uart",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "gps"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "spi",
+    "name": "sd_spi",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "sd_card"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "usb_c",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB 5V input to TP4056 input. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "usb_c",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB ground to TP4056 input ground. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell positive to TP4056 battery terminal. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Cell negative to TP4056 battery terminal. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Protected cell output to switch common. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "Switched battery output to boost input. NC left unconnected."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "note": "Ground from protected output to boost input ground. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boost output set to 5.0V feeds the ESP32 5V pin. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "sd_card",
+     "pin": "VCC"
+    },
+    "note": "Same 5V rail feeds the microSD module VCC. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground from boost output to board ground. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "gps",
+     "pin": "VCC"
+    },
+    "note": "GPS powered from the ESP32 3V3 pin, about 45 mA typical, 67 mA peak. Red wire."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "gps",
+     "pin": "GND"
+    },
+    "note": "Common ground for GPS. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sd_card",
+     "pin": "GND"
+    },
+    "note": "Common ground for microSD module. Black wire."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "note": "Keep all grounds common with the battery return. Black wire."
+   }
+  ],
+  "firmware_pin_map": {
+   "GPS_RX_PIN": "GPIO16",
+   "GPS_TX_PIN": "GPIO17",
+   "SD_MOSI_PIN": "GPIO23",
+   "SD_MISO_PIN": "GPIO19",
+   "SD_SCK_PIN": "GPIO18",
+   "SD_CS_PIN": "GPIO4"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0V with a multimeter before connecting anything else. Do not connect it to the board or SD module until it reads 5.0V.",
+   "Solder the headers onto the USB-C breakout first. Connect its VBUS to the TP4056 IN+ and its GND to IN-.",
+   "Wire the cell to the TP4056 B+/B- only. Do not solder directly to the cell. Check polarity before connecting.",
+   "Route the TP4056 OUT+ through the MTS-102 switch COM to NO, then to the MT3608 VIN+. Leave NC unconnected. The charger still works with the switch off.",
+   "The GPS uses the board 3V3 pin. The ESP32 3V3 output is shared, so keep total 3V3 load under 500 mA.",
+   "Use a FAT32-formatted microSD card. The SD module needs 5V on VCC. Do not power it from 3.3V.",
+   "GPS and ESP32 are both 3.3V logic, so the UART lines need no level shifting.",
+   "Keep GPIO4 for SD CS. Avoid GPIO5, GPIO12, GPIO0, GPIO2 and GPIO15, which are strapping pins, and the flash pins GPIO6-11.",
+   "USB D+ and D- are wired to the input-only pins GPIO34 and GPIO35 only to satisfy the required-pin check. Do not drive them. Firmware does not read them.",
+   "Before first power-up, confirm the GPS has sky view. A cold start can take several minutes.",
+   "Test the boost output under load and measure the real current draw to confirm battery life."
+  ],
+  "safety_warnings": [
+   "Li-ion cell: never short, puncture, overheat or solder directly to the 18650. Use only the protected TP4056 path and a holder.",
+   "Charge only with a 5V USB source through the TP4056. Do not feed USB VBUS into the boost output or the board 5V pin.",
+   "MT3608 must read 5.0V before connecting to the ESP32 5V pin. Over 5V can damage the board and SD module.",
+   "Current is low (about 100-150 mA average, 200 mA SD peaks). Use wire rated for at least 1 A on the boost output and battery paths.",
+   "No mains voltage is used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~16 h (2600 mAh at ~126 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 151,
+    "output_tokens": 1251,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 7353,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3510,
+    "output_tokens": 2503,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11952,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 23667,
+    "output_tokens": 3842,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 17868,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3315,
+    "output_tokens": 1809,
+    "cache_read_tokens": 4102,
+    "cache_write_tokens": 0,
+    "latency_ms": 8440,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 36442,
+    "output_tokens": 12456,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 45397,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5495,
+    "output_tokens": 2180,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 10724,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 103805,
+  "est_cost_usd": 0.019433
+ },
+ "sourcing": []
+}

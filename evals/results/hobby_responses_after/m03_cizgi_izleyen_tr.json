@@ -1,0 +1,951 @@
+{
+ "spec": {
+  "product_type": "İki tekerlekli çizgi izleyen robot",
+  "summary": "Zeminde çizilmiş bir çizgiyi kızılötesi sensörlerle algılayıp iki DC motorla çizgiyi takip eden, 18650 pille çalışan otonom bir robot.",
+  "use": "Eğitim veya hobi amaçlı; kapalı bir alanda, düz bir zemin üzerinde çizilmiş çizgiyi takip etmek için kullanılır. Kullanıcı robotu zemine koyar, açar ve çizgiyi takip etmesini izler.",
+  "environment": "Kapalı alan, kuru ve düz zemin; sıcaklık normal oda koşulları.",
+  "inputs": [
+   "Kızılötesi çizgi sensörleri (varsayılan 5 adet, zemin yansımasını ölçen dizi)",
+   "Açma/kapama anahtarı"
+  ],
+  "outputs": [
+   "İki DC motor, motor sürücü devresi üzerinden (sol ve sağ tekerlek)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Robot tek başına çalışır; kablosuz veya bilgisayar bağlantısı yoktur.",
+   "Güç kaynağı bir adet 18650 Li-ion pildir (nominal 3,7 V); motorlar için gerekli gerilim ve akım dönüştürücü/motor sürücü ile sağlanır.",
+   "Çizgi sensörleri zemine bakacak şekilde robotun ön alt kısmına yerleştirilir ve çizgi koyu, zemin açık renkli varsayılır.",
+   "Hareket kontrolü bir mikrodenetleyici ile yapılır; çizgiden sapma durumunda sol/sağ motor hızı ayarlanarak düzeltme yapılır.",
+   "Pil şarj için robottan çıkarılmadan ya da bir şarj modülü ile şarj edilebilir; ayrıca açma/kapama anahtarı bulunur.",
+   "Durum LED'i veya ekran eklenmemiştir; robot bunlar olmadan kullanılabilir."
+  ],
+  "clarifying_questions": [
+   "Çizgi sensörü kaç adet olsun? (3, 5 veya 8 gibi; sensör sayısı yönlendirme hassasiyetini ve kart boyutunu etkiler)",
+   "Pil tek 18650 hücre mi olsun yoksa iki hücreli bir paket mi? Motorların çalışma gerilimi ve hızı buna göre seçilecek.",
+   "Robotun durumunu göstermek için bir LED veya buzzer istiyor musunuz, yoksa sadece açma/kapama anahtarı yeterli mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Mikrodenetleyici kontrol kartı",
+    "why": "Çizgi sensörlerini okuyup sol ve sağ motor hızını ayarlayan karar mantığını çalıştırmak için gereklidir.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir",
+     "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari",
+     "https://diyot.net/hizli-cizgi-izleyen-robot"
+    ]
+   },
+   {
+    "feature": "Çift kanallı motor sürücü devresi (H-köprü)",
+    "why": "Mikrodenetleyici çıkışı motorları doğrudan süremez; her motor için yön ve hız kontrollü sürücü gerekir.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir",
+     "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari",
+     "https://diyot.net/hizli-cizgi-izleyen-robot"
+    ]
+   },
+   {
+    "feature": "Kızılötesi çizgi sensör dizisi (5 adet, zemine bakan)",
+    "why": "Koyu çizgi ile açık zemin arasındaki yansıma farkını ölçerek robotun çizgiye göre konumunu belirler.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir",
+     "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari",
+     "https://diyot.net/hizli-cizgi-izleyen-robot"
+    ]
+   },
+   {
+    "feature": "İki redüktörlü DC motor (sol ve sağ tekerlek)",
+    "why": "Robotun ilerlemesi ve yön değiştirmesi, iki bağımsız motorun hız farkıyla sağlanır.",
+    "sources": [
+     "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari",
+     "https://www.robotzade.com/urun/2wd-cok-amacli-mobil-robot-platformu",
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "Şasi, iki tahrik tekerleği ve destek (sarhoş/denge) tekerleği",
+    "why": "Motorları, sensör dizisini ve pili taşıyacak gövde ile zeminde dengeli, sürtünmeli hareket için gereklidir.",
+    "sources": [
+     "https://www.robotzade.com/urun/2wd-cok-amacli-mobil-robot-platformu",
+     "https://robiz.net/2wd",
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "18650 Li-ion pil ve pil yuvası",
+    "why": "Robotun enerji kaynağıdır; tek hücreli Li-ion pil için tutucu ve bağlantı gerekir.",
+    "sources": [
+     "https://diyot.net/hizli-cizgi-izleyen-robot",
+     "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari"
+    ]
+   },
+   {
+    "feature": "Li-ion pil koruma ve gerilim düzenleme devresi",
+    "why": "18650 hücresi aşırı deşarj, aşırı şarj ve kısa devreden korunmazsa hasar görebilir veya yangın riski oluşur; mikrodenetleyici için de sabit gerilim gerekir.",
+    "sources": [
+     "https://www.robotzade.com/urun/panter-hizli-cizgi-izleyen-robot-kiti-enkoderli-montaji-yapilmis",
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "Açma/kapama anahtarı",
+    "why": "Robotun güç akışını kullanıcı kontrolüyle başlatıp durdurmak için gereklidir; spec tarafından da istenmiştir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Enkoder diski ve okuyucu",
+    "why": "Tekerlek dönüşünü sayarak hız ve mesafe ölçümü ile daha hassas sürüş sağlar.",
+    "sources": [
+     "https://www.robotzade.com/urun/panter-hizli-cizgi-izleyen-robot-kiti-enkoderli-montaji-yapilmis",
+     "https://robiz.net/2wd"
+    ]
+   },
+   {
+    "feature": "Başlatma butonu",
+    "why": "Robotu çizgiye yerleştirdikten sonra kontrollü şekilde yola çıkarmak için kullanılır.",
+    "sources": [
+     "https://www.robotzade.com/urun/panter-hizli-cizgi-izleyen-robot-kiti-enkoderli-montaji-yapilmis"
+    ]
+   },
+   {
+    "feature": "Motor sürücü ve kart koruması (düşük gerilim, aşırı sıcaklık, ters polarite)",
+    "why": "Yanlış bağlantı veya aşırı yük durumunda sürücü ve kartı korur.",
+    "sources": [
+     "https://www.robotzade.com/urun/panter-hizli-cizgi-izleyen-robot-kiti-enkoderli-montaji-yapilmis"
+    ]
+   },
+   {
+    "feature": "Silikon lastikli tekerlekler",
+    "why": "Yüzeyde kaymadan tutunarak çizgi takibinde daha kararlı hareket sağlar.",
+    "sources": [
+     "https://www.3dultra.com.tr/linecraft-v2-ileri-seviye-cizgi-izleyen-robot-kiti-4000-rpm",
+     "https://diyot.net/hizli-cizgi-izleyen-robot"
+    ]
+   },
+   {
+    "feature": "Şarj modülü (Li-ion şarj kartı)",
+    "why": "Pil robottan çıkarılmadan şarj edilebilmesini kolaylaştırır.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i veya buzzer",
+    "why": "Robotun açık, hazır veya hata durumunu kullanıcıya gösterir; spec'te eklenmediği için isteğe bağlıdır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Demonte 2WD Akıllı Robot Araba Şasi Kiti DIY Pleksi Tekerlek Motor Çizgi İzleyen Engelden Kaçma Labirent Uzaktan Kumandalı Araç",
+    "url": "https://robiz.net/2wd"
+   },
+   {
+    "title": "MEB Hızlı Çizgi İzleyen Robot Kiti Panter | Enkoderli",
+    "url": "https://www.robotzade.com/urun/panter-hizli-cizgi-izleyen-robot-kiti-enkoderli-montaji-yapilmis"
+   },
+   {
+    "title": "Arduino ile Çizgi İzleyen Robot Nasıl Yapılır? Kod ve Devre | Bilişim Garajı | STEM ve Robotik Eğitimleri",
+    "url": "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+   },
+   {
+    "title": "LineCraft V2 İleri Seviye Çizgi İzleyen Robot Kiti - 4000 Rpm",
+    "url": "https://www.3dultra.com.tr/linecraft-v2-ileri-seviye-cizgi-izleyen-robot-kiti-4000-rpm"
+   },
+   {
+    "title": "Hızlı Çizgi İzleyen Robot",
+    "url": "https://diyot.net/hizli-cizgi-izleyen-robot"
+   },
+   {
+    "title": "LOTP İki Tekerlekli Denge Robotu - Bölüm 1 (Açık Kaynak Kodlu - Kendin Yap Projesi)",
+    "url": "https://www.youtube.com/watch?v=LykbhLb3tnc"
+   },
+   {
+    "title": "2WD Robot Araba Kiti: Şeffaf Pleksi Robot Şasesi ve Motorlar",
+    "url": "https://www.robotzade.com/urun/2wd-cok-amacli-mobil-robot-platformu"
+   },
+   {
+    "title": "Çizgi İzleyen Robot Malzemeleri ve Yapımı | Robotzade",
+    "url": "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, çizgi izleyen iki tekerlekli robotun elektronik must-have özelliklerini karşılıyor: Pico W kontrol kartı, TB6612FNG H-köprü, 5 kanallı TCRT5000 sensör modülü, iki TT redüktörlü motor, 18650 pil ve yuvası, TP4056 korumalı şarj/koruma modülü ve açma/kapama anahtarı. Şasi ve destek tekerleği katalogda olmadığı için eksik bırakılmış; bunları mekanik olarak temin etmeniz gerekir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Şasi, iki lastikli tahrik tekerleği ve destek (denge) tekerleği katalogda yok; mekanik parça olarak ayrıca temin edilmeli. BOM'da missing_from_catalog içinde zaten listelenmiş.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Pil 3,0-4,2 V aralığında çalışır; TT motorların 3-6 V ilk başlangıç ve stall akımında gerilim düşebilir. Motorlar ve TB6612FNG VM hattında yeterli kapasitans ve kablo kalınlığı düşünülmeli (kart üzerinde 1000 uF yok).",
+     "instance_ids": [
+      "motor_driver",
+      "motor_left",
+      "motor_right"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Mikrodenetleyici kontrol kartı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Çift kanallı motor sürücü devresi (H-köprü)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_driver"
+     ]
+    },
+    {
+     "feature": "Kızılötesi çizgi sensör dizisi (5 adet, zemine bakan)",
+     "status": "covered",
+     "instance_ids": [
+      "line_sensor"
+     ]
+    },
+    {
+     "feature": "İki redüktörlü DC motor (sol ve sağ tekerlek)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_left",
+      "motor_right"
+     ]
+    },
+    {
+     "feature": "Şasi, iki tahrik tekerleği ve destek (sarhoş/denge) tekerleği",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "18650 Li-ion pil ve pil yuvası",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "Li-ion pil koruma ve gerilim düzenleme devresi",
+     "status": "covered",
+     "instance_ids": [
+      "charger",
+      "board"
+     ]
+    },
+    {
+     "feature": "Açma/kapama anahtarı",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Plan is electrically sound: each sensor output and motor driver input has a pin, the TB6612FNG has its direction, PWM and STBY pins, the battery path runs through the protection module and switch to VSYS and VM, and grounds are common. Two minor fixes are advised: verify the sensor's dark-line logic level and add a fuse on the battery line.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Çizgi sensörü mantığı kesin değil: çoğu TCRT5000 modülünde (LM393 karşılaştırıcılı) yansıma (beyaz zemin) çıkışı LOW yapar, koyu çizgi ise HIGH verir. Metinler (BOM 'koyu çizgide çıkış LOW' ve OUT1 notu) bunun tersini söylüyor. Modülü ölçerek doğrulayın, notu düzeltin ve firmware'de eşik mantığını buna göre yazın.",
+     "instance_ids": [
+      "line_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notları pil hattına sigorta eklenmesini öneriyor ama parça listesinde sigorta/fuse yok. Güç hattına (charger OUT+ ile power_switch COM arasına) küçük bir sigorta eklemeniz veya listeye koymanız önerilir.",
+     "instance_ids": [
+      "charger",
+      "power_switch"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Kızılötesi 5 kanallı çizgi sensörüyle zeminde çizilmiş koyu çizgiyi algılayıp iki DC motorla takip eden, tek 18650 pille çalışan iki tekerlekli otonom robot.",
+  "assumptions": [
+   "Kart olarak Raspberry Pi Pico W seçildi: 18650 pil (3.0-4.2 V) doğrudan VSYS girişine bağlanabildiği için ayrı bir boost/regülatör gerekmiyor. Pico W'nin 3V3 çıkışı sensör ve sürücü mantık gerilimini sağlıyor.",
+   "Çizgi sensörü 5 kanallı TCRT5000 modülü olarak alındı; her kanal dijital çıkış verdiği için 5 GPIO yeterli (ADC gerekmiyor). Modül 3V3 ile beslenir.",
+   "Motor sürücü olarak TB6612FNG seçildi: motorlar pil gerilimiyle (VM) doğrudan sürülür, serbest dönüş diyotları entegre, verimli. Sürücünün STBY pini bir GPIO ile yüksek tutulur.",
+   "Pil tek 18650 hücresi; korumalı TP4056 şarj modülü hem şarj eder hem aşırı deşarj/aşırı şarj/kısa devreden korur. Pil ile devre arasında MTS-102 açma/kapama anahtarı var.",
+   "Motorlar iki bağımsız TT redüktörlü motor (motor_left, motor_right); hız farkıyla yönlendirme yapılır.",
+   "İsteğe bağlı (eklenmedi): durum LED'i veya buzzer, başlatma butonu, enkoder. İstenirse eklenebilir.",
+   "Bağlantı kablosuz değil; robot tek başına çalışır."
+  ],
+  "clarifying_questions": [
+   "Sensör dizisi 5 kanal olsun mu, yoksa 8 kanallı bir modül mü istersiniz? (Şu an 5 kanallı TCRT5000 modülü seçildi.)",
+   "Başlatma butonu eklensin mi? Robot açıldıktan sonra kullanıcı butona basınca mı yola çıksın?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: çizgi sensörünü okur, sol ve sağ motor hızını PWM ile ayarlar",
+    "interface": "gpio",
+    "why": "Pil doğrudan VSYS'ye bağlanabilir (1.8-5.5 V), ayrı boost gerekmez; 3V3 çıkışı sensör ve sürücüyü besler; MicroPython ile kolay programlanır. Sensörler dijital olduğu için 3 ADC kanalı yeterli.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "line_sensor",
+    "id": "tcrt5000_5ch_line_sensor",
+    "quantity": 1,
+    "role": "Zemine bakan 5 kızılötesi çizgi sensörü; koyu çizgide çıkış LOW olur",
+    "interface": "gpio",
+    "why": "Hazır 5 kanallı Schmitt çıkışlı modül; ayrı ayrı sensör lehimlemeye gerek kalmaz. VCC için 3V3 kullanılacak; sensör yüksekliği 2-12 mm olmalı.",
+    "name": "5-Channel TCRT5000 IR Line Tracking Sensor Module",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://docs.cirkitdesigner.com/component/2e0fc09c-eba1-4d9c-a47d-819576ca4c53/5-way-ir-line-tracking-tcrt5000"
+   },
+   {
+    "instance_id": "motor_driver",
+    "id": "tb6612fng",
+    "quantity": 1,
+    "role": "İki DC motoru yön ve hız kontrolüyle süren çift kanallı H-köprü",
+    "interface": "pwm",
+    "why": "Pil gerilimine (VM) doğrudan bağlanır, kanal başına 1.2 A sürekli / 3.2 A tepe akım, entegre flyback diyot; L298N'den verimli ve küçük.",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_left",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sol tahrik tekerleği motoru",
+    "interface": "power",
+    "why": "3-6 V çalışır, 18650 pil gerilimiyle uyumlu; robot gövdesi için yaygın redüktörlü motor.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_right",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sağ tahrik tekerleği motoru",
+    "interface": "power",
+    "why": "Sol motorla aynı model; hız farkıyla yönlendirme için iki bağımsız motor gerekir.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Robotun enerji kaynağı (tek 18650 Li-ion hücre, yuva ile)",
+    "interface": "power",
+    "why": "Spec tek 18650 pil istiyor; ~2600 mAh makul çalışma süresi sağlar.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Li-ion hücreyi şarj eder ve korumalı şekilde aşırı deşarj/aşırı şarj/kısa devreden korur",
+    "interface": "power",
+    "why": "Spec pilin robottan çıkarılmadan şarj edilebilmesini ve hücrenin korunmasını gerektiriyor; korumalı modül bunu tek kartta sağlar.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Ana açma/kapama anahtarı; pil pozitifini devreye keser",
+    "interface": "power",
+    "why": "Spec açma/kapama anahtarı istiyor; 6 A dereceli, motor yükü için yeterli.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "ESP32 DevKitC 5V girişi ister; pilden 5V için MT3608 boost eklenmesi gerekir. Daha fazla kablosuz özellik sunar, ama bu robot kablosuz kullanmıyor; güç zinciri daha karmaşık."
+   },
+   {
+    "replace_id": "tb6612fng",
+    "with_id": "bts7960_driver",
+    "tradeoff": "BTS7960 çok daha güçlü (43 A) ama büyük ve bu küçük TT motorlar için gereksiz; ayrıca 5V mantık beslemesi gerekir."
+   }
+  ],
+  "power_plan": "18650 Li-ion hücre (3.0-4.2 V) -> TP4056 korumalı şarj modülü -> MTS-102 açma/kapama anahtarı -> Pico W VSYS ve TB6612FNG VM (motorlar). Pico W'nin 3V3 çıkışı TB6612FNG VCC/STBY ve TCRT5000 modülünün VCC'sini besler. Tüm GND'ler ortak. Motorlar yük altında birkaç yüz mA çeker, kalkışta/stall'da daha fazla; 2600 mAh hücreyle birkaç saatlik sürüş beklenir (kesin süre motor yüküne bağlı).",
+  "missing_from_catalog": [
+   "Mekanik şasi plakası ve robot gövdesi",
+   "Destek (denge) tekerleği veya kaydırıcı",
+   "Lastik kaplı tahrik tekerlekleri",
+   "Pil yuvası için montaj braketi ve sensör montaj tutucusu"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP6"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 1 (koyu çizgide LOW)"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 2"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP8"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 3 (orta)"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP9"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 4"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT5"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP10"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 5"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "AIN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol motor yön kontrolü 1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "AIN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol motor yön kontrolü 2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP13"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "PWMA"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sol motor hız (PWM)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP16"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "BIN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ motor yön kontrolü 1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP17"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "BIN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ motor yön kontrolü 2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP18"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "PWMB"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sağ motor hız (PWM)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP22"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "STBY"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sürücü etkinleştirme (HIGH = açık)"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "AO1"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sol motor pozitif çıkış"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "AO2"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sol motor negatif çıkış"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "BO1"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sağ motor pozitif çıkış"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver",
+     "pin": "BO2"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sağ motor negatif çıkış"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Hücre pozitifi TP4056 korumalı modülün B+ girişine (kırmızı)"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Hücre negatifi TP4056 B- (siyah)"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Korumalı çıkış pozitifi anahtar COM ucuna"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "Anahtar açıkken Pico W VSYS'e pil gerilimi (pin 39 yakını sağ sıra VSYS)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "VM"
+    },
+    "note": "Aynı anahtar çıkışından motor sürücü VM beslemesi (pil gerilimi)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "VCC"
+    },
+    "note": "Sürücü mantık beslemesi 3V3 (kırmızı)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "line_sensor",
+     "pin": "VCC"
+    },
+    "note": "Çizgi sensörü modülü 3V3 ile beslenir (kırmızı)"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: pil negatifi/şarj modülü çıkışından Pico GND (sağ sıra GND pin 3)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "motor_driver",
+     "pin": "GND"
+    },
+    "note": "Motor sürücü GND ortak toprak (siyah)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "line_sensor",
+     "pin": "GND"
+    },
+    "note": "Çizgi sensörü GND ortak toprak (siyah)"
+   }
+  ],
+  "firmware_pin_map": {
+   "LINE_OUT1": "GP6",
+   "LINE_OUT2": "GP7",
+   "LINE_OUT3": "GP8",
+   "LINE_OUT4": "GP9",
+   "LINE_OUT5": "GP10",
+   "MOTOR_AIN1": "GP14",
+   "MOTOR_AIN2": "GP15",
+   "MOTOR_PWMA": "GP13",
+   "MOTOR_BIN1": "GP16",
+   "MOTOR_BIN2": "GP17",
+   "MOTOR_PWMB": "GP18",
+   "MOTOR_STBY": "GP22"
+  },
+  "wiring_notes": [
+   "Önce pili yuvasına takmadan tüm kabloları kontrol edin; kutup (+/-) doğruluğunu multimetreyle ölçün.",
+   "Pil BAT+ ve BAT- hattını TP4056 B+ / B- uçlarına bağlayın; TP4056 OUT+ / OUT- çıkışını MTS-102 anahtarın COM ucu ve ortak GND'ye bağlayın.",
+   "MTS-102 anahtarın NO ucu hem Pico W VSYS'e hem TB6612FNG VM'e gider; NC ucu boş bırakılır.",
+   "Pico W 3V3 çıkışı (max ~300 mA) yalnızca TB6612FNG VCC ve TCRT5000 VCC'yi besler; motor akımı 3V3'ten çekilmez.",
+   "Pico W'nin GND pinlerinin tümü birbirine bağlıdır; ortak toprak için bir GND pinini kullanın (ör. sağ sıra GND pin 3).",
+   "Motor kablolarını M+ ve M- olarak bağlayın; ters bağlantı yalnızca dönüş yönünü değiştirir, ancak sol/sağ eşleşmesini kontrol edin.",
+   "Çizgi sensörünü zemine 2-12 mm (ideal ~2.5 mm) yükseklikte monte edin; doğrudan zemine bastırmayın.",
+   "Pico W'de pil VSYS'e doğrudan bağlanır; 3V3 pinine dışarıdan 5V uygulamayın."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 hücre: kısa devre, delme, lehimleme ve ters şarj yapmayın; yalnızca korumalı TP4056 modülüyle şarj edin.",
+   "Motorlar tekrarlı kalkış ve tıkanmada yaklaşık 1 A çekebilir; kablo kesitlerini ve bağlantıları bu akıma göre seçin, pil hattına sigorta eklemeniz önerilir.",
+   "Pil kutbu ters bağlanırsa Pico W ve TB6612FNG kalıcı hasar görebilir; güç açılmadan önce polarite kontrol edin.",
+   "Şarj sırasında robot çalışmamalı; şarj modülünün USB girişi dışında harici kaynak bağlamayın."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~5 h (2600 mAh at ~397 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 178,
+    "output_tokens": 1443,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8312,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4623,
+    "output_tokens": 3284,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 13955,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 11418,
+    "output_tokens": 7808,
+    "cache_read_tokens": 42078,
+    "cache_write_tokens": 0,
+    "latency_ms": 34700,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4123,
+    "output_tokens": 2059,
+    "cache_read_tokens": 4008,
+    "cache_write_tokens": 0,
+    "latency_ms": 9877,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7217,
+    "output_tokens": 5634,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 22067,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6370,
+    "output_tokens": 1935,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 10349,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 101071,
+  "est_cost_usd": 0.015
+ },
+ "sourcing": []
+}

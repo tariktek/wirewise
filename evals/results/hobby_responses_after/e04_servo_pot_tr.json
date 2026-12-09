@@ -1,0 +1,599 @@
+{
+ "spec": {
+  "product_type": "Potansiyometre ile kontrol edilen servo motor düzeneği",
+  "summary": "Bir potansiyometre çevrildikçe servo motor milinin açısı buna orantılı olarak değişir. Cihaz kendi başına çalışır, bilgisayar veya telefon gerektirmez.",
+  "use": "Masa üstünde, bir kişi potansiyometre kolunu elle çevirerek servonun açısını ayarlar. Eğitim, deneme veya basit bir mekanizmayı elle yönlendirme amacıyla kullanılması muhtemeldir.",
+  "environment": "Kapalı alan, oda sıcaklığı. Özel bir koruma (su, toz, titreşim) gerekmiyor.",
+  "inputs": [
+   "1 potansiyometre (döndürmeli kol/knob ile açı girişi)"
+  ],
+  "outputs": [
+   "1 servo motor (potansiyometre konumuna göre mil açısı, yaklaşık 0-180 derece)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Servo, 0-180 derece arasında çalışan standart bir hobi servosu (örn. SG90 sınıfı) olarak varsayıldı.",
+   "Servo hafif bir yük taşıyor; yük yok veya küçük bir kol/gösterge. Ağır yük için güç ve tork gereksinimi değişir.",
+   "Servo motoru beslemek için harici 5 V adaptör kullanılır; servo yüksek akım çektiği için USB portundan beslenmesi önerilmedi.",
+   "Potansiyometre ile servo aynı kart üzerinde, doğrudan kablo ile bağlı; ayrı bir kutu veya kablosuz bağlantı yok.",
+   "Ekran, LED veya buzzer eklenmedi; açı zaten servonun hareketinden görülebiliyor.",
+   "Potansiyometre ve servo kabloları sabitlenmiş, kullanıcı tarafından dokunulmayacak şekilde kapalı kutu içinde kabul edildi."
+  ],
+  "clarifying_questions": [
+   "Servo hangi yükü çevirecek (boş kol mu, bir mekanizma mı, ağırlık ne kadar)? Bu, servo gücünü ve adaptör akımını belirler.",
+   "Açı bilgisi için bir gösterge (ekran, LED ya da sadece servonun hareketi) istiyor musunuz?",
+   "Cihaz tek bir kutu olarak mı yapılacak (potansiyometre kutuda, servo dışarıda), yoksa sadece bir devre denemesi mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Potansiyometre analog girişi (3 pinli: 5 V, GND, orta uç sinyal)",
+    "why": "Potansiyometrenin orta ucundaki gerilim, kontrol kartının analog girişine okutularak servo açısının belirlenmesini sağlar.",
+    "sources": [
+     "https://www.youtube.com/watch?v=j3v9xBXlLIQ",
+     "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer"
+    ]
+   },
+   {
+    "feature": "Kontrol birimi (mikrodenetleyici veya 555 zamanlayıcı devresi)",
+    "why": "Potansiyometre konumunu okuyup servoya uygun PWM darbe sinyalini üretmek için bir kontrol birimi gerekir.",
+    "sources": [
+     "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu",
+     "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer",
+     "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+    ]
+   },
+   {
+    "feature": "PWM sinyal çıkışı (1–2 ms darbe, 20 ms periyot) servo sürücü pini",
+    "why": "Servo açısı, 20 ms periyotlu sinyalin açık kalma süresiyle (1–2 ms) belirlendiği için kontrol birimi bu sinyali üretmelidir.",
+    "sources": [
+     "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu"
+    ]
+   },
+   {
+    "feature": "Servo motor (0–180 derece, konum tutan hobi servosu)",
+    "why": "Çıkış olarak istenen açıya gidip orada kalan, dahili geri besleme ve sürücü devresine sahip servo motor gerekir.",
+    "sources": [
+     "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu",
+     "https://diyot.net/sg90-servo-motor-ozellikleri"
+    ]
+   },
+   {
+    "feature": "Servo için harici 5 V adaptör beslemesi",
+    "why": "Servo çalışırken yüksek akım çektiği için kontrol kartının USB/regülatör hattından beslenmesi güvenilir değildir; ayrı bir güç kaynağı gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Ortak toprak (GND) bağlantısı",
+    "why": "Potansiyometre, kontrol birimi ve servo aynı referans toprağını paylaşmazsa PWM sinyali ve analog okuma hatalı olur.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Servo besleme hattında dekuplaj kondansatörü (ör. 0,1 µF)",
+    "why": "Servonun ani akım çekişlerinde gerilim dalgalanmasını azaltıp kontrol biriminin resetlenmesini önler.",
+    "sources": [
+     "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+    ]
+   },
+   {
+    "feature": "Koruma diyotu",
+    "why": "Devrede kullanılan diyot, ters gerilim ve endüktif geri besleme gibi durumlara karşı koruma sağlayabilir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+    ]
+   },
+   {
+    "feature": "Güç göstergesi LED",
+    "why": "Adaptörün devrede olup olmadığını gösterir; spec gösterge istemediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Potansiyometre için 10K değerli, döndürmeli kol (knob)",
+    "why": "Yaygın kullanılan 10K potansiyometre, 0–180 derece aralığında pürüzsüz ve hassas açı girişi verir.",
+    "sources": [
+     "https://www.threads.com/@aethelbotics5331/post/DfkBh1hElEO/video-control-servo-motor-with-potentiometer-arduino-step-by-step-diy-guide-welcome"
+    ]
+   },
+   {
+    "feature": "Sabitlenmiş kablo bağlantıları ve kapalı kutu",
+    "why": "Kablolar sabitlenip kutuya alınınca dokunma ve gevşeme kaynaklı kopmalar önlenir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Arduino Servo Motor Kontrolü (Potansiyometre İle)",
+    "url": "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu"
+   },
+   {
+    "title": "Arduino Servo Motor Control by Potentiometer",
+    "url": "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer"
+   },
+   {
+    "title": "Potansiyometre ile Servo Kontrolü Eğitimi",
+    "url": "https://www.youtube.com/watch?v=j3v9xBXlLIQ"
+   },
+   {
+    "title": "DIY Servo Motor Controller with 555 Timer – Easy Position Control!",
+    "url": "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+   },
+   {
+    "title": "Servo Motor Nedir? Tanımı, Kökenleri, Bileşenleri, Türleri ve Uygulamaları - ADVANCED Motion Controls",
+    "url": "https://www.a-m-c.com/tr/servomotor?_gl=1%2A9asxbh%2A_up%2AMQ.."
+   },
+   {
+    "title": "How to Build a Simple Servo Motor from Scratch: A Step-by-Step DIY Guide_Servo_Industry Insights_Kpower",
+    "url": "https://www.kpower.com/insight_servo/7481.html"
+   },
+   {
+    "title": "SG90 Servo Motor Özellikleri",
+    "url": "https://diyot.net/sg90-servo-motor-ozellikleri"
+   },
+   {
+    "title": "Control Servo Motor with Potentiometer & Arduino! 🛠️ (Step-by-Step DIY Guide) Welcome to Aethelbotics! Iss video mein humne banaya hai ek ekdum simple aur amazing \"Arduino Servo Motor Control Project\"",
+    "url": "https://www.threads.com/@aethelbotics5331/post/DfkBh1hElEO/video-control-servo-motor-with-potentiometer-arduino-step-by-step-diy-guide-welcome"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, potansiyometreyle servo açısını kontrol eden tasarımın tüm must-have özelliklerini karşılıyor: ESP32-DevKitC analog okuma ve PWM üretir, SG90 servo 0–180 derece hareket eder, 5 V adaptör servo ve kartı besler. Küçük notlar var, ama bunlar siparişi engellemiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Potansiyometre 5 V yerine 3V3 hattından besleniyor. Must-have metni 5 V tanımı istiyor, ancak ESP32 ADC'si 3.3 V tam ölçek olduğu için 5 V'a bağlamak ADC pinine zarar verir. Mevcut 3V3 tercihi doğru; yalnızca must-have ifadesinden sapma olarak not edilmeli.",
+     "instance_ids": [
+      "pot",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Servo sinyali 3.3 V ile sürülüyor. SG90 genellikle bunu kabul eder; sorun çıkarsa BSS138 seviye dönüştürücü eklenebilir. Şu an gerekli değil.",
+     "instance_ids": [
+      "servo",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Ortak GND bağlantısı BOM'da bir parça olarak değil, yalnızca güç planı metninde tanımlı. Üretimde adaptör GND, kart GND, servo GND ve potansiyometre GND hatlarının bağlandığı açıkça belgelenmeli.",
+     "instance_ids": [
+      "psu",
+      "board",
+      "servo",
+      "pot"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Potansiyometre analog girişi (3 pinli: 5 V, GND, orta uç sinyal)",
+     "status": "covered",
+     "instance_ids": [
+      "pot",
+      "board"
+     ]
+    },
+    {
+     "feature": "Kontrol birimi (mikrodenetleyici veya 555 zamanlayıcı devresi)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "PWM sinyal çıkışı (1–2 ms darbe, 20 ms periyot) servo sürücü pini",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Servo motor (0–180 derece, konum tutan hobi servosu)",
+     "status": "covered",
+     "instance_ids": [
+      "servo"
+     ]
+    },
+    {
+     "feature": "Servo için harici 5 V adaptör beslemesi",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Ortak toprak (GND) bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board",
+      "servo",
+      "pot"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: potansiyometre 3V3/GND'den besleniyor, orta uç ADC pini GPIO34'e, servo PWM GPIO18'e gidiyor ve tüm GND'ler ortak. Aşağıdaki küçük netleştirmeler yeterli.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes son maddesi (USB ile adaptörün aynı anda beslenmesi) ile power_plan (adaptör 5V'u kartın 5V pinine verir) çelişkili görünüyor. Acemi kullanıcı için net yazın: kart ya USB'den ya adaptörden beslensin; ikisi aynı anda 5V hattına bağlanmasın veya USB fişi çıkarılsın.",
+     "instance_ids": [
+      "board",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Servo titreme riski için kondansatör 'isteğe bağlı' olarak geçiyor. Kablolamaya servo VCC ve GND arasına 100 nF (ve gerekirse 1000 µF) kondansatörün yerini kısaca not edin; böylece ilk denemede titreme olursa kullanıcı nereye takacağını bilir.",
+     "instance_ids": [
+      "servo",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Ayrı 5V kaynağından beslenen servo ile kart arasında ortak GND zaten var; bu bağlantının kesilmemesi gerektiği, servo hareket ederken kartın resetlenmesi durumunda ilk kontrol edilecek nokta olduğu wiring_notes içinde vurgulanabilir.",
+     "instance_ids": [
+      "psu",
+      "board",
+      "servo"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Bir potansiyometre çevrildikçe SG90 sınıfı servo motorun mil açısı orantılı olarak değişen, kendi başına çalışan bir devre. Kontrol kartı potansiyometreyi ADC ile okur ve servoya 20 ms periyotlu, 1–2 ms darbeli PWM sinyali üretir.",
+  "assumptions": [
+   "Servo, 0–180 derece çalışan standart bir hobi servosu (SG90 sınıfı) ve hafif bir yük (boş kol veya küçük gösterge) taşıyor.",
+   "Kontrol kartı olarak ESP32-DevKitC seçildi: ADC ve PWM pinleri yeterli, ek bir kablosuz bağlantı gerekmiyor. Kablosuz özellik kullanılmadığı için connectivity boş bırakıldı.",
+   "Potansiyometre kartın 3V3 hattından beslenir; orta uç (wiper) ADC1 pinine (GPIO34) bağlanır. ADC1 pinleri WiFi açık olsa da analog okumaya uygundur.",
+   "Servo sinyali GPIO18 (PWM) üzerinden gider. SG90 3.3V sinyal seviyesini genellikle kabul eder; sorun olursa bir seviye dönüştürücü eklenebilir.",
+   "Servo için 5V 2A adaptör kullanılır. Adaptörün 5V çıkışı hem servoya hem kartın 5V pinine verilir; tüm GND hatları ortaktır.",
+   "Ekran, LED, buzzer, güç anahtarı ve dekuplaj kondansatörü eklenmedi. Servo besleme hattına 0,1 µF veya 1000 µF bir kondansatör, servo titreşim yaparsa isteğe bağlı olarak eklenebilir.",
+   "Kutu ve potansiyometre kolu (knob) elektronik parça değildir; kapalı kutu ve kablo sabitleme mekanik iştir."
+  ],
+  "clarifying_questions": [
+   "Servo hangi yükü çevirecek (boş kol mu, mekanizma mı, ağırlık ne kadar)? Ağır yük için adaptör ve servo seçimi değişir.",
+   "Açı için bir gösterge (ekran, LED) istiyor musunuz, yoksa servonun hareketi yeterli mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: potansiyometreyi ADC ile okur ve servo için PWM üretir.",
+    "interface": "adc / pwm",
+    "why": "Yeterli ADC ve PWM pini var, 5V girişi ve 3V3 çıkışı mevcut; en basit ve yaygın seçenek.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Kullanıcının açı girdisi: 3V3 ve GND uçları ile orta uç ADC pinine bağlanır.",
+    "interface": "adc",
+    "why": "10k potansiyometre, 0–3.3 V aralığında pürüzsüz bir analog giriş verir.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Çıkış: potansiyometre konumuna göre 0–180 derece açıya gidip orada kalan servo motor.",
+    "interface": "pwm",
+    "why": "Hobi sınıfı, 0–180 derece konum tutan standart servo; spec ile uyumlu.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Servo ve kart için harici 5V besleme.",
+    "interface": "power",
+    "why": "Servonun 650 mA'ya kadar çektiği akımı USB'den değil ayrı bir kaynaktan karşılar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "Harici 5V 2A adaptör (barrel jack → vida terminali) ile beslenir. Adaptörün 5V ve GND hatları servoya ve ESP32-DevKitC'nin 5V/GND pinlerine paralel bağlanır; servo stall akımı ~650 mA olduğu için 2A yeterli marjı sağlar. Potansiyometre kartın 3V3 çıkışından beslenir (~mA seviyesinde). Tüm GND hatları ortaktır.",
+  "missing_from_catalog": [
+   "Potansiyometre için döndürmeli plastik kol (knob)",
+   "Elektroniği ve potansiyometreyi barındıran kapalı kutu (kablolar sabitlenmiş şekilde)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "to": {
+     "instance_id": "pot",
+     "pin": "W"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Potansiyometre orta ucu ADC1 girişine bağlanır (sadece giriş pini, dahili pull-up yok)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "servo",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "20 ms periyotlu 1–2 ms darbeli PWM sinyali. SG90 3,3 V sinyali kabul eder."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "servo",
+     "pin": "VCC"
+    },
+    "note": "Servo besleme hattı (stall akımı ~650 mA) adaptörden doğrudan beslenir, GPIO'dan değil."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo",
+     "pin": "GND"
+    },
+    "note": "Servo GND adaptör GND'sine bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptörün 5V çıkışı kartın 5V pinine paralel verilir."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND; adaptör ve kart aynı toprağı paylaşır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pot",
+     "pin": "VCC"
+    },
+    "note": "Potansiyometre 3V3 hattından beslenir, wiper ADC referansını aşmaz."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pot",
+     "pin": "GND"
+    },
+    "note": "Potansiyometre GND kart GND'sine bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "POT_ADC_PIN": "GPIO34",
+   "SERVO_PWM_PIN": "GPIO18"
+  },
+  "wiring_notes": [
+   "Önce tüm GND hatlarını (adaptör, kart, servo, potansiyometre) birleştirip ortak toprağı doğrulayın.",
+   "Potansiyometreyi kartın 3V3 ve GND pinlerine, orta ucu GPIO34'e bağlayın.",
+   "Servo kırmızı (VCC) ve kahverengi (GND) tellerini adaptöre, turuncu (PWM) telini GPIO18'e bağlayın.",
+   "Adaptörün +5V çıkışını kartın 5V pinine ve servo VCC'ye paralel verin.",
+   "Servo kalkış anında akım çekebilir; adaptörün 2 A kapasitesini kontrol edin. Servo titrerse servo besleme hattına 100 nF veya 1000 µF kondansatör ekleyin.",
+   "Yazılımda GPIO34 analog okuma için ADC1 kanalıdır; servo PWM'i 50 Hz ve 1–2 ms darbe genişliği ile üretin.",
+   "Kart USB ile ve adaptörle aynı anda beslenirken 5V hattında geri besleme riski olabileceğinden tek bir besleme kaynağı tercih edin."
+  ],
+  "safety_warnings": [
+   "5V 2A adaptör şebeke gerilimine bağlıdır; adaptörün kendisi kapalı ve yalıtımlı kutuda olmalı, şebeke kısmına dokunmadan önce fişi çekin.",
+   "Servo stall akımı ~650 mA; kısa devre ve aşırı yükten kaçının, kabloları kısa ve doğru kesitte tutun.",
+   "Kart 5V pini 5V tolerans dışı mantık pinlerine zarar verebilir; GPIO pinlerine 5V uygulamayın (ESP32 3,3 V mantık)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 146,
+    "output_tokens": 1333,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8278,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4102,
+    "output_tokens": 2035,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 10197,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2233,
+    "output_tokens": 2576,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 12882,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3014,
+    "output_tokens": 1613,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 7068,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4943,
+    "output_tokens": 2408,
+    "cache_read_tokens": 2451,
+    "cache_write_tokens": 0,
+    "latency_ms": 11803,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3302,
+    "output_tokens": 1690,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 9308,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 62006,
+  "est_cost_usd": 0.007969
+ },
+ "sourcing": []
+}

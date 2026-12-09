@@ -1,0 +1,668 @@
+{
+ "spec": {
+  "product_type": "Addressable LED strip controller (rainbow light show)",
+  "summary": "A small controller that drives a 60-LED WS2812B strip and runs a continuous rainbow animation that moves along the strip. It runs on its own once powered.",
+  "use": "Placed near the strip as a decorative light display, for example on a shelf, desk or wall, and switched on by plugging in the power supply.",
+  "environment": "Indoor, dry, at room temperature.",
+  "inputs": [],
+  "outputs": [
+   "60-LED WS2812B addressable RGB strip (single data line, 5 V)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Fixed mounting next to a mains outlet, so a 5 V DC adapter is used rather than a battery.",
+   "The 60 LEDs can draw up to about 3.6 A at full white, so the supply must be a 5 V adapter rated for at least 4 A, with the strip's power fed directly from it.",
+   "The animation is limited in brightness (for example to about 20-30 % max), which keeps the current well below the worst case.",
+   "No buttons, remote, phone app or sensors: the rainbow runs continuously from power-on.",
+   "The strip's data line is driven by the controller through a level shifter or a series resistor, as is usual for WS2812B at 5 V.",
+   "A status LED or display is not needed, because the strip itself shows that the device is working."
+  ],
+  "clarifying_questions": [
+   "Do you want any control, such as an on/off button, brightness knob, speed change or remote, or should it just run the rainbow forever?",
+   "Will the strip be at full brightness, or is a dimmed rainbow acceptable? Full brightness needs a larger, more expensive power supply.",
+   "Is the strip mounted indoors only, or will it be exposed to moisture or outdoors (this decides whether an IP-rated strip is needed)?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "5 V DC power input (barrel jack) from the adapter",
+    "why": "The controller and strip run from a fixed 5 V adapter next to a mains outlet, so a DC input is the only power path.",
+    "sources": [
+     "https://juantechblog.github.io/posts/diy-ws2812b-led-light-strip-controller-esp32-wled",
+     "https://www.aliexpress.com/s/wiki-ssr/article/5V-DIY-Controller-for-Addressable-LED-Strip"
+    ]
+   },
+   {
+    "feature": "Adapter rated at least 4 A at 5 V for the strip",
+    "why": "A 60-LED WS2812B strip can draw several amps at high brightness, and an undersized supply browns out or overheats.",
+    "sources": [
+     "https://www.aliexpress.com/s/wiki-ssr/article/5V-DIY-Controller-for-Addressable-LED-Strip",
+     "https://suntechlite.com/how-to-control-addressable-led-strip-with-arduino"
+    ]
+   },
+   {
+    "feature": "Microcontroller data output pin for the WS2812B data line",
+    "why": "The WS2812B is addressable over a single data line, so a controller must generate the timed pixel data signal.",
+    "sources": [
+     "https://suntechlite.com/how-to-control-addressable-led-strip-with-arduino",
+     "https://juantechblog.github.io/posts/diy-ws2812b-led-light-strip-controller-esp32-wled"
+    ]
+   },
+   {
+    "feature": "Data line level shifter or series resistor",
+    "why": "WS2812B expects a 5 V data signal, and a 3.3 V logic output needs level shifting or a series resistor for reliable data.",
+    "sources": []
+   },
+   {
+    "feature": "Strip power and ground wiring from the controller (common ground)",
+    "why": "The strip's +5 V and GND must be connected to the supply and the controller ground so the data reference is shared.",
+    "sources": [
+     "https://juantechblog.github.io/posts/diy-ws2812b-led-light-strip-controller-esp32-wled",
+     "https://www.aliexpress.com/s/wiki-ssr/article/5V-DIY-Controller-for-Addressable-LED-Strip"
+    ]
+   },
+   {
+    "feature": "Bulk capacitor across strip power input",
+    "why": "A large electrolytic capacitor smooths inrush and supply spikes that can corrupt the first LEDs' data or damage them.",
+    "sources": []
+   },
+   {
+    "feature": "Firmware-driven rainbow animation with power-on autostart",
+    "why": "The device must run the rainbow on its own from power-on, so the MCU needs firmware that starts the animation without any input.",
+    "sources": [
+     "https://suntechlite.com/how-to-control-addressable-led-strip-with-arduino",
+     "https://www.adafruit.com/product/2602"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Brightness limit in firmware (about 20-30 %)",
+    "why": "Capping brightness keeps current well below the strip's worst-case draw, so a smaller adapter works safely.",
+    "sources": [
+     "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+    ]
+   },
+   {
+    "feature": "Inline fuse on the 5 V input",
+    "why": "A fuse protects the adapter, wiring and strip from a short or fault.",
+    "sources": []
+   },
+   {
+    "feature": "Reverse-polarity protection on the DC input",
+    "why": "Protects the board if the adapter is plugged in with the wrong polarity.",
+    "sources": []
+   },
+   {
+    "feature": "3-pin JST connector for the strip",
+    "why": "A keyed connector makes the strip's data, power and ground wiring quick and error-free.",
+    "sources": [
+     "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ",
+     "https://juantechblog.github.io/posts/diy-ws2812b-led-light-strip-controller-esp32-wled"
+    ]
+   },
+   {
+    "feature": "Automatic sleep or off-timer",
+    "why": "Some kits include automatic sleep to reduce power and heat when idle.",
+    "sources": [
+     "https://www.adafruit.com/product/2602"
+    ]
+   },
+   {
+    "feature": "Speed and brightness adjustment controls",
+    "why": "Adjustable speed and brightness are common extras on addressable controllers, though this spec asks for none.",
+    "sources": [
+     "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+    ]
+   },
+   {
+    "feature": "Power-on status indicator LED",
+    "why": "A small LED can confirm the controller is powered, though the strip already shows activity.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Leona® Digital Controller: Master Addressable LED Strips",
+    "url": "https://flexfireleds.com/blog/leona-digital-controller-master-addressable-led-strips"
+   },
+   {
+    "title": "Control Addressable LED Strips with Arduino | SuntechLite",
+    "url": "https://suntechlite.com/how-to-control-addressable-led-strip-with-arduino"
+   },
+   {
+    "title": "Addressable Dream Color LED Controllers - superlightingled.com",
+    "url": "https://www.superlightingled.com/addressable-dream-color-controllers-c-7_51.html"
+   },
+   {
+    "title": "DIY WS2812B Addressable LED Light Strip Controller with ESP32 and WLED. · Juan's Tech Blog",
+    "url": "https://juantechblog.github.io/posts/diy-ws2812b-led-light-strip-controller-esp32-wled"
+   },
+   {
+    "title": "Amazon.com: WS2812B WS2811 Addressable LED Controller RF Remote Wireless Mini Controller 5-24V DC for WS2812 WS2811 Dream Color Rainbow RGB LED Pixel Strip Panel Light, 3pin JST Connector 200 Color Mo",
+    "url": "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+   },
+   {
+    "title": "5V DIY Controller for Addressable LED Strip: A Comprehensive Review for Custom Lighting Projects",
+    "url": "https://www.aliexpress.com/s/wiki-ssr/article/5V-DIY-Controller-for-Addressable-LED-Strip"
+   },
+   {
+    "title": "LED Controller - LED Controller Manufacturer, Supplier, Factory| LED Smart Light Supplier | LED Strip Lights Supplier",
+    "url": "https://onesmartlighting.com/product-category/led-controller"
+   },
+   {
+    "title": "Spikenzielabs Rainbow Light Show Kit : Adafruit Industries, Unique & fun DIY electronics and kits",
+    "url": "https://www.adafruit.com/product/2602"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have for a 60-LED WS2812B rainbow controller: a 5 V 4 A adapter, an ESP32 data pin, a series resistor on the data line, a bulk capacitor, and firmware with autostart. The high-current warning is handled by powering the strip from the adapter rather than the board. Only minor wiring and documentation points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The connectivity list is empty. Add explicit nets: GPIO5 to data_resistor to strip DIN; the PSU +5V to the strip +5V, the strip_cap and the board 5V/VIN; and a common GND across the PSU, board and strip. This makes the wiring unambiguous.",
+     "instance_ids": [
+      "psu",
+      "board",
+      "strip",
+      "data_resistor",
+      "strip_cap"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The must-have calls for a barrel-jack 5 V input. The ESP32 DevKit has no barrel jack, so the design relies on the PSU's DC output reaching the board's 5V/VIN pin and the strip's power pads. Confirm the chosen PSU's output connector suits this, or add a barrel-jack or terminal breakout if it does not.",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ESP32 DevKitC is more board than this single-purpose controller needs. It works, but a smaller 5 V board could cut cost and size. This is optional and not a blocker.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "5 V DC power input (barrel jack) from the adapter",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Adapter rated at least 4 A at 5 V for the strip",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Microcontroller data output pin for the WS2812B data line",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Data line level shifter or series resistor",
+     "status": "covered",
+     "instance_ids": [
+      "data_resistor"
+     ]
+    },
+    {
+     "feature": "Strip power and ground wiring from the controller (common ground)",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board",
+      "strip"
+     ]
+    },
+    {
+     "feature": "Bulk capacitor across strip power input",
+     "status": "covered",
+     "instance_ids": [
+      "strip_cap"
+     ]
+    },
+    {
+     "feature": "Firmware-driven rainbow animation with power-on autostart",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works: GPIO13 drives the strip DIN through the 330 ohm resistor, the strip and board share the 5 V adapter with the bulk cap on the strip, and the firmware pin map matches the wiring. The main gap is that the adapter return (GND) is not in the netlist, so it depends on a hand joint, and the resistor is described as fixing the logic level, which it does not.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The adapter negative (GND return) has no entry in power_connections, so the 1 A strip return and the board return are not in the netlist. The wiring notes say to join it by hand, but a beginner could miss it and the strip would not light. If the catalog ever gives the adapter a GND pin, add an explicit psu GND to board GND and strip GND connection. Until then, keep the hand-joint warning prominent and have them check continuity before power-up.",
+     "instance_ids": [
+      "psu",
+      "board",
+      "strip"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The data_resistor note says the 330 ohm resistor helps the 3.3 V signal read reliably by the 5 V strip. A series resistor does not shift levels. WS2812B wants about 3.5 V high at 5 V VDD, so 3.3 V is marginal. Reword the note to say the resistor only limits ringing, and that a level shifter (the listed alternative) is the reliable fix if the first LEDs flicker or show wrong colours.",
+     "instance_ids": [
+      "data_resistor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BOM assumptions still say the data line uses GPIO5, which is a strapping pin. The wiring and firmware_pin_map correctly use GPIO13. Update the assumptions text to GPIO13 so the beginner does not wire GPIO5 by mistake.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A mains-powered controller that drives a 60-LED WS2812B strip with a continuous rainbow animation that starts automatically at power-on. An ESP32 DevKit generates the data signal, and one 5 V adapter powers both the board and the strip.",
+  "assumptions": [
+   "ESP32-DevKitC chosen as the simplest board with a 5 V input and a free GPIO. No wireless is used, since the spec has no app or remote.",
+   "The data line uses GPIO5 through a 330 ohm series resistor. The strip's 5 V input is fed directly from the adapter, and the board's 5V/VIN pin is powered from the same adapter.",
+   "Firmware runs the rainbow with a brightness cap of about 20-30 % so the current stays well below the 3.6 A worst case. The 4 A adapter follows the spec.",
+   "Optional, not included: a barrel jack with reverse-polarity protection, an inline fuse, and a 3-pin JST connector for the strip. An enclosure is also optional for a shelf or desk display.",
+   "Grounds of the adapter, board and strip are common."
+  ],
+  "clarifying_questions": [
+   "Do you want any control, such as an on/off button, brightness knob, speed change or remote, or should it just run the rainbow forever?",
+   "Will the strip run at full brightness, or is a dimmed rainbow acceptable? Full brightness needs a larger power supply than the 4 A requested here.",
+   "Is the strip indoors only, or will it be exposed to moisture or outdoors? This decides whether an IP-rated strip is needed."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Generates the timed WS2812B data signal and runs the rainbow firmware from power-on",
+    "interface": "gpio",
+    "why": "Cheap, widely available, has a 5 V input pin and many free GPIOs. Its 3.3 V logic is handled with a series resistor on the data line.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adafruit_5v_4a_psu_1466",
+    "quantity": 1,
+    "role": "5 V 4 A supply for the strip and the board from a mains outlet",
+    "interface": "power",
+    "why": "Meets the spec's 4 A minimum at 5 V for the 60-LED strip.",
+    "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.adafruit.com/product/1466"
+   },
+   {
+    "instance_id": "strip",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "60-LED addressable RGB light strip, the light show output",
+    "interface": "gpio",
+    "why": "The 60-LED WS2812B strip the project is built around.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "data_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor in the strip data line between GPIO5 and the strip DIN",
+    "interface": "gpio",
+    "why": "Protects the data line and helps the 3.3 V signal read reliably by the 5 V strip.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "strip_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the strip's +5V and GND input, close to the strip",
+    "interface": "power",
+    "why": "Smooths inrush and supply spikes that can corrupt the first LEDs' data or damage them.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "board",
+    "with_id": "pico_w",
+    "tradeoff": "Cheaper and well documented. It has 3.3 V logic and needs MicroPython or C firmware, and its 5 V input is on VBUS."
+   },
+   {
+    "replace_id": "data_resistor",
+    "with_id": "level_shifter_bss138",
+    "tradeoff": "Gives a proper 5 V data edge, which is more reliable on long leads. It is slower and marginal above about 1 MHz, and it adds more parts and wiring."
+   }
+  ],
+  "power_plan": "The Adafruit 5V 4A supply (adafruit_5v_4a_psu_1466) feeds the strip's +5V and GND directly, with the 1000 uF bulk capacitor across them, and also feeds the ESP32 DevKit 5V/VIN pin. The adapter's GND is shared with the board GND and the strip GND. At the 20-30 % brightness cap the strip draws about 1 A, and the 4 A rating leaves headroom. The board draws about 80 mA.",
+  "missing_from_catalog": [
+   "Enclosure or housing for the controller (optional, mechanical, not electronic)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "strip",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "data_resistor",
+      "note": "330 ohm series resistor in the data line, pin 1 at GPIO13, pin 2 at strip DIN"
+     }
+    ],
+    "wire_color": "green",
+    "note": "WS2812B data at 3.3 V logic through 330 ohm. GPIO13 is used instead of GPIO5 because GPIO5 is a strapping pin, which is avoided here."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adapter +5 V (centre positive) feeds the DevKit 5V pin. Board draws about 80 mA."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "strip",
+     "pin": "5V"
+    },
+    "note": "Adapter +5 V feeds the strip +5V input directly. Strip is limited to about 1 A by the brightness cap, within the 4 A rating."
+   },
+   {
+    "from": {
+     "instance_id": "strip_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "strip",
+     "pin": "5V"
+    },
+    "note": "1000 uF bulk cap, longer leg (+) to strip +5V, placed close to the strip."
+   },
+   {
+    "from": {
+     "instance_id": "strip_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "strip",
+     "pin": "GND"
+    },
+    "note": "Cap stripe (-) to strip GND. Observe polarity."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "strip",
+     "pin": "GND"
+    },
+    "note": "Common ground node: board GND and strip GND are joined. Adapter negative (barrel outer sleeve, black) is the supply return and must join this same GND node. The catalog gives the adapter no GND pin, so this return is wired at the barrel plug and the GND node by hand."
+   }
+  ],
+  "firmware_pin_map": {
+   "LED_DATA_PIN": "GPIO13"
+  },
+  "wiring_notes": [
+   "Use GPIO13 for the data line (not GPIO5 from the BOM assumptions, because GPIO5 is a strapping pin). The BOM assumption text still mentions GPIO5 and should be read as GPIO13.",
+   "Power the strip from the 5 V adapter before the board is powered and confirm 5 V at the strip +5V pin with a meter before connecting DIN.",
+   "Connect the 1000 uF capacitor across the strip +5V and GND at the strip end, with the longer leg on +5V.",
+   "Series 330 ohm resistor sits right next to the strip DIN pin.",
+   "Adapter negative (barrel outer sleeve) goes to the common GND node shared by the board GND and the strip GND. The catalog lists no adapter GND pin, so make this joint by hand and verify continuity with a meter.",
+   "Board is powered from the adapter through the 5V pin. Do not also connect USB power at the same time, because the two 5 V sources can back-feed each other.",
+   "Firmware: start the rainbow automatically in setup() with brightness capped at 20-30 percent. Avoid GPIO6-11 (flash) and the strapping pins."
+  ],
+  "safety_warnings": [
+   "Mains voltage: the adapter AC input (100-240 VAC) must be wired and plugged in by a qualified person. Do not open the adapter case.",
+   "High current: the adapter can supply up to 4 A. Use wire sized for at least 4 A and consider an inline fuse on the 5 V output.",
+   "Do not connect USB power and the 5 V adapter to the DevKit at the same time. Two 5 V sources on the 5V pin can back-feed each other and damage the board or the supply.",
+   "The adapter gets warm under load, so keep it ventilated.",
+   "The 1000 uF electrolytic is polarized. Reversed polarity can rupture it.",
+   "Never power the strip from a GPIO pin. Keep brightness capped to limit current draw."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "strip"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 141,
+    "output_tokens": 1127,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6387,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3549,
+    "output_tokens": 2008,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 9390,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 13957,
+    "output_tokens": 6490,
+    "cache_read_tokens": 76962,
+    "cache_write_tokens": 0,
+    "latency_ms": 26401,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 43769,
+    "output_tokens": 4750,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 25666,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7266,
+    "output_tokens": 1743,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8058,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 23479,
+    "output_tokens": 6202,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 27783,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 8965,
+    "output_tokens": 5233,
+    "cache_read_tokens": 3609,
+    "cache_write_tokens": 0,
+    "latency_ms": 26348,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 132536,
+  "est_cost_usd": 0.024837
+ },
+ "sourcing": [
+  {
+   "request": "Adafruit 5V 4A (4000mA) switching power supply, product 1466, with 2.1 mm barrel plug (centre positive)",
+   "status": "found",
+   "id": "adafruit_5v_4a_psu_1466",
+   "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+   "urls": [
+    "https://www.adafruit.com/product/1466"
+   ],
+   "reason": ""
+  }
+ ]
+}

@@ -49,7 +49,7 @@ from app.catalog import Catalog
 from app.chat_models import TRUNCATED, ChatTool, LLMError, Reply
 from app.mock_llm import mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
-    Bom, Constraints, PartLookup, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
+    Bom, Constraints, PartLookup, PartRequest, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
 )
 from app.research import Searcher, SearchError, check_research, drop_unknown_sources, gather
 from app.sourcing import MAX_PART_REQUESTS, find_part
@@ -104,7 +104,8 @@ class PlanState(TypedDict, total=False):
     wiring_strong: str
     bom_escalated: bool           # the step already had its one strong-model round after failing
     wiring_escalated: bool
-    parts_done: bool              # the part finder ran for this plan (it runs once)
+    parts_done: bool              # the part finder ran for this plan (before it, parts must be requested)
+    parts_passes: int             # times it ran (MAX_PART_PASSES; a later pass looks up only new requests)
     parts_lookups: list[dict]     # PartLookup per requested part
     parts_meta: dict              # StepMeta of the part finder
     last_codes: list[str]         # error codes found by the latest checks node (for progress events)
@@ -254,7 +255,7 @@ def _wiring_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
     bom = _bom(state)
     bom_json = _compact_bom(bom)
     context = deps.catalog.wiring_context(_board_id(bom, deps.catalog), [c.id for c in bom.components])
-    return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state))
+    return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state), state.get("description", ""))
 
 
 SPEC_STEP = Step(
@@ -269,7 +270,8 @@ RESEARCH_STEP = Step(
     name="research", tool=prompts.SUBMIT_RESEARCH, llm=lambda d: d.research_llm, offline_model="mock",
     offline=lambda s, d: mock_research(_spec(s)),
     conversation=lambda s, d: (prompts.research_system(),
-                               prompts.research_user(_spec(s) or ProductSpec(), s.get("research_hits") or [])),
+                               prompts.research_user(_spec(s) or ProductSpec(), s.get("research_hits") or [],
+                                                     s.get("description", ""))),
     parse=parse_research,
     errors=lambda s, d, r: [i for i in check_research(r, s.get("research_hits") or []) if i.level == "error"],
     skip=lambda s, d: bool(s.get("research_skipped")),
@@ -505,10 +507,20 @@ def reviewer(stage: str, deps: Deps) -> Callable[[PlanState], dict]:
     return node
 
 
+MAX_PART_PASSES = 2  # a part asked for after the first lookups (seen with Haiku: an RGB strip) gets one more
+
+
+def _new_requests(state: PlanState) -> list[PartRequest]:
+    asked = {x["request"] for x in state.get("parts_lookups") or []}
+    return [r for r in _bom(state).part_requests if r.what not in asked]
+
+
 def _wants_parts(state: PlanState, deps: Deps) -> bool:
-    """The parts designer asked for parts the catalog lacks, and the finder can look them up (once)."""
-    return (not state.get("parts_done") and deps.searcher is not None and deps.bom_llm is not None
-            and bool((state.get("bom") or {}).get("part_requests")))
+    """The parts designer asked for parts the catalog lacks that were not looked up yet, and the finder
+    can look them up (at most MAX_PART_PASSES times per plan)."""
+    return (state.get("parts_passes", 1 if state.get("parts_done") else 0) < MAX_PART_PASSES
+            and deps.searcher is not None and deps.bom_llm is not None
+            and bool((state.get("bom") or {}).get("part_requests")) and bool(_new_requests(state)))
 
 
 def parts_finder(deps: Deps) -> Callable[[PlanState], dict]:
@@ -517,22 +529,30 @@ def parts_finder(deps: Deps) -> Callable[[PlanState], dict]:
     def node(state: PlanState) -> dict:
         t0 = time.perf_counter()
         chat = deps.bom_llm
-        meta = StepMeta(model=chat.model)
+        meta = StepMeta.model_validate(state.get("parts_meta") or {"model": chat.model})  # adds up over passes
         bom = _bom(state)
+        earlier = [PartLookup.model_validate(x) for x in state.get("parts_lookups") or []]
+        before = {x.request: x for x in earlier}
         lookups, found, failed = [], [], []
+        for req in bom.part_requests:  # looked up in an earlier pass: not again
+            old = before.get(req.what)
+            if old is not None and old.status not in ("found", "known"):
+                failed.append((req.what, old.reason))
+        new = _new_requests(state)
         ask = lambda messages, tool: _ask(deps, chat, messages, tool, meta, "parts", "parts_finder")[0]  # noqa: E731
-        for req in bom.part_requests[:MAX_PART_REQUESTS]:
+        for req in new[:MAX_PART_REQUESTS]:
             lookup, comp = find_part(req, deps.searcher, chat, ask, deps.catalog, deps.max_repair_rounds)
             lookups.append(lookup)
             if comp is not None:
                 found.append(comp)
             else:
                 failed.append((req.what, lookup.reason))
-        for req in bom.part_requests[MAX_PART_REQUESTS:]:
+        for req in new[MAX_PART_REQUESTS:]:
             lookups.append(PartLookup(request=req.what, status="skipped", reason="too many requests in one plan"))
             failed.append((req.what, "too many requests in one plan"))
-        meta.latency_ms = int((time.perf_counter() - t0) * 1000)
-        out: dict = {"parts_done": True, "parts_lookups": [x.model_dump() for x in lookups],
+        meta.latency_ms += int((time.perf_counter() - t0) * 1000)
+        out: dict = {"parts_done": True, "parts_passes": state.get("parts_passes", 1 if state.get("parts_done") else 0) + 1,
+                     "parts_lookups": [x.model_dump() for x in earlier + lookups],
                      "parts_meta": meta.model_dump()}
         if found:
             out.update(bom_feedback=prompts.parts_message(found, failed), bom_round=0)

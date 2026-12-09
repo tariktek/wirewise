@@ -362,6 +362,49 @@
     "notes": "Output ~1.2-2.5V (wetter = lower). Calibrate dry/wet values. Seal the top electronics against water. Some clones lack the regulator and only work at 5V."
   },
   {
+    "id": "load_cell_bar",
+    "name": "Bar Load Cell (4-wire strain gauge, 1-50 kg versions)",
+    "category": "sensor",
+    "measures": ["weight"],
+    "interfaces": ["analog"],
+    "supply_v": [5.0, 10.0],
+    "needs": ["amplifier"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "E+", "type": "power_in", "voltage": [5.0, 10.0], "note": "Excitation + (usually red); to HX711 E+"},
+      {"name": "E-", "type": "ground", "note": "Excitation - (usually black); to HX711 E-"},
+      {"name": "S+", "type": "analog_out", "note": "Signal + (usually green); to HX711 A+"},
+      {"name": "S-", "type": "analog_out", "note": "Signal - (usually white); to HX711 A-"}
+    ],
+    "notes": "A millivolt bridge: it needs an HX711 amplifier, never a board pin directly. Pick the capacity for the load (1, 5, 10, 20 or 50 kg bars share this wiring). Excitation of 5-10 V is the usual recommendation; the HX711 module gives about 4.3 V, which works with a smaller signal. Wire colours vary: check the sheet that comes with it. Mount one end rigidly, load the other in the arrow direction, and calibrate with a known weight."
+  },
+  {
+    "id": "hx711",
+    "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+    "category": "sensor",
+    "measures": ["weight"],
+    "interfaces": ["gpio"],
+    "supply_v": [2.6, 5.5],
+    "logic_v": 3.3,
+    "typ_current_ma": 2,
+    "peak_current_ma": 15,
+    "needs": ["load_cell"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [2.6, 5.5]},
+      {"name": "GND", "type": "ground"},
+      {"name": "DT", "type": "digital_out", "note": "Data out (DOUT); swings to VCC"},
+      {"name": "SCK", "type": "digital_in", "note": "Clock in (PD_SCK); held high > 60 us powers the chip down"},
+      {"name": "E+", "type": "power_out", "voltage": [3.0, 4.3], "note": "Load cell excitation + (red wire). About 4.3 V when VCC is 5 V; a little below VCC on 3.3 V"},
+      {"name": "E-", "type": "ground", "note": "Load cell excitation - (black wire)"},
+      {"name": "A+", "type": "passive", "note": "Channel A signal + (green wire)"},
+      {"name": "A-", "type": "passive", "note": "Channel A signal - (white wire)"},
+      {"name": "B+", "type": "passive", "required": false, "note": "Channel B (gain 32), usually unused"},
+      {"name": "B-", "type": "passive", "required": false, "note": "Channel B (gain 32), usually unused"}
+    ],
+    "notes": "Reads one strain-gauge load cell: E+/E-/A+/A- go to the load cell's four wires, DT/SCK to any two GPIO (not I2C, despite the clock pin). DT swings to VCC: on a 3.3 V board (ESP32, Pico) power VCC from 3.3 V. The on-board regulator needs VCC of about 4.5 V or more for its 4.3 V excitation; on 3.3 V the excitation is lower and so is the signal, which is fine for a kitchen scale. Wire colours vary between load cells: check them against the load cell's sheet. Calibrate with a known weight."
+  },
+  {
     "id": "ina219",
     "name": "INA219 Current/Voltage/Power Sensor (breakout)",
     "category": "sensor",
@@ -558,6 +601,112 @@
     "notes": "Never drive from a GPIO: use a relay module, MOSFET or motor driver, and an external supply. Add a flyback diode if switched by a bare transistor. Must not run dry."
   },
   {
+    "id": "led_strip_12v",
+    "name": "12V Single-Colour LED Strip (non-addressable, 1 m)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [12.0],
+    "typ_current_ma": 400,
+    "peak_current_ma": 1200,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "LED+", "type": "load_plus", "voltage": [12.0], "note": "Pad printed +12V (red wire)"},
+      {"name": "LED-", "type": "load_minus", "note": "Pad printed - or the colour letter; to the MOSFET drain"}
+    ],
+    "notes": "Plain (one colour) strip: two wires, no data pin. Dim it with a logic-level MOSFET on the - side (PWM on the gate) and a 12 V supply; never from a GPIO or the 5 V pin. Current depends on the LED type: about 0.4 A per metre for 2835 60 LEDs/m, about 1.2 A per metre for 5050 60 LEDs/m; check the reel's W/m and size the supply. Cut only at the marked lines."
+  },
+  {
+    "id": "fan_12v",
+    "name": "12V DC Brushless Fan (2-wire, 40-80 mm)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [12.0],
+    "typ_current_ma": 150,
+    "peak_current_ma": 300,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "FAN+", "type": "load_plus", "voltage": [12.0], "note": "Red wire"},
+      {"name": "FAN-", "type": "load_minus", "note": "Black wire; to the MOSFET drain"}
+    ],
+    "notes": "Switch or PWM it with a logic-level MOSFET on the - side, with a flyback diode across the fan, from a 12 V supply. Slow PWM (a few hundred Hz) can whine; a 2-wire fan may stall at low duty, so keep it above about 30 %. The current is on the fan's label (0.1-0.25 A is typical for 40-80 mm). A 3-wire fan's yellow tach wire and a 4-wire fan's PWM wire are not modelled here."
+  },
+  {
+    "id": "pca9685",
+    "name": "PCA9685 16-Channel 12-bit PWM / Servo Driver (breakout)",
+    "category": "actuator",
+    "interfaces": ["i2c"],
+    "i2c_addresses": ["0x40"],
+    "supply_v": [2.3, 5.5],
+    "logic_v": 3.3,
+    "five_v_tolerant": true,
+    "typ_current_ma": 10,
+    "peak_current_ma": 25,
+    "onboard_pullups": true,
+    "price_tier": "low",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [2.3, 5.5], "note": "Logic supply only, not for the servos"},
+      {"name": "GND", "type": "ground"},
+      {"name": "SDA", "type": "i2c_sda"},
+      {"name": "SCL", "type": "i2c_scl"},
+      {"name": "V+", "type": "power_in", "voltage": [5.0, 6.0], "note": "Servo power (screw terminal); shared by every servo header"},
+      {"name": "OE", "type": "digital_in", "required": false, "note": "Output enable, active low; leave free to keep outputs on"},
+      {"name": "PWM0", "type": "digital_out", "required": false},
+      {"name": "PWM1", "type": "digital_out", "required": false},
+      {"name": "PWM2", "type": "digital_out", "required": false},
+      {"name": "PWM3", "type": "digital_out", "required": false},
+      {"name": "PWM4", "type": "digital_out", "required": false},
+      {"name": "PWM5", "type": "digital_out", "required": false},
+      {"name": "PWM6", "type": "digital_out", "required": false},
+      {"name": "PWM7", "type": "digital_out", "required": false},
+      {"name": "PWM8", "type": "digital_out", "required": false},
+      {"name": "PWM9", "type": "digital_out", "required": false},
+      {"name": "PWM10", "type": "digital_out", "required": false},
+      {"name": "PWM11", "type": "digital_out", "required": false},
+      {"name": "PWM12", "type": "digital_out", "required": false},
+      {"name": "PWM13", "type": "digital_out", "required": false},
+      {"name": "PWM14", "type": "digital_out", "required": false},
+      {"name": "PWM15", "type": "digital_out", "required": false}
+    ],
+    "notes": "Drives up to 16 servos over I2C (two pins). Each channel header has PWM, V+ and GND in a row: plug the servo in with GND to the GND row. Feed V+ from a separate 5-6 V supply sized for all servos moving at once (about 0.5-1 A per small servo when it stalls); never from the board's 5V pin. Tie its GND to the board GND. The address is 0x40 unless the A0-A5 pads are bridged. Set the PWM frequency to 50 Hz for servos."
+  },
+  {
+    "id": "led_strip_rgb_12v",
+    "name": "12V RGB LED Strip (analog 5050, common anode, 1 m)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [12.0],
+    "typ_current_ma": 600,
+    "peak_current_ma": 1200,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+12V", "type": "load_plus", "voltage": [12.0], "note": "Common anode"},
+      {"name": "R", "type": "load_minus", "note": "Red channel; to its own MOSFET drain"},
+      {"name": "G", "type": "load_minus", "note": "Green channel; to its own MOSFET drain"},
+      {"name": "B", "type": "load_minus", "note": "Blue channel; to its own MOSFET drain"}
+    ],
+    "notes": "Not addressable: the whole strip shows one colour. Each of R, G, B needs a logic-level MOSFET on the low side with its gate on a PWM pin, and +12V goes straight to the 12 V supply. The pad order differs between strips (often +12V G R B): read the print. About 0.6 A per metre for 30 LEDs/m and 1.2 A per metre for 60 LEDs/m at full white."
+  },
+  {
+    "id": "nema17_17hs4401",
+    "name": "NEMA 17 Bipolar Stepper Motor (17HS4401, 1.7 A, 4-wire)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "typ_current_ma": 1000,
+    "peak_current_ma": 1700,
+    "needs": ["driver"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "A+", "type": "load_plus", "note": "Coil A"},
+      {"name": "A-", "type": "load_minus", "note": "Coil A"},
+      {"name": "B+", "type": "load_plus", "note": "Coil B"},
+      {"name": "B-", "type": "load_minus", "note": "Coil B"}
+    ],
+    "notes": "Needs a bipolar stepper driver (A4988, DRV8825, TMC2208) with a 12-24 V motor supply; the ULN2003 cannot drive it. 1.7 A per phase, 200 steps per turn. Wire colours differ between sellers: find each coil's pair with a multimeter (a few ohms between the two wires of one coil), and set the driver's current limit (Vref) before the first run. If it only shakes, swap the two wires of one coil."
+  },
+  {
     "id": "dc_motor_tt",
     "name": "TT Gear Motor (3-6V DC, robot car)",
     "category": "actuator",
@@ -640,6 +789,19 @@
       {"name": "K", "type": "passive", "note": "Cathode (short leg, flat side)"}
     ],
     "notes": "Always needs a series resistor (220-330 ohm)."
+  },
+  {
+    "id": "rain_gauge_tipping_bucket",
+    "name": "Tipping-Bucket Rain Gauge (reed switch, 2-wire)",
+    "category": "sensor",
+    "measures": ["rain"],
+    "interfaces": ["gpio"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "1", "type": "passive", "needs_pullup": true},
+      {"name": "2", "type": "passive", "needs_pullup": true}
+    ],
+    "notes": "A magnet on the bucket closes a reed switch for a moment at each tip: wire it between a GPIO and GND, enable the pull-up and count falling edges with an interrupt (debounce about 10 ms). The rain per tip is on the gauge's sheet (0.2794 mm for the SparkFun weather meter gauge, 0.2 mm for the metric Davis 7852). Kits with an RJ11 plug use its two middle wires."
   },
   {
     "id": "push_button",
@@ -844,6 +1006,50 @@
     "notes": "Use a protected charger (TP4056 with protection). Never short, puncture or solder directly. 3.0-4.2V: needs a regulator for 3.3V or a boost converter for 5V."
   },
   {
+    "id": "battery_pack_4xaa",
+    "name": "4x AA Battery Pack (holder with leads, 4.8-6 V)",
+    "category": "power",
+    "supply_v": [4.8, 6.0],
+    "capacity_mah": 2000,
+    "provides": ["battery"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "BAT+", "type": "power_out", "voltage": [4.8, 6.0], "note": "Red lead"},
+      {"name": "BAT-", "type": "ground", "note": "Black lead"}
+    ],
+    "notes": "Four AA cells in series: 4.8 V with NiMH, 6 V with fresh alkaline cells (falling as they drain). Fits servos and 5 V motors directly; the board needs a regulator, not its 5V pin from 6 V. NiMH cells give far more current than alkaline for servos and motors. Capacity is that of one cell (about 2000 mAh NiMH)."
+  },
+  {
+    "id": "vehicle_12v_supply",
+    "name": "Vehicle 12V Supply (fused tap or accessory socket)",
+    "category": "power",
+    "supply_v": [11.5, 14.4],
+    "provides": ["external_12v_supply"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+12V", "type": "power_out", "voltage": [11.5, 14.4], "note": "Through an inline fuse"},
+      {"name": "GND", "type": "ground", "note": "Chassis ground"}
+    ],
+    "notes": "The car's own supply: about 12.6 V parked and up to 14.4 V with the engine running, with spikes far above that when loads switch. Add an inline fuse at the tap, a TVS diode and reverse-polarity protection, and use a buck converter rated well above 14.4 V input (LM2596 up to 40 V). Take it from a fused accessory circuit, not straight from the battery, unless the device must run with the ignition off."
+  },
+  {
+    "id": "lm2596_buck",
+    "name": "LM2596 Adjustable Buck Converter Module (3A)",
+    "category": "power",
+    "supply_v": [4.5, 40.0],
+    "typ_current_ma": 5,
+    "peak_current_ma": 10,
+    "provides": ["regulator_adjustable"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "IN+", "type": "power_in", "voltage": [4.5, 40.0]},
+      {"name": "IN-", "type": "ground"},
+      {"name": "OUT+", "type": "power_out", "voltage": [5.0], "max_current_ma": 2000, "note": "Adjustable 1.25-37 V; assumed set to 5.0V"},
+      {"name": "OUT-", "type": "ground"}
+    ],
+    "notes": "Set the output with the trimmer and a multimeter BEFORE connecting anything; the input must be at least about 1.5 V above the output. Rated 3 A, about 2 A continuous without a heatsink. Larger and slower than the MP1584 but takes up to 40 V in."
+  },
+  {
     "id": "ams1117_33",
     "name": "AMS1117-3.3 LDO Regulator Module",
     "category": "power",
@@ -904,6 +1110,18 @@
       {"name": "GND", "type": "ground"}
     ],
     "notes": "Use a barrel-jack-to-screw-terminal adapter. Tie its GND to the board GND."
+  },
+  {
+    "id": "adapter_12v_3a",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "provides": ["external_12v_supply"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+12V", "type": "power_out", "voltage": [12.0], "max_current_ma": 3000},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "For 12 V loads (LED strips, fans, pumps, stepper drivers). Use a barrel-jack-to-screw-terminal adapter and tie its GND to the board GND. The board needs 5 V or 3.3 V from a buck converter, never the 12 V directly on a 5V pin."
   },
   {
     "id": "solar_panel_6v",

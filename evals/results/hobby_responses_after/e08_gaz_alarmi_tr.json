@@ -1,0 +1,729 @@
+{
+ "spec": {
+  "product_type": "Mutfak gaz kaçağı dedektörü (sesli alarmlı)",
+  "summary": "Mutfakta doğalgaz veya LPG kaçağını algılayan ve kaçak tespit edildiğinde yüksek sesli alarm veren bağımsız bir cihaz.",
+  "use": "Ev mutfağında, duvara veya tavana sabit olarak monte edilir. Kullanıcı cihazı kurar, otomatik çalışır ve alarm durumunda ortamı havalandırıp gazı kapatır. Test düğmesiyle alarmın çalıştığı kontrol edilebilir.</arranmaya>\n<parameter name=\"environment\">İç mekân (mutfak). Yemek pişirme kaynaklı sıcaklık dalgalanmaları, buhar ve yağlı hava olabilir; cihaz sıcak ocağın ve buharın doğrudan etkisinden uzakta monte edilmelidir. Dış mekân, su ve titreşim beklenmez.</environment>\n<parameter name=\"inputs\">[\"Yanıcı gaz sensörü (doğalgaz / LPG)\", \"Test düğmesi\"]",
+  "environment": "İç mekân (mutfak)",
+  "inputs": [
+   "Yanıcı gaz sensörü (doğalgaz / LPG)",
+   "Test düğmesi"
+  ],
+  "outputs": [
+   "Yüksek sesli alarm (buzzer)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz tek başına çalışır; telefon, PC veya ağ bağlantısı yoktur.",
+   "Duvara sabit monte edildiği için şebeke adaptörüyle beslenir.",
+   "Algılanacak gaz doğalgaz veya LPG olarak varsayıldı; ikisi için de aynı sensör kullanılabilir.",
+   "Alarm eşiği sabit bir değer olarak ayarlanır; gaz vanası otomatik kapatılmaz.",
+   "Durum LED'i veya ekran eklenmedi; cihaz alarm ve test düğmesiyle kullanılabilir.",
+   "Bu bir öğrenme projesidir; sertifikalı bir güvenlik cihazının yerine kullanılmamalıdır."
+  ],
+  "clarifying_questions": [
+   "Elektrik kesildiğinde de çalışsın mı? Yedek pil eklensin mi (adaptör ile sadece şebeke arasında değişim)?",
+   "Alarm sırasında gaz vanasını otomatik kapatan bir röle/motor çıkışı istenir mi, yoksa sadece ses mi yeterli?",
+   "Kaçak anında telefona bildirim gitsin mi? Gitmesi isteniyorsa Wi-Fi veya Bluetooth gerekir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Yanıcı gaz sensörü (doğalgaz/LPG, yarı iletken tip)",
+    "why": "Cihazın temel işi, mutfaktaki yanıcı gaz konsantrasyonunu ölçmektir; bu ürünlerde yaygın olarak yarı iletken (metal oksit) gaz sensörü kullanılır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html",
+     "https://www.aliexpress.com/w/wholesale-tuya-sensor.html"
+    ]
+   },
+   {
+    "feature": "Sensör ısıtıcısı ve açılış ısınma süresi",
+    "why": "Yarı iletken gaz sensörleri çalışmak için ısıtılmalıdır; ölçüm güvenilir olması için cihaz açıldıktan sonra kısa bir ısınma süresi gerekir (yaklaşık 3 dakika).",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html"
+    ]
+   },
+   {
+    "feature": "Yüksek sesli alarm (buzzer/siren)",
+    "why": "Kaçak algılandığında kullanıcıyı uyarmanın birincil yoludur; mutfak gaz dedektörleri yüksek desibelli sesli uyarı verir.",
+    "sources": [
+     "https://www.aliexpress.com/w/wholesale-tuya-sensor.html",
+     "https://www.trendyol.com/gaz-kacak-dedektoru-y-s278067"
+    ]
+   },
+   {
+    "feature": "Test düğmesi",
+    "why": "Kullanıcının alarm devresinin ve buzzer'ın çalıştığını periyodik olarak kontrol edebilmesi için gereklidir; spec de bunu istemektedir.",
+    "sources": []
+   },
+   {
+    "feature": "Alarm eşiği belirleme devresi (sabit eşik karşılaştırıcısı)",
+    "why": "Sensör sinyalinin hangi seviyede alarm vereceğini belirleyen eşik gerekir; ürünler belirli bir gaz konsantrasyonunda (ör. %LEL cinsinden) alarm eşiği kullanır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html",
+     "https://www.aliexpress.com/w/wholesale-tuya-sensor.html"
+    ]
+   },
+   {
+    "feature": "Şebeke adaptörü ile besleme ve güç regülasyonu",
+    "why": "Sabit montajlı, sürekli çalışan ve sensör ısıtıcısı tüketen cihaz şebeke gücüyle beslenir; kararlı çalışma için regüle güç gerekir.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Yedek pil ve düşük pil uyarısı",
+    "why": "Elektrik kesildiğinde de koruma sağlamak için yedek pil eklenebilir; pilli ürünlerde düşük pil göstergesi bulunur.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Wholesale-Kidde-Carbon-Monoxide-Co-Detector-with-Good-Quality-Gas-Leak-Detector_ysouuihsog.html"
+    ]
+   },
+   {
+    "feature": "Gaz kesme vanası çıkışı (röle/motor)",
+    "why": "Alarm anında gazı otomatik kesmek için vanaya bağlanan bir çıkış eklenebilir; spec'te bu istenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://smartphonekey.pro/tr/rehberler/mutfak-gaz-dedektoru",
+     "https://www.tesisat.org/gaz-kacak-dedektoru-montaji.html"
+    ]
+   },
+   {
+    "feature": "Durum LED'i (güç/alarm göstergesi)",
+    "why": "Cihazın çalıştığını ve alarm durumunu görsel olarak gösterir; ürünlerde sesli alarma ek olarak ışıklı uyarı bulunur.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Wholesale-Kidde-Carbon-Monoxide-Co-Detector-with-Good-Quality-Gas-Leak-Detector_ysouuihsog.html"
+    ]
+   },
+   {
+    "feature": "Kablosuz bağlantı (Wi-Fi/Bluetooth) ve telefon bildirimi",
+    "why": "Uzaktan bildirim için kablosuz modül gerekir; spec'te telefon bildirimi henüz istenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html",
+     "https://www.trendyol.com/gaz-kacak-dedektoru-y-s278067"
+    ]
+   },
+   {
+    "feature": "Gerçek zamanlı gaz konsantrasyonu göstergesi (ekran)",
+    "why": "Ölçülen konsantrasyonu göstermek kullanıcıya bilgi verir; spec'te ekran eklenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html",
+     "https://tr.dhgate.com/wholesale/pink+alarm.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Akıllı Ev Tuya WiFi Bağlantılı Mutfak Pişirme Gaz Kaçağı Dedektörü Sesli Alarm ile-Çin'inGaz Alarmı, Eşya Gaz Dedektörü",
+    "url": "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html"
+   },
+   {
+    "title": "Mutfak gaz dedektörü: nasıl çalışır, nereye takılır?",
+    "url": "https://smartphonekey.pro/tr/rehberler/mutfak-gaz-dedektoru"
+   },
+   {
+    "title": "Toptan Kidde Karbon Monoksit Gaz Dedektörü ile Kaliteli Gaz Kaçağı Dedektörü - 2026 Gaz kaçağı Dedektörü, Yangın Alarmı Anahtarı price | Made-in-china.com",
+    "url": "https://tr.made-in-china.com/co_cnsumring/product_Wholesale-Kidde-Carbon-Monoxide-Co-Detector-with-Good-Quality-Gas-Leak-Detector_ysouuihsog.html"
+   },
+   {
+    "title": "tuya sensor: AliExpress'te ücretsiz gönderimle tuya sensor satın alın version",
+    "url": "https://www.aliexpress.com/w/wholesale-tuya-sensor.html"
+   },
+   {
+    "title": "Ucuz fiyatlarla toptan Pembe Alarm | DHgate | %70'e varan indirim",
+    "url": "https://tr.dhgate.com/wholesale/pink+alarm.html"
+   },
+   {
+    "title": "Take How to Choose a DIY Gas Leak Detector One Step Further | The Londoner",
+    "url": "https://dev.thelondoner.com/features/how-to-choose-a-diy-gas-leak-detector-15lxqmp"
+   },
+   {
+    "title": "🔍 Gaz Kaçak Dedektörü ile Güvende Kalın! Hemen Alın!",
+    "url": "https://www.trendyol.com/gaz-kacak-dedektoru-y-s278067"
+   },
+   {
+    "title": "Gaz Kaçak Dedektörü Montajı - Tesisat",
+    "url": "https://www.tesisat.org/gaz-kacak-dedektoru-montaji.html"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan, mutfak gaz dedektörü için uygun: MQ-2 sensörü, Nano kontrolcüsü, buzzer, test düğmesi ve 5V şebeke adaptörü istenen işlevleri karşılıyor. Kalan notlar eşik karşılaştırıcısı ve yan parçalarla ilgili küçük iyileştirmeler.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Must-have 'sabit eşik karşılaştırıcısı' şu an yalnızca yazılımsal eşikle (A0 okuma) karşılanıyor. MQ-2 modülünün üzerindeki LM393 karşılaştırıcısının DO çıkışı ve eşik potansiyometresi de kullanılabilir; DO pini bir Nano dijital pinine bağlanırsa donanımsal eşik de sağlanır. Bu değişiklik zorunlu değil, ama spec'teki karşılaştırıcı ifadesine daha uygun olur.",
+     "instance_ids": [
+      "gas_sensor",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "KY-012 modülü çoğu zaman kendi transistörünü içerir. Modül dahili transistörlüyse 2N2222 ve 330 ohm baz direnci gereksiz parça olur (BOM bunu zaten not ediyor). Modülü kontrol edip gereksiz parçaları çıkarmak maliyeti düşürür.",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_driver",
+      "base_resistor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Sensör ısıtıcısı ve ısınma süresi MQ-2 modülü ile Nano yazılımındaki bekleme ile karşılanıyor; bu yeterli. Isınma süresi için yazılımda kalkış bekleme süresi kodlanmalı.",
+     "instance_ids": [
+      "gas_sensor",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Yanıcı gaz sensörü (doğalgaz/LPG, yarı iletken tip)",
+     "status": "covered",
+     "instance_ids": [
+      "gas_sensor"
+     ]
+    },
+    {
+     "feature": "Sensör ısıtıcısı ve açılış ısınma süresi",
+     "status": "covered",
+     "instance_ids": [
+      "gas_sensor",
+      "board",
+      "psu"
+     ]
+    },
+    {
+     "feature": "Yüksek sesli alarm (buzzer/siren)",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_driver",
+      "base_resistor"
+     ]
+    },
+    {
+     "feature": "Test düğmesi",
+     "status": "covered",
+     "instance_ids": [
+      "test_button"
+     ]
+    },
+    {
+     "feature": "Alarm eşiği belirleme devresi (sabit eşik karşılaştırıcısı)",
+     "status": "covered",
+     "instance_ids": [
+      "gas_sensor",
+      "board"
+     ]
+    },
+    {
+     "feature": "Şebeke adaptörü ile besleme ve güç regülasyonu",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The core alarm path works: MQ-2 AOUT goes to A0, the test button uses D2 with INPUT_PULLUP, and D8 drives a 2N2222 low-side switch through 330 ohm. The buzzer connection is contradictory, though, and a beginner cannot tell which way to wire it. Fix that before building.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "The buzzer wiring is self-contradictory. The S pin is tied permanently to 5V, the '+'/Middle pin is also tied to 5V, and '-' goes to the 2N2222 collector. The wiring_notes then say that if the module has an onboard transistor, '-' goes to GND and D8 goes to S. If the module does have an onboard driver, tying S to 5V keeps it sounding whenever power is on, so the firmware cannot silence it. Pick one variant. Check the physical module first: for a 2-pin passive/active buzzer, remove the S connection and use the external 2N2222 low-side switch. For a 3-pin module with an onboard driver, remove the 2N2222 and 330 ohm resistor, connect D8 to S, and connect '-' to GND. Rewrite the connection list and notes to match the chosen variant only.",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_driver",
+      "base_resistor",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring_notes contain misleading text and typos. 'Buzzer modlünü' should be 'buzzer modülünü', and 'kart regaktörü' should be 'kart regülatörü'. The note about the Nano 5V pin should say that feeding 5V there bypasses the onboard regulator, and that the Nano must not also be powered over USB at the same time.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MQ-2 warm-up is described as software 'waiting' only. The alarm should also be ignored, or show a warm-up state, during the first ~3 minutes so the beginner does not think the sensor is broken when readings are unstable.",
+     "instance_ids": [
+      "gas_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Mutfakta doğalgaz/LPG kaçağını algılayıp yüksek sesli alarm veren, şebeke adaptörüyle çalışan sabit bir dedektör. Test düğmesi alarm devresini kontrol eder.",
+  "assumptions": [
+   "Arduino Nano seçildi: sensör (MQ-2) ve buzzer 5V mantık ile çalıştığı için seviye dönüştürücü gerekmez; kablosuz bağlantı istenmediği için Nano yeterli.",
+   "MQ-2 analog çıkışı (AO) Nano'nun A0 girişine bağlanır; alarm eşiği yazılımda sabit bir değer olarak ayarlanır ve sensör ~3 dakika ısındıktan sonra ölçüm yapılır (ısınma süresi yazılımda beklenir).",
+   "MQ-2 modülünün kendi DO eşik potansiyometresi yerine yazılımsal eşik kullanıldı; eşik değeri gerçek gazla kalibre edilmelidir.",
+   "Test düğmesi, Nano'nun dahili pull-up'ı ile okunur; basılınca buzzer çalışır ve alarm devresi test edilmiş olur.",
+   "KY-012 buzzer, 2N2222 transistörle sürülür (330 ohm baz direnci); Nano pinini aşırı yüklememek için. Modülünüzde dahili transistör varsa harici transistör gereksizdir ve orta pin ayrıca kontrol edilmelidir.",
+   "Sadece adaptörle beslenir; pil yedeklemesi, gaz vanası rölesi, Wi-Fi/Bluetooth ve durum LED'i eklenmedi (isteğe bağlı). Sertifikalı bir güvenlik cihazı yerine kullanılmamalıdır.",
+   "Gaz sensörü 5V adaptörden beslenir ve sensör ısıtıcısı yaklaşık 150 mA çeker; toplam yük adaptörün 2A kapasitesi içindedir."
+  ],
+  "clarifying_questions": [
+   "Elektrik kesildiğinde de alarm çalsın mı? Öyleyse 5V'lik bir yedek pil ve şarj devresi eklenmeli.",
+   "Alarm anında gaz vanasını kapatmak için bir röle/motor çıkışı istenir mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana kontrolcü: sensörü okur, eşiği karşılaştırır, buzzer'ı ve test düğmesini yönetir",
+    "interface": "adc",
+    "why": "5V mantık MQ-2 ve buzzer ile doğrudan uyumlu, 8 analog girişi var, küçük ve ucuz; kablosuz gerekmediği için yeterli.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gas_sensor",
+    "id": "mq2",
+    "quantity": 1,
+    "role": "Doğalgaz/LPG (yanıcı gaz) algılama sensörü, analog çıkış AO",
+    "interface": "adc",
+    "why": "Mutfak için yaygın, ucuz yarı iletken gaz sensörü; 5V ile çalışır ve analog çıkışı Nano ADC'sine uygundur.",
+    "name": "MQ-2 Gas/Smoke Sensor (module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Yüksek sesli alarm (yaklaşık 2.5 kHz sabit ton)",
+    "interface": "gpio",
+    "why": "PWM gerektirmeden tek pinle açılıp kapanır; 5V ile yüksek ses üretir.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "buzzer_driver",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "Buzzer'ı Nano pininden değil 5V hattından sürer (düşük taraf anahtar)",
+    "interface": "gpio",
+    "why": "Buzzer akımı (~25 mA) Nano pin sınırını aşmasın diye harici anahtar kullanılır.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "base_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "2N2222 baz akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "Nano pinini ve transistörü korur; buzzer'ı doyumda sürmeye yeter.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "test_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Test düğmesi: basılınca alarm devresi ve buzzer test edilir",
+    "interface": "gpio",
+    "why": "Spec'te istenen test fonksiyonu için en basit çözüm; Nano dahili pull-up ile okunur.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Şebeke adaptörü (5V 2A): sensör ısıtıcısı, Nano ve buzzer'ı besler",
+    "interface": "power",
+    "why": "Duvara sabit montaj için şebeke beslemesi; 2A, ısıtıcı (150 mA) ve buzzer için fazlasıyla yeterli.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Daha fazla bellek ve 5V mantık; ileride telefon bildirimi için Wi-Fi sunar, ama daha pahalı ve daha büyük."
+   },
+   {
+    "replace_id": "ky_012_active_buzzer",
+    "with_id": "ky_012_active_buzzer",
+    "tradeoff": "Aynı parça; modülünüzde dahili transistör varsa 2N2222 ve baz direnci çıkarılabilir."
+   }
+  ],
+  "power_plan": "5V 2A şebeke adaptörü (barel jak - vida terminal adaptörüyle) doğrudan 5V hattına bağlanır; Nano, MQ-2 ısıtıcısı (~150 mA) ve buzzer (~25 mA) bu hattan beslenir. Tüm GND'ler ortaktır. Yedek pil yoktur; elektrik kesilirse cihaz çalışmaz.",
+  "missing_from_catalog": [
+   "Duvar/tavan montaj kutusu (gaz girişi ve ses çıkışı delikli plastik muhafaza)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "gas_sensor",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "MQ-2 analog çıkışı 5V mantıkta, Nano 5V ADC'sine doğrudan bağlanır; bölücü gerekmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D8"
+    },
+    "to": {
+     "instance_id": "buzzer_driver",
+     "pin": "B"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "base_resistor",
+      "note": "330 ohm baz direnci; D8 yalnızca transistör bazini sürer (~13 mA)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "D8 HIGH iken 2N2222 iletir ve buzzer '-' ucunu GND'ye çeker; buzzer çalar."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_driver",
+     "pin": "C"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "-"
+    },
+    "signal": "buzzer_low_side",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buzzer negatif ucu transistör kollektörüne; buzzer pozitifi 5V hattında (Middle)."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_driver",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Transistör emitörü ortak GND'ye. E-B-C sırasını transistörün üstündeki işaretlemeden ve datasheet'ten doğrulayın (düz yüzü size bakırken soldan E-B-C beklenir)."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "S ucu modül datasheet'ine göre 5V'ta sabitlenir (sürekli etkin); buzzer'ın gerçek aç/kapa işlemi transistör ile GND tarafında yapılır. Pinler kurulumdan önce kart üzerinde doğrulanmalı."
+   },
+   {
+    "from": {
+     "instance_id": "test_button",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Test düğmesi D2 ile GND arasında; dahili pull-up (INPUT_PULLUP) kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "test_button",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Düğmenin diğer ucu GND'ye."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "gas_sensor",
+     "pin": "VCC"
+    },
+    "note": "MQ-2 ısıtıcısı (~150 mA) adaptörden beslenir, Nano'nun 5V pininden değil."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Nano 5V pinine adaptör; adaptör çıkışını bağlamadan önce 5V olarak ölçün. USB ile aynı anda bağlanmamalıdır."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "Buzzer pozitif besleme (+/Middle) 5V hattından."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "gas_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensör GND ortak GND'ye."
+   }
+  ],
+  "firmware_pin_map": {
+   "GAS_ANALOG_PIN": "A0",
+   "BUZZER_PIN": "D8",
+   "TEST_BUTTON_PIN": "D2"
+  },
+  "wiring_notes": [
+   "Adaptörü bağlamadan önce çıkışını 5V olarak ölçün ve tüm GND'lerin ortak olduğundan emin olun. Nano'nun 5V pini adaptörle beslendiğinde kart regaktörü devre dışı kalır; USB ile eşzamanlı bağlamayın.",
+   "MQ-2 modülünü 5V adaptöre bağlayın; sensör ısınması için yazılımda yaklaşık 3 dakika bekleyin.",
+   "Eşik değeri (A0 okuması) gerçek gazla kalibre edilmelidir; yazılımsal eşik kullanılır, modüldeki DO pini kullanılmaz.",
+   "Buzzer modlünü tek varyantla kablolayın: harici 2N2222 düşük taraf anahtarı kullanılır; '+'/Middle 5V'a, '-' kollektöre, S 5V'a sabitlenir. Modlünüzün içinde transistör varsa 2N2222 ve 330 ohm direnç çıkarılıp '-' GND'ye, D8 S'ye bağlanır.",
+   "D8 yalnızca 2N2222 baznı sürer (~13 mA); buzzer akımı (~25-30 mA) 5V hattından transistör üzerinden geçer.",
+   "Test düğmesine basıldığında D2 LOW olur; yazılım alarm devresini D8 üzerinden test etmelidir."
+  ],
+  "safety_warnings": [
+   "Adaptör şebeke gerilimi (230 V AC) taşır; kurulum yapmadan önce enerjiyi kesin ve yalıtımlı bağlantı kullanın.",
+   "Bu cihaz sertifikalı bir gaz güvenlik cihazı değildir; birincil güvenlik yerine kullanılmamalıdır.",
+   "Elektrik kesintisinde alarm çalışmaz; yedek pil eklenmemiştir.",
+   "Adaptör 2A kapasiteli olsa da toplam yük (~180 mA sensör + buzzer) düşüktür; yine de adaptörün ısınmasını kontrol edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 151,
+    "output_tokens": 1547,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 8772,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4854,
+    "output_tokens": 2987,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 13155,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2464,
+    "output_tokens": 4511,
+    "cache_read_tokens": 25654,
+    "cache_write_tokens": 0,
+    "latency_ms": 22160,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3695,
+    "output_tokens": 2593,
+    "cache_read_tokens": 4591,
+    "cache_write_tokens": 0,
+    "latency_ms": 12149,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 54007,
+    "output_tokens": 16668,
+    "cache_read_tokens": 9804,
+    "cache_write_tokens": 0,
+    "latency_ms": 72810,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 13772,
+    "output_tokens": 8998,
+    "cache_read_tokens": 3609,
+    "cache_write_tokens": 0,
+    "latency_ms": 45807,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 176406,
+  "est_cost_usd": 0.027011
+ },
+ "sourcing": []
+}

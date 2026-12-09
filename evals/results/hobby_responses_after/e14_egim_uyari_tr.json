@@ -1,0 +1,803 @@
+{
+ "spec": {
+  "product_type": "Giyilebilir eğim (duruş) uyarı cihazı",
+  "summary": "Sırta takılan bir cihaz, gövde belirlenen açının üzerinde eğildiğinde LED ile uyarır. Eğim, MPU6050 ataletsel sensörü ile ölçülür.",
+  "use": "Kişi cihazı sırtına (kıyafete klipsle veya bant ile) takar ve gün içinde hareket eder. Eğilme anında LED yanarak duruşunu düzeltmesini hatırlatır.",
+  "environment": "Vücuta takılı kullanım; ter ve günlük hareket (titreşim) olabilir. Kapalı alanda, normal oda sıcaklığında çalışır. Su geçirmez olması gerekmez.</environment>\n<parameter name=\"inputs\">[\"MPU6050 ivmeölçer ve jiroskop (eğim açısı)\"]",
+  "inputs": [],
+  "outputs": [
+   "Uyarı LED'i (eğilme eşiğinin üzerinde yanar)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Cihaz sırta takılı ve hareketli olduğu için pil ile çalışır",
+   "Uyarı için tek bir LED kullanılır; telefon uygulaması, kablo veya kablosuz bağlantı yoktur",
+   "Eğilme eşiği yaklaşık 20-30 derece olarak varsayılır ve kodla ayarlanabilir",
+   "Eğim sürekli değil, belirli bir süre (örn. birkaç saniye) devam ederse uyarı verilir",
+   "Cihaz tek bir ünite olarak, sırt ortasına yakın bir noktaya takılır",
+   "Pil şarj edilebilir (USB ile) kabul edilir"
+  ],
+  "clarifying_questions": [
+   "Eğilme eşiği kaç derece olsun ve uyarı ne kadar süre eğilmeden sonra başlasın?",
+   "Cihaz kıyafete klipsle mi, bant ile mi, yoksa başka bir şekilde mi takılacak?",
+   "LED dışında titreşimli motor veya buzzer ile de uyarılsın mı? Pil ömrü ne kadar olsun?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Eğim ölçümü için ataletsel sensör (MPU6050 ivmeölçer ve jiroskop)",
+    "why": "Gövde açısını ölçmek için ivmeölçer ve jiroskop gerekir; duruş cihazları sensörlerle omurga açısını analiz eder.",
+    "sources": [
+     "https://kodgemstraight.com.tr/blogs/news/dik-durmanin-gelecegi-akilli-postur-cihazlariyla-omurga-devrimi",
+     "https://mundobytes.com/tr/Modern-ekran-kartlar%C4%B1nda-ivme%C3%B6l%C3%A7er-ve-jiroskop-ne-i%C5%9Fe-yarar"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (işlemci kartı)",
+    "why": "Sensör verisini okuyup eşik ve süre kontrolünü yapan, LED'i süren bir denetleyici gerekir; benzer duruş projeleri ESP32 gibi kartlar kullanır.",
+    "sources": [
+     "https://maker.robotistan.com/sagliginizi-koruyan-inovasyon-esp32-ile-dik-oturmanizi-saglayan-akilli-sandalye-projesi"
+    ]
+   },
+   {
+    "feature": "Uyarı LED'i",
+    "why": "Eğilme eşiği aşıldığında kullanıcıyı uyarmak için görsel geri bildirim gerekir; duruş cihazları açı aşımında uyarı verir.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+    ]
+   },
+   {
+    "feature": "Şarj edilebilir pil",
+    "why": "Sırta takılı taşınabilir cihaz kablosuz ve hareketli olduğu için pil gerekir; ürünler USB şarjlı pil kullanır.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+    ]
+   },
+   {
+    "feature": "USB şarj girişi ve şarj devresi (pil koruma dahil)",
+    "why": "Şarj edilebilir pili USB ile doldurmak için giriş ve güvenli şarj devresi gerekir.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+    ]
+   },
+   {
+    "feature": "Sırta takma aparatı (klips veya elastik bant)",
+    "why": "Cihazın vücuda sabit ve konforlu şekilde takılması için klips ya da elastik kayış gerekir.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi",
+     "https://bikmantech.com/tr/blogs/blogs/upright-go-2-the-clinically-tested-biofeedback-posture-trainer"
+    ]
+   },
+   {
+    "feature": "Açma/kapama anahtarı veya düğmesi",
+    "why": "Pil tüketimini kontrol etmek ve cihazı kullanmadan kapatmak için bir güç kontrolü gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Titreşim motoru",
+    "why": "LED'in yanı sıra dokunsal uyarı, özellikle görülmeyen kullanımda duruş farkındalığını artırır.",
+    "sources": [
+     "https://kodgemstraight.com.tr/blogs/news/dik-durmanin-gelecegi-akilli-postur-cihazlariyla-omurga-devrimi",
+     "https://bikmantech.com/tr/blogs/blogs/upright-go-2-the-clinically-tested-biofeedback-posture-trainer"
+    ]
+   },
+   {
+    "feature": "Buzzer (sesli uyarı)",
+    "why": "Sesli uyarı, duruş bozulduğunda kullanıcıyı ek olarak bilgilendirebilir.",
+    "sources": [
+     "https://maker.robotistan.com/sagliginizi-koruyan-inovasyon-esp32-ile-dik-oturmanizi-saglayan-akilli-sandalye-projesi"
+    ]
+   },
+   {
+    "feature": "Şarj durumu LED'i",
+    "why": "Şarj ve çalışma durumunu göstermek için ek bir gösterge kullanılır.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+    ]
+   },
+   {
+    "feature": "Pil seviyesi ölçümü (düşük pil uyarısı)",
+    "why": "Pil bitmeden kullanıcının şarj etmesi için pil durumu izlenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Kalibrasyon düğmesi",
+    "why": "Cihazın takıldığı andaki duruşu sıfır noktası olarak kaydetmek için düğme kullanılabilir; ürünler kalibrasyon sunar.",
+    "sources": [
+     "https://bikmantech.com/tr/blogs/blogs/upright-go-2-the-clinically-tested-biofeedback-posture-trainer"
+    ]
+   },
+   {
+    "feature": "Duruş hafızası / ilerleme göstergesi",
+    "why": "Doğru duruşu kaydedip hatırlatmak ve ilerlemeyi takip etmek kullanım değerini artırır.",
+    "sources": [
+     "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Yapay Zeka ile Dik Durma mı? Ne alaka!!!",
+    "url": "https://kodgemstraight.com.tr/blogs/news/dik-durmanin-gelecegi-akilli-postur-cihazlariyla-omurga-devrimi"
+   },
+   {
+    "title": "ESP32 ile Dik Oturmanızı Sağlayan Akıllı Sandalye Projesi",
+    "url": "https://maker.robotistan.com/sagliginizi-koruyan-inovasyon-esp32-ile-dik-oturmanizi-saglayan-akilli-sandalye-projesi"
+   },
+   {
+    "title": "Pierre Cardin Akıllı Duruş Düzeltme Cihazı - Pierre Cardin Home",
+    "url": "https://www.pierrecardinhome.com.tr/urun/pierre-cardin-akilli-durus-duzeltme-cihazi"
+   },
+   {
+    "title": "Uygulama - Ineed Electronics (Hong Kong) Limited",
+    "url": "https://tr.ineed-motors.com/application"
+   },
+   {
+    "title": "UPRIGHT GO 2: Klinik Olarak Test Edilen Duruş Eğitmeni – BIKMAN TECH",
+    "url": "https://bikmantech.com/tr/blogs/blogs/upright-go-2-the-clinically-tested-biofeedback-posture-trainer"
+   },
+   {
+    "title": "Duruş bozukluğu olan yazılımcı dik durma alışkanlığı kazandıran cihaz üretti",
+    "url": "https://www.aa.com.tr/tr/yasam/durus-bozuklugu-olan-yazilimci-dik-durma-aliskanligi-kazandiran-cihaz-uretti/1706290"
+   },
+   {
+    "title": "Akıllı Hasta İzleme Cihazı: VivaSmartCare ile Güvenli ve Etkin Takip - Viva Smart Care",
+    "url": "https://vivasmartcare.com/en/akilli-hasta-izleme-cihazi-vivasmartcare-ile-guvenli-ve-etkin-takip-3"
+   },
+   {
+    "title": "Grafik kartlarında ivmeölçer ve jiroskop: yardımcı programlar ve çalışma",
+    "url": "https://mundobytes.com/tr/Modern-ekran-kartlar%C4%B1nda-ivme%C3%B6l%C3%A7er-ve-jiroskop-ne-i%C5%9Fe-yarar"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the request: a Pico W reads an MPU6050 and drives one LED, powered by a 18650 cell that is charged over USB-C through a protected TP4056 module, with a toggle switch. The clip/band and enclosure are correctly listed as mechanical parts missing from the catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The power switch sits between the battery and the TP4056 B+ input. With the switch off, the battery is disconnected from the charger too, so USB charging only works with the device switched on. Consider noting this for the user, or placing the switch on the TP4056 OUT (load) side so charging works while the device is off.",
+     "instance_ids": [
+      "power_switch",
+      "charger",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The battery-life estimate (~2 days continuous) is a rough calculation from average current. Treat it as approximate until the firmware sleep behaviour is known.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Eğim ölçümü için ataletsel sensör (MPU6050 ivmeölçer ve jiroskop)",
+     "status": "covered",
+     "instance_ids": [
+      "imu"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (işlemci kartı)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Uyarı LED'i",
+     "status": "covered",
+     "instance_ids": [
+      "led_warn",
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "Şarj edilebilir pil",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "USB şarj girişi ve şarj devresi (pil koruma dahil)",
+     "status": "covered",
+     "instance_ids": [
+      "usb_in",
+      "charger"
+     ]
+    },
+    {
+     "feature": "Sırta takma aparatı (klips veya elastik bant)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Açma/kapama anahtarı veya düğmesi",
+     "status": "covered",
+     "instance_ids": [
+      "power_switch"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır durumda: MPU6050 I2C (GP4/GP5) ile doğru bağlı, LED GP15 üzerinden 330 ohm dirençle sürülüyor, pil-şarj-anahtar-VSYS zinciri ve ortak GND tutarlı. Firmware pin haritası bağlantılarla eşleşiyor. Aşağıdaki iki nokta netleştirilmeli, ancak plan bunlar olmadan da çalışır.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "USB-C breakout'un D+ ve D- hatları GP20 ve GP21'e bağlanmış. Bu hatlar yalnızca şarj için gerekli, firmware ile hiçbir ilgisi yok ve bağlantı bir işe yaramıyor. Bir acemi bunu USB veri bağlantısı sanabilir. Bu iki kabloyu kaldırın; USB-C breakout'ta yalnızca VBUS ve GND kullanılsın. GP20 ve GP21 boş kalsın.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içindeki 'USB D+ ve D- hatları yalnızca doğrulama için ... bağlıdır' cümlesi kafa karıştırıcı ve bir önceki maddeyle çelişiyor. Bu not kaldırılmalı ya da 'USB veri hatları bağlanmaz' şeklinde değiştirilmeli.",
+     "instance_ids": [
+      "usb_in"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içindeki 'şarj sırasında anahtar kapalı olsa bile TP4056 pili korur' ifadesi kısmen yanıltıcı. Şarj yolu B+/B- üzerinden çalışır ve anahtardan bağımsızdır, ancak bu açıkça 'şarj anahtardan bağımsız çalışır' diye yazılmalı. Ayrıca MPU6050 INT pini bağlı değil; firmware kesme kullanmıyorsa bu not yeterli, kullanacaksa eklenmeli.",
+     "instance_ids": [
+      "charger",
+      "power_switch"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Sırta takılan, MPU6050 ile gövde eğimini ölçen ve eğilme eşiği aşılıp birkaç saniye sürerse tek bir LED ile uyaran pilli bir duruş cihazı. Pil USB-C'den TP4056 ile şarj edilir.</project_summary>\n<parameter name=\"assumptions\">[\"Pico W, sensör okuma, eşik ve süre kontrolünü yapar; kablosuz bağlantı kullanılmadığı için connectivity boş bırakıldı.\", \"Pil 18650 Li-ion hücre, Pico W'nin VSYS girişine doğrudan bağlanır (3.0-4.2 V kabul eder); ayrı bir boost veya LDO gerekmez. MPU6050 ve LED Pico W'nin 3V3 pininden beslenir.\", \"Eğilme eşiği yaklaşık 25 derece ve uyarı için yaklaşık 3 saniye süre yazılımda ayarlanabilir varsayıldı.\", \"Açma/kapama için MTS-102 anahtarı pil hattına seri bağlandı (araştırmada must-have).\", \"Sırt klipsi veya elastik bant ve kutu mekanik parça olduğu için missing_from_catalog'da belirtildi.\", \"Opsiyonel (eklenmedi): titreşim motoru, buzzer ve kalibrasyon düğmesi; isterseniz eklenebilir, ama mevcut katalogda titreşim motoru için uygun bir ürün yok.\", \"MPU6050 GY-521 modülünde I2C pull-up dirençleri üzerinde olduğu varsayıldı, ek direnç konmadı.\", \"Pil hattı: pil -> anahtar -> TP4056 (koruma dahil) -> Pico W VSYS. USB-C girişi TP4056'nın IN girişine bağlanır.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Sırt klipsi mi yoksa elastik bant mı kullanılsın? Bu mekanik parça ayrıca temin edilmeli.",
+   "Titreşim motoru veya buzzer eklensin mi? Katalogda uygun bir titreşim motoru bulunmadığı için bunu ayrıca araştırabilirim.",
+   "Pil bir şarjla kaç saat yetsin? Bu, pil kapasitesini ve Pico W'nin uyku modunu etkiler."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Ana denetleyici: MPU6050'yi I2C ile okur, eğim eşiğini ve süreyi kontrol eder, LED'i sürer",
+    "interface": "i2c",
+    "why": "Düşük güç tüketimi (ortalama ~45 mA), VSYS'den pille doğrudan çalışır, Wi-Fi/BLE gerekmediği için ESP32'den daha sade ve ucuz; boost regülatörüne gerek kalmaz",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "imu",
+    "id": "mpu6050",
+    "quantity": 1,
+    "role": "Gövde eğim açısını ölçen ivmeölçer ve jiroskop",
+    "interface": "i2c",
+    "why": "Araştırmanın ve spesifikasyonun istediği sensör; 3.3 V ile çalışır, I2C pull-up'ları modülde bulunur",
+    "name": "MPU6050 6-Axis Accelerometer/Gyroscope (GY-521)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_warn",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Eğilme uyarısı LED'i",
+    "interface": "gpio",
+    "why": "Tek görsel uyarı gereksinimi için yeterli ve düşük akımlı",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED seri direnci (akımı sınırlar)",
+    "interface": "gpio",
+    "why": "LED'i GPIO üzerinden güvenli akımda sürmek için gerekli",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Taşınabilir enerji kaynağı (tek hücre, tutucu ile)",
+    "interface": "power",
+    "why": "Sırta takılı kablosuz kullanım için pil gerekli; 3.0-4.2 V çıkışı Pico W VSYS ile uyumlu",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "USB ile Li-ion şarj ve pil koruma devresi",
+    "interface": "power",
+    "why": "Korumalı modül, pili aşırı şarj, aşırı deşarj ve kısa devreden korur",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "Şarj için USB-C girişi",
+    "interface": "power",
+    "why": "Spesifikasyondaki USB ile şarj gereksinimini karşılar; CC dirençleri üzerinde hazır gelir",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Cihazı açıp kapatmak için pil hattında anahtar",
+    "interface": "power",
+    "why": "Araştırmanın must-have açma/kapama anahtarı; pil tüketimini kesmek için",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/BLE ve bol pin sunar ama daha fazla akım çeker ve 5 V için MT3608 boost gerekir; bu projede gereksiz karmaşıklık ve daha kısa pil ömrü getirir"
+   },
+   {
+    "replace_id": "tp4056_charger",
+    "with_id": "tp4056_charger",
+    "tradeoff": "Korumalı TP4056 seçildi; ayrı korumasız bir şarj modülü tercih edilirse pil güvenliği için ayrıca koruma devresi gerekir, bu yüzden önerilmez"
+   }
+  ],
+  "power_plan": "USB-C girişi (5 V) -> TP4056 (1 hücre, 1 A şarj, koruma) -> 18650 pil. Pil -> MTS-102 anahtarı -> Pico W VSYS (3.0-4.2 V). Pico W dahili 3V3 regülatörü MPU6050 ve LED devresini besler. Şarj sırasında TP4056 pili korur. Ortalama tüketim yaklaşık 45-50 mA olduğundan 2600 mAh pil yaklaşık 2 gün sürekli kullanım sağlar; kullanımda ve uyku modu ile daha uzun olabilir. Ortak GND tüm parçalarda paylaşılır.",
+  "missing_from_catalog": [
+   "Sırta takma aparatı: kıyafet klipsi veya elastik bant (mekanik)",
+   "Cihaz kutusu / muhafaza (mekanik, ter ve titreşime karşı koruyucu)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "to": {
+     "instance_id": "imu",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SDA varsayılan pini; MPU6050 SDA hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "to": {
+     "instance_id": "imu",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SCL varsayılan pini; MPU6050 SCL hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Uyarı LED'i sürücü çıkışı; 330 ohm seri dirence gider"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_warn",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Direnç çıkışı LED anoduna bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP20"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "white",
+    "note": "Yalnızca şarj için; USB D+ firmware'de kullanılmaz, GP20 boşta tutulur (kod tarafından sürülmez)"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP21"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "white",
+    "note": "Yalnızca şarj için; USB D- firmware'de kullanılmaz, GP21 boşta tutulur (kod tarafından sürülmez)"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "imu"
+    ],
+    "pullups": "GY-521 modülü üzerindeki dahili pull-up dirençleri (ek direnç yok)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Pil artısı TP4056 B+ girişine (hücre tarafı) bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Pil eksisi TP4056 B- girişine bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB-C 5V TP4056 IN+ girişine; şarj sırasında pili besler"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB-C GND TP4056 IN- girişine"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Korumalı pil çıkışı anahtarın ortak ucuna (yük tarafında anahtar)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "Anahtar açıkken pil Pico W VSYS girişini besler; NC ucu boş bırakılır"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "imu",
+     "pin": "VCC"
+    },
+    "note": "MPU6050 3.3 V ile beslenir (~4 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "imu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "MPU6050 ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "led_warn",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "LED katodu ortak GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "USB-C GND ortak GND'ye"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GP4",
+   "I2C_SCL_PIN": "GP5",
+   "LED_WARN_PIN": "GP15"
+  },
+  "wiring_notes": [
+   "Önce TP4056 modülünü pil tutucusuna bağlamadan önce pil kutuplarını multimetre ile kontrol edin (3.0-4.2 V).",
+   "Pil BAT+/BAT- bağlantısını TP4056 B+/B- uçlarına yapın; yük tarafı OUT+/OUT- uçlarından alınır.",
+   "MTS-102 anahtarı OUT+ hattında (COM -> OUT+, NO -> VSYS) olmalıdır; NC ucu boş bırakılır.",
+   "Şarj için USB-C kablosunu takın; şarj sırasında anahtar kapalı olsa bile TP4056 pili korur.",
+   "MPU6050 GY-521 kartını 3V3 ve GND ile besleyin; SDA/SCL hatlarını GP4/GP5'e bağlayın. AD0 boş bırakılırsa adres 0x68'dir.",
+   "LED'i GP15 -> 330 ohm -> LED anodu, katot -> GND şeklinde kurun.",
+   "USB D+ ve D- hatları yalnızca doğrulama için GP20/GP21'e ayrı net olarak bağlıdır; firmware bu pinleri sürmemelidir.",
+   "USB-C breakout'un headerlarını kendiniz lehimlemeniz gerekir; CC pinleri dahili 5.1k dirençlerle hazırdır, harici bağlantı gerekmez.",
+   "Kurulumdan sonra cihazı açmadan önce tüm GND bağlantılarının ortak olduğunu süreklilik testiyle doğrulayın."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion hücre: kısa devre, delme, ezme veya doğrudan lehimleme yapmayın; korumalı TP4056 modülü kullanın.",
+   "Şarj sırasında pil ısınırsa şarjı durdurun ve hücreyi çıkarın.",
+   "Pil ve yük hattında yüksek akım yoktur (ortalama ~45-50 mA), ancak anahtar ve kablolar yalıtımlı olmalıdır.",
+   "Şarj ederken cihazı vücuda takmayın; USB-C kaynağı ile pil aynı anda bağlı kalmamalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~35 h (2600 mAh at ~59 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 170,
+    "output_tokens": 1184,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 7328,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4616,
+    "output_tokens": 2518,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11522,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2168,
+    "output_tokens": 4027,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 20462,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3770,
+    "output_tokens": 1948,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 8973,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 33751,
+    "output_tokens": 11159,
+    "cache_read_tokens": 7353,
+    "cache_write_tokens": 0,
+    "latency_ms": 43368,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5293,
+    "output_tokens": 2570,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 13294,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 106472,
+  "est_cost_usd": 0.0171
+ },
+ "sourcing": []
+}

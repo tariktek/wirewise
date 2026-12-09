@@ -1,0 +1,1324 @@
+{
+ "spec": {
+  "product_type": "USB sim-racing button box (game controller)",
+  "summary": "A desktop button box that plugs into a PC over USB and appears as a game controller, so sim-racing games can use its 12 buttons, 2 rotary encoders and 3 toggle switches as inputs.",
+  "use": "A sim racer sets it on a desk or mounts it near the steering wheel and presses buttons, turns encoders and flips toggles during a race (for example pit limiter, wipers, brake bias or engine map). Used seated, indoors, by one person at a time.",
+  "environment": "Indoor desk or cockpit use, room temperature, no water, dust or vibration exposure expected.",
+  "inputs": [
+   "12 push buttons (momentary)",
+   "2 rotary encoders (rotation in both directions)",
+   "3 toggle switches (latching, on/off)"
+  ],
+  "outputs": [
+   "USB game controller reports (buttons and axes) to the PC, recognized without drivers"
+  ],
+  "link": [
+   "usb_hid"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Powered from the PC USB port; no battery or adapter",
+   "Buttons are momentary and each one is reported as a separate gamepad button",
+   "Each toggle switch is reported as a gamepad button that stays pressed while the switch is on",
+   "Each rotary encoder sends step pulses that are mapped to two gamepad buttons (one per direction), since games cannot read encoders directly as axes",
+   "No display, status LED or buzzer added; the PC's game controller settings show the input",
+   "Device is a standard USB device with no custom drivers and no configuration software",
+   "Layout is a single enclosure sized to fit a desk, not a steering wheel rim mount"
+  ],
+  "clarifying_questions": [
+   "Should the encoders act as relative axes (smooth values for games that take analog input) or as two buttons per encoder (clicks for each step)? This changes how the firmware reports them.",
+   "Do you want LEDs under the buttons or toggles (for example, to show toggle state or pit limiter status)? Adding LEDs requires extra driver circuitry and a way to receive light commands from the PC.",
+   "Will the box be mounted to a wheel stand or cockpit, or will it sit loose on the desk? This affects the enclosure and whether it needs mounting holes."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "USB HID microcontroller with gamepad firmware",
+    "why": "A microcontroller board such as Pro Micro, RP2040 or STM32 must report the inputs as a USB game controller, which is what lets the PC see the box without drivers.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026",
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32",
+     "https://solox.gg/diy-sim-racing-button-box",
+     "https://nyt-racing.com/producto/simracing-12-button-v2-pushbutton-panel?lang=en"
+    ]
+   },
+   {
+    "feature": "Momentary push-button inputs",
+    "why": "Sim racing button boxes are built around momentary pushbuttons that are read as separate gamepad buttons.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026",
+     "https://nyt-racing.com/producto/simracing-12-button-v2-pushbutton-panel?lang=en",
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+    ]
+   },
+   {
+    "feature": "Latching toggle switch inputs (SPDT)",
+    "why": "Maintained toggles need their own input so the on or off state is reported as a held gamepad button.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026",
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+    ]
+   },
+   {
+    "feature": "Rotary encoder inputs with A/B quadrature decoding",
+    "why": "Detented EC11-style encoders output two phase signals, which the firmware must decode to register clicks in each direction as two buttons.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026",
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+    ]
+   },
+   {
+    "feature": "Debouncing of switch inputs",
+    "why": "Mechanical buttons, toggles and encoders bounce, so firmware or wiring must debounce them to avoid false presses.",
+    "sources": [
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+    ]
+   },
+   {
+    "feature": "Diode and wiring matrix for button scanning",
+    "why": "Wiring 12 or more switches to a small microcontroller usually needs a scanned matrix with isolation diodes to save pins.",
+    "sources": [
+     "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+    ]
+   },
+   {
+    "feature": "USB cable with strain relief at the enclosure exit",
+    "why": "The USB cable is the only power and data link, so it must exit the enclosure with strain relief to avoid unplugging or broken wires.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026"
+    ]
+   },
+   {
+    "feature": "Enclosure to house and protect the electronics",
+    "why": "The wiring, board and switches need a housing so they are protected and kept off the desk surface.",
+    "sources": [
+     "https://solox.gg/diy-button-box"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Under-button LEDs with driver circuitry",
+    "why": "LEDs show toggle or pit limiter state but need extra driver parts and a light command path from the PC.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026"
+    ]
+   },
+   {
+    "feature": "Guarded toggle or switch covers",
+    "why": "Guards prevent accidental flips of critical switches during a race.",
+    "sources": [
+     "https://racingrigguide.com/blog/diy-button-box-build-guide-2026"
+    ]
+   },
+   {
+    "feature": "Rubber grommet for cable entry",
+    "why": "A grommet protects the cable and wiring where it passes through the enclosure wall.",
+    "sources": [
+     "https://solox.gg/diy-button-box"
+    ]
+   },
+   {
+    "feature": "Knobs for encoders and switch caps",
+    "why": "Knobs and caps make encoders and toggles easier to grip and identify by feel.",
+    "sources": [
+     "https://solox.gg/diy-button-box"
+    ]
+   },
+   {
+    "feature": "Mounting holes or screw points for desk or wheel stand",
+    "why": "Mounting points let the box be fixed to a desk or cockpit so it does not slide during use.",
+    "sources": [
+     "https://nerdtechy.com/best-sim-racing-button-box"
+    ]
+   },
+   {
+    "feature": "Labels for buttons and switches",
+    "why": "Labels show each button's function so the rider can find controls without looking.",
+    "sources": [
+     "https://solox.gg/diy-button-box"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "10 Best Sim Racing Button Boxes for Ultimate Control and Customization - thegamersmag.com",
+    "url": "https://thegamersmag.com/best-sim-racing-button-box"
+   },
+   {
+    "title": "DIY Sim Racing Button Box: Build Guide (2026) | Racing Rig Guide",
+    "url": "https://racingrigguide.com/blog/diy-button-box-build-guide-2026"
+   },
+   {
+    "title": "Amazon.com: PXN CB1 Racing Button Box USB PC Racing Simulator Center Control Button Box | Multifunctional PC Sim Instrument Control Button Box for Windows PC, With 30 Programmable Buttons and Adjustab",
+    "url": "https://www.amazon.com/Multi-functional-PC-Simulator-Instrument-Programmable-Adjustable/dp/B0F4LQ95J1"
+   },
+   {
+    "title": "DIY Sim Racing Button Box: Your Essential Guide to Custom Gear | SOLOX",
+    "url": "https://solox.gg/diy-sim-racing-button-box"
+   },
+   {
+    "title": "12-Button USB Sim Racing Button Box V2 | NYT Racing",
+    "url": "https://nyt-racing.com/producto/simracing-12-button-v2-pushbutton-panel?lang=en"
+   },
+   {
+    "title": "DIY Button Box: Customize Your Sim Racing Controls | SOLOX",
+    "url": "https://solox.gg/diy-button-box"
+   },
+   {
+    "title": "10 Best SIM Racing Button Boxes That’ll Level Up Your Setup – Nerd Techy",
+    "url": "https://nerdtechy.com/best-sim-racing-button-box"
+   },
+   {
+    "title": "Build a Custom USB Sim Racing Button Box with RP2040 or ESP32-S3: TinyUSB HID Gamepad Descriptors and Debouncing · Projects · 1c3d://",
+    "url": "https://1c3d.com/projects/build-custom-usb-sim-racing-button-box-rp2040-esp32"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the spec: a Pico W reads 12 momentary buttons, 3 SPDT toggles and 2 EC11 encoders over direct GPIO and reports them as a driverless USB gamepad, powered from USB. The only gaps are the enclosure and strain-relieved cable exit, which the catalog cannot supply and which are already listed in missing_from_catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Diode and wiring matrix is not used. Direct GPIO-to-GND wiring with internal pull-ups is valid for 19 inputs on the Pico W's free pins, so this is acceptable. Keep it, and confirm the firmware debounces every input.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The USB cable and its strain relief at the enclosure exit have no catalog part. The BOM lists them only in missing_from_catalog. Source a USB-A to micro-USB cable and a strain-relief grommet separately before ordering.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The Pico W's WiFi is unused. A plain Pico would work, but it is not in the catalog, so the Pico W is the right choice here.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "USB HID microcontroller with gamepad firmware",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Momentary push-button inputs",
+     "status": "covered",
+     "instance_ids": [
+      "btn_1",
+      "btn_2",
+      "btn_3",
+      "btn_4",
+      "btn_5",
+      "btn_6",
+      "btn_7",
+      "btn_8",
+      "btn_9",
+      "btn_10",
+      "btn_11",
+      "btn_12"
+     ]
+    },
+    {
+     "feature": "Latching toggle switch inputs (SPDT)",
+     "status": "covered",
+     "instance_ids": [
+      "toggle_1",
+      "toggle_2",
+      "toggle_3"
+     ]
+    },
+    {
+     "feature": "Rotary encoder inputs with A/B quadrature decoding",
+     "status": "covered",
+     "instance_ids": [
+      "enc_1",
+      "enc_2"
+     ]
+    },
+    {
+     "feature": "Debouncing of switch inputs",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Diode and wiring matrix for button scanning",
+     "status": "not_needed",
+     "instance_ids": []
+    },
+    {
+     "feature": "USB cable with strain relief at the enclosure exit",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Enclosure to house and protect the electronics",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works as planned. All 12 buttons, 3 toggles and 2 encoders have a valid path to GND or a pull-up and read the way the firmware expects, and the firmware pin map matches the wiring. The only issues are minor clean-up items.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The encoder push switches (enc_1 SW on GP19, enc_2 SW on GP20) are wired but the spec and firmware do not use them. Either leave the SW pins unconnected to reduce clutter and wiring errors, or keep them and say so clearly in the build notes so a beginner does not think they are missing.",
+     "instance_ids": [
+      "enc_1",
+      "enc_2",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring notes say GP0 and GP1 are default UART0 pins, which is correct. Add a note that GP0 to GP11 are all on the left and right header rows, so a beginner can find each pin easily while wiring 12 buttons.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Toggle wiring is correct: COM to GND, NO to GPIO, NC unused. Make sure the firmware reads the toggle as held while the switch is in the ON position (low), and say which toggle position is ON, since the MTS-102 has two stable positions.",
+     "instance_ids": [
+      "toggle_1",
+      "toggle_2",
+      "toggle_3"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desktop USB button box that enumerates as a game controller with 12 momentary buttons, 2 rotary encoders (each step sent as two gamepad buttons, one per direction) and 3 latching toggles that report as held buttons. No drivers, no wireless.",
+  "assumptions": [
+   "Used the Raspberry Pi Pico W because its RP2040 native USB (TinyUSB HID) enumerates as a gamepad without drivers. Its WiFi is unused. 19 inputs fit on its free GPIOs.",
+   "Each input is wired directly from its GPIO to GND and read with the internal pull-up, so no diode matrix or external pull-ups are needed. The encoders' A/B lines also use the Pico's internal pull-ups. Debounce in firmware.",
+   "Each toggle is an SPDT switch: common to GND, one throw to a GPIO, reported as a held gamepad button while on.",
+   "Encoders are EC11-style detented encoders with A and B to GPIO and C to GND. Each direction is mapped to a gamepad button, per the spec. Two encoders are needed.",
+   "Powered only from the PC USB port (Pico micro-USB connector); no battery, adapter or charger.",
+   "No LEDs, buzzer or display, as the spec says. Optional extras: under-button LEDs with drivers, toggle guards, knobs and caps, labels, and mounting feet/holes. These are left out of the BOM.",
+   "Encoder push switches (SW pin) are not used, since the spec lists only rotation."
+  ],
+  "clarifying_questions": [
+   "Should the encoders be relative axes (smooth values) or two buttons per encoder (one per click)? The current plan follows the spec: two buttons per encoder.",
+   "Do you want LEDs under the buttons or toggles to show state, such as the pit limiter? This would add LED driver parts."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main controller: reads all inputs and reports them as a USB HID gamepad",
+    "interface": "gpio",
+    "why": "RP2040 native USB with TinyUSB HID gives a driverless game controller. It has enough free GPIO for 19 inputs and is cheap.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_1",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 1 (gamepad button)",
+    "interface": "gpio",
+    "why": "Sim-racing buttons are momentary and read as separate gamepad buttons.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_2",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 2 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_3",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 3 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_4",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 4 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_5",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 5 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_6",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 6 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_7",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 7 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_8",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 8 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_9",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 9 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_10",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 10 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_11",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 11 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_12",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Momentary button 12 (gamepad button)",
+    "interface": "gpio",
+    "why": "Same as btn_1.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "toggle_1",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Latching toggle 1, reported as a held gamepad button while on",
+    "interface": "gpio",
+    "why": "SPDT ON-ON toggle, simple digital switch with a GPIO input and GND common.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "toggle_2",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Latching toggle 2, reported as a held gamepad button while on",
+    "interface": "gpio",
+    "why": "Same as toggle_1.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "toggle_3",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Latching toggle 3, reported as a held gamepad button while on",
+    "interface": "gpio",
+    "why": "Same as toggle_1.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "enc_1",
+    "id": "ec11e09_rotary_encoder",
+    "quantity": 1,
+    "role": "Rotary encoder 1: CW and CCW steps reported as two gamepad buttons",
+    "interface": "gpio",
+    "why": "Detented EC11-style encoder with A/B quadrature output for clicks in each direction.",
+    "name": "EC11E09 Rotary Encoder with Push Switch (EC11, 20 detents, 5-pin)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://keszoox.com/collections/potentiometers-encoders/products/ec11-rotary-encoder-push-switch-5pin-15mm-20mm-shaft-20-pulses-rev"
+   },
+   {
+    "instance_id": "enc_2",
+    "id": "ec11e09_rotary_encoder",
+    "quantity": 1,
+    "role": "Rotary encoder 2: CW and CCW steps reported as two gamepad buttons",
+    "interface": "gpio",
+    "why": "Same as enc_1.",
+    "name": "EC11E09 Rotary Encoder with Push Switch (EC11, 20 detents, 5-pin)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://keszoox.com/collections/potentiometers-encoders/products/ec11-rotary-encoder-push-switch-5pin-15mm-20mm-shaft-20-pulses-rev"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Also has native USB HID and more GPIO, but costs more and draws more power. Only worth it if you want WiFi/BLE later."
+   }
+  ],
+  "power_plan": "Powered only from the PC USB port through the Pico's micro-USB connector. The total load is well under 100 mA with no LEDs. No external supply, battery or regulator.",
+  "missing_from_catalog": [
+   "Desktop enclosure with a panel for 12 buttons, 2 encoders and 3 toggles, plus a strain-relieved USB cable exit and mounting feet"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "btn_1",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP0"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 1 to GPIO0, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Any board GND pin, e.g. left header pin 3"
+   },
+   {
+    "from": {
+     "instance_id": "btn_2",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 2 to GPIO1, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_3",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 3 to GPIO2, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_3",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_4",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 4 to GPIO3, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_4",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_5",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 5 to GPIO4, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_5",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_6",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 6 to GPIO5, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_6",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_7",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP6"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 7 to GPIO6, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_7",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_8",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 8 to GPIO7, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_8",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_9",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP8"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 9 to GPIO8, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_9",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_10",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP9"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 10 to GPIO9, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_10",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_11",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP10"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 11 to GPIO10, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_11",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_12",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP11"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 12 to GPIO11, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "btn_12",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "toggle_1",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP12"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Toggle 1 throw to GPIO12; NC left free"
+   },
+   {
+    "from": {
+     "instance_id": "toggle_1",
+     "pin": "COM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "toggle_2",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP13"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Toggle 2 throw to GPIO13; NC left free"
+   },
+   {
+    "from": {
+     "instance_id": "toggle_2",
+     "pin": "COM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "toggle_3",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Toggle 3 throw to GPIO14; NC left free"
+   },
+   {
+    "from": {
+     "instance_id": "toggle_3",
+     "pin": "COM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "enc_1",
+     "pin": "CLK/A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 1 phase A, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "enc_1",
+     "pin": "DT/B"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP16"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 1 phase B, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "enc_1",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Encoder common"
+   },
+   {
+    "from": {
+     "instance_id": "enc_1",
+     "pin": "SW"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP19"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 1 push switch, unused in firmware; internal pull-up, ignore reads"
+   },
+   {
+    "from": {
+     "instance_id": "enc_2",
+     "pin": "CLK/A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP17"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 2 phase A, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "enc_2",
+     "pin": "DT/B"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP18"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 2 phase B, internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "enc_2",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Encoder common"
+   },
+   {
+    "from": {
+     "instance_id": "enc_2",
+     "pin": "SW"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP20"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Encoder 2 push switch, unused in firmware; internal pull-up, ignore reads"
+   }
+  ],
+  "buses": [],
+  "power_connections": [],
+  "firmware_pin_map": {
+   "BTN_1_PIN": "GP0",
+   "BTN_2_PIN": "GP1",
+   "BTN_3_PIN": "GP2",
+   "BTN_4_PIN": "GP3",
+   "BTN_5_PIN": "GP4",
+   "BTN_6_PIN": "GP5",
+   "BTN_7_PIN": "GP6",
+   "BTN_8_PIN": "GP7",
+   "BTN_9_PIN": "GP8",
+   "BTN_10_PIN": "GP9",
+   "BTN_11_PIN": "GP10",
+   "BTN_12_PIN": "GP11",
+   "TOGGLE_1_PIN": "GP12",
+   "TOGGLE_2_PIN": "GP13",
+   "TOGGLE_3_PIN": "GP14",
+   "ENC1_A_PIN": "GP15",
+   "ENC1_B_PIN": "GP16",
+   "ENC2_A_PIN": "GP17",
+   "ENC2_B_PIN": "GP18"
+  },
+  "wiring_notes": [
+   "Power the Pico W only from the PC through its micro-USB connector. No external supply is needed, and the build draws well under 100 mA.",
+   "Wire every button with one pin to its GPIO and the other pin to any GND pin. Enable the internal pull-up on each GPIO in firmware, so the pin reads low when pressed.",
+   "Toggles: COM goes to GND and NO goes to the GPIO. Leave NC unconnected. The on state reads low.",
+   "Encoders: wire A and B to their GPIOs and C (GND) to GND. The SW push switch pins are tied to spare GPIO19 and GPIO20 with internal pull-ups, and the firmware ignores them since only rotation is used.",
+   "Each encoder step should be reported as one of two gamepad buttons, one per direction. Decode quadrature in firmware with debounce of about 2 ms or more.",
+   "GP0 and GP1 are the default UART0 pins, but UART is not used, so they are plain GPIO here.",
+   "Check continuity with a multimeter before connecting USB.",
+   "The onboard LED is driven by the wireless chip and is not used."
+  ],
+  "safety_warnings": [
+   "Power comes only from USB (5 V, about 500 mA max). Do not connect any external supply to VBUS, VSYS or 3V3 without a plan.",
+   "No mains voltage, Li-ion cells or high-current loads are used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 162,
+    "output_tokens": 1149,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 6709,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3630,
+    "output_tokens": 2454,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 11138,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8435,
+    "output_tokens": 6806,
+    "cache_read_tokens": 49028,
+    "cache_write_tokens": 0,
+    "latency_ms": 27437,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 35182,
+    "output_tokens": 5714,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 28226,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8313,
+    "output_tokens": 1946,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8778,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 18133,
+    "output_tokens": 10564,
+    "cache_read_tokens": 4902,
+    "cache_write_tokens": 0,
+    "latency_ms": 35740,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7079,
+    "output_tokens": 1443,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 7681,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 128738,
+  "est_cost_usd": 0.023792
+ },
+ "sourcing": [
+  {
+   "request": "EC11E09 rotary encoder, 20 detents, 5-pin (A, B, C, plus switch pins), 1 unit per encoder, 2 needed",
+   "status": "found",
+   "id": "ec11e09_rotary_encoder",
+   "name": "EC11E09 Rotary Encoder with Push Switch (EC11, 20 detents, 5-pin)",
+   "urls": [
+    "https://keszoox.com/collections/potentiometers-encoders/products/ec11-rotary-encoder-push-switch-5pin-15mm-20mm-shaft-20-pulses-rev"
+   ],
+   "reason": ""
+  }
+ ]
+}

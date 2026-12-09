@@ -1,0 +1,1034 @@
+{
+ "spec": {
+  "product_type": "Akıllı ev merkezi (WiFi kontrollü röle ve sensör kutusu)",
+  "summary": "Evdeki 4 ışık grubunu röleler üzerinden açıp kapatan, sıcaklık, nem, hareket ve gaz değerlerini ölçüp OLED ekranda gösteren bir merkez. Telefondan WiFi üzerinden kontrol edilir.",
+  "use": "Evde sabit bir yerde (ör. duvara ya da rafa) duran bir kutu. Kullanıcı ışıkları ve durumu telefondan WiFi üzerinden kontrol eder, ekrandan da anlık değerleri görür.",
+  "environment": "İç mekân, normal oda sıcaklığı. Nemli ortamlardan uzak, havalandırması olan bir kutuda.",
+  "inputs": [
+   "Sıcaklık ve nem sensörü",
+   "Hareket sensörü (PIR)",
+   "Gaz sensörü"
+  ],
+  "outputs": [
+   "4 kanallı röle (4 ışık grubunu açar/kapatır)",
+   "OLED ekran (sıcaklık, nem, hareket ve gaz değerleri, röle durumu)",
+   "Telefona WiFi üzerinden durum ve kontrol bilgisi"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz sabit bir yerde duracağı için güç adaptörüyle çalışır.",
+   "Röleler ev şebeke gerilimindeki (230 V) ışıkları anahtarlayacak; kutu kapalı, yalıtımlı ve güvenli bir muhafazada olacak.",
+   "Kontrol yerel WiFi ağı üzerinden yapılır; bulut hizmeti ya da evin dışından erişim kurulmaz.",
+   "Telefon arayüzü cihazın kendi web sayfası üzerinden sağlanır; ayrı bir telefon uygulaması gerekmez.",
+   "Gaz sensörü yalnızca ölçüm yapar; sesli alarm ve otomatik tahliye tetiklemesi yoktur.",
+   "Hareket algılanınca otomasyon kuralı ya da ışık açma işlemi kullanıcı tanımlı olana kadar yapılmaz.",
+   "Ayrı bir durum LED'i veya buzzer eklenmez; bilgiler OLED ekranda gösterilir.",
+   "Dört ışık grubu yaklaşık 10 A'e kadar yük taşıyan röleler ile kontrol edilir."
+  ],
+  "clarifying_questions": [
+   "Gaz sensörü ne ölçecek (doğalgaz/LPG, duman, karbonmonoksit)? Gaz tespit edilince sesli alarm ya da röle ile otomatik kapatma istiyor musunuz?",
+   "Işıklar şebeke gerilimiyle (230 V) mi çalışıyor, yoksa 12 V LED şeritler mi? Bu, röle ve muhafaza seçimini değiştirir.",
+   "Evin dışından (internet üzerinden) erişim gerekiyor mu, yoksa sadece ev WiFi'si yeterli mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "WiFi bağlantı modülü (ESP32)",
+    "why": "Telefondan yerel WiFi üzerinden kontrol için cihazda WiFi bağlantısı şarttır; bu ürünlerde genellikle ESP32 tabanlı WiFi modülü kullanılır.",
+    "sources": [
+     "https://www.devremarkt.com/esp32relay2x-P1981",
+     "https://www.meonotomasyon.com/urun/sonoff-basic-r4-esp32-wi-fi-kontrollu-akilli-ev-rolesi"
+    ]
+   },
+   {
+    "feature": "4 kanallı röle (230 V, yaklaşık 10 A)",
+    "why": "Dört ışık grubunu şebeke gerilimiyle açıp kapatmak için her kanal 230 V'ta en az 10 A anahtarlayabilen röle gerektirir.",
+    "sources": [
+     "https://tr.made-in-china.com/co_tianlaismart/product_10A-Tuya-Zigbee-Smart-Light-Switch-2-Gang-Dimmer-Switch-Panel-and-Relay-Box_yueinronyg.html",
+     "https://www.devremarkt.com/esp32relay2x-P1981"
+    ]
+   },
+   {
+    "feature": "Röle sürücü izolasyonu ve sigorta/aşırı akım koruması",
+    "why": "Mikrodenetleyici ile 230 V hat arasında izolasyon ve sigorta olmazsa hem cihaz hem kullanıcı güvenliği tehlikeye girer.",
+    "sources": []
+   },
+   {
+    "feature": "Dahili aşırı ısınma (sıcaklık) koruması",
+    "why": "Röle ve güç katında ısınma olduğunda sistemi korumak için sıcaklık algılama gerekir; benzer akıllı röleler dahili sıcaklık sensörü kullanır.",
+    "sources": [
+     "https://www.meonotomasyon.com/urun/sonoff-basic-r4-esp32-wi-fi-kontrollu-akilli-ev-rolesi"
+    ]
+   },
+   {
+    "feature": "Güç adaptörü ve gerilim regülatörü",
+    "why": "Cihaz adaptörle beslendiği için mikrodenetleyici, röle ve sensörler için stabil düşük gerilim üreten bir regülatör gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Sıcaklık ve nem sensörü (DHT22 veya benzeri)",
+    "why": "İç mekân sıcaklık ve nem değerlerini ölçmek için dijital sıcaklık-nem sensörü gerekir; DHT22 gibi sensörler bu tip ürünlerde yaygındır.",
+    "sources": [
+     "https://www.amazon.com.tr/Shelly-Plus-Otomasyonu-Sens%C3%B6rleri-Uygulanabilir/dp/B0BRBMKB53"
+    ]
+   },
+   {
+    "feature": "PIR hareket sensörü",
+    "why": "Hareketi ölçüp ekranda göstermek için kızılötesi PIR sensörü gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "OLED ekran",
+    "why": "Sıcaklık, nem, hareket, gaz ve röle durumunu anlık göstermek için küçük OLED ekran gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Gaz sensörü (MQ serisi gibi)",
+    "why": "Gaz seviyesini ölçmek için ısıtıcılı MQ tipi bir gaz sensörü kullanılır; spec'te istenen bir özelliktir ancak sonuçlarda kaynak bulunamadı.",
+    "sources": []
+   },
+   {
+    "feature": "Manuel duvar anahtarı girişi (kanal başına)",
+    "why": "Işıkların telefon veya ekran olmadan elle de açılıp kapatılabilmesi için kanal başına fiziksel anahtar eklenebilir; akıllı anahtarlar bu yapıda yaygındır.",
+    "sources": [
+     "https://www.noseri.com/cozumler/akilli-ev-bina-otomasyonu"
+    ]
+   },
+   {
+    "feature": "Yapılandırma / WiFi sıfırlama butonu",
+    "why": "WiFi ayarlarını değiştirmek veya cihazı fabrika ayarlarına döndürmek için fiziksel bir buton faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Dış anten (WiFi sinyali için)",
+    "why": "Kutu duvar ya da muhafaza içinde olduğunda WiFi menzilini artırmak için harici anten kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Havalandırma delikleri ve ısı kontrolü",
+    "why": "Röle ve güç katının ısınmasını azaltmak için muhafazada havalandırma gerekir; ortam havalandırmalı bir kutu olarak belirtilmiştir.",
+    "sources": []
+   },
+   {
+    "feature": "Merkezi hub/gateway yapısı",
+    "why": "Sensör ve röleleri tek noktadan yönetmek için merkezi bir kontrol ünitesi mantığı kullanılır.",
+    "sources": [
+     "http://www.yesilkutu.net/akilli-evlerde-kullanilan-teknolojiler"
+    ]
+   },
+   {
+    "feature": "Harici sensör bağlantı portu (DS18B20 gibi)",
+    "why": "Kutunun dışındaki sıcaklık ölçümü için ek sensör bağlantısı eklenebilir; benzer ürünler DS18B20 problarını destekler.",
+    "sources": [
+     "https://www.amazon.com.tr/Shelly-Plus-Otomasyonu-Sens%C3%B6rleri-Uygulanabilir/dp/B0BRBMKB53"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "🔌 Sonoff Wifi Röle ile Akıllı Ev Kontrolü Sağlayın!",
+    "url": "https://www.trendyol.com/sonoff-wifi-role-y-s285704"
+   },
+   {
+    "title": "ESP32 2 Kanal WiFi Bluetooth Röle Modülü 5V Arduino IoT | Devremarkt - Elektronik Komponent, Arduino, ESP32, STM32, Sensör ve Robotik Ürünler | Hızlı Kargo ve Uygun Fiyatlarla",
+    "url": "https://www.devremarkt.com/esp32relay2x-P1981"
+   },
+   {
+    "title": "SONOFF BASIC R4 ESP32 Wi-Fi Kontrollü Akıllı Ev Rölesi | Meon Robotik Otomasyon",
+    "url": "https://www.meonotomasyon.com/urun/sonoff-basic-r4-esp32-wi-fi-kontrollu-akilli-ev-rolesi"
+   },
+   {
+    "title": "Delsa Mak 1 Akıllı Ev Alarm Sistemi | WiFi Alarm & Akıllı Ev Kontrolü",
+    "url": "https://www.alarmguvenlik.com.tr/urunlerimiz/desi-smartline-iot-alarm"
+   },
+   {
+    "title": "10A Tuya Zigbee Akıllı Işık Anahtarı 2 Gang Dimmer Anahtar Paneli ve Röle Kutusu-Çin'inRöle, Röle Kutusu",
+    "url": "https://tr.made-in-china.com/co_tianlaismart/product_10A-Tuya-Zigbee-Smart-Light-Switch-2-Gang-Dimmer-Switch-Panel-and-Relay-Box_yueinronyg.html"
+   },
+   {
+    "title": "Akıllı Ev Sistemleri Kurulumu | Işık, Su ve Güvenlik – Noseri",
+    "url": "https://www.noseri.com/cozumler/akilli-ev-bina-otomasyonu"
+   },
+   {
+    "title": "Shelly Plus Add-On, Smart Home Arayüz Plus Röle, WLAN ve Uygulama ile Dijital Kontrol, WiFi Ev Otomasyonu, 3,3 V, DS18B20 ve DHT22 Sensörleri için Uygulanabilir : Amazon.com.tr: Yapı Market",
+    "url": "https://www.amazon.com.tr/Shelly-Plus-Otomasyonu-Sens%C3%B6rleri-Uygulanabilir/dp/B0BRBMKB53"
+   },
+   {
+    "title": "Akıllı Evlerde Kullanılan Teknolojiler | Yeşil Kutu",
+    "url": "http://www.yesilkutu.net/akilli-evlerde-kullanilan-teknolojiler"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, ana özellikleri karşılıyor: ESP32 WiFi kontrolü, 4 ayrı 230 V röle kanalı, DHT22 sıcaklık/nem, HC-SR501 PIR, OLED ekran ve adaptörle güç. Eksikler katalogda olmayan sigorta ve aşırı ısınma koruması; bunlar minör notlarla belirtildi.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Sigorta/aşırı akım koruması katalogda yok ve missing_from_catalog listesinde var; röle girişlerine ya da ana hatta sigorta tutucu eklenmeli. Röle modülleri opto-izoleli olsa da bu, sigorta yerine geçmez.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "relay_3",
+      "relay_4"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Dahili aşırı ısınma koruması için katalogda parça yok ve missing_from_catalog listesinde de yer almıyor. Termal sigorta ya da termostat gibi bir parça dış tedarikten eklenmeli; DHT22 yalnızca izleme sağlar, koruma sağlamaz.",
+     "instance_ids": [
+      "climate"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Röle tetikleme 3.3 V GPIO ile yapılıyor; BOM bunu doğrulanacak diyor. Bu, 4 röle kanalı için kritik olduğundan prototip aşamasında test edilmeli.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "relay_3",
+      "relay_4",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "WiFi bağlantı modülü (ESP32)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "4 kanallı röle (230 V, yaklaşık 10 A)",
+     "status": "covered",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "relay_3",
+      "relay_4"
+     ]
+    },
+    {
+     "feature": "Röle sürücü izolasyonu ve sigorta/aşırı akım koruması",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Dahili aşırı ısınma (sıcaklık) koruması",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Güç adaptörü ve gerilim regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "feature": "Sıcaklık ve nem sensörü (DHT22 veya benzeri)",
+     "status": "covered",
+     "instance_ids": [
+      "climate"
+     ]
+    },
+    {
+     "feature": "PIR hareket sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "pir"
+     ]
+    },
+    {
+     "feature": "OLED ekran",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışacak yapıda: röle tetikleme, DHT22, PIR, MQ-2 bölücü, OLED I2C ve güç/GND bağlantıları doğru parçalara gidiyor. firmware_pin_map wiring ile uyumlu. Kalan sorunlar küçük; en önemlisi röle girişlerinin açılışta kısa süre çekebilmesi.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Röle IN pinleri (GPIO13, 25, 26, 27) aktif LOW ve harici pull-up yok. Reset/boot sırasında 230 V ışıklar kısa süre açılabilir. Her IN pinine 3.3 V'a 10k pull-up direnci eklemek bunu önler. Wiring notlarına da eklenmeli.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "relay_3",
+      "relay_4",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notlarında 230 V tarafı için koruyucu topraklama (PE) ve sigorta yolu yer almıyor. Bu, mains tarafını yapan elektrikçinin kontrol listesine eklenmeli.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "relay_3",
+      "relay_4"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "MQ-2 bölücüsü için 1k/2k kullanılmış. Bu çalışır (çıkış ~3.3 V'u geçmez), ancak 10k/20k daha az yük bindirir. Bölücü değerleri katalogda varsa tercih edilebilir.",
+     "instance_ids": [
+      "gas_divider"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "WiFi üzerinden telefondan kontrol edilen, 4 ışık grubunu röleyle açıp kapatan ve sıcaklık, nem, hareket, gaz değerlerini OLED'de gösteren bir akıllı ev merkezi. Güç 5 V adaptörle sağlanır; kontrol yerel WiFi'de cihazın kendi web sayfası üzerinden yapılır.",
+  "assumptions": [
+   "Işıkların 230 V şebeke gerilimiyle çalıştığı varsayıldı (spec'te de öyle); röleler 230 V ışıkları anahtarlar. Mains bağlantısı, sigorta ve yalıtımlı muhafaza yetkili bir kişi tarafından yapılmalı.",
+   "Kontrol sadece ev WiFi'si üzerinden; internetten dışarı erişim yok.",
+   "Telefon arayüzü ESP32'nin kendi web sayfasında (ayrı uygulama yok).",
+   "DHT22 3-pin modül seçildi (3.3 V besleme, dahili pull-up var). Daha doğru nem için SHT31 alternatif olarak verildi.",
+   "MQ-2 analog çıkışı 5 V'a kadar çıkabildiği için ESP32 ADC pinine 1k/2k bölücü ile bağlandı; katalogda 10k/20k bölücü olmadığından 1k/2k kullanıldı (çıkış ~3.3 V'u geçmez). Mümkünse 10k/20k bölücü daha güvenlidir.",
+   "Gaz sensörü sadece ölçüm yapar; alarm ve otomatik kapatma yok. Hareket sensörü sadece OLED'de gösterilir; otomasyon kuralı yok.",
+   "Ayrı durum LED'i, buzzer, manuel duvar anahtarı ve WiFi sıfırlama butonu eklenmedi (isteğe bağlı ekstralar).",
+   "Röle modülleri 5 V ile beslenir ve GPIO'dan 3.3 V tetikleme alır; modülün 3.3 V ile güvenilir kapandığı doğrulanmalı. Sorun çıkarsa bir seviye dönüştürücü eklenebilir.",
+   "Aşırı ısınma koruması için ayrı bir koruma devresi eklenmedi; kutu havalandırmalı olmalı ve DHT22 kutu içi sıcaklığı izlenebilir.",
+   "Röle GPIO pinleri ESP32'nin strapping olmayan pinlerinden seçilmeli (ör. 13, 14, 25, 26)."
+  ],
+  "clarifying_questions": [
+   "Işıklar 230 V şebeke mi, yoksa 12 V LED şerit mi? Bu röle ve muhafaza seçimini değiştirir.",
+   "Gaz sensörü gaz tespit edince sesli alarm ya da röle ile otomatik kapatma istiyor musunuz? (Şu an sadece ölçüm yapılıyor.)",
+   "Evin dışından (internet üzerinden) erişim gerekiyor mu, yoksa sadece ev WiFi'si yeterli mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: WiFi üzerinden web arayüzü, röle, sensör ve OLED yönetimi",
+    "interface": "gpio",
+    "why": "WiFi'li, bol GPIO'lu, ucuz ve yaygın bir kart; ADC1 pinleri WiFi açıkken analog okuma için kullanılabilir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_1",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "1. ışık grubu anahtarı (230 V, ~10 A)",
+    "interface": "gpio",
+    "why": "Opto-izoleli 5 V röle modülü; her ışık grubu için ayrı bir kanal gerekir.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_2",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "2. ışık grubu anahtarı (230 V, ~10 A)",
+    "interface": "gpio",
+    "why": "Her kanal bağımsız bağlandığı için ayrı instance.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_3",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "3. ışık grubu anahtarı (230 V, ~10 A)",
+    "interface": "gpio",
+    "why": "Her kanal bağımsız bağlandığı için ayrı instance.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_4",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "4. ışık grubu anahtarı (230 V, ~10 A)",
+    "interface": "gpio",
+    "why": "Her kanal bağımsız bağlandığı için ayrı instance.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "climate",
+    "id": "dht22",
+    "quantity": 1,
+    "role": "Oda sıcaklığı ve nem ölçümü",
+    "interface": "gpio",
+    "why": "3-pin modül, dahili pull-up var, iç mekân için yeterli doğrulukta ve ucuz.",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pir",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "Hareket algılama (PIR)",
+    "interface": "gpio",
+    "why": "Çıkışı 3.3 V olduğu için doğrudan ESP32 GPIO'suna bağlanabilir; 5 V besleme gerektirir.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gas",
+    "id": "mq2",
+    "quantity": 1,
+    "role": "Gaz/duman ölçümü (analog)",
+    "interface": "adc",
+    "why": "Yaygın ısıtıcılı gaz sensörü; ölçüm için ADC çıkışı yeterli. 5 V besleme gerektirir.",
+    "name": "MQ-2 Gas/Smoke Sensor (module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gas_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "MQ-2 analog çıkışını ESP32 ADC giriş seviyesine düşürür",
+    "interface": "adc",
+    "why": "MQ-2 çıkışı 5 V'a kadar çıkabilir; ESP32 pinleri 5 V toleranslı değildir.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Sıcaklık, nem, hareket, gaz ve röle durumunu gösterir",
+    "interface": "i2c",
+    "why": "128x64 I2C OLED, 3.3 V ile çalışır, dahili pull-up var.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Ana güç: 5 V röleler, MQ-2 ısıtıcısı, PIR ve kartın 5 V pini",
+    "interface": "power",
+    "why": "Cihaz sabit yerde olduğu için adaptörle beslenir; 4 röle + MQ-2 ısıtıcısı için 2 A yeterli.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "climate",
+    "with_id": "sht31",
+    "tradeoff": "Daha doğru nem ölçümü ve hızlı I2C okuma; ancak I2C hattını OLED ile paylaşır ve biraz daha pahalıdır."
+   },
+   {
+    "replace_id": "board",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla RAM ve ADC kanalı; fiyatı yüksek, bu proje için gerekli değil."
+   }
+  ],
+  "power_plan": "5 V, 2 A adaptör (barrel jack + vida terminali) ana güç kaynağı. Adaptörün 5 V hattı ESP32 DevKit'in 5 V pinine, 4 röle modülüne ve MQ-2 ısıtıcısına ve PIR'a bağlanır; GND'ler ortaktır. ESP32 kartı kendi 3.3 V regülatörüyle DHT22, OLED ve bölücü gibi düşük güçlü parçaları besler. Toplam tahmini yük: 4 röle ~280 mA + MQ-2 ~150 mA + kart ~250 mA tepe + diğerleri, yaklaşık 0.7-0.8 A; 2 A bol marj bırakır.",
+  "missing_from_catalog": [
+   "230 V şebeke tarafı için sigorta tutucu ve uygun akımda sigorta (röle girişi başına veya ana hat), yalıtımlı kablo ve vida klemensleri",
+   "Havalandırma delikli, yanmaz plastik muhafaza (kutu) ve duvar/raf montaj parçaları",
+   "Ekran ve sensörler için kutu içinde gizli/açık pencere (OLED için şeffaf panel)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "relay_1",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "1. ışık grubu röle tetikleme (aktif LOW). Boot'ta röle durumu için firmware'de pini erken HIGH yapın."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "relay_2",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "2. ışık grubu röle tetikleme (aktif LOW)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "relay_3",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "3. ışık grubu röle tetikleme (aktif LOW)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "relay_4",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "4. ışık grubu röle tetikleme (aktif LOW)."
+   },
+   {
+    "from": {
+     "instance_id": "climate",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "DHT22 tek hat veri; modülde dahili pull-up var. En fazla 2 saniyede bir okuma."
+   },
+   {
+    "from": {
+     "instance_id": "pir",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "PIR çıkışı 3.3 V; input-only pin, dahili pull-up yok. Isınma süresi ~1 dk."
+   },
+   {
+    "from": {
+     "instance_id": "gas",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "gas_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "MQ-2 5 V analog çıkışı bölücü girişine."
+   },
+   {
+    "from": {
+     "instance_id": "gas_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "1k/2k bölücü çıkışı (~3.3 V max) ADC1 pinine. Bölücü GND'si ortak GND'ye bağlı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; OLED modülünde dahili pull-up var."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_main",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED modülünün dahili pull-up dirençleri (ek direnç yok)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5 V kart 5V pinine."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_1",
+     "pin": "VCC"
+    },
+    "note": "Röle 1 besleme 5 V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_2",
+     "pin": "VCC"
+    },
+    "note": "Röle 2 besleme 5 V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_3",
+     "pin": "VCC"
+    },
+    "note": "Röle 3 besleme 5 V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_4",
+     "pin": "VCC"
+    },
+    "note": "Röle 4 besleme 5 V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "gas",
+     "pin": "VCC"
+    },
+    "note": "MQ-2 ısıtıcısı 5 V (~150 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pir",
+     "pin": "VCC"
+    },
+    "note": "HC-SR501 5 V besleme."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "climate",
+     "pin": "VCC"
+    },
+    "note": "DHT22 3.3 V besleme."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3.3 V besleme."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay_1",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay_2",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay_3",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay_4",
+     "pin": "GND"
+    },
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "gas",
+     "pin": "GND"
+    },
+    "note": "MQ-2 GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pir",
+     "pin": "GND"
+    },
+    "note": "PIR GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "climate",
+     "pin": "GND"
+    },
+    "note": "DHT22 GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED GND."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "gas_divider",
+     "pin": "GND"
+    },
+    "note": "Bölücü GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "RELAY_1_PIN": "GPIO13",
+   "RELAY_2_PIN": "GPIO25",
+   "RELAY_3_PIN": "GPIO26",
+   "RELAY_4_PIN": "GPIO27",
+   "DHT_PIN": "GPIO4",
+   "PIR_PIN": "GPIO34",
+   "GAS_ADC_PIN": "GPIO36",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Önce 5 V adaptörü ve tüm GND bağlantılarını yapın; ortak toprak olmadan sinyaller güvenilir olmaz.",
+   "Röle IN pinleri aktif LOW: firmware açılışta ilk iş olarak 13, 25, 26, 27 pinlerini HIGH yapmalı (boot sırasında pinler float olabilir, röleler yanlışlıkla çekebilir).",
+   "Röle modüllerinin 3.3 V tetiklemeyle güvenilir kapandığını test edin; kapanmazsa seviye dönüştürücü ekleyin.",
+   "MQ-2 ısındıktan sonra (24-48 saat yanma süresi) okuma kararlı olur; değerler bağıl, kalibre ppm değildir.",
+   "PIR ~1 dakika ısınma gerektirir; açılışta okuma yapmayın.",
+   "DHT22 en fazla 2 saniyede bir okunmalı.",
+   "GPIO14, GPIO12, GPIO5, GPIO15, GPIO0, GPIO2 strapping/boot pinleri kullanılmadı; GPIO6-11 flash'a bağlı, kullanılmamalı.",
+   "Işıklar 230 V: röle COM ve NO kontakları ışık devresine bağlanacak (kart ve sensörlerden tamamen yalıtılmış), NC boş bırakılacak. Bu bağlantılar BOM dışı yük olduğu için burada listelenmedi.",
+   "Kutu içinde 5 V ve 230 V hatları fiziksel olarak ayrılmalı; kablo rengi ve etiketleme yapılmalı."
+  ],
+  "safety_warnings": [
+   "230 V şebeke tarafı tehlikelidir: yalnızca yetkili bir elektrikçi yapmalı; sigorta, yalıtımlı klemens ve topraklama zorunludur.",
+   "Röle kontaklarını 230 V hattına bağlamadan önce kutuyu kapatın ve enerjiyi kesin; kart ve sensör tarafını mains hattından ayırın.",
+   "Kutu havalandırmalı, yanmaz malzemeden olmalı; röleler ve adaptör aşırı ısınmamalı.",
+   "Adaptör 2 A'dır; toplam yük ~0.8 A tahmini olup kısa devreye karşı sigortalı olmalıdır.",
+   "MQ-2 ısıtıcısı sıcak olabilir; kutu içinde yanıcı malzemeden uzak tutun."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 205,
+    "output_tokens": 1613,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 9052,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 14454,
+    "output_tokens": 5254,
+    "cache_read_tokens": 2460,
+    "cache_write_tokens": 0,
+    "latency_ms": 23082,
+    "initial_error_codes": [
+     "RESEARCH_TOO_MANY"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 27448,
+    "output_tokens": 4910,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 22826,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4815,
+    "output_tokens": 2517,
+    "cache_read_tokens": 4425,
+    "cache_write_tokens": 0,
+    "latency_ms": 11768,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 23134,
+    "output_tokens": 11410,
+    "cache_read_tokens": 4902,
+    "cache_write_tokens": 0,
+    "latency_ms": 41876,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6984,
+    "output_tokens": 2535,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 12836,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 123612,
+  "est_cost_usd": 0.021969
+ },
+ "sourcing": []
+}

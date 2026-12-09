@@ -578,3 +578,59 @@ def test_missing_power_hint_matches_the_part_voltage():
                         edge("lock.IN", "board.GPIO25")]), _switch_catalog())
     msg = next(i.message for i in r.errors if i.code == "MISSING_POWER")
     assert "board.5V" in msg and "board.3V3" not in msg  # the relay is a 5V part
+
+
+def test_missing_power_hint_leaves_out_what_the_part_feeds():
+    # Seen with Haiku: a buck whose OUT+ feeds board.5V was told to take its input from board.5V.
+    feeding = [edge("buck.OUT+", "board.5V"), edge("buck.OUT-", "board.GND"), edge("buck.IN-", "board.GND")]
+    r = validate_wiring(make_bom("esp32_devkitc", {"buck": "mp1584_buck"}), Wiring(connections=feeding),
+                        _switch_catalog())
+    msg = next(i.message for i in r.errors if i.code == "MISSING_POWER")
+    assert "board." not in msg and "No supply in this plan fits it" in msg
+    alone = [edge("buck.IN-", "board.GND")]  # its output feeds nothing yet: the board rails are still offered
+    r = validate_wiring(make_bom("esp32_devkitc", {"buck": "mp1584_buck"}), Wiring(connections=alone),
+                        _switch_catalog())
+    assert "board.5V" in next(i.message for i in r.errors if i.code == "MISSING_POWER")
+
+
+# --- load cell excitation (Haiku run 2026-12-09: HX711 E+ is about 4.3 V, load cells recommend 5-10 V) ----------
+
+def _cell_catalog(needs=("amplifier",)):
+    from app.catalog import load_catalog
+    from app.models import Component
+
+    cat = load_catalog(learn=False)
+    cat.components["test_cell"] = Component.model_validate({
+        "id": "test_cell", "name": "Bar load cell", "category": "sensor", "interfaces": ["analog"],
+        "supply_v": [5.0, 10.0], "needs": list(needs), "price_tier": "low",
+        "pins": [{"name": "+E", "type": "power_in", "voltage": [5.0, 10.0]}, {"name": "-E", "type": "ground"},
+                 {"name": "+S", "type": "analog_out"}, {"name": "-S", "type": "analog_out"}]})
+    return cat
+
+
+HX_WIRED = [edge("hx.VCC", "board.5V"), edge("hx.GND", "board.GND"), edge("hx.DT", "board.GPIO16"),
+            edge("hx.SCK", "board.GPIO17"), edge("cell.-E", "hx.E-"), edge("cell.+S", "hx.A+"), edge("cell.-S", "hx.A-")]
+
+
+def test_load_cell_on_hx711_excitation_is_only_a_warning():
+    bom = make_bom("esp32_devkitc", {"hx": "hx711", "cell": "test_cell"})
+    r = validate_wiring(bom, Wiring(connections=HX_WIRED + [edge("cell.+E", "hx.E+")]), catalog=_cell_catalog())
+    assert r.errors == [] and codes(r, "warning") == ["LOW_EXCITATION"]
+
+
+def test_low_supply_on_a_part_without_amplifier_is_still_an_error():
+    bom = make_bom("esp32_devkitc", {"hx": "hx711", "cell": "test_cell"})
+    r = validate_wiring(bom, Wiring(connections=HX_WIRED + [edge("cell.+E", "hx.E+")]), catalog=_cell_catalog(needs=()))
+    assert "VOLTAGE_MISMATCH" in codes(r, "error") and "LOW_EXCITATION" not in codes(r)
+
+
+def test_bridge_fed_above_its_range_is_still_an_error():
+    from app.models import Component
+
+    cat = _cell_catalog()
+    cat.components["test_12v"] = Component.model_validate({
+        "id": "test_12v", "name": "12V supply", "category": "power", "interfaces": ["power"], "price_tier": "low",
+        "pins": [{"name": "+", "type": "power_out", "voltage": [12.0]}, {"name": "-", "type": "ground"}]})
+    bom = make_bom("esp32_devkitc", {"hx": "hx711", "cell": "test_cell", "ps": "test_12v"})
+    wires = HX_WIRED + [edge("cell.+E", "ps.+"), edge("ps.-", "board.GND")]
+    assert "VOLTAGE_MISMATCH" in codes(validate_wiring(bom, Wiring(connections=wires), catalog=cat), "error")

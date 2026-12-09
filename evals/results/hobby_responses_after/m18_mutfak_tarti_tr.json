@@ -1,0 +1,776 @@
+{
+ "spec": {
+  "product_type": "Dijital mutfak tartısı",
+  "summary": "Yük hücresi ve HX711 ile 5 kg'a kadar tartan, ölçülen ağırlığı OLED ekranda gösteren bağımsız bir mutfak tartısı. Kullanıcı tartının üstüne malzeme koyar ve anlık ağırlığı okur.</number>\n<parameter name=\"use\">Mutfakta tezgâh üstünde duran bir tartı. Kullanıcı malzemeyi tartının üzerine koyar, ekrandaki değeri okur. Tek bir kişi, tek bir yerde kullanır.</use>\n<parameter name=\"environment\">Iç mekân, mutfak ortamı. Ara sıra su sıçraması ve nem olabilir; sıcaklık normal oda sıcaklığında. Tartı kendi ayağına veya taşıyıcısına sabit durur, hareket etmez.</environment>\n<parameter name=\"inputs\">[\"Yük hücresi (5 kg'a kadar), HX711 yükselticisi üzerinden okunur\", \"Dekont/sıfırlama (tare) butonu\"]",
+  "use": "Mutfakta tezgâh üstünde duran bir tartı. Kullanıcı malzemeyi tartının üzerine koyar, ekrandaki değeri okur. Tek bir kişi, tek bir yerde kullanır.",
+  "environment": "Iç mekân, mutfak ortamı. Ara sıra su sıçraması ve nem olabilir; sıcaklık normal oda sıcaklığında. Tartı kendi ayağına veya taşıyıcısına sabit durur, hareket etmez.",
+  "inputs": [
+   "Yük hücresi (5 kg'a kadar), HX711 yükselticisi üzerinden okunur",
+   "Dekont/sıfırlama (tare) butonu"
+  ],
+  "outputs": [
+   "OLED ekranda ağırlık değeri (gram veya kg)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Tartı tezgâh üstünde sabit duran bir cihaz olduğu için USB ile beslenir; pil yerine USB güç kaynağı varsayıldı",
+   "Ekranda gram olarak gösterim varsayıldı; 1 g çözünürlük hedeflendi",
+   "Açılışta otomatik sıfırlama yerine bir tare butonu eklendi (kap ağırlığını dekont için)",
+   "Cihaz tek başına çalışır; telefon, bilgisayar veya ağ bağlantısı yok",
+   "Ekran için OLED, yük hücresi için HX711 tabanlı ölçüm devresi varsayıldı",
+   "Tartı üzerinde ağırlık sınırı aşıldığında uyarı gösterilir (ayrı bir LED veya buzzer yok)"
+  ],
+  "clarifying_questions": [
+   "Tartı priz yanında mı duracak yoksa pille mi çalışsın? Pille çalışması isteniyorsa güç tipi değişir.",
+   "Ağırlık gram mı yoksa kilogram olarak mı gösterilsin, ve ondalık hassasiyet ne olsun (1 g mi, 0,1 g mi)?",
+   "Tartıda ekstra bir kontrol istiyor musunuz (örneğin kg/lb geçişi veya kapalı durumda otomatik uyku), yoksa yalnızca tare butonu yeterli mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Yük hücresi (5 kg) ve HX711 yükselticisi",
+    "why": "Ağırlığı ölçen asıl sensör ve HX711 çıkışını dijital değere çeviren yükselticidir; ikisi olmadan tartı çalışmaz.",
+    "sources": [
+     "https://www.wmf.com.tr/wmf-dijital-mutfak-tartisi-siyah-23x15-cm",
+     "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (HX711 ve OLED'i süren ana kontrol birimi)",
+    "why": "HX711 ölçümünü okuyup OLED'e yazacak bir denetleyici gerekir; bu olmadan ekranda değer görünmez.",
+    "sources": []
+   },
+   {
+    "feature": "OLED ekran (ağırlık değeri)",
+    "why": "Ölçüm sonucunun okunabilmesi için bir ekran zorunludur; ürünlerde bu işlev dijital ekranla sağlanır.",
+    "sources": [
+     "https://www.trendyol.com/genel-markalar/dijital-hassas-mutfak-tartisi-mutfak-terazisi-gram-olcumu-ve-diyet-icin-profesyonel-elektronik-tarti-p-1050001125",
+     "https://www.tedi.com.tr/urun/hassas-dijital-mutfak-tartisi"
+    ]
+   },
+   {
+    "feature": "Dara (tare) butonu",
+    "why": "Kabın ağırlığını sıfırlayıp yalnızca malzemeyi ölçmek için gereklidir; mutfak tartılarında temel işlevdir.",
+    "sources": [
+     "https://www.wmf.com.tr/wmf-dijital-mutfak-tartisi-siyah-23x15-cm",
+     "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi",
+     "https://www.trendyol.com/genel-markalar/dijital-hassas-mutfak-tartisi-mutfak-terazisi-gram-olcumu-ve-diyet-icin-profesyonel-elektronik-tarti-p-1050001125"
+    ]
+   },
+   {
+    "feature": "USB 5V güç girişi ve güç regülatörü",
+    "why": "Tartı priz/USB ile beslendiği için yük hücresi, HX711 ve OLED için kararlı 3,3 V/5 V sağlayan bir güç girişi gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Düz ve sabit taban (ayak)",
+    "why": "Yük hücresi ölçümü ancak düz ve sabit bir zeminde doğru ve tekrarlanabilir olur; kullanım talimatları da düz zemin şart koşar.",
+    "sources": [
+     "https://www.trendyol.com/dijital-mutfak-tartisi-y-s58079"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Gram/kilogram birim seçimi (gr, oz)",
+    "why": "Birim geçişi mutfak tartılarında yaygın bir ekstradır; yalnızca yazılım ayarı gibi görünse de bir tuşla yapılır.",
+    "sources": [
+     "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi",
+     "https://www.tedi.com.tr/urun/hassas-dijital-mutfak-tartisi"
+    ]
+   },
+   {
+    "feature": "Otomatik kapanma (uyku) ve otomatik sıfırlama",
+    "why": "Kullanılmadığında enerji tasarrufu sağlar ve açılışta yanlış dara kalmasını önler.",
+    "sources": [
+     "https://www.wmf.com.tr/wmf-dijital-mutfak-tartisi-siyah-23x15-cm",
+     "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi",
+     "https://www.tedi.com.tr/urun/hassas-dijital-mutfak-tartisi"
+    ]
+   },
+   {
+    "feature": "Aşırı yük uyarısı (ekranda)",
+    "why": "Ağırlık 5 kg sınırını aşınca yanlış sonuç vermemesi ve yükün zarar görmemesi için uyarı gösterilmelidir; ayrı LED veya buzzer şart değildir.",
+    "sources": []
+   },
+   {
+    "feature": "Su sıçramasına dayanıklı kasa ve ekran koruması",
+    "why": "Mutfakta ara sıra su ve nem olabileceği için elektroniğin korunması tavsiye edilir.",
+    "sources": []
+   },
+   {
+    "feature": "Düşük pil göstergesi",
+    "why": "Yalnızca pille çalışma seçilirse gerekir; USB beslemede zorunlu değildir.",
+    "sources": [
+     "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "WMF Dijital Mutfak Tartısı Siyah 23x15 cm 3201000339",
+    "url": "https://www.wmf.com.tr/wmf-dijital-mutfak-tartisi-siyah-23x15-cm"
+   },
+   {
+    "title": "⚖️ Dijital Mutfak Tartısı ile Pratik Ölçüm Yapın!",
+    "url": "https://www.trendyol.com/dijital-mutfak-tartisi-y-s58079"
+   },
+   {
+    "title": "Zwilling - Enfinigy Dijital Siyah Mutfak Tartısı - Siyah",
+    "url": "https://beymen.com/tr/p_zwilling-enfinigy-dijital-siyah-mutfak-tartisi_1570243"
+   },
+   {
+    "title": "Genel Markalar Dijital Hassas Mutfak Tartısı Mutfak Terazisi Gram Ölçümü ve Diyet İçin Profesyonel Elektronik Tartı - Fiyatı, Yorumları",
+    "url": "https://www.trendyol.com/genel-markalar/dijital-hassas-mutfak-tartisi-mutfak-terazisi-gram-olcumu-ve-diyet-icin-profesyonel-elektronik-tarti-p-1050001125"
+   },
+   {
+    "title": "En İyi Mutfak Tartısı Tavsiyesi ve Markaları",
+    "url": "https://neoldu.com.tr/mutfak-tartisi-modelleri-42946h.htm"
+   },
+   {
+    "title": "Dijital Mutfak Tartısı Hassas Terazi - İstanbul Toptan Ticaret",
+    "url": "https://www.istanbultoptanticaret.com/lcd-mutfak-tartisi"
+   },
+   {
+    "title": "Hassas Dijital Mutfak Tartısı - Tedi Online Alışveriş",
+    "url": "https://www.tedi.com.tr/urun/hassas-dijital-mutfak-tartisi"
+   },
+   {
+    "title": "Buy Imported Turkish Electronic Items Online at Best Prices",
+    "url": "https://www.ubuy.de.com/gr/shop-import-products-from-turkey/turkish-electronics"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, 5 kg'lık yük hücresi, HX711, OLED, tare butonu ve USB güç yolunu karşılıyor; güç planı tezgâh üstü USB kullanımına uygun. Tek eksik, düz ve sabit taban ile su sıçramasına dayanıklı kasa, katalogda olmadığı için mekanik parça olarak doğru biçimde işaretlenmiş.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Spec ortamda ara sıra su sıçraması ve nem olduğunu belirtiyor; katalogda kasa yok. Elektronik kartların (ESP32, HX711) ve kablo bağlantılarının mutfakta bir kasa veya kapak içinde tutulması, mekanik tarafta planlanmalı.",
+     "instance_ids": [
+      "board",
+      "hx711"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Yük hücresinin ve HX711'nin sabit taban üzerine montajı için vida/kelepçe gibi montaj aksesuarları BOM'da yok; mekanik parça listesine eklenmeli.",
+     "instance_ids": [
+      "load_cell"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Yük hücresi (5 kg) ve HX711 yükselticisi",
+     "status": "covered",
+     "instance_ids": [
+      "load_cell",
+      "hx711"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (HX711 ve OLED'i süren ana kontrol birimi)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED ekran (ağırlık değeri)",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Dara (tare) butonu",
+     "status": "covered",
+     "instance_ids": [
+      "tare_btn"
+     ]
+    },
+    {
+     "feature": "USB 5V güç girişi ve güç regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Düz ve sabit taban (ayak)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Bağlantılar çalışır durumda: HX711 veri/saat hatları, I2C OLED, dara butonu (GPIO32, dahili pull-up, GND'ye) ve ortak GND doğru. Firmware pin haritası bağlantılarla eşleşiyor. Kalan sorunlar açıklama ve renk tutarsızlıkları; bunlar düzeltilmeli ama tasarımı değiştirmiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wire_color ile notlar çelişiyor: load_cell +S ve -S bağlantılarının wire_color değeri 'purple' ama notlarda sırasıyla 'yeşil' ve 'beyaz' yazıyor. Yeni başlayan biri hangi rengi takacağını karıştırabilir. wire_color değerlerini gerçek tel renklerine göre düzeltin ya da notları 'mor' olarak güncelleyin.",
+     "instance_ids": [
+      "load_cell",
+      "hx711"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içindeki 'yeşil A+, beyaz A-' açıklaması ile bağlantıların wire_color değerleri (purple) uyuşmuyor. Aynı şekilde E+ ve E- için wire_color kırmızı/siyah doğru; yalnızca A hatları düzeltilmeli.",
+     "instance_ids": [
+      "load_cell",
+      "hx711"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Yük hücresi, validator uyarısındaki gibi HX711 E+ çıkışından yaklaşık 3-4,3 V ile uyarılıyor (önerilen 5-10 V). Hassasiyet düşük olacak. Açıklamaya 'kalibrasyon sonrası ölçüm daha az hassas olabilir' notu eklemek, beklentiyi netleştirir.",
+     "instance_ids": [
+      "load_cell",
+      "hx711"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "USB ile beslenen, tek başına çalışan bir mutfak tartısı: 5 kg'a kadar ölçen yük hücresi, HX711 yükselticisi, ağırlığı gösteren OLED ekran ve dara (tare) butonu. Ölçüm ESP32 ile okunur ve sonuç OLED'de gösterilir.",
+  "assumptions": [
+   "ESP32-DevKitC USB portundan 5 V alır; ayrı bir adaptör veya pil eklenmedi (tezgâh üstünde sabit duran cihaz, USB beslemesi varsayıldı).",
+   "Ağırlık gram (1 g çözünürlük) olarak gösterilir; kg/g geçişi ve otomatik uyku eklenmedi (isteğe bağlı ek özellikler).",
+   "Aşırı yük (5 kg üstü) uyarısı yalnızca OLED üzerinde yazı olarak gösterilir; ayrı LED veya buzzer yok.",
+   "HX711 ve OLED 3.3 V pininden beslenir (ESP32 3.3 V mantığı). Yük hücresi 3.3 V uyarımla çalışır; mutfak tartısı için yeterli hassasiyet beklenir.",
+   "Tare butonu tek GPIO'ya bağlanır, dahili pull-up kullanılır; ek direnç gerekmez.",
+   "Kablo, kasa ve ayaklar mekanik/aksesuar olarak kabul edildi; elektronik parçalar yalnızca yukarıdakilerdir.",
+   "Kablosuz bağlantı kullanılmıyor; ESP32 Wi-Fi/BLE özelliği devre dışı kalır."
+  ],
+  "clarifying_questions": [
+   "Ölçüm hassasiyeti 1 g mı yoksa 0,1 g mı olsun?",
+   "Gram ile kilogram arasında geçiş tuşu ister misiniz? (Eklenmedi; istenirse eklenebilir.)"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: HX711 ölçümünü okur, OLED'i sürer, tare butonunu dinler ve USB'den beslenir.",
+    "interface": "gpio",
+    "why": "Ucuz, bol GPIO'lu ve USB'den 5 V alan kart; HX711 ve I2C OLED için yeterli. Wi-Fi gerekmediği için kullanılmaz.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "load_cell",
+    "id": "yzc_133_5kg_load_cell",
+    "quantity": 1,
+    "role": "5 kg'a kadar ağırlığı ölçen strain-gauge yük hücresi.",
+    "interface": "analog",
+    "why": "Spec'teki 5 kg sınırına uygun, katalogdaki yük hücresi; HX711 ile okunur.",
+    "name": "YZC-133 5kg Bar Load Cell (4-wire strain gauge)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.bdtronics.com/load-cell-sensor-5kg-yzc-133-weight-scale-weighing-sensor.html"
+   },
+   {
+    "instance_id": "hx711",
+    "id": "hx711",
+    "quantity": 1,
+    "role": "Yük hücresi sinyalini 24 bit dijitale çeviren yükselticidir; DT ve SCK pinleri ESP32 GPIO'larına bağlanır.",
+    "interface": "gpio",
+    "why": "Yük hücresi ölçümü için standart ve ucuz çözüm; mutfak tartısı için yeterli hassasiyet sağlar.",
+    "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Ağırlık değerini ve aşırı yük uyarısını gösteren 128x64 ekran.",
+    "interface": "i2c",
+    "why": "I2C ile yalnızca iki hat kullanır, pull-up dirençleri kartında bulunur ve ağırlığı okunabilir biçimde gösterir.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "tare_btn",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Dara (tare) butonu: kabın ağırlığını sıfırlar.",
+    "interface": "gpio",
+    "why": "Mutfak tartısında temel işlev; GPIO ile GND arasına bağlanır, dahili pull-up kullanılır.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "ESP32-DevKitC, USB portundan 5 V alır ve kendi 3V3 regülatörü ile HX711 ve OLED'e 3.3 V verir. Tüketim küçüktür (kart ~80 mA, OLED ~20 mA, HX711 ~2 mA, yük hücresi ayrıca HX711 üzerinden); tek USB kaynağı yeterlidir. Ayrı güç kaynağı veya pil gerekmez.",
+  "missing_from_catalog": [
+   "Düz ve sabit taban (ayaklar) ile yük hücresinin monte edildiği platform ve su sıçramasına dayanıklı kasa (mekanik parçalar)."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "load_cell",
+     "pin": "+E"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "E+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Yük hücresi uyarımı (kırmızı tel). HX711 E+ çıkışından beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "load_cell",
+     "pin": "-E"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "E-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Uyarım negatifi (siyah tel)."
+   },
+   {
+    "from": {
+     "instance_id": "load_cell",
+     "pin": "+S"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "A+"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Sinyal + (yeşil tel). Kanal A."
+   },
+   {
+    "from": {
+     "instance_id": "load_cell",
+     "pin": "-S"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "A-"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Sinyal - (beyaz tel). Kanal A."
+   },
+   {
+    "from": {
+     "instance_id": "hx711",
+     "pin": "DT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HX711 veri çıkışı (DOUT). 3.3 V mantık seviyesi; GPIO26 giriş olarak okunur."
+   },
+   {
+    "from": {
+     "instance_id": "hx711",
+     "pin": "SCK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "clock",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "HX711 saat girişi (PD_SCK). Yüksek seviye 60 us'den uzun tutulursa çip uyku moduna geçer."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3 V kartta HX711 3.3 V ile beslenir (DT seviyesi uyumlu)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "OLED 3.3 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND. Modülde VCC/GND sırasını kontrol edin."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı (varsayılan SDA)."
+   },
+   {
+    "from": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C saat hattı (varsayılan SCL)."
+   },
+   {
+    "from": {
+     "instance_id": "tare_btn",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Dara butonu. Yazılımda dahili pull-up etkinleştirilir, basınca LOW okunur."
+   },
+   {
+    "from": {
+     "instance_id": "tare_btn",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Butonun diğer ucu GND'ye."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "oled_i2c",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED kartındaki yerleşik pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "VCC"
+    },
+    "note": "HX711 besleme (3.3 V)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED besleme (3.3 V). Toplam akım ~25 mA, 3V3 limiti 500 mA."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hx711",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "HX711_DT_PIN": "GPIO26",
+   "HX711_SCK_PIN": "GPIO27",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "TARE_BTN_PIN": "GPIO32"
+  },
+  "wiring_notes": [
+   "Önce ESP32-DevKitC'yi USB ile bağlamadan, tüm bağlantıları kontrol edin: 3V3 ile GND arasında kısa devre olmadığından emin olun.",
+   "Yük hücresini sabit bir tabana sağlam monte edin; ok yönü yük yönüyle aynı olmalı. Bir ucu sabitlenmeli, diğer ucu yükü taşımalı.",
+   "Yük hücresi tellerini (kırmızı E+, siyah E-, yeşil A+, beyaz A-) kısa tutun ve gürültülü hatlardan uzak geçirin.",
+   "Renk kodları yük hücresinin üreticisine göre değişebilir; HX711 üzerindeki E+/E-/A+/A- etiketlerine göre bağlayın.",
+   "OLED modülünde VCC ve GND sıralamasının doğru olduğunu kontrol edin (bazı modüllerde yer değiştirmiş olabilir).",
+   "Yazılımda GPIO32 için dahili pull-up etkinleştirin; buton basıldığında LOW okunur. Yazılım debounce uygulayın.",
+   "HX711 kalibrasyonu: önce boş tartıda dara alın, sonra bilinen bir ağırlıkla ölçek faktörünü hesaplayın.",
+   "GPIO6-GPIO11 flash'a bağlı olduğundan kullanılmamıştır; strapping pinlerden kaçınılmıştır."
+  ],
+  "safety_warnings": [
+   "Şebeke voltajı kullanılmıyor; cihaz yalnızca USB 5 V kaynağı ile çalışır.",
+   "Yük hücresine 5 kg üzerinde yük bindirilmemeli; aşırı yük mekanik hasara yol açabilir.",
+   "Kısa devre riskine karşı 3V3 ve GND hatlarını bağlamadan önce kontrol edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "LOW_EXCITATION",
+     "message": "load_cell.+E is excited with 3-4.3V from hx711.E+, below its recommended 5-10V: the signal is smaller (calibrate after wiring).",
+     "instance_ids": [
+      "load_cell",
+      "hx711"
+     ],
+     "pins": [
+      "load_cell.+E",
+      "hx711.E+"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 173,
+    "output_tokens": 1777,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9859,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5171,
+    "output_tokens": 2481,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11750,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2523,
+    "output_tokens": 2901,
+    "cache_read_tokens": 27758,
+    "cache_write_tokens": 0,
+    "latency_ms": 14143,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3366,
+    "output_tokens": 1336,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 6902,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6322,
+    "output_tokens": 4041,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 17446,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4676,
+    "output_tokens": 1722,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 8892,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 71926,
+  "est_cost_usd": 0.009744
+ },
+ "sourcing": []
+}

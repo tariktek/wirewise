@@ -1,0 +1,1218 @@
+{
+ "spec": {
+  "product_type": "Off-grid outdoor weather station",
+  "summary": "A solar-powered weather station on a farm that measures wind speed, rainfall, temperature, humidity and pressure, and sends a reading over LoRa every 15 minutes. It runs off a solar panel with an 18650 lithium cell as backup.",
+  "use": "Mounted permanently outdoors on a farm field or mast; it sends readings to a distant receiver (farm gateway or base station) and needs no user interaction.",
+  "environment": "Outdoor, exposed to rain, condensation, dust, sun, wind and temperatures that can drop below freezing and rise above 40 °C; needs a weatherproof enclosure and sealed sensor connections.",
+  "inputs": [
+   "Anemometer (wind speed pulses)",
+   "Tipping-bucket rain gauge (rain pulses)",
+   "Temperature, humidity and pressure sensor",
+   "Solar panel voltage and battery voltage (for power management)"
+  ],
+  "outputs": [
+   "LoRa radio transmission of a reading every 15 minutes",
+   "Low-power sleep between readings"
+  ],
+  "link": [
+   "lora"
+  ],
+  "power": "battery_solar",
+  "assumptions": [
+   "Power is a small solar panel charging a single 18650 Li-ion cell through a charge controller, with the device sleeping between 15-minute readings.",
+   "Wind speed is read from a pulse-output anemometer and rainfall from a tipping-bucket gauge, both counted by the microcontroller.",
+   "Rain and wind counts are accumulated between transmissions and sent as totals or averages with each reading.",
+   "No local display or status LED; the station is maintenance-free and monitored remotely through the LoRa data.",
+   "Sensor data is sent as a LoRa packet to a gateway or receiver already in place; no internet connection is needed on the station itself.",
+   "Wind direction is not required since it was not mentioned.",
+   "Enclosure is an IP65 or better weatherproof box with a radiation shield for the temperature/humidity/pressure sensor."
+  ],
+  "clarifying_questions": [
+   "How many days of operation without sun must the station survive (this sets battery and panel size)?",
+   "Is a wind direction sensor also wanted, or only wind speed?",
+   "Where is the gateway or receiver, and is there any existing LoRa network to connect to?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "anemometer pulse input (wind speed)",
+    "why": "Wind speed is a pulse-output sensor that the microcontroller must count via an interrupt-capable input.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "tipping-bucket rain gauge pulse input",
+    "why": "Rainfall is counted from tipping-bucket pulses on a dedicated input, so the rain total survives sleep between readings.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "temperature, humidity and pressure sensor (e.g. BME280) with I2C link",
+    "why": "A single combined environmental sensor provides the three required readings over one bus.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station",
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   },
+   {
+    "feature": "radiation shield for temperature/humidity sensor",
+    "why": "Direct sun heats the sensor and gives false temperature readings, so a shield is needed for accurate outdoor data.",
+    "sources": [
+     "https://observationhobbies.com?p=2065",
+     "https://www.porchandfire.com/blog/best-outdoor-weather-stations-backyard-2026"
+    ]
+   },
+   {
+    "feature": "LoRa radio module (microcontroller with integrated LoRa transceiver)",
+    "why": "The station must send readings to a distant gateway, so a LoRa transceiver and antenna are required.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "solar panel with charge controller for 18650 Li-ion cell",
+    "why": "Off-grid operation needs solar input and a charge controller that safely charges and protects the single lithium cell.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "battery and solar voltage measurement (ADC divider)",
+    "why": "The microcontroller must read battery and panel voltage to manage power and avoid over-discharging the cell.",
+    "sources": []
+   },
+   {
+    "feature": "weatherproof enclosure IP65 with sealed sensor connections",
+    "why": "Outdoor exposure to rain, dust, condensation and freezing temperatures requires a sealed enclosure and connectors to keep electronics working.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "deep-sleep timer / low-power sleep mode",
+    "why": "Sleeping between 15-minute readings is needed for solar-battery operation, so the MCU sleep mode and timer wake-up matter for battery life.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "wind direction sensor",
+    "why": "Common on weather stations, but not requested in the spec; only add if the user asks for it.",
+    "sources": [
+     "https://plantandpest.com/vetted/9-best-weather-station-for-gardeners-with-rain-and-wind-in-2026"
+    ]
+   },
+   {
+    "feature": "UV / solar radiation or light sensor",
+    "why": "Many solar weather stations add light or UV sensing, but it is not in the spec.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station"
+    ]
+   },
+   {
+    "feature": "battery reverse-polarity and over-discharge protection",
+    "why": "A protected 18650 cell with protection circuit avoids damage from deep discharge and short circuits.",
+    "sources": []
+   },
+   {
+    "feature": "outdoor-rated cable glands and sealed sensor cable",
+    "why": "Cable entries sealed with glands keep water out of the enclosure where sensor wires enter.",
+    "sources": [
+     "https://wiredandbuilt.com/blog/article1.html"
+    ]
+   },
+   {
+    "feature": "mast mounting bracket",
+    "why": "The station is mounted permanently on a mast or field post, so a bracket is practical.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Weather in global",
+    "url": "https://www.weatherapi.com/"
+   },
+   {
+    "title": "9 Best Weather Station For Gardeners With Rain And Wind In 2026 - Plant And Pest",
+    "url": "https://plantandpest.com/vetted/9-best-weather-station-for-gardeners-with-rain-and-wind-in-2026"
+   },
+   {
+    "title": "DIY Weather Station with LoRaWAN for Large Acreage (2026 Guide) - About Agri",
+    "url": "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+   },
+   {
+    "title": "Solar Powered Weather Stations Top 2026 Picks",
+    "url": "https://observationhobbies.com?p=2065"
+   },
+   {
+    "title": "Home Assistant Weather Station: Best Options and Setup Guide (2026) | HomeShift",
+    "url": "https://joinhomeshift.com/home-assistant-weather-station"
+   },
+   {
+    "title": "Best 5 Outdoor Weather Stations of 2026",
+    "url": "https://www.pickreviews.co.uk/best/best-5-home-weather-stations-transform-your-weather-monitoring-experience"
+   },
+   {
+    "title": "How I Built a $40 DIY Weather Station with Home Assistant | WiredAndBuilt",
+    "url": "https://wiredandbuilt.com/blog/article1.html"
+   },
+   {
+    "title": "Best Outdoor Weather Stations for Backyard 2026 | Porch & Fire",
+    "url": "https://www.porchandfire.com/blog/best-outdoor-weather-stations-backyard-2026"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the sensing, LoRa link, and solar/18650 power chain the spec asks for, and the power plan fits an off-grid outdoor station. The radiation shield and IP65 enclosure are not in the catalog and are listed as missing, which is acceptable. Only minor points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The solar divider (1k + 2k) on the regulated 5V rail peaks at about 3.33V, slightly above the 3.3V ADC range. Use a slightly larger lower resistor ratio, or accept the small overshoot at full 5V.",
+     "instance_ids": [
+      "vsolar_divider"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The must-have names a microcontroller with an integrated LoRa transceiver. The RFM95W is a discrete SPI module on the DevKit, which is a reasonable choice, but the RFM95W has no antenna in the BOM. Add a 868/915 MHz antenna and confirm the band with the user.",
+     "instance_ids": [
+      "lora_radio",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The DevKit's on-board regulator and USB-UART chip draw several mA in deep sleep, which dominates the energy budget at a 15-minute cycle. Consider a bare-MCU board or regulator bypass later if runtime falls short.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 1000 uF bulk capacitor is only mentioned as optional. Add it across the RFM95W supply if resets occur during transmit.",
+     "instance_ids": [
+      "lora_radio"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "anemometer pulse input (wind speed)",
+     "status": "covered",
+     "instance_ids": [
+      "anemometer",
+      "pullup_anemo"
+     ]
+    },
+    {
+     "feature": "tipping-bucket rain gauge pulse input",
+     "status": "covered",
+     "instance_ids": [
+      "rain_gauge"
+     ]
+    },
+    {
+     "feature": "temperature, humidity and pressure sensor (e.g. BME280) with I2C link",
+     "status": "covered",
+     "instance_ids": [
+      "env_sensor"
+     ]
+    },
+    {
+     "feature": "radiation shield for temperature/humidity sensor",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "LoRa radio module (microcontroller with integrated LoRa transceiver)",
+     "status": "covered",
+     "instance_ids": [
+      "lora_radio"
+     ]
+    },
+    {
+     "feature": "solar panel with charge controller for 18650 Li-ion cell",
+     "status": "covered",
+     "instance_ids": [
+      "solar_panel",
+      "solar_buck",
+      "charger",
+      "battery_18650"
+     ]
+    },
+    {
+     "feature": "battery and solar voltage measurement (ADC divider)",
+     "status": "covered",
+     "instance_ids": [
+      "vbatt_divider",
+      "vsolar_divider"
+     ]
+    },
+    {
+     "feature": "weatherproof enclosure IP65 with sealed sensor connections",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is sound for a beginner: the anemometer and rain pulse inputs are pulled up correctly, the I2C, SPI and radio control lines are complete, and the power chain and ADC dividers match the stated ranges. The remaining points are cleanup items: an unused direction wire, a strapping pin note, and a few safety and build-order details.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The anemometer AZIMUTH wiper is wired to GPIO36 but nothing supplies the direction pot and no firmware reads it. This is a sensor output nobody reads and it can confuse a beginner. Leave the AZIMUTH wire disconnected for this BOM and add it back only if direction is requested.",
+     "instance_ids": [
+      "anemometer",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO5 is a strapping pin. It is fine as RFM95W NSS because it is high at boot, but add a note to keep the NSS line from being pulled low by external hardware during reset, and avoid a long wire on it.",
+     "instance_ids": [
+      "lora_radio",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The anemometer +V is tied to 3V3 without a check of the sensor revision. The reed-switch version needs no supply, so confirm the rated voltage before powering it from the rail, as the wiring note already says.",
+     "instance_ids": [
+      "anemometer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Deep-sleep pulse counting needs RTC-capable wake pins (GPIO26 and GPIO27 are RTC-capable). The firmware must configure ext1 wake on these pins if pulses are to be counted while asleep. Mention this in the firmware notes so the beginner does not expect interrupts to work in deep sleep by default.",
+     "instance_ids": [
+      "rain_gauge",
+      "anemometer",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add a fuse or protected branch on the cell output and a note that the MT3608 boost draws quiescent current from the cell at all times. This adds to the sleep drain that the notes already mention.",
+     "instance_ids": [
+      "cell_boost",
+      "batt"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Solar-powered, 18650-backed outdoor weather station that counts anemometer and tipping-bucket rain pulses, reads temperature, humidity and pressure, and sends a LoRa packet every 15 minutes while sleeping in between. Built around an ESP32 DevKit for deep sleep and ADC, with an RFM95W LoRa breakout.</project_summary>\n<parameter name=\"assumptions\">[\"Used the ESP32-DevKitC because it has deep sleep with timer wake-up, enough ADC pins and a 5V input for the regulator chain. The RFM95W is wired over SPI as the LoRa link, so the board itself has no LoRa.\", \"Solar path: the 6V panel feeds an MP1584 buck set to 5V, so the TP4056 input stays within 4.5-5.5V in full sun. The TP4056 charges the 18650 and provides cell protection.\", \"Board power: the MT3608 boost steps the cell (3.0-4.2V) up to 5V for the DevKit 5V pin. The DevKit's 3.3V rail powers the sensors, the RFM95W and the anemometer pull-up.\", \"Battery voltage is read through a 1k/2k divider (about 2.0-2.8V at the ADC). Solar voltage is read through a second divider on the regulated 5V rail (about 3.3V at most), because a raw 6-7V panel would exceed the 3.3V ADC range. This tracks charging, not the raw panel voltage.\", \"Anemometer: wind speed only (no direction). Its reed switch pulls up to 3V3 through a 10k resistor, and the +V wire is also tied to 3V3. Pulses are counted by an interrupt, and totals are sent with each reading.\", \"Rain gauge: the reed switch goes between a GPIO and GND, using the ESP32's internal pull-up with software debounce. No external resistor is needed.\", \"BME280 is on I2C with onboard pull-ups. Its address is 0x76 or 0x77, so there is no conflict on the bus.\", \"Not included, and optional: a status LED or display (the spec says no local UI), a wind direction sensor (not requested), and a bulk capacitor across the radio supply (the RFM95W peaks at about 120 mA, and a 1000 uF cap would help if resets occur during transmit).\", \"Deep-sleep current of the DevKit regulator and USB chip is a few mA, so a bare DevKit drains the cell faster than a bare MCU. Estimate battery life after measuring the sleep current on your board.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "How many days without sun must the station survive? This sets the 18650 capacity (one 2600 mAh cell is shown) and the panel size.",
+   "Which LoRa band does your gateway use, 868 MHz (EU/TR) or 915 MHz (US)? The RFM95W must match and the antenna must be tuned to that band.",
+   "Should the station also report wind direction? It would need a 10k ADC divider and one more analog input."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: counts anemometer and rain pulses, reads sensors and battery/solar voltages, runs deep sleep and wakes every 15 minutes to transmit over LoRa.",
+    "interface": "gpio",
+    "why": "Deep sleep with timer wake-up, multiple ADC channels and interrupt-capable GPIOs. The 5V input suits the boost chain. The board has no LoRa, so the RFM95W is added.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lora_radio",
+    "id": "rfm95w_lora",
+    "quantity": 1,
+    "role": "LoRa transceiver for sending each reading to the farm gateway.",
+    "interface": "spi",
+    "why": "Long-range sub-GHz link with low power, which fits an off-grid station with no internet. The 868/915 MHz variant is chosen to match the gateway band.",
+    "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+    "category": "communication",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "env_sensor",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Measures air temperature, humidity and pressure, mounted inside the radiation shield.",
+    "interface": "i2c",
+    "why": "One sensor gives all three required readings over I2C, with onboard pull-ups.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "anemometer",
+    "id": "davis_6410_anemometer",
+    "quantity": 1,
+    "role": "Cup anemometer; its speed pulses are counted by an interrupt to give wind speed.",
+    "interface": "gpio",
+    "why": "Pulse-output wind speed sensor that matches the spec. Only the speed wire (black to common) is used; the direction pot is not wired.",
+    "name": "Davis 6410 Cup Anemometer (wind speed pulse output and wind direction pot, RJ11 cable)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "http://www.emesystems.com/davis/documents/D6410%20Installation.pdf"
+   },
+   {
+    "instance_id": "rain_gauge",
+    "id": "rain_gauge_tipping_bucket",
+    "quantity": 1,
+    "role": "Tipping-bucket rain gauge; each tip is counted by an interrupt to accumulate rainfall between readings.",
+    "interface": "gpio",
+    "why": "Simple reed-switch rain sensor that wakes the MCU by pulse and needs no power.",
+    "name": "Tipping-Bucket Rain Gauge (reed switch, 2-wire)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Single 18650 Li-ion cell that stores solar energy for night and cloudy days.",
+    "interface": "power",
+    "why": "Matches the spec's single-cell backup with a holder for easy replacement.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 from the regulated 5V solar rail and protects the cell from over-discharge and short circuit.",
+    "interface": "power",
+    "why": "Cheap protected charger for one cell. Its 4.5-5.5V input is fed by the buck so the panel's voltage does not exceed it.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_buck",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps the 6V panel (up to about 7V open-circuit) down to a regulated 5V for the TP4056 input. Set to 5V before connecting.",
+    "interface": "power",
+    "why": "Keeps the charger in its input range in full sun, which a raw 6V panel would exceed.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cell_boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the 3.0-4.2V cell up to 5V for the DevKit 5V pin. Set to 5V before connecting.",
+    "interface": "power",
+    "why": "A Li-ion cell cannot give a stable 5V alone, and the AMS1117-3.3 cannot run from a cell below about 4.5V.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_panel",
+    "id": "solar_panel_6v",
+    "quantity": 1,
+    "role": "Charges the 18650 during daylight through the buck and charger.",
+    "interface": "power",
+    "why": "Small 6V panel sized for the 15-minute duty cycle. Size more if the autonomy answer requires it.",
+    "name": "Small 6V Solar Panel (~1-2W)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pullup_anemo",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pull-up from the anemometer's reed-switch pulse line to 3V3.",
+    "interface": "gpio",
+    "why": "The Davis anemometer's pulse wire is a switch to common and needs a pull-up to read edges.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "vbatt_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Divides the cell voltage (3.0-4.2V) to about 2.0-2.8V for an ADC pin, so the MCU can see low-battery state.",
+    "interface": "adc",
+    "why": "Keeps the ADC input within 3.3V while still reading the cell voltage.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "vsolar_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Divides the regulated 5V solar rail to about 3.3V max for a second ADC pin, so the MCU sees whether the panel is charging.",
+    "interface": "adc",
+    "why": "A raw 6-7V panel would overload the ADC, so the regulated rail is measured instead.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Cheaper and well documented, with WiFi/BLE and a low dormant current. It has only 3 ADC inputs, which is enough for battery and solar, but has a shorter sleep-timer and power-management path than the ESP32."
+   },
+   {
+    "replace_id": "mp1584_buck",
+    "with_id": "tp4056_charger",
+    "tradeoff": "Not an alternative: the TP4056 cannot take 6V+ panel input directly. Keep the buck, or switch to a dedicated solar charger if you can source one."
+   }
+  ],
+  "power_plan": "Solar panel (6V, about 1-2 W) -> MP1584 buck set to 5V -> TP4056 charger (with protection) -> 18650 cell. The cell feeds an MT3608 boost set to 5V for the ESP32-DevKitC 5V pin, and the DevKit's 3.3V rail powers the BME280, RFM95W, anemometer pull-up and rain gauge. Battery and solar voltages are read via two dividers. Sleep current of the DevKit board is the largest drain, so measure it and add a sleep-current-optimized board or a regulator-bypass if battery life is short. Autonomy and panel size depend on the answer to the first clarifying question.",
+  "missing_from_catalog": [
+   "IP65 (or better) weatherproof enclosure with sealed cable glands for the anemometer, rain gauge and solar wires",
+   "Radiation shield (louvred white housing) for the BME280",
+   "LoRa antenna for 868 or 915 MHz (the RFM95W must not transmit without one)",
+   "Mast or field-post mounting bracket"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "lora"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "anemometer",
+     "pin": "WIND"
+    },
+    "to": {
+     "instance_id": "pullup_anemo",
+     "pin": "2"
+    },
+    "signal": "digital_pulse",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pulse line from the anemometer reed switch to the 10k pull-up node."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_anemo",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "digital_pulse",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pulse input with interrupt count. Pull-up top is on 3V3 (pin 1)."
+   },
+   {
+    "from": {
+     "instance_id": "anemometer",
+     "pin": "AZIMUTH"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Wind direction pot wiper, wired for future use only. Firmware does not read it for this BOM (speed only)."
+   },
+   {
+    "from": {
+     "instance_id": "rain_gauge",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital_pulse",
+    "via": [],
+    "wire_color": "green",
+    "note": "Enable internal pull-up in firmware. Count falling edges with an interrupt, about 10 ms debounce."
+   },
+   {
+    "from": {
+     "instance_id": "rain_gauge",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Reed switch return to ground. No external resistor needed."
+   },
+   {
+    "from": {
+     "instance_id": "env_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default bus pins."
+   },
+   {
+    "from": {
+     "instance_id": "env_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on the default bus pins."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "SCK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI clock, default VSPI pins."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "MISO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI data from radio to board."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "MOSI"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI data from board to radio."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "NSS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "SPI chip select. GPIO5 is a strapping pin but is high at boot and is fine for CS."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "RESET"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Radio reset, active low."
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "DIO0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "digital_interrupt",
+    "via": [],
+    "wire_color": "green",
+    "note": "TX/RX done interrupt from radio."
+   },
+   {
+    "from": {
+     "instance_id": "batt",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "vbatt_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Cell voltage into the 1k/2k divider input."
+   },
+   {
+    "from": {
+     "instance_id": "vbatt_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divided battery voltage (2.0-2.8V) to ADC1 input-only pin."
+   },
+   {
+    "from": {
+     "instance_id": "vbatt_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Divider ground reference."
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "vsolar_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Regulated 5V rail into the solar sense divider."
+   },
+   {
+    "from": {
+     "instance_id": "vsolar_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divided rail (about 3.3V at 5.0V) to ADC1 input-only pin."
+   },
+   {
+    "from": {
+     "instance_id": "vsolar_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Divider ground reference."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_env",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "env_sensor"
+    ],
+    "pullups": "Onboard pull-ups on the BME280 breakout"
+   },
+   {
+    "type": "spi",
+    "name": "lora_spi",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "lora_radio"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN+"
+    },
+    "note": "Panel positive to buck input. Panel open-circuit can reach about 7V, so the buck must be set first."
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V-"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN-"
+    },
+    "note": "Panel negative to buck input ground."
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "Regulated 5V (set to 5.0V) into the TP4056 input."
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "Ground from buck to charger input."
+   },
+   {
+    "from": {
+     "instance_id": "batt",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell positive to protected charger."
+   },
+   {
+    "from": {
+     "instance_id": "batt",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Cell negative to protected charger."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "cell_boost",
+     "pin": "VIN+"
+    },
+    "note": "Protected cell output to boost input."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "cell_boost",
+     "pin": "VIN-"
+    },
+    "note": "Protected cell ground to boost input ground."
+   },
+   {
+    "from": {
+     "instance_id": "cell_boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boost set to 5.0V feeds the DevKit 5V pin."
+   },
+   {
+    "from": {
+     "instance_id": "cell_boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost ground shared with board ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "env_sensor",
+     "pin": "VIN"
+    },
+    "note": "BME280 supply from DevKit 3.3V rail."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "3.3V"
+    },
+    "note": "RFM95W supply from 3.3V rail. Peaks about 120 mA during transmit. Add a bulk cap if resets occur."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "anemometer",
+     "pin": "+V"
+    },
+    "note": "Anemometer +V supply and pull-up reference. Verify the sensor's rated voltage before connecting."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pullup_anemo",
+     "pin": "1"
+    },
+    "note": "Top of the 10k anemometer pull-up to 3V3."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "env_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensor ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "GND"
+    },
+    "note": "Radio ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "anemometer",
+     "pin": "COMMON"
+    },
+    "note": "Anemometer common (red wire) to ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "ANEMOMETER_PIN": "GPIO27",
+   "RAIN_GAUGE_PIN": "GPIO26",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "LORA_SCK_PIN": "GPIO18",
+   "LORA_MISO_PIN": "GPIO19",
+   "LORA_MOSI_PIN": "GPIO23",
+   "LORA_NSS_PIN": "GPIO5",
+   "LORA_RST_PIN": "GPIO4",
+   "LORA_DIO0_PIN": "GPIO13",
+   "VBATT_ADC_PIN": "GPIO34",
+   "VSOLAR_ADC_PIN": "GPIO35"
+  },
+  "wiring_notes": [
+   "Before connecting anything: set the MP1584 solar buck output to 5.0V (no higher, since the solar divider reads about 3.33V at 5.0V and would exceed the 3.3V ADC limit above about 4.95V) and set the MT3608 boost output to 5.0V, measuring each with a multimeter with no load and the cell disconnected.",
+   "Assemble the power chain first and check it: panel -> buck -> TP4056 (cell disconnected). Confirm the TP4056 input is 5.0V, then connect the cell through the TP4056 B+/B- and check the boost output at 5V before connecting the board.",
+   "Anemometer: cut the RJ11 plug and use the black (WIND), red (COMMON) and yellow (+V) wires. The green AZIMUTH wire is wired to GPIO36 only for future direction use; firmware does not read it for this BOM. Check the revision first: the newer magnetic-sensor version may not have a reed switch, and then the pulse logic needs a different input.",
+   "Rain gauge: the reed switch uses GPIO26 and GND only. Enable the internal pull-up in firmware. Use the gauge's bucket size (0.2794 mm or 0.2 mm) in the rainfall calculation.",
+   "Radio: fit the 868 or 915 MHz antenna before the first transmission. The RFM95W must not transmit without an antenna.",
+   "GPIO34, GPIO35 and GPIO36 are input-only analog pins with no internal pull-ups, which is fine for the dividers and the direction wiper.",
+   "Deep sleep: wake on a timer every 15 minutes. Measure the sleep current of the DevKit and power the board from the boost before judging battery life. Autonomy depends on the answer to the first clarifying question.",
+   "Use short transmissions to limit the RFM95W peak draw. Consider a 1000 uF bulk cap across the radio supply if the board resets during transmission.",
+   "Mount the BME280 inside a louvred radiation shield, away from the enclosure heat source. Route the cable through a sealed gland."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 cell: never short, puncture, reverse polarity or solder directly to the cell. Use the TP4056 with protection and a proper holder. Do not charge below 0 C.",
+   "Fuse or protect the battery branch and keep the cell away from heat. Use an enclosure rated for battery outdoor use.",
+   "Set the MP1584 and MT3608 outputs before connecting loads. A wrong setting can overvoltage the ESP32 (5V pin max about 5.25V) or the TP4056 input (max 5.5V).",
+   "Do not transmit with the RFM95W without an antenna; it can damage the radio.",
+   "Weatherproof (IP65 or better) enclosure with sealed cable glands. There is no mains connection in this design; keep all outdoor wiring away from mains."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~22 h (2600 mAh at ~95 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "batt"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO5 is a strapping/boot-sensitive pin (Strapping pin; outputs PWM at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO5"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 191,
+    "output_tokens": 939,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 5146,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3553,
+    "output_tokens": 1431,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 6494,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2068,
+    "output_tokens": 6216,
+    "cache_read_tokens": 27758,
+    "cache_write_tokens": 0,
+    "latency_ms": 28736,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4790,
+    "output_tokens": 2492,
+    "cache_read_tokens": 4903,
+    "cache_write_tokens": 0,
+    "latency_ms": 10775,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 32070,
+    "output_tokens": 17708,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 67242,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "SIGNAL_TYPE_MISMATCH",
+     "SIGNAL_TYPE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8525,
+    "output_tokens": 2887,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 14470,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 135581,
+  "est_cost_usd": 0.021373
+ },
+ "sourcing": []
+}

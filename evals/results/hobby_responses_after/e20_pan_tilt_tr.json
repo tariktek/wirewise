@@ -1,0 +1,809 @@
+{
+ "spec": {
+  "product_type": "Joystick ile kontrol edilen pan-tilt servo kontrol cihazı",
+  "summary": "Bir joystick'in iki ekseni ile iki servo motoru (pan: yatay, tilt: dikey) eşzamanlı yönlendiren bağımsız bir kontrol cihazı. Joystick'i çevirdikçe kamera ya da benzeri bir platform sağa/sola ve yukarı/aşağı hareket eder.</summary>\n<parameter name=\"use\">Masa üstünde ya da sabit bir yerde kullanılır; kullanıcı joystick'i eliyle tutup pan-tilt platformunu yönlendirir. Taşınabilir değildir, sürekli bir güç kaynağına bağlı çalışır.",
+  "use": "Masa üstünde ya da sabit bir yerde kullanılır; kullanıcı joystick'i eliyle tutup pan-tilt platformunu yönlendirir. Taşınabilir değildir, sürekli bir güç kaynağına bağlı çalışır.",
+  "environment": "İç mekân, kuru ortam; normal oda sıcaklığı. Özel bir koruma (su, toz, titreşim) gerekmiyor.",
+  "inputs": [
+   "Analog joystick (X ekseni: pan, Y ekseni: tilt), yaylı merkezleme ile",
+   "Joystick üzerindeki buton (merkez/sıfırlama için, isteğe bağlı)"
+  ],
+  "outputs": [
+   "Pan servo motoru için kontrol sinyali (PWM)",
+   "Tilt servo motoru için kontrol sinyali (PWM)",
+   "Servo motorlarına güç dağıtımı"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz bilgisayara veya telefona bağlanmaz; tek başına çalışır (link boş).",
+   "Joystick iki potansiyometre eksenli bir modül (yaylı, merkeze dönen); kullanıcı arayüzü olarak yalnızca joystick kullanılır.",
+   "Servolar standart hobi tipi (yaklaşık 0-180 derece), pan ve tilt için birer tane; toplam akım tek bir USB portunu aşabileceği için güç adaptörlü seçildi.",
+   "Servolar sabit bir platform üzerinde, cihaz hareket etmiyor; pozisyon geri bildirimi (enkoder, ekran) yok.",
+   "Joystick merkezde iken servolar son konumda kalır; joystick'in sapması belirli bir ölü bölgede (dead zone) hareketi durdurur.",
+   "Ek bir durum LED'i, ekran veya buzzer eklenmedi; cihaz joystick ile kullanılabilir olduğu için gerekli görülmedi.",
+   "Hız, ölü bölge ve hareket aralığı gibi ayarlar sabit değerlerle yapılır."
+  ],
+  "clarifying_questions": [
+   "Pan-tilt platformu ve servolar hazır bir kit mi, yoksa servo modelleri ve tork ihtiyacı belirli mi? (Servonun gücü adaptör ve sürücü seçimini değiştirir.)",
+   "Joystick'in üzerindeki buton ne iş yapacak (merkeze alma, hız modu, kayıt) yoksa hiç gerekmiyor mu?",
+   "Cihaz ileride taşınabilir olacak mı (pil ile çalışma), yoksa sabit bir yerde mi kalacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "analog joystick with two potentiometer axes (pan X, tilt Y) and spring centering",
+    "why": "The joystick is the sole user input; two analog axes are needed to command pan and tilt independently.",
+    "sources": [
+     "https://docs.acrome.net/smd-applications/interactive/pan-tilt-with-joystick-module",
+     "https://docs.sunfounder.com/projects/unoq-ai-kit/en/latest/basic/13_joystick_servo.html",
+     "https://github.com/MakeshiftMaker/pan-n-tilt"
+    ]
+   },
+   {
+    "feature": "microcontroller to read joystick ADC and generate PWM for servos",
+    "why": "Joystick analog voltages must be sampled and converted into servo PWM pulses; the device cannot work without a controller.",
+    "sources": [
+     "https://www.youtube.com/watch?v=j6X4LjqT3k4",
+     "https://docs.sunfounder.com/projects/unoq-ai-kit/en/latest/basic/13_joystick_servo.html",
+     "https://github.com/MakeshiftMaker/pan-n-tilt"
+    ]
+   },
+   {
+    "feature": "two PWM servo output connectors (pan and tilt) with signal, power and ground pins",
+    "why": "Each hobby servo needs a dedicated PWM signal line plus power and ground to be driven independently.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller",
+     "https://www.youtube.com/watch?v=j6X4LjqT3k4",
+     "https://docs.sunfounder.com/projects/unoq-ai-kit/en/latest/basic/13_joystick_servo.html"
+    ]
+   },
+   {
+    "feature": "external DC power input (adapter jack) and regulated supply for servos",
+    "why": "Two hobby servos can draw more current than a USB port supplies, so a separate adapter powers the servos and the device is mains-powered as specified.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller",
+     "https://cycookery.com/article/how-to-build-a-motorized-pan-tilt-head"
+    ]
+   },
+   {
+    "feature": "common ground between microcontroller, joystick and servo supply",
+    "why": "Servo PWM and joystick readings are only valid when all parts share a reference ground with the power supply.",
+    "sources": []
+   },
+   {
+    "feature": "power-on/supply protection (fuse or polarity protection) on adapter input",
+    "why": "A powered device with motors on an external adapter needs basic protection against overcurrent and reversed polarity.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "joystick push-button for center/reset",
+    "why": "Projects commonly use the stick's pushbutton to reset both servos to center.",
+    "sources": [
+     "https://github.com/MakeshiftMaker/pan-n-tilt",
+     "https://docs.sunfounder.com/projects/unoq-ai-kit/en/latest/basic/13_joystick_servo.html"
+    ]
+   },
+   {
+    "feature": "absolute/incremental mode selection jumper",
+    "why": "Hardware jumpers let the user choose whether servo tracks stick position or nudges incrementally.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller"
+    ]
+   },
+   {
+    "feature": "speed or zero-position trim potentiometer",
+    "why": "A potentiometer lets the user set zero position or motion speed without reprogramming.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller"
+    ]
+   },
+   {
+    "feature": "dead zone around joystick center",
+    "why": "A dead zone stops servo jitter when the stick rests near center.",
+    "sources": [
+     "https://electronics.alibaba.com/buyingguides/pan-tilt-head-with-joystick-guide"
+    ]
+   },
+   {
+    "feature": "servo voltage selection jumper (5V / higher voltage)",
+    "why": "Supports standard 5V hobby servos and higher-power servos up to 30V.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller"
+    ]
+   },
+   {
+    "feature": "power-on indicator LED",
+    "why": "A simple LED shows the unit is powered, though not strictly required.",
+    "sources": []
+   },
+   {
+    "feature": "servo angle range limit (90-180 degree adjustment)",
+    "why": "Limiting travel protects the mount and cable from hitting mechanical stops.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Instrument In A Box - Joystick Servo Controller XY / Pan-Tilt",
+    "url": "https://instrumentinabox.com/product/joystick-servo-controller"
+   },
+   {
+    "title": "Simple Arduino Pan Tilt Servo Control with Joystick",
+    "url": "https://www.youtube.com/watch?v=j6X4LjqT3k4"
+   },
+   {
+    "title": "Pan-Tilt with Joystick Module | Acrome-SMD Docs",
+    "url": "https://docs.acrome.net/smd-applications/interactive/pan-tilt-with-joystick-module"
+   },
+   {
+    "title": "GitHub - MakeshiftMaker/pan-n-tilt: This is a Project for a DIY 3D-Printed Pan and Tilt mechanism controlled by the ATMega family of microcontrollers. Using Stepper Motors, A4988 Stepper Drivers, USAR",
+    "url": "https://github.com/MakeshiftMaker/pan-n-tilt"
+   },
+   {
+    "title": "How to Choose a Pan Tilt Head with Joystick Control",
+    "url": "https://electronics.alibaba.com/buyingguides/pan-tilt-head-with-joystick-guide"
+   },
+   {
+    "title": "Building A Motorized Pan Tilt Head: Diy Photography Essentials | CyCookery",
+    "url": "https://cycookery.com/article/how-to-build-a-motorized-pan-tilt-head"
+   },
+   {
+    "title": "13 Joystick Servo — SunFounder AI Starter Kit for Arduino UNO Q documentation",
+    "url": "https://docs.sunfounder.com/projects/unoq-ai-kit/en/latest/basic/13_joystick_servo.html"
+   },
+   {
+    "title": "Control a Camera Wirelessly with ESP32 + Joystick (ESP-NOW Pan Tilt)",
+    "url": "https://www.youtube.com/watch?v=FdoR_AIo_RM"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, pan-tilt joystick kontrol cihazının tüm temel işlevlerini karşılıyor: KY-023 joystick, ESP32 ADC/PWM, iki SG90 servo ve 5V adaptör. Ters kutup koruması için Schottky diyot eklenmiş. Yalnızca küçük tutarsızlıklar var: güç planında anılan PTC sigorta BOM'da yok ve servo rayı diyot düşümü nedeniyle biraz düşük kalıyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "power_plan ve missing_from_catalog bölümleri resettable PTC sigortadan söz ediyor, ancak part_requests boş ve BOM'da sigorta bulunmuyor. Ters kutup koruması (1N5822) bu must-have'i karşıladığı için zorunlu değil; sigortayı eklemeyecekseniz power_plan metnindeki öneriyi kaldırıp tutarlı hale getirin.",
+     "instance_ids": [
+      "reverse_protect",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "1N5822 Schottky diyotta yük altında yaklaşık 0.4-0.5 V düşüş olur; servo rayı yaklaşık 4.5-4.6 V'a iner. SG90 bu aralıkta çalışır ancak tork kaybı olabilir. Gerekirse diyot yerine düşümü daha küçük bir ters kutup koruması (ör. P-kanal MOSFET) veya 4A adaptör düşünülebilir.",
+     "instance_ids": [
+      "reverse_protect",
+      "psu",
+      "servo_pan",
+      "servo_tilt"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "ESP32 DevKit'in 5V pini hem servo akımını hem kendi regülatörünü aynı adaptör rayından besliyor; servo ani akım çekişleri ESP32'yi resetleyebilir. Servo ile ESP32 arasına 1000 uF kondansatör eklemek sağlamlığı artırır (capacitor_1000uf katalogda mevcut).",
+     "instance_ids": [
+      "board",
+      "psu",
+      "servo_pan",
+      "servo_tilt"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "analog joystick with two potentiometer axes (pan X, tilt Y) and spring centering",
+     "status": "covered",
+     "instance_ids": [
+      "joystick"
+     ]
+    },
+    {
+     "feature": "microcontroller to read joystick ADC and generate PWM for servos",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "two PWM servo output connectors (pan and tilt) with signal, power and ground pins",
+     "status": "covered",
+     "instance_ids": [
+      "servo_pan",
+      "servo_tilt"
+     ]
+    },
+    {
+     "feature": "external DC power input (adapter jack) and regulated supply for servos",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "common ground between microcontroller, joystick and servo supply",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "joystick",
+      "servo_pan",
+      "servo_tilt",
+      "psu"
+     ]
+    },
+    {
+     "feature": "power-on/supply protection (fuse or polarity protection) on adapter input",
+     "status": "covered",
+     "instance_ids": [
+      "reverse_protect"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The signal wiring (VRx/VRy to ADC1, SW to GPIO25 with pull-up, servo PWM on GPIO18/19) and the firmware pin map are consistent and usable. The main problem is the 1N5822 in series on the shared 5V rail: its drop leaves about 4.5 V under load, below the SG90 4.8 V minimum and close to the point where the ESP32's 3V3 regulator can brown out during servo stalls.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "The 1N5822 in series on the shared 5V rail drops about 0.4-0.5 V under load, so both servos and the ESP32 5V pin see about 4.5 V. That is below the SG90 minimum of 4.8 V, and it can brown out the ESP32's 3V3 regulator when the servos stall. Change the design: remove the diode and rely on the fuse and correct adapter polarity (or add a PTC as a part request), or use a 4A adapter with a lower-drop protection element. Then update power_plan, the diode rows in power_connections, and the 4.5-4.6 V warning in wiring_notes.",
+     "instance_ids": [
+      "reverse_protect",
+      "psu",
+      "servo_pan",
+      "servo_tilt",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes say the ESP32 5V input must stay above 4.75 V, which is not a real board spec and will confuse a beginner. Remove that threshold and state the real constraint: the rail should stay near 5 V under servo load.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Fuse guidance is inconsistent: power_plan recommends a resettable PTC as a part request, while wiring_notes and safety_warnings say no verified fuse is included and to work without one. Pick one position and state it the same way everywhere.",
+     "instance_ids": [
+      "reverse_protect"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ESP32 DevKit 5V pin is wired to the external adapter rail, which can back-feed the board's USB 5V line. Add a note: do not connect USB to a computer while the adapter powers the 5V rail, or isolate the rail with a diode on the board side.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Bir KY-023 analog joystick'in X ekseni ile pan servosunu, Y ekseni ile tilt servosunu eşzamanlı yönlendiren, 5V adaptörle beslenen sabit bir pan-tilt kontrol cihazı.",
+  "assumptions": [
+   "Cihaz kablosuz bağlantı kullanmıyor (WiFi/BLE gerekmiyor); ESP32-DevKitC yalnızca ADC ve PWM için seçildi, kablosuz özellikleri kullanılmıyor.",
+   "Joystick'in SW butonu merkeze alma (reset) için GPIO25'e bağlandı ve dahili pull-up ile okunuyor; istenmezse bu bağlantı kaldırılabilir.",
+   "Joystick 3V3 rayından besleniyor, böylece VRx/VRy ADC aralığını aşmıyor. VRx GPIO34'e, VRy GPIO35'e bağlı (ADC1 pinleri, sadece giriş).",
+   "Servo sinyalleri GPIO18 (pan) ve GPIO19 (tilt); servolar 5V adaptör rayından besleniyor, ESP32 3V3 veya 5V pinlerinden değil. Ortak GND kullanılıyor.",
+   "Ters kutup koruması için 1N5822 Schottky diyot adaptör girişine seri bağlandı; yük altında yaklaşık 0.4-0.5 V düşüş olur, servolar için 5V hattı yaklaşık 4.5-4.6 V'a iner. Yetersiz bulunursa diyot çıkarılıp yalnızca sigorta kullanılabilir.",
+   "Servo başına tepe akımı 650 mA; iki servo için 2A'lik adaptör yeterli. Güç kaynağı tepe akımında 5V'u koruyamazsa 4A'lik adaptöre geçilebilir (alternatif olarak listelendi).",
+   "Opsiyonel (eklenmedi): güç LED'i, buzzer, ekran, hız/ölü bölge trim potu, servo üst-alt sınır jumperı. Ölü bölge ve hız yazılımda sabit değerlerle ayarlanır.",
+   "Servo geri beslemesi yok; servolar açık döngü çalışır. Mekanik pan-tilt platformu ve bağlantı parçaları ayrıca temin edilmeli."
+  ],
+  "clarifying_questions": [
+   "Pan-tilt platformu ve servolar hazır bir kit mi, yoksa farklı bir servo modeli (tork ihtiyacı) mi kullanılacak? Daha güçlü servo seçilirse adaptör ve sigorta değişir.",
+   "Joystick butonu merkeze alma için mi kullanılsın, yoksa hız modu gibi başka bir işlev mi olsun?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: joystick ADC okuma ve iki servo için PWM üretimi",
+    "interface": "adc",
+    "why": "ADC ve PWM pinleri yeterli, 5V pininden beslenebilir, kolay bulunur ve Arduino Servo kütüphanesiyle desteklenir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "joystick",
+    "id": "joystick_ky023",
+    "quantity": 1,
+    "role": "Pan (VRx) ve tilt (VRy) eksenleri ile merkeze alma butonu (SW)",
+    "interface": "adc",
+    "why": "İki potansiyometreli yaylı joystick; pan-tilt için iki analog eksen ve buton tek modülde.",
+    "name": "KY-023 Analog Joystick Module (2 axes + push button)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_pan",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Yatay (pan) hareketi için servo",
+    "interface": "pwm",
+    "why": "Hobi tipi, hafif pan-tilt platformları için yeterli tork ve düşük maliyet; 5V ile çalışır.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_tilt",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Dikey (tilt) hareketi için servo",
+    "interface": "pwm",
+    "why": "Pan ile aynı model; bağımsız sinyal hattına bağlanır.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Servolar ve ESP32 5V rayı için DC güç adaptörü",
+    "interface": "power",
+    "why": "İki SG90 tepe 1.3A çeker; 5V 2A adaptör sabit kullanım için yeterli ve sürekli güç gereksinimine uygun.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reverse_protect",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Adaptör girişinde ters kutup koruması",
+    "interface": "power",
+    "why": "Yanlış takılan adaptörün board ve servoları bozmasını engeller; seri bağlanır, düşüşü küçüktür.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım rezervi (4A) ve daha düşük 5V düşüşü; daha büyük ve pahalı, ABD fişli olduğu için ülkeye göre priz adaptörü gerekebilir."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Daha küçük ve 5V mantıklı; ancak kablosuz yok ve 5V mantık seviyesi joystick ve servolarla doğrudan uyumlu olur. İleride WiFi gerekmeyecekse uygun bir alternatif."
+   }
+  ],
+  "power_plan": "Adaptör (5V 2A, barrel jack) → 1N5822 Schottky (ters kutup koruması) → 5V rayı: servo pan ve servo tilt VCC ve ESP32 5V pini. ESP32 3V3 regülatöründen joystick beslenir. Tüm GND'ler ortak. Servo tepe akımı 2x650 mA ≈ 1.3A, 2A adaptör yeterli. Sürekli güç (adaptör takılı). Sigorta için ayrıca resettable PTC sigorta önerilir (part_requests).",
+  "missing_from_catalog": [
+   "Pan-tilt montaj platformu (iki eksenli braket, servo horn ve bağlantı parçaları, vidalar)",
+   "Cihaz gövdesi / kutu ve joystick montaj parçası",
+   "Bourns MF-MSMF200-2 resettable PTC fuse, 2A hold, 6V (or equivalent MF-MSMF series) (The pages do not give a pinout for this part. They are distributor and listing pages with specs only, and no page names its terminals. Page 1 describes MF-NSMF200-2 (1206, 6V), not the requested MF-MSMF200-2. Other pages give MF-MSMF200-2 as 8V, 40A, 1812, which conflicts with the requested 6V ratin)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "VRx"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Pan ekseni (X). ADC1, sadece giriş."
+   },
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "VRy"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Tilt ekseni (Y). ADC1, sadece giriş."
+   },
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "SW"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Merkeze alma butonu; GPIO25 yalnızca dijital giriş olarak kullanılır, firmware'de dahili pull-up etkinleştirilmeli (aktif düşük)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "servo_pan",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Pan servosu 50 Hz PWM, 3.3V sinyal yeterli."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "servo_tilt",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Tilt servosu 50 Hz PWM, 3.3V sinyal yeterli."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "reverse_protect",
+     "pin": "Anode"
+    },
+    "note": "Adaptör +5V çıkışı 1N5822 anoduna (seri ters kutup koruması, bant katotta). Diyot yük altında ~0.4-0.5 V düşür."
+   },
+   {
+    "from": {
+     "instance_id": "reverse_protect",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Korumalı 5V rayi ESP32 5V pinine. Gerilim yaklaşık 4.5-4.6 V; kabul edilebilir aralık board için 4.75 V altında kalabilir (uyarıya bakın)."
+   },
+   {
+    "from": {
+     "instance_id": "reverse_protect",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "servo_pan",
+     "pin": "VCC"
+    },
+    "note": "Pan servosu VCC (kırmızı), korumalı 5V raydan. ESP32 3V3 pininden beslenmez. SG90 minimumu 4.8 V; düşük gerilimde titreme riski."
+   },
+   {
+    "from": {
+     "instance_id": "reverse_protect",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "servo_tilt",
+     "pin": "VCC"
+    },
+    "note": "Tilt servosu VCC (kırmızı), korumalı 5V raydan. SG90 minimumu 4.8 V; düşük gerilimde titreme riski."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "joystick",
+     "pin": "+5V"
+    },
+    "note": "Joystick'in +5V (besleme) pini ESP32 3V3 ile beslenir (5V DEĞIL). Joystick ~1 mA, 3V3 sınırı içinde."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND ile board GND ortak."
+   },
+   {
+    "from": {
+     "instance_id": "servo_pan",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Pan servosu GND (kahverengi) ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "servo_tilt",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Tilt servosu GND (kahverengi) ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Joystick GND ortak GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "JOY_PAN_VRX_PIN": "GPIO34",
+   "JOY_TILT_VRY_PIN": "GPIO35",
+   "JOY_SW_PIN": "GPIO25",
+   "SERVO_PAN_PIN": "GPIO18",
+   "SERVO_TILT_PIN": "GPIO19"
+  },
+  "wiring_notes": [
+   "Önce board'u ve joystick'i 3V3 ve GND ile bağlayın; ardından adaptörü diyot üzerinden 5V rayna bağlayın.",
+   "Tek tutarlı güç planı: Adaptör +5V -> 1N5822 (anot girii, bant/katot 5V raya) -> 5V rayı (board 5V, servo pan VCC, servo tilt VCC). Diyot ters kutup koruması sağlar, ancak yük altında ~0.4-0.5 V düşür.",
+   "Uyarı: 5V rayı yaklaşık 4.5-4.6 V'a düşer; SG90 minimumu 4.8 V'tur ve ESP32 5V girişi 4.75 V'tan düşük kalırsa güç sorunu yaşanır. Servo titremesi/reset görülürse diyot yerine düşük düşümlü P-MOSFET (BOM'da yok) veya diyotsuz yalnızca adaptör kullanın.",
+   "Katalogda doğrulanmış bir sigorta yoktur; PTC sigorta bu plana dahil edilmedi (MF-MSMF200-2 pinout'u ve 6V değerlendirmesi doğrulanmadı). Sigortasız çalışılır; kısa devreye karşı dikkatli olun.",
+   "Joystick'in '+5V' pini etiketine rağmen ESP32 3V3 pinine bağlanır; 5V'a bağlanmaz.",
+   "Joystick SW için firmware'de INPUT_PULLUP kullanın (modülde harici pull-up yoksa dahili pull-up zorunludur).",
+   "GPIO34/35 yalnızca giriş; çıkış olarak kullanılmamalı ve dahili pull-up yoktur.",
+   "Joystick analog eksenleri ADC1 pinlerinde (GPIO34/35) olduğu için ADC2 kısıtı bu tasarımda etkilenmez; GPIO25 ADC2 pini olmasına rağmen yalnızca dijital giriş olarak okunur.",
+   "Servolar açık döngü çalışır; pan-tilt platformu ve servo hornları ayrıca temin edilmeli.",
+   "Güç bağlamadan önce tüm GND bağlantılarını ve diyot yönünü (bant 5V tarafta) kontrol edin."
+  ],
+  "safety_warnings": [
+   "Adaptörün şebeke (AC) tarafı tehlikelidir; bağlantıları yalnızca adaptör takılı değilken yapın ve açık iletkenlere dokunmayın.",
+   "Servo tepe akımı iki servoda toplam yaklaşık 1.3 A; 5V hattında kısa devre olmamalı ve katalogda doğrulanmış sigorta yoktur.",
+   "1N5822 diyot 1.3 A civarında ~0.7 W, 3 A'de ~1.5 W ısı üretir; kablolardan uzak ve havalandırılmış konumda tutun.",
+   "Adaptör ters takılırsa diyot yalnızca sınırlı koruma sağlar; board ve servoları bozabilir. Kutbu kontrol edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "RAIL_OVERCURRENT",
+     "message": "Parts on board.5V can draw ~1300 mA at peak, above its ~500 mA limit; use an external supply.",
+     "instance_ids": [
+      "servo_pan",
+      "servo_tilt",
+      "board"
+     ],
+     "pins": [
+      "board.5V"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 151,
+    "output_tokens": 1662,
+    "cache_read_tokens": 1576,
+    "cache_write_tokens": 0,
+    "latency_ms": 9617,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3980,
+    "output_tokens": 1483,
+    "cache_read_tokens": 1230,
+    "cache_write_tokens": 0,
+    "latency_ms": 6703,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2350,
+    "output_tokens": 4266,
+    "cache_read_tokens": 25980,
+    "cache_write_tokens": 0,
+    "latency_ms": 22072,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 18871,
+    "output_tokens": 1486,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 11036,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4182,
+    "output_tokens": 2021,
+    "cache_read_tokens": 4646,
+    "cache_write_tokens": 0,
+    "latency_ms": 9212,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 5,
+    "input_tokens": 82446,
+    "output_tokens": 20013,
+    "cache_read_tokens": 12255,
+    "cache_write_tokens": 0,
+    "latency_ms": 79407,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 16126,
+    "output_tokens": 8056,
+    "cache_read_tokens": 3609,
+    "cache_write_tokens": 0,
+    "latency_ms": 41635,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 181247,
+  "est_cost_usd": 0.032838
+ },
+ "sourcing": [
+  {
+   "request": "Bourns MF-MSMF200-2 resettable PTC fuse, 2A hold, 6V (or equivalent MF-MSMF series)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not give a pinout for this part. They are distributor and listing pages with specs only, and no page names its terminals. Page 1 describes MF-NSMF200-2 (1206, 6V), not the requested MF-MSMF200-2. Other pages give MF-MSMF200-2 as 8V, 40A, 1812, which conflicts with the requested 6V ratin"
+  }
+ ]
+}
