@@ -1,0 +1,677 @@
+{
+ "spec": {
+  "product_type": "Battery-powered fridge door open alarm",
+  "summary": "A small device that watches the fridge door and sounds a buzzer if the door stays open for more than 60 seconds. It runs for months on AA batteries.",
+  "use": "Mounted on the outside of a home fridge, with a magnet on the door and the sensor on the cabinet frame. The household uses it without a computer or phone. It sounds when someone leaves the door open and stops when the door is closed.",
+  "environment": "Indoor kitchen. The fridge is cool (about 0 to 10 °C at the door seal) and can be humid, so condensation is possible near the sensor. No water exposure beyond normal kitchen humidity.",
+  "inputs": [
+   "Magnetic door contact (reed switch) that reads open or closed",
+   "Battery voltage check, so the device can warn when the AA cells are low"
+  ],
+  "outputs": [
+   "Piezo buzzer that beeps while the door has been open for more than 60 seconds"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Powered by 2 or 3 AA alkaline cells, with a target battery life of at least 6 months",
+   "The device sleeps between door events and wakes on the door contact, so the buzzer and timer draw power only when needed",
+   "The door contact is a magnet and reed switch pair: the magnet on the door and the switch on the fixed cabinet frame",
+   "Once the door has been open 60 seconds, the buzzer beeps repeatedly (for example a short beep every few seconds) until the door closes",
+   "The timer resets when the door closes, and the alarm starts again the next time the door opens",
+   "No button, display, or wireless link; the device works on its own",
+   "Enclosure is a small plastic box with a battery compartment, mounted with adhesive or screws"
+  ],
+  "clarifying_questions": [
+   "Should the buzzer beep continuously or in short repeated chirps, and should it stop on its own after a set time even if the door is still open?",
+   "Should there be a button to silence the buzzer or to reset the timer, or is closing the door enough?",
+   "Is the device mounted on the outside of the fridge (as assumed), or inside the fridge compartment where it would be colder and wet?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "magnetic door contact (reed switch) with magnet",
+    "why": "Detects whether the door is open or closed, which is the core input of the alarm.",
+    "sources": [
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV",
+     "https://www.fridggi.com"
+    ]
+   },
+   {
+    "feature": "piezo buzzer",
+    "why": "The alarm must sound audibly when the door has been open past the delay.",
+    "sources": [
+     "https://www.homemade-circuits.com/refrigerator-door-open-alarm-circuit#comments",
+     "https://www.wellpcb.com/blog/pcb-projects/refrigerator-alarm"
+    ]
+   },
+   {
+    "feature": "open-time timer (60 s delay) with reset on door close",
+    "why": "Without a delay the alarm would false-trigger on every normal door opening; the timer must restart when the door closes.",
+    "sources": [
+     "https://pixelfy.me/guides/home/best-refrigerator-door-alarm",
+     "https://www.hnhcart.com/blogs/learn/fridge-door-alarm"
+    ]
+   },
+   {
+    "feature": "low-power sleep/wake mode",
+    "why": "Battery life of months requires the processor and timer to sleep between door events and wake on the contact.",
+    "sources": [
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV"
+    ]
+   },
+   {
+    "feature": "battery holder for 2-3 AA cells with power switch-free supply",
+    "why": "The device is powered only by AA cells, so a holder with correct polarity is needed.",
+    "sources": [
+     "https://www.jameco.com/Jameco/workshop/DIY/fridge-alarm-forrest-mims.html"
+    ]
+   },
+   {
+    "feature": "battery voltage monitor",
+    "why": "Without a low-battery check the alarm can fail silently once the AA cells are depleted.",
+    "sources": [
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV",
+     "https://pixelfy.me/guides/home/best-refrigerator-door-alarm"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "low-battery indicator LED",
+    "why": "A flashing LED or chirp tells the user the cells need replacing.",
+    "sources": [
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV"
+    ]
+   },
+   {
+    "feature": "adjustable volume or beep mode",
+    "why": "Several products offer selectable sound levels so the alarm is not too loud in a kitchen.",
+    "sources": [
+     "https://www.fridggi.com"
+    ]
+   },
+   {
+    "feature": "adhesive or screw mounting",
+    "why": "Peel-and-stick or screw mounts let the sensor sit on the cabinet frame without drilling.",
+    "sources": [
+     "https://www.fridggi.com",
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV"
+    ]
+   },
+   {
+    "feature": "moisture-resistant enclosure",
+    "why": "Cool, humid kitchen air can cause condensation near the sensor, so a sealed housing protects the electronics.",
+    "sources": [
+     "https://www.homemade-circuits.com/refrigerator-door-open-alarm-circuit#comments"
+    ]
+   },
+   {
+    "feature": "mode button to silence or reset",
+    "why": "A button can let users silence the buzzer or reset the timer, though closing the door may be enough.",
+    "sources": [
+     "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "FRIDGGI – Fridge & Freezer Door Alarm",
+    "url": "https://www.fridggi.com"
+   },
+   {
+    "title": "Fridge Door Alarm Circuit - Electronics Projects",
+    "url": "https://www.circuits-diy.com/fridge-door-alarm-circuit-electronics-projects"
+   },
+   {
+    "title": "Top 5 Best Refrigerator Door Alarm 2026 - Pixelfy blog",
+    "url": "https://pixelfy.me/guides/home/best-refrigerator-door-alarm"
+   },
+   {
+    "title": "Make this Simple Refrigerator Door Open Alarm Circuit – Homemade Circuit Projects",
+    "url": "https://www.homemade-circuits.com/refrigerator-door-open-alarm-circuit#comments"
+   },
+   {
+    "title": "Freezer Door Alarm, Pack of 2 Door Window Security Freezer Alarm, 3/15/30/60 Seconds, Adjustable Delay, Door Open Sensor, Fridge Alarm, Loud 108 dB ​ : Amazon.de: DIY & Tools",
+    "url": "https://www.amazon.de/-/en/Freezer-Window-Security-Seconds-Adjustable/dp/B0CJM9F9QV"
+   },
+   {
+    "title": "DIY Refrigerator Door Alarm | PCB Circuit Projects",
+    "url": "https://www.wellpcb.com/blog/pcb-projects/refrigerator-alarm"
+   },
+   {
+    "title": "Fridge door alarm",
+    "url": "https://www.hnhcart.com/blogs/learn/fridge-door-alarm"
+   },
+   {
+    "title": "Forrest M. Mims III: Fridge Alarm Kit",
+    "url": "https://www.jameco.com/Jameco/workshop/DIY/fridge-alarm-forrest-mims.html"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the must-have features: a reed door contact, a buzzer, and a Pico W that handles the 60 s timer, sleep/wake and battery-voltage reading. The only gap is the 3xAA holder, which the BOM correctly lists as not in the catalog. The remaining points are minor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The Pico W's WiFi chip is unused because the spec says there is no wireless link. Its power draw is avoided only if firmware keeps it off, so note this as a firmware requirement. Keep the Pico W unless a lower-power board is added to the catalog.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The must-have calls for a piezo buzzer. KY-012 is a piezo-type active buzzer with a fixed tone, which fits. If a chosen pitch is wanted, ky_006_passive_buzzer is the listed alternative.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 3xAA holder with leads and the sealed enclosure are not in the catalog. Source them separately and confirm the holder's leads reach VSYS and GND.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "magnetic door contact (reed switch) with magnet",
+     "status": "covered",
+     "instance_ids": [
+      "door_contact"
+     ]
+    },
+    {
+     "feature": "piezo buzzer",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "open-time timer (60 s delay) with reset on door close",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "low-power sleep/wake mode",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "battery holder for 2-3 AA cells with power switch-free supply",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "battery voltage monitor",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The core wiring works: the reed switch on GP2 uses the internal pull-up and returns to GND, and the buzzer is switched low-side by the 2N2222 driven from GP3 through a 330 ohm base resistor. The remaining problems are about buzzer-module ambiguity and the sleep-current claim, so they are minor and do not need a redesign.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The buzzer S pin is tied to 3V3 while the external 2N2222 switches the negative side. The wiring_notes then say to wire GP3 to S instead if the module has a built-in transistor. Two alternative wirings in one plan will confuse a beginner. Pick one: keep the external transistor and confirm the module's S behaviour on the bench, or drop the transistor and drive S from GP3 if the module is the self-driven type. Say which in the notes.",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_switch",
+      "buzzer_base_r"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Buzzer power is connected to 3V3 (Middle) and stays powered during dormant sleep, because the on-board regulator keeps running. Even a small module quiescent current drains the battery and undermines the 6-month estimate. Ask the user to measure the sleep current with the buzzer fitted, or to power the buzzer only while it sounds if the module allows it.",
+     "instance_ids": [
+      "buzzer",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The battery-voltage ADC read (VSYS/3 on the internal ADC channel) is a firmware signal but is absent from firmware_pin_map. Add a line such as BATT_ADC: ADC3 (VSYS/3) so the firmware map covers every signal it uses.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered fridge door alarm: a reed contact on the cabinet frame with a magnet on the door starts a 60 s timer when the door opens, and a buzzer chirps while the door stays open. The board sleeps between door events and reads the battery voltage.",
+  "assumptions": [
+   "Chose the Raspberry Pi Pico W as the controller because it accepts 1.8-5.5 V on VSYS, so 3 AA cells can power it directly through its on-board regulator, and it supports dormant sleep with GPIO wake. Its WiFi chip is not used and must be kept powered down in firmware to save battery.",
+   "Battery life of 6 months is an estimate, not a guarantee: it depends on how many door-open events happen per day and on the measured sleep current of the chosen board. Verify it on the bench.",
+   "Battery voltage is read from the Pico's internal VSYS/3 ADC channel, so no external divider is needed and nothing draws current continuously.",
+   "Door contact is the MC-38 magnetic reed switch: closed magnet means door shut, open circuit means door open. The reed switch uses the Pico's internal pull-up, so no external resistor is needed.",
+   "Buzzer is an active KY-012 module (fixed ~2.5 kHz tone), switched by a 2N2222 transistor so the GPIO does not supply its current. Short chirps every few seconds are assumed, and the buzzer runs from the 3V3 rail.",
+   "The 3xAA holder with leads was not found in the catalog, so it is listed under missing_from_catalog. A 3-cell holder with a rated output works; the 4xAA pack in the catalog is too high for the Pico's 5.5 V limit.",
+   "Optional extras left out: a low-battery LED, a silence or reset button, and volume adjustment. A low-battery chirp can reuse the same buzzer if wanted.",
+   "Enclosure is a small sealed plastic box with a battery compartment, mounted with adhesive or screws on the outside of the fridge."
+  ],
+  "clarifying_questions": [
+   "Should the buzzer beep in short chirps every few seconds (as assumed) or continuously, and should it stop by itself after a set time even if the door is still open?",
+   "Is a button to silence the buzzer or reset the timer wanted, or is closing the door enough?",
+   "Is the device mounted on the outside of the fridge (as assumed), or inside where it would be colder and wetter?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main controller: runs the 60 s open-door timer, drives the buzzer, reads battery voltage and sleeps between door events",
+    "interface": "gpio",
+    "why": "Accepts 1.8-5.5 V so 3 AA cells can power it directly through its on-board regulator, and it supports dormant sleep with GPIO wake. The ESP32 DevKit's regulator draws too much current for months on batteries.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "door_contact",
+    "id": "mc38_reed_door_contact",
+    "quantity": 1,
+    "role": "Magnetic reed door contact: magnet on the door, reed switch on the cabinet frame, wired to a GPIO with the internal pull-up",
+    "interface": "gpio",
+    "why": "Detects whether the fridge door is open or closed with no power of its own, which suits a battery device.",
+    "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Alarm buzzer that sounds when the door has been open for more than 60 s",
+    "interface": "gpio",
+    "why": "Active buzzer that needs only an on/off signal, so no PWM code is needed and the sound is loud enough for a kitchen.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "buzzer_switch",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "Low-side switch that turns the buzzer on and off from a GPIO",
+    "interface": "gpio",
+    "why": "Keeps the buzzer current off the GPIO pin, which some buzzer modules draw directly.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "buzzer_base_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Base resistor between the GPIO and the transistor base",
+    "interface": "gpio",
+    "why": "Limits base current for the 2N2222 so it saturates with a 3.3 V GPIO drive.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Deep sleep draws much less current, but the DevKit's 5 V regulator will not work from 3 AA cells. You would need an extra regulator, which adds its own quiescent draw."
+   },
+   {
+    "replace_id": "ky_012_active_buzzer",
+    "with_id": "ky_006_passive_buzzer",
+    "tradeoff": "A passive buzzer needs a ~2 kHz tone from the firmware and can be driven from a GPIO. It lets you choose the pitch, but the code is slightly more complex."
+   }
+  ],
+  "power_plan": "Three AA alkaline cells (4.5 V new, about 3.0 V when empty) in a 3xAA holder feed the Pico W's VSYS pin. The on-board regulator makes 3.3 V for the logic and the buzzer. The board sleeps in dormant mode and wakes on the door reed switch. The WiFi chip stays off. Battery voltage is read from VSYS/3 on the internal ADC channel. The buzzer draws about 25 mA only while it sounds, so most of the energy goes to short chirps. Battery life depends on the number of door-open events and the measured sleep current, so verify it on the bench.",
+  "missing_from_catalog": [
+   "3x AA battery holder with leads (4.5 V nominal, red + and black - leads): not found in the catalog, needed to power the device from three AA cells",
+   "Sealed plastic enclosure with battery compartment, adhesive or screw mount for the outside of the fridge"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "door_contact",
+     "pin": "Wire 1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Door reed switch signal. Enable the internal pull-up in firmware: HIGH = door open, LOW = door closed."
+   },
+   {
+    "from": {
+     "instance_id": "door_contact",
+     "pin": "Wire 2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Reed switch returns to GND (pin 3, left header). Reed contact is non-polar."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP3"
+    },
+    "to": {
+     "instance_id": "buzzer_base_r",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzzer enable. GP3 drives the 330 ohm base resistor; HIGH = buzzer on."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_base_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "buzzer_switch",
+     "pin": "B"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to transistor base. Check the transistor lead order against the marking (PN2222A is E-B-C, P2N2222A is C-B-E)."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "buzzer_switch",
+     "pin": "C"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buzzer negative is switched through the transistor collector."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_switch",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Transistor emitter to GND (pin 8, left header). Keep this short."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "S tied HIGH so the module is enabled; the transistor on the ground side switches the buzzer on and off. Only valid if the module variant has no built-in transistor on S."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "3V3 rail (on-board regulator, 300 mA max) powers the KY-012 module. Only used if the module variant has a VCC pin; otherwise leave Middle unconnected."
+   }
+  ],
+  "firmware_pin_map": {
+   "DOOR_PIN": "GP2",
+   "BUZZER_PIN": "GP3"
+  },
+  "wiring_notes": [
+   "Battery: connect the 3xAA holder red lead (+) to board VSYS (pin 2, right header) and the black lead (-) to a board GND pin. The holder is not in the catalog, so it is not an instance here.",
+   "Battery voltage is read internally from VSYS/3 on the ADC channel; no external divider or wire is needed.",
+   "Buzzer: S is tied to 3V3 so the module is always enabled, and the transistor on the ground side switches the buzzer on and off. Confirm the module variant. If the module has a built-in transistor that needs a signal on S, wire GP3 to S instead and skip the transistor.",
+   "Assembly order: mount the reed switch on the frame and the magnet on the door (15-25 mm gap). Wire the reed switch, then the transistor and buzzer, then power the board last. Check the transistor marking before soldering.",
+   "Firmware: enable the internal pull-up on GP2. Put the Wi-Fi chip in a low-power state at boot. Use dormant sleep with GP2 as the wake source. Start a 60 s timer on the open edge and sound the buzzer when it expires.",
+   "Verify the battery life on the bench by measuring the sleep current; the 6-month estimate depends on door-open events per day."
+  ],
+  "safety_warnings": [
+   "Use alkaline AA cells only. Do not mix old and new cells or chargeable and alkaline cells in the holder. Observe polarity; reversed cells can damage the board.",
+   "No mains voltage is used. The reed switch is a low-voltage signal input only and must not switch lamps or motors.",
+   "Max current is low (buzzer about 25-30 mA while sounding), but keep the transistor emitter and GND wiring short and sound."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 162,
+    "output_tokens": 1246,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7409,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3821,
+    "output_tokens": 1274,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 5896,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 11507,
+    "output_tokens": 10214,
+    "cache_read_tokens": 65890,
+    "cache_write_tokens": 0,
+    "latency_ms": 47019,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 27139,
+    "output_tokens": 3919,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 24321,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8747,
+    "output_tokens": 2338,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10913,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 15652,
+    "output_tokens": 5640,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 24492,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3797,
+    "output_tokens": 3523,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 17305,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 140202,
+  "est_cost_usd": 0.02199
+ },
+ "sourcing": [
+  {
+   "request": "MC-38 style magnetic reed door/window contact, normally open, 2-wire, with matching magnet",
+   "status": "found",
+   "id": "mc38_reed_door_contact",
+   "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+   "urls": [
+    "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "3x AA battery holder with leads (4.5 V nominal, 3 cells in series, with on/off-free wires)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe a 3x AA battery holder with red (+) and black (-) leads, but none gives a rated output current for the holder, which the catalog needs for power_out pins. The pinout is therefore not complete enough for a catalog entry. Please add the rated output current from the manufacturer's d"
+  }
+ ]
+}

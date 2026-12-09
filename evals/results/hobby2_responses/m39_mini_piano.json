@@ -1,0 +1,1102 @@
+{
+ "spec": {
+  "product_type": "Mini piano (standalone desktop instrument)",
+  "summary": "A small piano with 8 buttons, each playing one note of a single octave through a speaker. A small OLED screen shows the name of the note being played.",
+  "use": "A person presses the buttons with their fingers to play melodies or practice notes. It sits on a desk or table and is used indoors.",
+  "environment": "Indoor, dry, room temperature. No water, vibration or outdoor exposure.",
+  "inputs": [
+   "8 push buttons, one per note of one octave"
+  ],
+  "outputs": [
+   "Sound from a speaker, one pitch per button",
+   "OLED display showing the name of the note being played"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Used on a desk, so powered by USB (5 V) rather than a battery",
+   "The 8 buttons cover one octave from C to C, i.e. the 8 white keys, with no sharps",
+   "Pressing a button plays its note while it is held; releasing it stops the sound",
+   "The speaker is a small speaker driven through a simple amplifier, enough for a desk-level volume",
+   "The OLED is a small monochrome display that shows only the note name (e.g. 'C', 'D', 'E'), with no other features",
+   "No recording, no Bluetooth or USB connection to a computer, and no volume control or octave switch",
+   "Note names are shown in English letter form"
+  ],
+  "clarifying_questions": [
+   "Should the 8 buttons be the 8 white keys (C to C) or should some be black keys (sharps) too? This decides the button layout and the note list.",
+   "Should the piano be battery powered so it can be carried around, or does it stay on a desk with a USB cable?",
+   "Do you need a volume control or an octave up/down button, or is a fixed-volume speaker enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "8 momentary push buttons, one per note",
+    "why": "Each key is a switch that the controller must read, and each note needs its own button to be played.",
+    "sources": [
+     "https://www.konixtech.com/blog/diy-electric-piano-how-to-build-one"
+    ]
+   },
+   {
+    "feature": "Microcontroller to read the buttons and generate the tones",
+    "why": "A microcontroller translates key presses into electronic signals and produces the audio for each pitch.",
+    "sources": [
+     "https://www.konixtech.com/blog/diy-electric-piano-how-to-build-one"
+    ]
+   },
+   {
+    "feature": "Audio amplifier driving a small speaker",
+    "why": "The tone output is too weak to drive a speaker directly, so a simple amplifier is needed for desk-level volume.",
+    "sources": [
+     "https://www.konixtech.com/blog/diy-electric-piano-how-to-build-one"
+    ]
+   },
+   {
+    "feature": "Small speaker",
+    "why": "The speaker is the sound output that makes each note audible.",
+    "sources": [
+     "https://pianos-galore.com/small-pianos"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input with voltage regulation",
+    "why": "The device runs from USB on a desk, so it needs a stable 5 V or 3.3 V supply for the microcontroller, display and amplifier.",
+    "sources": []
+   },
+   {
+    "feature": "Small monochrome OLED display (I2C or SPI) for the note name",
+    "why": "The screen must show the name of the note being played, which requires a display module and its wiring to the controller.",
+    "sources": []
+   },
+   {
+    "feature": "Pull-up or pull-down resistors and debouncing for each button",
+    "why": "Without them the buttons give unstable readings, causing missed or doubled notes.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Volume potentiometer",
+    "why": "A volume control lets the player set loudness, though the spec asks for fixed volume.",
+    "sources": []
+   },
+   {
+    "feature": "Sustain pedal jack",
+    "why": "Some small pianos add a pedal input for sustained notes.",
+    "sources": [
+     "https://pianos-galore.com/small-pianos"
+    ]
+   },
+   {
+    "feature": "Octave up/down or transpose button",
+    "why": "Some mini pianos offer octave shift or transpose to extend the range, though the spec excludes it.",
+    "sources": [
+     "https://www.musicradar.com/reviews/tech/korg-tinypiano-598889"
+    ]
+   },
+   {
+    "feature": "Headphone jack",
+    "why": "A headphone output lets the player practise quietly, a common extra on practice instruments.",
+    "sources": []
+   },
+   {
+    "feature": "Power or status LED",
+    "why": "A small LED confirms the device is powered and running.",
+    "sources": []
+   },
+   {
+    "feature": "Reset button",
+    "why": "A reset button lets the user restart the controller without unplugging USB.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "What Is a Mini Keyboard Piano? Key Features & Buying Tips",
+    "url": "https://electronics.alibaba.com/question/mini-keyboard-piano-guide-what-to-know-before-buying"
+   },
+   {
+    "title": "What is a DIY Electric Piano and How to Build One?",
+    "url": "https://www.konixtech.com/blog/diy-electric-piano-how-to-build-one"
+   },
+   {
+    "title": "Download Mini Piano for PC / Windows / Computer",
+    "url": "https://viewcast.com/app/mini-piano"
+   },
+   {
+    "title": "Amazon.com: MIOYOOW DIY Electronic Piano Soldering Practice Kit, 7 Keys Mini Musical Instrument Solder Project with Piano, Violin and Guitar Tones, STEM Electronics Learning Kit for Home and School Ed",
+    "url": "https://www.amazon.com/Soldering-Practice-Electronic-Instrument-Educational/dp/B0D8THSNJ1"
+   },
+   {
+    "title": "Korg tinyPIANO review | MusicRadar",
+    "url": "https://www.musicradar.com/reviews/tech/korg-tinypiano-598889"
+   },
+   {
+    "title": "Comprehensive Guide to Building Your Own DIY Electric Piano at Home",
+    "url": "https://www.konixtech.com/blog/diy-electric-piano-building-guide"
+   },
+   {
+    "title": "Top 7 Small Pianos Perfect for Compact Living Spaces",
+    "url": "https://pianos-galore.com/small-pianos"
+   },
+   {
+    "title": "From Past to Present: Exploring the Evolution of Player Pianos and DIY Projects",
+    "url": "https://www.greatertorontomusic.ca/post/from-past-to-present-exploring-the-evolution-of-player-pianos-and-diy-projects"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature with a workable desk design: an ESP32-DevKitC reads eight keys, generates the tones over I2S into a MAX98357A driving a 4 ohm 3 W speaker, and drives an SSD1306 OLED over I2C. The only deviation is that the power comes from a 5 V barrel-jack adapter rather than USB, which is a minor point to confirm.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The spec says USB power, but the BOM feeds the board and amplifier from a 5 V 2 A barrel-jack adapter, with USB used only for programming. This works and the sizing reasoning holds, but confirm the user accepts a wall adapter instead of USB. If USB is preferred, a USB-powered design would need a higher-current supply or a reduced amplifier peak.",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Pull-ups are provided by the ESP32 internal pull-ups with software debounce, so no external resistors are listed. This is acceptable, but note that internal pull-ups are weaker, so keep the wiring short or add 10k pull-ups if the keys are placed far from the board.",
+     "instance_ids": [
+      "board",
+      "btn_c",
+      "btn_d",
+      "btn_e",
+      "btn_f",
+      "btn_g",
+      "btn_a",
+      "btn_b",
+      "btn_c2"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The SD_MODE pin on the MAX98357A must be tied to set the channel mode, and the wiring is not listed in the connectivity section. Document this during wiring.",
+     "instance_ids": [
+      "amp"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "8 momentary push buttons, one per note",
+     "status": "covered",
+     "instance_ids": [
+      "btn_c",
+      "btn_d",
+      "btn_e",
+      "btn_f",
+      "btn_g",
+      "btn_a",
+      "btn_b",
+      "btn_c2"
+     ]
+    },
+    {
+     "feature": "Microcontroller to read the buttons and generate the tones",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Audio amplifier driving a small speaker",
+     "status": "covered",
+     "instance_ids": [
+      "amp"
+     ]
+    },
+    {
+     "feature": "Small speaker",
+     "status": "covered",
+     "instance_ids": [
+      "speaker"
+     ]
+    },
+    {
+     "feature": "USB 5 V power input with voltage regulation",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "psu"
+     ]
+    },
+    {
+     "feature": "Small monochrome OLED display (I2C or SPI) for the note name",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Pull-up or pull-down resistors and debouncing for each button",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for the 8-key mini piano: each key has a GPIO and GND path with firmware pull-ups, the I2S and I2C links are complete, the amplifier and OLED are powered correctly, and the speaker is bridged without SPK- to GND. The remaining points are pin-assignment mismatches with the BOM assumptions that could confuse a beginner.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The BOM assumptions list I2S BCLK on GPIO 25 and LRC on GPIO 26, but the wiring and firmware_pin_map use BCLK = GPIO26 and LRC = GPIO25. The firmware map matches the wiring, so the build is consistent, but the assumption text should be corrected so the beginner does not wire to the wrong pins.",
+     "instance_ids": [
+      "board",
+      "amp"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BOM assumptions list the key GPIOs as 13, 14, 16, 17, 18, 19, 23, 32, but the wiring uses GPIO33 for the high C key (btn_c2) and leaves GPIO14 unused. Update the assumption text to 13, 16, 17, 18, 19, 23, 32, 33 so the pin list is consistent.",
+     "instance_ids": [
+      "btn_c2",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk mini piano with 8 white-key buttons (C to C, one octave) that play each note through a speaker while held, with an OLED showing the note name. It is powered from 5 V, with a 5 V 2 A adapter supplying the current the amplifier needs.",
+  "assumptions": [
+   "Powered from a 5 V source (USB-type 5 V on a desk). Because the MAX98357A can peak near 650 mA and a USB port gives only 500 mA, a 5 V 2 A DC adapter feeds the board's 5V pin and the amplifier. The board's USB connector is used for programming and can stay plugged in.",
+   "Each of the 8 buttons is wired between its GPIO and GND with the internal pull-up enabled, so no external pull-up resistors are needed. Debounce is done in software (about 10-20 ms).",
+   "Suggested pins: buttons on GPIO 13, 14, 16, 17, 18, 19, 23, 32 (avoids strapping pins); OLED I2C on GPIO 21 (SDA) and GPIO 22 (SCL); MAX98357A I2S on GPIO 25 (BCLK), 26 (LRC) and 27 (DIN).",
+   "Tones are generated in firmware as I2S audio at the 8 note frequencies from C4 to C5, so the amplifier and speaker produce each pitch while the key is held.",
+   "The OLED is the 0.96 inch 128x64 I2C module at address 0x3C, showing only the letter of the note being played.",
+   "The MAX98357A and 4 ohm 3 W speaker give desk-level volume with no volume control, as the spec asks.",
+   "Optional extras left out: volume potentiometer, headphone jack, sustain pedal, octave switch, power LED, reset button. Each can be added later if wanted.",
+   "The keyboard housing (8 key caps, case, speaker grille) is mechanical and is not in the electronic BOM."
+  ],
+  "clarifying_questions": [
+   "Should the piano be battery powered for carrying, or stay on a desk with a mains-fed 5 V adapter? (A battery would add a cell, charger and boost converter.)"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the 8 keys, generates the note audio over I2S, drives the OLED over I2C, and is powered from its 5V pin.",
+    "interface": "gpio",
+    "why": "Has I2S for clean digital audio to the amplifier, enough free GPIOs for 8 buttons plus I2C and I2S, and USB for programming.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5 V supply for the board's 5V pin and the MAX98357A amplifier",
+    "interface": "power",
+    "why": "The amplifier peaks near 650 mA, more than a USB port reliably gives, so a 5 V 2 A supply keeps the audio from browning out the board.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_c",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note C",
+    "interface": "gpio",
+    "why": "Momentary key: plays C while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_d",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note D",
+    "interface": "gpio",
+    "why": "Momentary key: plays D while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_e",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note E",
+    "interface": "gpio",
+    "why": "Momentary key: plays E while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_f",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note F",
+    "interface": "gpio",
+    "why": "Momentary key: plays F while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_g",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note G",
+    "interface": "gpio",
+    "why": "Momentary key: plays G while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_a",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note A",
+    "interface": "gpio",
+    "why": "Momentary key: plays A while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_b",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for note B",
+    "interface": "gpio",
+    "why": "Momentary key: plays B while held.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_c2",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Key for the high C (top of the octave)",
+    "interface": "gpio",
+    "why": "Momentary key: plays the upper C while held, closing the octave C to C.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "amp",
+    "id": "max98357a",
+    "quantity": 1,
+    "role": "I2S class-D amplifier that drives the speaker from the board's I2S output",
+    "interface": "i2s",
+    "why": "Digital I2S input, no DAC filter needed, up to 3 W into 4 ohm at 5 V: enough for desk volume.",
+    "name": "MAX98357A I2S Class-D Amplifier (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "amp_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk decoupling across the amplifier supply (VIN to GND), close to the module",
+    "interface": "power",
+    "why": "Keeps speaker current bursts from making the 5 V rail sag and disturbing the ESP32 and OLED. Mind the polarity.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "speaker",
+    "id": "speaker_4ohm_3w",
+    "quantity": 1,
+    "role": "Sound output for the notes",
+    "interface": "power",
+    "why": "4 ohm 3 W matches the MAX98357A and gives desk-level loudness.",
+    "name": "Speaker 4 ohm 3W",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the name of the note being played (C, D, E...)",
+    "interface": "i2c",
+    "why": "Small monochrome 128x64 I2C display, simple 2-wire connection, onboard pull-ups, 3.3 V logic matches the board.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Also has I2S and USB, with more RAM for better audio synthesis, but costs more and is more than this project needs."
+   }
+  ],
+  "power_plan": "A 5 V 2 A DC adapter (adapter_5v_2a) feeds the ESP32-DevKitC 5V pin and the MAX98357A amplifier, with a 1000 uF capacitor across the amplifier supply. The amplifier drives the 4 ohm 3 W speaker, with peaks near 650 mA. The board's 3V3 regulator powers the OLED and the logic. All grounds are common. Total peak draw is about 1 A, within the 2 A adapter. USB stays connected for programming.",
+  "missing_from_catalog": [
+   "Keyboard housing with 8 white key caps, a speaker grille and a mounting plate for the OLED window"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "btn_c",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key C, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_c",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key C to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_d",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key D, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_d",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key D to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_e",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key E, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_e",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key E to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_f",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key F, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_f",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key F to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_g",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key G, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_g",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key G to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_a",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key A, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_a",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key A to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_b",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key B, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_b",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key B to ground"
+   },
+   {
+    "from": {
+     "instance_id": "btn_c2",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key high C, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_c2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "High C key to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "BCLK"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S bit clock"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "LRC"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S word select (LRC)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "DIN"
+    },
+    "signal": "i2s_data",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S audio data from ESP32 to amplifier"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "OLED I2C data, default SDA"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "OLED I2C clock, default SCL"
+   },
+   {
+    "from": {
+     "instance_id": "amp",
+     "pin": "SPK+"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK+"
+    },
+    "signal": "speaker_output",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Bridged speaker output, positive side"
+   },
+   {
+    "from": {
+     "instance_id": "amp",
+     "pin": "SPK-"
+    },
+    "to": {
+     "instance_id": "speaker",
+     "pin": "SPK-"
+    },
+    "signal": "speaker_output",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Bridged speaker output, negative side; never to GND"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2s",
+    "name": "i2s_audio",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "amp"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "i2c",
+    "name": "i2c_oled",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "Onboard pull-ups on the OLED module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V supply to board 5V pin (red)"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground from adapter to board (black)"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "VIN"
+    },
+    "note": "5 V to amplifier VIN (red), separate branch from the same adapter"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "GND"
+    },
+    "note": "Adapter ground to amplifier GND (black)"
+   },
+   {
+    "from": {
+     "instance_id": "amp_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "VIN"
+    },
+    "note": "Bulk cap positive (long leg) on amplifier VIN, placed close to the module"
+   },
+   {
+    "from": {
+     "instance_id": "amp_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "amp",
+     "pin": "GND"
+    },
+    "note": "Bulk cap negative (stripe) on amplifier GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED powered from the 3.3 V rail (red)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED ground (black)"
+   }
+  ],
+  "firmware_pin_map": {
+   "BTN_C": "GPIO13",
+   "BTN_D": "GPIO16",
+   "BTN_E": "GPIO17",
+   "BTN_F": "GPIO18",
+   "BTN_G": "GPIO19",
+   "BTN_A": "GPIO23",
+   "BTN_B": "GPIO32",
+   "BTN_C_HIGH": "GPIO33",
+   "I2S_BCLK": "GPIO26",
+   "I2S_LRC": "GPIO25",
+   "I2S_DIN": "GPIO27",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Mount the 1000 uF electrolytic across the amplifier VIN and GND with the longer leg (+) to VIN and the stripe (-) to GND, close to the MAX98357A.",
+   "Wire the 8 keys: one leg of each tactile button to its GPIO, the other leg to board GND. The firmware enables the internal pull-ups, so no external resistors are needed. Debounce in software (10-20 ms).",
+   "Leave the MAX98357A GAIN and SD pins unconnected (GAIN floating = 9 dB, SD floating = mono).",
+   "Wire the speaker to SPK+ and SPK- only. Do not connect SPK- to GND.",
+   "Power the OLED from the 3V3 pin, not 5V, to match its 3.3 V logic.",
+   "Power on order: connect the adapter, then program the board over USB. If USB and the adapter are both connected to the board 5V pin, avoid backfeeding the computer's USB port.",
+   "Confirm the OLED module's VCC and GND order before powering up, since some modules have them swapped.",
+   "Check the I2C address is 0x3C in firmware (the module may also be 0x3D)."
+  ],
+  "safety_warnings": [
+   "Use only the 5 V 2 A DC adapter specified here. Do not connect mains wiring directly to the board or breadboard; the adapter's barrel jack and screw-terminal adapter must be assembled with the polarity checked.",
+   "The 1000 uF electrolytic capacitor is polarized. Reversed polarity can burst it, so check the + and - marks before soldering.",
+   "Do not connect SPK- of the MAX98357A to GND. The output is bridged and a short would damage the amplifier.",
+   "Total peak draw is about 1 A from the 2 A adapter. Do not add loads to the 5 V rail without rechecking the budget."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 155,
+    "output_tokens": 1040,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6965,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3289,
+    "output_tokens": 1760,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 8679,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 7203,
+    "output_tokens": 6439,
+    "cache_read_tokens": 68656,
+    "cache_write_tokens": 0,
+    "latency_ms": 25965,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 12648,
+    "output_tokens": 4441,
+    "cache_read_tokens": 5753,
+    "cache_write_tokens": 0,
+    "latency_ms": 21095,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6602,
+    "output_tokens": 6468,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 25205,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6472,
+    "output_tokens": 1931,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 9038,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 100062,
+  "est_cost_usd": 0.015486
+ },
+ "sourcing": []
+}

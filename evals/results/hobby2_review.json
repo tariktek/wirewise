@@ -1,0 +1,246 @@
+{
+ "cases": {
+  "e21_dimmer_pot": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e22_dokunmatik_lamba_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e23_pico_web_led": {
+   "verdict": "correct",
+   "notes": "Uses the Pico W's on-board LED: a valid answer (check widened)."
+  },
+  "e24_su_tasma_uyari_tr": {
+   "verdict": "wrong",
+   "notes": "No water sensor in the catalog: two bare electrodes were listed as missing and a resistor was wired to the same pin at both ends (SHORTED_PART). I34."
+  },
+  "e25_knock_detector": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e26_renkli_termometre_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e27_door_counter_hall": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e28_cop_kutusu_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e29_clap_switch": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e30_nem_gostergesi_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e31_stopwatch_7seg": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e32_pi_hareket_kamera_tr": {
+   "verdict": "correct",
+   "notes": "Motion detected in software from the camera image, no PIR: valid (check widened). Adds an RTC for timestamps."
+  },
+  "e33_uv_meter": {
+   "verdict": "partial",
+   "notes": "Over-designed soft power latch with a spare transistor whose base and emitter are tied to GND (SHORTED_PART): a model mistake; the rest is sound."
+  },
+  "e34_mama_dagitici_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e35_flame_alarm": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e36_banyo_fan_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e37_morse_trainer": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e38_ntc_termometre_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e39_kitchen_timer": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "e40_nucleo_joystick_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m21_battery_weather": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m22_pico_role_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m23_mailbox_notifier": {
+   "verdict": "wrong",
+   "notes": "The reed switch lookup failed (general pages only), so the mailbox has no sensor. I34."
+  },
+  "m24_bt_rgb_serit_tr": {
+   "verdict": "correct",
+   "notes": "A 5V 4A supply instead of 5V 2A: better for 60 LEDs (check widened)."
+  },
+  "m25_minmax_eink": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m26_iki_saksi_sulama_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m27_theremin": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m28_gurultu_olcer_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m29_fridge_alarm": {
+   "verdict": "partial",
+   "notes": "Sensor, buzzer and transistor fine; the 3xAA battery holder could not be learned, so the board has no supply. I34."
+  },
+  "m30_r4_hava_saat_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m31_pet_feeder": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m32_scooter_hiz_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m33_grow_light": {
+   "verdict": "wrong",
+   "notes": "Learned LM2596 with a 1.23-37 V output (VOLTAGE_MISMATCH); the 12V LED panel itself was not in the BOM. I35."
+  },
+  "m34_bebek_odasi_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m35_bike_signals": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m36_su_tanki_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m37_pm25_lamp": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m38_giris_sayaci_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m39_mini_piano": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "m40_pi_yuz_kilit_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "h11_lora_soil_node": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "h12_filament_kurutucu_tr": {
+   "verdict": "wrong",
+   "notes": "Learned LM2596 range (I35) and the 12V PTC heater could not be learned (I34)."
+  },
+  "h13_robot_arm_record": {
+   "verdict": "wrong",
+   "notes": "The 6V 5A supply could not be learned, so the servos have no supply. I34."
+  },
+  "h14_gunes_takip_tr": {
+   "verdict": "wrong",
+   "notes": "Learned LM2596 range feeds the charger and servos (I35); chose a 9-12V panel it could not find instead of the catalog's 6V panel."
+  },
+  "h15_irrigation_4zone": {
+   "verdict": "wrong",
+   "notes": "Design is right (4 relays, valves with flyback diodes, flow meter, soil sensors); only the learned LM2596 range fails (I35)."
+  },
+  "h16_alarm_paneli_tr": {
+   "verdict": "wrong",
+   "notes": "Good design; PIN_CONFLICT was a validator false positive: a divider watching the 12V rail that also feeds the siren (I36)."
+  },
+  "h17_spectrum_matrix": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  },
+  "h18_depo_robotu_tr": {
+   "verdict": "wrong",
+   "notes": "A single 18650 used for a 2S pack (no 2S pack in the catalog, I34) and the learned LM2596 range (I35)."
+  },
+  "h19_model_railway": {
+   "verdict": "wrong",
+   "notes": "The track (the train's motor) is not a part, so the H-bridge outputs hang free. I34."
+  },
+  "h20_pi_hava_istasyonu_tr": {
+   "verdict": "correct",
+   "notes": "Passed every check."
+  }
+ },
+ "issues": [
+  {
+   "id": "I34",
+   "title": "Common parts the finder cannot learn (no pinout page)",
+   "cases": [
+    "e24",
+    "m23",
+    "m29",
+    "h12",
+    "h13",
+    "h18",
+    "h19"
+   ],
+   "cause": "Reed switch, 3xAA pack, water sensor, 12V PTC heater, 6V 5A supply and a 2S pack have shop pages without a pinout; a model railway track is not a product.",
+   "fix": "Curated reed_switch, water_level_sensor, battery_pack_3xaa, battery_pack_2s_18650, adapter_6v_5a, ptc_heater_12v, model_railway_track.",
+   "status": "fixed"
+  },
+  {
+   "id": "I35",
+   "title": "A learned adjustable converter with its whole range as output",
+   "cases": [
+    "m33",
+    "h12",
+    "h14",
+    "h15",
+    "h18"
+   ],
+   "cause": "The learned LM2596 has OUT+ 1.23-37 V, so every part it feeds got VOLTAGE_MISMATCH; Haiku picked it over the curated lm2596_buck.",
+   "fix": "check_part refuses a power output wider than 2:1 (PART_OUTPUT_RANGE) and the part prompt says to give the set value with the range in the note; the learned entry removed.",
+   "status": "fixed"
+  },
+  {
+   "id": "I36",
+   "title": "Divider on a supply rail that also feeds a load: PIN_CONFLICT",
+   "cases": [
+    "h16"
+   ],
+   "cause": "Only power_in/power_out pins counted as the one measured rail; the siren's M+ on the same rail counted as a second signal.",
+   "fix": "Every pin beyond the divider whose net has a supply counts as that one measured voltage.",
+   "status": "fixed"
+  }
+ ]
+}

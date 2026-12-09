@@ -1,0 +1,598 @@
+{
+ "spec": {
+  "product_type": "Kedi maması dağıtıcı (butonlu servo ile porsiyon döken cihaz)",
+  "summary": "Bir butona basıldığında servo motoru bir tur döndürerek depodaki kedi maması için tek bir porsiyon döker. Bağlantısız, kendi başına çalışan basit bir cihazdır.",
+  "use": "Evde, kedi sahibi tarafından mama kabının üstüne veya yanına yerleştirilir. Kedi sahibi butona bastığında bir porsiyon mama dökülür.",
+  "environment": "İç mekân, normal oda sıcaklığı. Mama tozu ve nem olabileceğinden mama deposu ve servo mekanizması kolay temizlenebilir olmalı.</environment>\n<parameter name=\"inputs\">[\"1 adet push buton (porsiyon tetikleme)\"]",
+  "inputs": [],
+  "outputs": [
+   "Servo motor (dönerek mama porsiyonunu dağıtan kapak veya tambur)",
+   "Mama deposu ve dağıtım ağzı (mekanik parça, elektronik değil)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz tek bir push buton ile çalışır; her basışta servo bir porsiyonluk tam dönüş yapar.",
+   "Porsiyon miktarı sabit ve servo dönüş açısı/süresiyle belirlenir; ayarlanabilir değildir.",
+   "Servo sürekli güç gerektirdiği için cihaz bir sabit yerde (raf, tezgah) duran adaptörle beslenir; pil kullanılmaz.",
+   "Cihaz kablosuz bağlantı, uygulama veya zamanlayıcı içermez; kendi başına çalışır.",
+   "Durum LED'i veya ekran eklenmemiştir; cihaz buton ve servo ile tam işlevlidir.",
+   "Mama deposu ve dağıtım mekanizması mekanik olarak tasarlanır, elektronik bileşen içermez.",
+   "Kedinin butona erişmesini engellemek için özel bir koruma eklenmemiştir."
+  ],
+  "clarifying_questions": [
+   "Porsiyon miktarı sabit mi olsun yoksa kullanıcı porsiyon boyutunu ayarlayabilsin mi? (Bu, ayar düğmesi ve dönüş kontrolü gerektirir.)",
+   "Cihaz prizin yanında mı duracak, yoksa pille ve prizsiz bir yerde mi çalışacak? (Güç kaynağını değiştirir.)",
+   "Kedi butona basıp kendi kendine mama almasını engellemek ister misiniz, yoksa sadece sahibi mi basacak? (Kilit veya kapak gerekebilir.)"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Tetik push butonu",
+    "why": "Her basışta tek bir porsiyonun dökülmesini başlatan tek giriş elemanıdır; buton olmadan cihaz çalıştırılamaz.",
+    "sources": [
+     "https://blog.arduino.cc/2016/08/29/make-a-cat-feeder-with-arduino-a-servo-and-two-cans"
+    ]
+   },
+   {
+    "feature": "Servo motor",
+    "why": "Mama porsiyonunu dağıtan kapak veya tamburu döndürür; dağıtımın asıl hareket elemanıdır.",
+    "sources": [
+     "https://blog.arduino.cc/2016/08/29/make-a-cat-feeder-with-arduino-a-servo-and-two-cans",
+     "https://www.open-electronics.org/automatic-dispenser-for-cats"
+    ]
+   },
+   {
+    "feature": "Adaptörlü güç kaynağı (5 V)",
+    "why": "Servo sürekli güç ister ve cihaz prize bağlı çalışacağı için sabit bir güç kaynağı şarttır.",
+    "sources": [
+     "https://blog.arduino.cc/2016/08/29/make-a-cat-feeder-with-arduino-a-servo-and-two-cans"
+    ]
+   },
+   {
+    "feature": "Mama deposu (hazne)",
+    "why": "Porsiyonların döküleceği mamayı tutar; hazne olmadan dağıtılacak yiyecek yoktur.",
+    "sources": [
+     "https://www.hackster.io/russo08/pet-feeder-with-3d-printed-parts-1f46f2"
+    ]
+   },
+   {
+    "feature": "Huni ve dağıtım ağzı (mama kanalı)",
+    "why": "Porsiyonu haznedan kaba yönlendirir; kanal olmadan mama dağınık dökülür ya da tıkanır.",
+    "sources": [
+     "https://www.hackster.io/russo08/pet-feeder-with-3d-printed-parts-1f46f2"
+    ]
+   },
+   {
+    "feature": "Servo montaj braketi",
+    "why": "Servoyu sabitler ve tambur veya kapağın doğru hizada dönmesini sağlar; braket olmadan mekanizma çalışmaz.",
+    "sources": [
+     "https://www.hackster.io/russo08/pet-feeder-with-3d-printed-parts-1f46f2"
+    ]
+   },
+   {
+    "feature": "Sabit dönüşle porsiyon kontrolü",
+    "why": "Motoru belirli bir süre veya açıyla döndürmek her basışta aynı miktarda mama dökülmesini sağlar; bu cihazın temel işlevidir.",
+    "sources": [
+     "https://medium.com/@johnelisaaa/diy-automatic-dog-feeder-ae097300da2c",
+     "https://www.open-electronics.org/automatic-dispenser-for-cats"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Kapaklı veya kilitli hazne",
+    "why": "Kedinin haznedeki mamaya ve butona kendi kendine erişmesini engeller; ürünlerde güvenli kilit ve sızdırmaz bölmeler öne çıkar.",
+    "sources": [
+     "https://tr.mashable.com/pet-tech/10298/siz-yokken-kedinizi-doyuran-en-iyi-otomatik-mama-kaplari"
+    ]
+   },
+   {
+    "feature": "Çıkarılabilir ve kolay yıkanabilir hazne",
+    "why": "Mama tozu ve nem birikimini kolay temizlemek için hazne ve dağıtım parçaları sökülebilir olmalıdır.",
+    "sources": [
+     "https://tr.mashable.com/pet-tech/10298/siz-yokken-kedinizi-doyuran-en-iyi-otomatik-mama-kaplari"
+    ]
+   },
+   {
+    "feature": "Adaptör voltajını düşürücü regülatör",
+    "why": "Adaptörden gelen gerilimi servo için uygun seviyeye indirir; ürünlerde 12 V'tan 5 V'a düşürme yaygındır.",
+    "sources": [
+     "https://medium.com/@johnelisaaa/diy-automatic-dog-feeder-ae097300da2c"
+    ]
+   },
+   {
+    "feature": "Dönüş sensörü (rotary encoder)",
+    "why": "Dağıtılan porsiyonu hassas ölçmek ve tur sayısını doğrulamak için kullanılır.",
+    "sources": [
+     "https://medium.com/@johnelisaaa/diy-automatic-dog-feeder-ae097300da2c",
+     "https://www.hackster.io/russo08/pet-feeder-with-3d-printed-parts-1f46f2"
+    ]
+   },
+   {
+    "feature": "Yük hücresi (ağırlık sensörü)",
+    "why": "Dökülen mamanın ağırlığını ölçerek porsiyonu gram bazında doğru tutar; sabit süreli dönüşe göre daha hassastır.",
+    "sources": [
+     "https://www.open-electronics.org/automatic-dispenser-for-cats"
+    ]
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Cihazın güçte olduğunu ve porsiyonun döküldüğünü gösterir; kullanıcının isteğine bağlı bir ekstradır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Siz yokken kedinizi doyuran en iyi otomatik mama kapları - EVCİL HAYVAN TEKNOLOJİLERİ",
+    "url": "https://tr.mashable.com/pet-tech/10298/siz-yokken-kedinizi-doyuran-en-iyi-otomatik-mama-kaplari"
+   },
+   {
+    "title": "Make a cat feeder with Arduino, a servo and two cans",
+    "url": "https://blog.arduino.cc/2016/08/29/make-a-cat-feeder-with-arduino-a-servo-and-two-cans"
+   },
+   {
+    "title": "Evcil hayvanlarınız için en iyi mama dağıtıcıları: ekonomik ve işlevsel",
+    "url": "https://tr.bezzia.com/evcil-hayvanlar%C4%B1n%C4%B1z-i%C3%A7in-iyi-ve-ucuz-yiyecek-da%C4%9F%C4%B1t%C4%B1c%C4%B1lar%C4%B1"
+   },
+   {
+    "title": "Pet Feeder with 3D Printed Parts - Hackster.io",
+    "url": "https://www.hackster.io/russo08/pet-feeder-with-3d-printed-parts-1f46f2"
+   },
+   {
+    "title": "Kedi otomatik mama makinesi: 2026 rehberi | Prime AnimalZ",
+    "url": "https://primeanimalz.com/tr-lu/blogs/automatic-feeder/automatic-cat-feeder-complete-guide-2026"
+   },
+   {
+    "title": "Automatic dispenser for cats – Open-Electronics",
+    "url": "https://www.open-electronics.org/automatic-dispenser-for-cats"
+   },
+   {
+    "title": "distributeur croquettes chien: AliExpress'te ücretsiz gönderimle distributeur croquettes chien satın alın version",
+    "url": "https://fr.aliexpress.com/w/wholesale-distributeur-croquettes-chien.html"
+   },
+   {
+    "title": "Medium",
+    "url": "https://medium.com/@johnelisaaa/diy-automatic-dog-feeder-ae097300da2c"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, butona basınca servonun bir tur dönüp tek porsiyon döken basit tasarımı karşılıyor. Katalogda bulunmayan mekanik parçalar (hazne, huni/dağıtım ağzı, servo braketi) missing_from_catalog listesinde açıkça belirtilmiş; bunların ayrıca temin edilmesi gerekiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Mama deposu, huni/dağıtım ağzı ve servo braketi katalogda yok; sipariş öncesi bunların ayrıca tasarlanıp temin edilmesi gerekir. Kediye karşı buton koruması spec'te kapsam dışı bırakıldığı için eklenmedi.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Opsiyonel 1000 uF kondansatör servo hattına eklenebilir; tek servo ve 2 A adaptörle zorunlu değil. Gerekirse servo V+ ile GND arasına konulabilir.",
+     "instance_ids": [
+      "psu_5v",
+      "servo_dispenser"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Tetik push butonu",
+     "status": "covered",
+     "instance_ids": [
+      "btn_portion"
+     ]
+    },
+    {
+     "feature": "Servo motor",
+     "status": "covered",
+     "instance_ids": [
+      "servo_dispenser"
+     ]
+    },
+    {
+     "feature": "Adaptörlü güç kaynağı (5 V)",
+     "status": "covered",
+     "instance_ids": [
+      "psu_5v"
+     ]
+    },
+    {
+     "feature": "Mama deposu (hazne)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Huni ve dağıtım ağzı (mama kanalı)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Servo montaj braketi",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Sabit dönüşle porsiyon kontrolü",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "servo_dispenser"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Pin bağlantıları, buton pull-up mantığı ve firmware pin haritası doğru ve çalışır durumda. Ancak BOM'daki servo standart SG90 olarak tanımlı; wiring_notes ise tam tur için sürekli dönüşlü (continuous rotation) modifiye bir SG90 gerektiğini söylüyor. Bu çelişki, yönergeyi takip eden bir yeni başlayanın yanlış servoyu almasına yol açabilir.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "BOM'daki sg90_servo (servo_dispenser) standart 180° SG90 olarak listelenmiş, ama wiring_notes sürekli dönüşlü (continuous rotation) modifiye SG90 zorunlu diyor. Standart servo ile 1700 us / 800 ms yöntemi tam tur atmaz, sadece açı değiştirir. BOM'daki role/why alanına ve parça açıklamasına 'sürekli dönüşlü (continuous rotation) SG90 — standart 180° SG90 değil' ifadesini ekleyin ve parça kaydını bu tipe göre güncelleyin.",
+     "instance_ids": [
+      "servo_dispenser"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Servo 'tam tur' gerektiriyorsa, bu şart BOM'da da açıkça yazılmalı; şu anda yalnızca wiring_notes içinde geçiyor ve kullanıcı önce BOM'a bakacak.",
+     "instance_ids": [
+      "servo_dispenser"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Butona basıldığında SG90 servo bir tur dönüp depodaki kedi maması için tek bir porsiyon döken, prize bağlı bağlantısız bir mama dağıtıcı.",
+  "assumptions": [
+   "Kontrol kartı olarak 5 V mantıklı ve küçük bir Arduino Nano seçildi; servo 5 V ile doğrudan uyumlu, buton ise dahili pull-up ile bağlanır.",
+   "Buton D2 ve GND arasına bağlanır; dahili pull-up kullanılır, harici direnç gerekmez. Yazılımda yazılım debounce uygulanmalı.",
+   "Servo sinyali D9 pinine, servo V+ ve kart 5 V girişi aynı 5 V adaptörden beslenir; GND'ler ortaklanır.",
+   "Her basışta servo sabit bir süre/açıyla tam tur döner (porsiyon sabit, ayarsız).",
+   "Kablosuz bağlantı, ekran, durum LED'i ve kedi erişimini engelleyen kilit eklenmedi (istenmediği için).",
+   "Opsiyonel: servo hattına 1000 uF elektrolitik kondansatör, servonun kalkış anındaki voltaj düşüşünü azaltmak için eklenebilir.",
+   "Mekanik parçalar (mama deposu, huni, dağıtım ağzı/tambur, servo braketi) elektronik değildir ve ayrıca temin edilmelidir."
+  ],
+  "clarifying_questions": [
+   "Porsiyon miktarı sabit mi kalsın, yoksa kullanıcı porsiyon boyutunu ayarlayabilsin mi? (Ayar düğmesi eklenir.)",
+   "Cihaz prizin yanında mı duracak? Pille çalışması isterseniz güç kaynağı değişir.",
+   "Kedinin butona basıp kendi kendine mama almasını engellemek ister misiniz? (Kapak veya kilit mekanik olarak eklenir.)"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Butonu okuyan ve servoyu PWM ile süren kontrol kartı",
+    "interface": "gpio",
+    "why": "5 V mantık seviyesi SG90 servo ve buton ile doğrudan uyumlu; küçük ve ucuzdur. Kablosuz veya ekran gerekmediği için yeterlidir.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_dispenser",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Mama tamburunu veya kapağını her basışta bir tur döndürür",
+    "interface": "pwm",
+    "why": "Hafif, ucuz ve kapak/tambur döndürmek için yeterli torka sahiptir; 5 V ile çalışır.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_portion",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Porsiyon tetikleme butonu",
+    "interface": "gpio",
+    "why": "Her basışta tek porsiyon başlatmak için gereken tek giriş elemanıdır.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Kart ve servo için 5 V güç kaynağı",
+    "interface": "power",
+    "why": "Servo tıkanıp zorlandığında akım çeker; 2 A'lik adaptör hem kartı hem servoyu rahatça besler ve cihaz prizde sabit çalışır.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/BLE ile ileride uygulama bağlamak mümkün olur, ancak 3.3 V mantık gerektirir ve kart daha fazla güç çeker; bu basit sürüm için gereksizdir."
+   },
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım (4 A) sağlar ve servo için fazla pay bırakır; ancak daha büyük bir prize adaptörüdür ve çıkış voltajı aynıdır."
+   }
+  ],
+  "power_plan": "5 V adaptör (adapter_5v_2a) prize takılır; çıkış hem Arduino Nano'nun 5V pinine hem servonun V+ hattına gider, GND'ler ortaklanır. Servo boşta birkaç mA, dönerken yaklaşık 650 mA stall akımı çeker; 2 A adaptör bu yükü rahatça karşılar. Pil kullanılmaz.",
+  "missing_from_catalog": [
+   "Mama deposu (hazne) ve huni/dağıtım ağzı (mama kanalı)",
+   "Servo montaj braketi ve tambur/kapak mekanizması",
+   "Dış gövde ve buton montajı"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "btn_portion",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buton giriş; yazılımda dahili pull-up etkinleştirilir ve yazılım debounce uygulanır."
+   },
+   {
+    "from": {
+     "instance_id": "btn_portion",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Butonun diğer ucu GND'ye bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "servo_dispenser",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Servo PWM sinyali 50 Hz; 5 V mantık D9 ile doğrudan uyumlu."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Regüle 5 V adaptör çıkışı Arduino Nano 5V pinine verilir (kartın regülatörü devre dışı kalır). USB bağlantısı takılı olmamalıdır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si kart GND'sine ortaklanır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "servo_dispenser",
+     "pin": "VCC"
+    },
+    "note": "Servo kırmızı kablosu adaptör +5V çıkışından beslenir; servo akımı karttan geçmez."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_dispenser",
+     "pin": "GND"
+    },
+    "note": "Servo kahverengi kablosu adaptör GND'sine bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "BUTTON_PIN": "D2",
+   "SERVO_PIN": "D9"
+  },
+  "wiring_notes": [
+   "Zorunlu: bu tasarım tam tur için SÜREKLİ DÖNÜŞLÜ (continuous rotation) modifiye bir SG90 gerektirir. Standart SG90 (180°) bu iş için uygun değildir; BOM'daki servo bu tipte alınmalıdır.",
+   "Yazılımda servo 50 Hz PWM ile sürülür: 1500 us nötr (durdur), 1000-1400 us veya 1600-2000 us arası yön ve hız verir. Başlangıç denemesi için bir basışta 1700 us yön komutu verip 800 ms bekleyin, ardından 1500 us ile durdurun.",
+   "Kalibrasyon: tek porsiyon düzünü kontrol edene kadar 800 ms değerini 100 ms adımlarla artırıp azaltın; tamburun tam bir tur attığı gözlemlenen süreyi sabit değer olarak kodda tutun.",
+   "Servo kabloları (kırmızı VCC, kahverengi GND, turuncu PWM) önce bağlanır; sonra buton kabloları D2 ve GND arasına yerleştirilir.",
+   "Adaptörün çıkış ucundaki +5V ve GND kutupları ters olmamalıdır; bağlantı yapılmadan önce voltaj ölçülür (5 V civarı, kutup doğru).",
+   "Yazılımda buton için INPUT_PULLUP kullanılır; basış LOW olarak okunur ve birkaç ms'lik debounce eklenir.",
+   "İsteğe bağlı ek parça (BOM'da yok, ayrıca temin edilir): servo VCC ile GND arasına 1000 uF elektrolitik kondansatör; artı kutup (+) VCC'ye, eksi kutup (-) GND'ye bağlanır. Kalkış anındaki voltaj düşüşünü azaltır."
+  ],
+  "safety_warnings": [
+   "Adaptör şebeke gerilimine (230 V AC) bağlanır; adaptör kasasını açmayın, kablolarını ıslak ellerle takmayın ve cihazı mama ve su kaynaklarından uzak tutun.",
+   "Servo tıkandığında yaklaşık 650 mA çeker; kablo bağlantılarında gevşek temas veya kısa devre olmamalıdır.",
+   "Arduino Nano'nun 5V pinine harici 5 V verilirken USB kablosu takılı olmamalıdır; aksi halde kart iki kaynaktan beslenir.",
+   "Bu tasarımda Li-ion pil kullanılmaz; pil eklenirse ayrı koruma devresi gerekir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 157,
+    "output_tokens": 1396,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8082,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4393,
+    "output_tokens": 2796,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13525,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2349,
+    "output_tokens": 2955,
+    "cache_read_tokens": 30562,
+    "cache_write_tokens": 0,
+    "latency_ms": 15375,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3083,
+    "output_tokens": 1520,
+    "cache_read_tokens": 5372,
+    "cache_write_tokens": 0,
+    "latency_ms": 7103,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 22483,
+    "output_tokens": 7138,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 31506,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 10550,
+    "output_tokens": 5675,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 29492,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 108037,
+  "est_cost_usd": 0.01554
+ },
+ "sourcing": []
+}

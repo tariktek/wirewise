@@ -1,0 +1,959 @@
+{
+ "spec": {
+  "product_type": "Raspberry Pi 5 tabanlı iç hava kalitesi istasyonu",
+  "summary": "Ortamın CO2, PM2.5, sıcaklık, nem ve basıncını ölçer; güncel değerleri e-ink ekranda gösterir ve verileri Wi-Fi üzerinden bir web panosuna kaydeder.",
+  "use": "Ev veya ofis içinde sabit bir yerde (raf, masa, duvar) duran, sürekli çalışan bir ölçüm istasyonu. Kullanıcı ekrandan anlık değerleri okur, geçmiş verileri web panosundan tarayıcıda inceler.",
+  "environment": "İç mekan, kuru ortam, sıcaklık yaklaşık 0-40 °C. Su, toz birikimi veya titreşim beklenmiyor; PMS5003'ün hava girişi ve çıkışı tıkanmayacak şekilde yerleştirilmeli.</environment>\n<parameter name=\"inputs\">[\"SCD40 CO2 sensörü (CO2, sıcaklık, nem; I2C)\", \"PMS5003 PM2.5 / PM1.0 / PM10 lazer toz sensörü (UART)\", \"BME280 sıcaklık, nem ve basınç sensörü (I2C)\"]",
+  "inputs": [
+   "SCD40 CO2 sensörü (CO2, sıcaklık, nem; I2C)",
+   "PMS5003 PM2.5 / PM1.0 / PM10 lazer toz sensörü (UART)",
+   "BME280 sıcaklık, nem ve basınç sensörü (I2C)"
+  ],
+  "outputs": [
+   "E-ink ekranda CO2, PM2.5, sıcaklık, nem ve basınç değerleri",
+   "Web panosuna periyodik veri gönderimi ve geçmiş kaydı (Raspberry Pi üzerinde çalışan web sunucusu)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz sabit bir yerde durduğu için güç, Raspberry Pi 5'in USB-C adaptörüyle (5 V, en az 5 A) sağlanır; pil kullanılmaz.",
+   "Veriler Raspberry Pi üzerinde çalışan yerel bir web panosunda saklanır ve gösterilir; ayrı bir bulut hizmeti yok.",
+   "Ölçüm aralığı yaklaşık 1 dakika; e-ink ekran her ölçümde ya da birkaç dakikada bir güncellenir.",
+   "Veriler Wi-Fi ile yerel ağa gönderilir; Raspberry Pi'de ethernet yerine Wi-Fi kullanılır.",
+   "Sensörler Raspberry Pi'nin I2C (SCD40, BME280) ve UART (PMS5003) pinlerine bağlanır; PMS5003 5 V ile beslenir.",
+   "Cihazda buton, durum LED'i veya buzzer yok; cihaz tek başına çalışır ve ekran bilgiyi zaten gösterir.",
+   "Kasa ve yerleşim gereksinimi belirtilmedi; ölçüm doğruluğu için sensörlerin ısı kaynaklarından uzak olduğu varsayıldı.",
+   "Dil ve arayüz dili: web panosu ve ekran metinleri Türkçe."
+  ],
+  "clarifying_questions": [
+   "E-ink ekran boyutu ve renkli (kırmızı/sarı/siyah) mı yoksa tek renk mi olsun? Ekran boyutu ve renk seçimi donanımı etkiler.",
+   "Web panosu yalnızca evdeki ağdan mı erişilecek, yoksa internet üzerinden uzaktan da mı izlenecek? Uzaktan erişim için ayrı bir sunucu ya da bağlantı yapısı gerekebilir.",
+   "İstasyon elektrik kesintilerinde veri kaybetmemeli mi (ör. yedek pil ya da UPS)? Pil eklenirse güç tasarımı değişir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Raspberry Pi 5 ana kart ve 5 V / en az 5 A USB-C güç adaptörü",
+    "why": "Pi 5 ve bağlı PMS5003 (5 V) sürekli çalışmak için yeterli akıma ihtiyaç duyar; yetersiz güç kararsızlık yaratır.",
+    "sources": []
+   },
+   {
+    "feature": "I2C hattı (SCD40 ve BME280 için ortak SDA/SCL bağlantısı, farklı adresler)",
+    "why": "SCD40 ve BME280 Pi'nin I2C pinlerine bağlanır; bu iki sensör okunamazsa CO2, sıcaklık, nem ve basınç ölçülemez.",
+    "sources": []
+   },
+   {
+    "feature": "UART seri bağlantısı ve PMS5003 için 5 V besleme",
+    "why": "PM2.5 verisi PMS5003'ün seri çıkışından gelir; seri port ayrılmadan ve sensör 5 V ile beslenmeden toz ölçümü yapılamaz.",
+    "sources": [
+     "https://www.xda-developers.com/raspberry-pi-monitor-control-air-quality"
+    ]
+   },
+   {
+    "feature": "E-ink ekran ve SPI sürücü bağlantısı",
+    "why": "Anlık CO2, PM2.5, sıcaklık, nem ve basınç değerlerinin gösterilmesi için ekran ve Pi'nin SPI arabirimi gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Wi-Fi bağlantısı (Pi 5 dahili kablosuz)",
+    "why": "Veriler yerel ağdaki web panosuna Wi-Fi üzerinden gönderilir; ağ bağlantısı olmadan pano çalışmaz.",
+    "sources": []
+   },
+   {
+    "feature": "Aktif soğutma (fan ve ısı emici)",
+    "why": "Pi 5 sürekli yük altında ısınır; aktif soğutma olmadan kararlı 7/24 çalışma ve doğru ortam ölçümü için ısı etkisi artar.",
+    "sources": [
+     "https://techdecode.online/decode/the-mighty-raspberry-pi-5",
+     "https://www.tiendatec.es/raspberry-pi/cajas/2151-1254-caja-oficial-raspberry-pi-5.html"
+    ]
+   },
+   {
+    "feature": "Yerel veri depolama (microSD veya SSD) ve yerel web sunucusu",
+    "why": "Ölçüm geçmişinin kaydedilmesi ve web panosundan okunması için Pi üzerinde depolama ve sunucu gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "PMS5003 hava giriş/çıkışının tıkanmayacak yerleşimi",
+    "why": "Lazer toz sensörü havayı kendi içinden çeker; girişin kapanması PM2.5 ölçümünü bozar.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Gerçek zaman saati (RTC modülü)",
+    "why": "Elektrik kesintisinden sonra Pi internet zamanı alana kadar kayıtların doğru zaman damgası almasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Yedek pil veya UPS",
+    "why": "Kullanıcı elektrik kesintisinde veri kaybını önlemek isterse güç kesintisine karşı koruma sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Havalandırmalı kasa",
+    "why": "Pi'nin ve sensörlerin ısınmasını azaltır ve kasa içi hava akışını sağlar; PMS5003 için ayrı bir hava kanalı gerekebilir.",
+    "sources": [
+     "https://www.tiendatec.es/raspberry-pi/cajas/2151-1254-caja-oficial-raspberry-pi-5.html"
+    ]
+   },
+   {
+    "feature": "Sensörleri ısı kaynaklarından ayıran iç bölme",
+    "why": "Pi ve ekran ısısı SCD40 ve BME280 okumalarını yükseltebilir; ayrım doğruluğu korur.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i veya ekran üzerinden hata göstergesi",
+    "why": "Sensör bağlantı hatalarının hızlı anlaşılmasını sağlar; spec buton/LED istemiyor, bu yüzden isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Duvar veya raf montaj parçası",
+    "why": "Sabit bir yerde (raf, masa, duvar) kullanım için kasanın montajını kolaylaştırır.",
+    "sources": []
+   },
+   {
+    "feature": "Toz filtresi (sensör girişi için)",
+    "why": "PMS5003 girişine giren büyük parçacıkları azaltarak sensörün kirlenmesini geciktirir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "CAJA OFICIAL RASPBERRY PI 5",
+    "url": "https://www.tiendatec.es/raspberry-pi/cajas/2151-1254-caja-oficial-raspberry-pi-5.html"
+   },
+   {
+    "title": "Raspberry Pi 5 Case With An Integrated Water-Cooling Loop - The DIY Life",
+    "url": "https://www.the-diy-life.com/raspberry-pi-5-case-with-an-integrated-water-cooling-loop"
+   },
+   {
+    "title": "Raspberry Pi 5 – Elektor",
+    "url": "https://www.elektor.com/collections/raspberry-pi-5"
+   },
+   {
+    "title": "My Raspberry Pi 5 Case Has A Wrap-around Window - The DIY Life",
+    "url": "https://the-diy-life.com/my-raspberry-pi-5-case-has-a-wrap-around-window"
+   },
+   {
+    "title": "Your Raspberry Pi can monitor and control your air quality",
+    "url": "https://www.xda-developers.com/raspberry-pi-monitor-control-air-quality"
+   },
+   {
+    "title": "Assembling Your Raspberry Pi 5 Industrial Kit",
+    "url": "https://www.cytron.io/tutorial/argon40-industria-basic-enclosure-with-rpi5-and-cytron-io-hat-plus-assembly-guide"
+   },
+   {
+    "title": "The Mighty Raspberry Pi 5: A Credit-Card Sized Computer Powerhouse - Tech Decode",
+    "url": "https://techdecode.online/decode/the-mighty-raspberry-pi-5"
+   },
+   {
+    "title": "Raspberry Pi 5 Desktop Case - The DIY Life",
+    "url": "https://the-diy-life.com/raspberry-pi-5-desktop-case"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, istenen CO2, PM2.5, sıcaklık-nem-basınç ölçümünü, e-ink ekranı, Wi-Fi üzerinden yerel web panosunu ve 5 A güç kaynağını karşılıyor. Eksikler ya katalogda olmayan mekanik parçalar ya da microSD kart gibi kataloğun dışındaki kalemler; bunlar küçük notlarla giderilebilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Pi 5 işletim sistemi için microSD kart (32 GB+) gerekiyor ve yerel veri depolamasının da bu kartta olması planlanıyor. Bu kalem katalogda yok ve missing_from_catalog listesinde de geçmiyor. Listeye eklenmeli ve satın alma listesinde ayrıca belirtilmeli.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "PMS5003 hava giriş/çıkışının tıkanmadan yerleşimi kasa ve hava kanalı ile sağlanacak. Bu mekanik çözüm missing_from_catalog içinde yer alıyor; kasa tasarımında PMS5003 girişinin duvar ya da kutu tarafından kapatılmadığı kontrol edilmeli.",
+     "instance_ids": [
+      "pm_pms5003"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "PMS5003 için 8 pinli ince aralıklı konektöre uygun kablo ya da adaptör BOM'da yok. Assumption'da belirtilmiş ama satın alma listesine eklenmemiş; eklenmesi önerilir.",
+     "instance_ids": [
+      "pm_pms5003"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Fan hız kontrolü olmadan doğrudan 5 V'tan sürülüyor. Ortam 0-40 °C ve sürekli çalışma için kabul edilebilir; sensör ölçümünü fan ısısından ayırmak için kasa yerleşimi önemli.",
+     "instance_ids": [
+      "cooling_fan"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Elektrik kesintisinde saat ve veri sürekliliği için DS3231 RTC opsiyonel bırakılmış. Spec'te kesintide veri kaybını istemediği belirtildiği için sonradan eklenebilir; şimdilik kabul edilebilir.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Raspberry Pi 5 ana kart ve 5 V / en az 5 A USB-C güç adaptörü",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "psu_pi"
+     ]
+    },
+    {
+     "feature": "I2C hattı (SCD40 ve BME280 için ortak SDA/SCL bağlantısı, farklı adresler)",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "co2_scd40",
+      "env_bme280"
+     ]
+    },
+    {
+     "feature": "UART seri bağlantısı ve PMS5003 için 5 V besleme",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "pm_pms5003"
+     ]
+    },
+    {
+     "feature": "E-ink ekran ve SPI sürücü bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "display_epaper",
+      "board"
+     ]
+    },
+    {
+     "feature": "Wi-Fi bağlantısı (Pi 5 dahili kablosuz)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Aktif soğutma (fan ve ısı emici)",
+     "status": "covered",
+     "instance_ids": [
+      "cooling_fan"
+     ]
+    },
+    {
+     "feature": "Yerel veri depolama (microSD veya SSD) ve yerel web sunucusu",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "PMS5003 hava giriş/çıkışının tıkanmayacak yerleşimi",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The sensor, display and fan wiring is sound and the firmware pin map matches the connections. One entry wires the 5 V adapter to the Pi's 5V header pin, which contradicts the Pi 5 USB-C power input and could mislead a beginner into a dangerous connection. Remove that entry and add the USB-C power input as a separate note.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "The connection from psu_pi USB-C to board 5V (and the matching power_connections entry) puts the adapter on the GPIO header 5V pin. The notes say the adapter must only plug into the Pi 5 USB-C power input, never the header. Remove this connection entry, and record the adapter as a plain USB-C power input on the board rather than a pin-to-pin wire.",
+     "instance_ids": [
+      "psu_pi",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The PMS5003 TX note mentions pins 7-8 and says the catalog 'requires' them unconnected. This is confusing for a beginner. Replace it with a direct instruction: find the TX pin on the adapter label or datasheet and connect it to GPIO15.",
+     "instance_ids": [
+      "pm_pms5003"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The fan runs continuously from the 5V rail with no speed control or driver. This is acceptable as stated, but the note should make clear that the fan draws from the Pi's 5V rail and that no software fan control is available.",
+     "instance_ids": [
+      "cooling_fan"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Raspberry Pi 5 tabanlı iç hava kalitesi istasyonu: SCD40 ile CO2, PMS5003 ile PM2.5, BME280 ile sıcaklık, nem ve basınç ölçülür; değerler 2.9\" e-ink ekranda gösterilir ve Pi üzerinde çalışan yerel web panosuna Wi-Fi ile kaydedilir.",
+  "assumptions": [
+   "Ana kart Raspberry Pi 5; web sunucusu, veri kaydı ve Wi-Fi bağlantısı Pi üzerinde çalışır (yazılım, BOM dışı).",
+   "İşletim sistemi için Pi'nin microSD kartı (32 GB+) gerekir; bu depolama kartı katalogda yok ve BOM'a eklenmedi.",
+   "SCD40 (0x62) ve BME280 (0x76/0x77) aynı I2C hattını paylaşır; adres çakışması yok, ayrı multiplexer gerekmez. İki breakout da kendi pull-up'larını içerir.",
+   "PMS5003 TX, Pi'nin UART RX pinine (GPIO15, /dev/serial0) doğrudan bağlanır; her ikisi de 3.3 V mantık seviyesinde olduğu için seviye dönüştürücü gerekmez. PMS5003'ün 8 pinli ince aralıklı konektörü için eşleşen kablo/adaptör gerekir; Pi'de UART etkinleştirilmeli.",
+   "PMS5003 5 V'u Pi'nin 5V pininden beslenir (ortalama 100 mA); toplam yük 5 A'lik resmi Pi adaptörüyle rahatça karşılanır. Ayrı adaptör gerekmez.",
+   "E-ink ekran 2.9\" SPI modül (296x128) varsayıldı; renkli ekran istenirse değişir. Ekran yalnızca 3.3 V mantık ile çalışır ve Pi'nin SPI pinlerine bağlanır.",
+   "Fan (5 V, ~157 mA tepe) Pi'nin 5 V rahından sürekli çalışacak şekilde varsayıldı; hız kontrolü (PWM/MOSFET) istenmediği için sürücü eklenmedi. Fan yüksek ısıda kontrol gerektirirse ayrıca bir MOSFET sürücüsü düşünülebilir.",
+   "Opsiyonel (BOM'a eklenmedi): DS3231 RTC modülü (elektrik kesintisinde saat için), yedek pil/UPS, toz filtresi, havalandırmalı kasa ve sensörleri ısıdan ayıran bölme. Buton, LED ve buzzer istenmediği için eklenmedi.",
+   "Kasa, ısı emici gövdesi ve montaj parçaları mekanik öğelerdir; yerleşimde PMS5003 giriş/çıkışının tıkanmadığı ve Pi ısısından uzak durduğu varsayıldı."
+  ],
+  "clarifying_questions": [
+   "E-ink ekran tek renk (siyah/beyaz) 2.9\" modül olarak mı kullanılsın, yoksa kırmızı/sarı renk desteği gerekli mi?",
+   "Pano yalnızca ev ağından mı erişilecek, yoksa internet üzerinden uzaktan da mı izlenecek?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "raspberry_pi_5",
+    "quantity": 1,
+    "role": "Ana kontrol birimi: yerel web sunucusu, veri kaydı, Wi-Fi bağlantısı ve sensör okumaları",
+    "interface": "i2c",
+    "why": "Spec Raspberry Pi 5 üzerinde web sunucusu ve Wi-Fi istiyor; I2C, UART ve SPI pinleri bu üç sensörü ve ekranı karşılar.",
+    "name": "Raspberry Pi 5 (40-pin header)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "co2_scd40",
+    "id": "scd40_co2_sensor_breakout",
+    "quantity": 1,
+    "role": "CO2, sıcaklık ve nem ölçümü",
+    "interface": "i2c",
+    "why": "Spec'in istediği CO2 sensörü; I2C adresi 0x62 ile BME280'den ayrışır.",
+    "name": "Sensirion SCD40 CO2, Temperature & Humidity Sensor Breakout (NDIR, I2C)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.studiopieters.nl/scd40-scd41-co2-sensor-complete-guide"
+   },
+   {
+    "instance_id": "pm_pms5003",
+    "id": "pms5003",
+    "quantity": 1,
+    "role": "PM1.0 / PM2.5 / PM10 toz ölçümü (lazer)",
+    "interface": "uart",
+    "why": "Spec'in istediği PM2.5 sensörü; çıkışı UART üzerinden Pi'ye akar, 5 V ile beslenir.",
+    "name": "Plantower PMS5003 Laser Particle Sensor (PM1.0/PM2.5/PM10)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://mokxi.com/parts/pms5003"
+   },
+   {
+    "instance_id": "env_bme280",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Sıcaklık, nem ve basınç ölçümü",
+    "interface": "i2c",
+    "why": "Spec'in istediği basınç ölçümünü sağlar; SCD40 ile aynı I2C hattında çalışır.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "display_epaper",
+    "id": "epaper_29",
+    "quantity": 1,
+    "role": "Anlık CO2, PM2.5, sıcaklık, nem ve basınç değerlerini gösterir",
+    "interface": "spi",
+    "why": "Spec'in istediği e-ink ekran; kalıcı görüntü ile sürekli çalışmada düşük güç tüketir.",
+    "name": "2.9\" E-Paper Display Module (SPI, 296x128)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_pi",
+    "id": "raspberry_pi_27w_usb_c_psu",
+    "quantity": 1,
+    "role": "Pi 5 ve bağlı PMS5003 için ana güç kaynağı (5.1 V / 5 A USB-C)",
+    "interface": "power",
+    "why": "Pi 5'in 5 A profilini gerektirir; spec'teki 5 V 5 A USB-C adaptörü ihtiyacını karşılar.",
+    "name": "Raspberry Pi 27W USB-C Power Supply (SC1153, 5.1V 5A PD)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-white-us"
+   },
+   {
+    "instance_id": "cooling_fan",
+    "id": "sunon_mf40100v1_fan",
+    "quantity": 1,
+    "role": "Pi 5 için aktif soğutma fanı (5 V, 40 mm)",
+    "interface": "power",
+    "why": "Pi 5 sürekli yük altında ısınır; fan 7/24 kararlı çalışma ve doğru ortam ölçümü için gerekli.",
+    "name": "Sunon MF40100V1-1000U-A99 5V DC 40x40x10 mm 2-pin Axial Fan",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.conrad.com/en/p/sunon-mf40100v1-1000u-a99-axial-fan-5-v-dc-13-6-m-h-l-x-w-x-h-40-x-40-x-10-mm-2147540.html"
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "Pi 5, resmi 27 W USB-C güç kaynağından (5.1 V / 5 A) beslenir; bu adaptör Pi 5'in 5 A profilini sağlar. PMS5003 (5 V, ortalama ~100 mA) ve 5 V fan (tepe ~157 mA) Pi'nin 5V rahından beslenir. SCD40 ve BME280 Pi'nin 3V3 rayından beslenir (SCD40 ortalama ~15 mA, tepe ~175 mA; kısa kablo önerilir). E-ink ekran 3V3 rayından beslenir. Pil yok: cihaz sabit ve prizde çalışır; elektrik kesintisinde veri kaybı olabilir (opsiyonel UPS/RTC ile çözülebilir). Toplam tüketim adaptörün kapasitesinin çok altında.",
+  "missing_from_catalog": [
+   "Kasa ve duvar/raf montaj parçası (havalandırmalı, PMS5003 için hava kanallı ve sensörleri Pi ısısından ayıran bölme) - mekanik.",
+   "Pi 5 ısı emici (heatsink) gövdesi - mekanik; fan ayrıca eklendi."
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "co2_scd40",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO2"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C1 veri hatti; kart uzerindeki sabit 1.8k pull-up kullanilir"
+   },
+   {
+    "from": {
+     "instance_id": "co2_scd40",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO3"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C1 saat hatti"
+   },
+   {
+    "from": {
+     "instance_id": "env_bme280",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO2"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SCD40 ile ayni I2C hatti (BME280 adresi 0x76 veya 0x77)"
+   },
+   {
+    "from": {
+     "instance_id": "env_bme280",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO3"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SCD40 ile ayni I2C hatti"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "DIN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO10"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI0 MOSI"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "CLK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO11"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI0 SCLK"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "CS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO8"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "SPI0 CE0 chip select"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "DC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Veri/komut secimi"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "RST"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO24"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Ekran reset (aktif dusuk)"
+   },
+   {
+    "from": {
+     "instance_id": "display_epaper",
+     "pin": "BUSY"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Ekran mesgul durumu, giris olarak okunur"
+   },
+   {
+    "from": {
+     "instance_id": "pm_pms5003",
+     "pin": "TX"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO15"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "PMS5003 veri cikisi Pi UART0 RX'e (3.3 V mantik, seviye donusturucu gerekmez). TX pini adaptorde genellikle 7. pin olarak etiketlenir; katalog 7-8 numarali pinlerin baglanmamasini belirttigi icin datasheet ile dogrulanmali, aksi halde veri gelmez"
+   },
+   {
+    "from": {
+     "instance_id": "psu_pi",
+     "pin": "USB-C"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Kavramsal besleme kaydi: adaptor fiziksel olarak Pi 5 USB-C guc girisine takilir (kart USB-C portu, GPIO basligi degil). Board 5V pini bu girisin ciktisi olup baslik pini olarak beslenmez"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C1 (SCD40 + BME280)",
+    "sda": "GPIO2",
+    "scl": "GPIO3",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "co2_scd40",
+     "env_bme280"
+    ],
+    "pullups": "Kart uzerindeki sabit 1.8k pull-up'lar (breakout pull-up'lari da mevcut; paralel calisir)"
+   },
+   {
+    "type": "spi",
+    "name": "SPI0 (e-ink ekran)",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO10",
+    "miso": null,
+    "sck": "GPIO11",
+    "members": [
+     "display_epaper"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "uart",
+    "name": "UART0 (PMS5003)",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "pm_pms5003"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "co2_scd40",
+     "pin": "VDD"
+    },
+    "note": "SCD40 3.3 V raydan (kisa kablo, temiz besleme)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "env_bme280",
+     "pin": "VIN"
+    },
+    "note": "BME280 breakout 3.3 V girisi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display_epaper",
+     "pin": "VCC"
+    },
+    "note": "E-ink ekran 3.3 V mantik ve guc"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "pm_pms5003",
+     "pin": "VCC"
+    },
+    "note": "PMS5003 5 V girisi (ortalama ~100 mA); 5V pini yalnizca cikis olarak kullanilir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "cooling_fan",
+     "pin": "M+"
+    },
+    "note": "Fan 5 V raydan (tepe ~157 mA); surucu olmadigi icin hiz kontrolsuz, surekli doner ve Pi 5V raydan ~157 mA ceker"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "co2_scd40",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "env_bme280",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display_epaper",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pm_pms5003",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak; metal govde yalnizca GND'ye bagli kalmali"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "cooling_fan",
+     "pin": "M-"
+    },
+    "note": "Fan geri donus hatti"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO2",
+   "I2C_SCL": "GPIO3",
+   "PMS_UART_RX": "GPIO15",
+   "EPD_MOSI": "GPIO10",
+   "EPD_SCK": "GPIO11",
+   "EPD_CS": "GPIO8",
+   "EPD_DC": "GPIO25",
+   "EPD_RST": "GPIO24",
+   "EPD_BUSY": "GPIO23"
+  },
+  "wiring_notes": [
+   "Pi 5 guc girisi: resmi 27 W USB-C adaptoru (5.1 V / 5 A) yalnizca Pi'nin USB-C guc girisine takilir; adaptor GPIO basligindaki 5V pinine ASLA baglanmaz. Basliktaki 5V pinleri yalnizca PMS5003 ve fan icin cikis olarak kullanilir.",
+   "Once Pi kapaliyken tum GND baglantilarini yapin, sonra 3V3 ve 5V hatlarini baglayin.",
+   "Raspberry Pi Yapilandirma'dan I2C, SPI ve UART'i etkinlestirin; Bluetooth'u kapatip UART0'i (/dev/serial0) seri konsoldan ayirin.",
+   "PMS5003 konektoru icin eslesen kablo veya adaptor gerekir. Adaptorun pin etiketlerini datasheet ile dogrulayin: TX (veri cikisi) mutlaka Pi GPIO15'e baglanmali; katalogdaki 7-8 numarali pin notu ile TX'in konumu celistigi icin adaptor etiketine gore karar verin. RX, SET ve RESET bos birakilabilir.",
+   "SCD40 ve BME280 ayni I2C hattinda; adresleri farkli (0x62 ve 0x76/0x77). Kablolar kisa tutulmali, SCD40 Pi isisindan uzak konumlandirilmali.",
+   "PMS5003 giris/cikis hava kanallari tikanmadan, zemine en az 20 cm uzaklikta ve hava temizleyici akisindan uzak monte edilmeli.",
+   "Fan BOM'da surucu olmadan 5 V raydan surekli calisir ve hiz kontrolu yoktur; yuksek isida kontrol gerekirse MOSFET ve flyback diyot eklenmeli.",
+   "Ekran surucu yazilimi SPI0 CE0 ve GPIO24/25/23 pinlerini kullanacak sekilde yapilandirilmali.",
+   "SCD40 ilk okumaya yaklasik 5 s sonra baslar; dogru CO2 icin birkac dakika bekleyin. Basinc duzeltmesi icin yukseklik veya basinc degeri ayarlanmali."
+  ],
+  "safety_warnings": [
+   "Ana guc adaptoru 100-240 V AC sebekeden beslenir; sebeke tarafi yalnizca yetkili bir kisi tarafindan baglanmali.",
+   "Yuksek akim: Pi 5 USB-C 5 A profili icin 5 A destekli kablo kullanin; 5 V raydan toplam yuk yaklasik 260 mA ile sinirli kalir.",
+   "Lazer PM sensoru (PMS5003) nemli, mutfak veya banyo ortamlarinda kullanilmamali; kablo kisa devresine karsi baglantilari kontrol edin.",
+   "Li-ion pil kullanilmiyor; eklenirse ayri koruma devresi gerekir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "POWER_BUDGET",
+     "message": "Typical draw is ~860 mA, above the ~500 mA a USB port provides; add an external supply.",
+     "instance_ids": [
+      "board",
+      "co2_scd40",
+      "pm_pms5003",
+      "env_bme280",
+      "display_epaper",
+      "psu_pi",
+      "cooling_fan"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 219,
+    "output_tokens": 2169,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 11017,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4612,
+    "output_tokens": 2396,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11882,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 81801,
+    "output_tokens": 16840,
+    "cache_read_tokens": 109434,
+    "cache_write_tokens": 0,
+    "latency_ms": 65844,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5442,
+    "output_tokens": 2076,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 17665,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10826,
+    "output_tokens": 2995,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 14138,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 71936,
+    "output_tokens": 19286,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 71047,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 19684,
+    "output_tokens": 7063,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 35178,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 228520,
+  "est_cost_usd": 0.047163
+ },
+ "sourcing": [
+  {
+   "request": "Sunon MF40100V1-1000U-A99 5 V DC 40x40x10 mm 2-pin axial fan (Pi 5 Active Cooler için uygun 5 V fan)",
+   "status": "found",
+   "id": "sunon_mf40100v1_fan",
+   "name": "Sunon MF40100V1-1000U-A99 5V DC 40x40x10 mm 2-pin Axial Fan",
+   "urls": [
+    "https://www.conrad.com/en/p/sunon-mf40100v1-1000u-a99-axial-fan-5-v-dc-13-6-m-h-l-x-w-x-h-40-x-40-x-10-mm-2147540.html"
+   ],
+   "reason": ""
+  }
+ ]
+}

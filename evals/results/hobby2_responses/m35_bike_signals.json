@@ -1,0 +1,913 @@
+{
+ "spec": {
+  "product_type": "Bike turn signal light (rear-mounted, battery powered)",
+  "summary": "A rear LED strip on the bike that blinks left or right when the rider presses the matching handlebar button, so cars and cyclists behind can see the intended turn. Runs on a rechargeable battery.",
+  "use": "A cyclist mounts the device on the back of the bike (rack, seat post or seat stay) and uses two buttons on the handlebars. Pressing the left or right button makes the rear strip blink amber in that direction. Used on roads and paths, day and night.",
+  "environment": "Outdoor use on a moving bike: rain, road spray, dust, and vibration from riding over bumps. Operating temperature roughly -10 to +40 °C.",
+  "inputs": [
+   "Left turn button on the handlebar",
+   "Right turn button on the handlebar"
+  ],
+  "outputs": [
+   "WS2812B addressable LED strip on the rear, blinking left or right",
+   "Strip stays off when no button is pressed"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Works standalone with no phone app, no wireless link and no computer connection",
+   "Battery is a rechargeable pack charged over USB; the charging port is on the housing",
+   "Left and right buttons are momentary push buttons wired to the rear unit, so the unit can sit on the frame and the buttons on the handlebar",
+   "Blink rate about 1 to 2 Hz in amber, which is the usual turn-signal pattern",
+   "Pressing the same direction again or pressing the other button switches the blinking; a press on the active button turns it off",
+   "Enclosure is weather-resistant (splash and rain), not for submersion",
+   "Strip is mounted in a line facing backwards so it is visible from behind",
+   "Auto-off after a set time with no button press to save battery",
+   "No brake light, hazard mode or status LED added since none was asked for"
+  ],
+  "clarifying_questions": [
+   "How long should one charge last (hours of riding or number of days), and should a low-battery warning be shown?",
+   "Should the rear unit also have a brake light or a hazard (both sides blink) mode?",
+   "Which wiring do you want for the handlebar buttons: wired cable to the rear unit, or a wireless remote on the handlebar?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Rechargeable battery pack",
+    "why": "The spec is battery powered and must run standalone with no mains or bike wiring, and the reviewed products all use a built-in rechargeable pack.",
+    "sources": [
+     "https://popexpert.com/best-bicycle-turn-signals-led",
+     "https://macfoxbike.com/blogs/knowledge/installing-turn-signals",
+     "https://cyclingmobility.com/reviews/accessories/best-rack-mounted-rear-bike-light",
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   },
+   {
+    "feature": "USB charging port with charging circuit",
+    "why": "The battery is charged over USB on the housing, so the unit needs a port and a charger circuit that safely charges the cell.",
+    "sources": [
+     "https://popexpert.com/best-bicycle-turn-signals-led",
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   },
+   {
+    "feature": "Battery protection circuit (over-charge, over-discharge, short-circuit)",
+    "why": "A lithium cell in a sealed housing on a vibrating bike needs protection against overcharge, deep discharge and short circuits to stay safe.",
+    "sources": []
+   },
+   {
+    "feature": "Left and right momentary handlebar buttons with wiring to the rear unit",
+    "why": "The rider must signal direction from the handlebar, so two switch inputs wired to the controller are required.",
+    "sources": [
+     "https://macfoxbike.com/blogs/knowledge/installing-turn-signals",
+     "https://hackaday.com/2014/09/14/diy-bike-brake-light-and-turn-signals"
+    ]
+   },
+   {
+    "feature": "Microcontroller with turn-signal logic",
+    "why": "Something must read the buttons, run the blink pattern at about 1 to 2 Hz, and toggle or cancel the active direction.",
+    "sources": [
+     "https://hackaday.com/2014/09/14/diy-bike-brake-light-and-turn-signals"
+    ]
+   },
+   {
+    "feature": "WS2812B LED strip driver with level shifting and 5 V supply",
+    "why": "WS2812B strips need a regulated 5 V supply and a clean data signal from the controller, which usually needs a boost or level shifter from a single-cell battery.",
+    "sources": []
+   },
+   {
+    "feature": "Amber turn-signal LED strip facing backwards",
+    "why": "The strip is the visible signal to cars and cyclists behind, and commercial units use amber blinking wings or arrows for turns.",
+    "sources": [
+     "https://shop.solisfortune.com/products/solis-signalpath-bike-turn-signal-light",
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   },
+   {
+    "feature": "Weather-sealed enclosure with sealed port and strain relief",
+    "why": "Rain, road spray, dust and vibration are the stated environment, and products of this kind are rated for water resistance.",
+    "sources": [
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Mounting straps or bracket for rack, seat post or seat stay",
+    "why": "The unit must be fixed firmly to the bike, and products of this kind use straps or brackets on racks and seat posts.",
+    "sources": [
+     "https://macfoxbike.com/blogs/knowledge/installing-turn-signals",
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   },
+   {
+    "feature": "Auto-off timer after no button press",
+    "why": "Automatic shutdown after inactivity saves battery, and comparable products advertise auto on/off.",
+    "sources": [
+     "https://cyclingmobility.com/reviews/accessories/best-rack-mounted-rear-bike-light"
+    ]
+   },
+   {
+    "feature": "Low-battery warning indicator",
+    "why": "A visible or blinked warning lets the rider know when to recharge before the light fails mid-ride.",
+    "sources": []
+   },
+   {
+    "feature": "Charge status LED",
+    "why": "A charge indicator shows when the pack is charging or full, which helps during USB charging.",
+    "sources": []
+   },
+   {
+    "feature": "Red brake light",
+    "why": "Combined rear lights on comparable products add a red brake or tail light beside the turn signal.",
+    "sources": [
+     "https://cyclingmobility.com/reviews/accessories/best-rack-mounted-rear-bike-light",
+     "https://shop.solisfortune.com/products/solis-signalpath-bike-turn-signal-light"
+    ]
+   },
+   {
+    "feature": "Hazard mode (both sides blink)",
+    "why": "Some turn-signal lights offer a both-sides blink mode for stopped or warning situations.",
+    "sources": [
+     "https://shop.solisfortune.com/products/solis-signalpath-bike-turn-signal-light"
+    ]
+   },
+   {
+    "feature": "Wireless handlebar remote",
+    "why": "Some kits use a wireless remote strapped to the handlebar instead of wired buttons, which removes the cable run.",
+    "sources": [
+     "https://shop.solisfortune.com/products/solis-signalpath-bike-turn-signal-light",
+     "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+    ]
+   },
+   {
+    "feature": "Battery temperature range rating for -10 to +40 C",
+    "why": "Lithium cells lose capacity and can be unsafe to charge at low temperatures, so the operating range should be checked against the cell datasheet.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Best Bicycle Turn Signals Led - Pop Expert",
+    "url": "https://popexpert.com/best-bicycle-turn-signals-led"
+   },
+   {
+    "title": "Installing Turn Signals on Your Electric Bike – DIY Guide, Safety Tips & Legal Info",
+    "url": "https://macfoxbike.com/blogs/knowledge/installing-turn-signals"
+   },
+   {
+    "title": "Bike Turn Signal Light with Remote, Road Arrow Projector",
+    "url": "https://shop.solisfortune.com/products/solis-signalpath-bike-turn-signal-light"
+   },
+   {
+    "title": "DIY Bike Brake Light And Turn Signals | Hackaday",
+    "url": "https://hackaday.com/2014/09/14/diy-bike-brake-light-and-turn-signals"
+   },
+   {
+    "title": "https://cyclingmobility.com/reviews/accessories/best-rack-mounted-rear-bike-light",
+    "url": "https://cyclingmobility.com/reviews/accessories/best-rack-mounted-rear-bike-light"
+   },
+   {
+    "title": "DIY Bicycle Turn Signal : 6 Steps (with Pictures)",
+    "url": "https://www.instructables.com/DIY-Bicycle-Turn-Signal"
+   },
+   {
+    "title": "Amazon.com : LED Bicycle Rear Light, Bike Turn Signals with Wireless Remote Control, USB Charging, Bicycle Rear Light, Turn Signal Indicators for Safe Night Drive, Day : Sports & Outdoors",
+    "url": "https://www.amazon.com/Bicycle-Wireless-Charging-Waterproof-Indicators/dp/B0B5LG2B5R"
+   },
+   {
+    "title": "8 Mini Bike Lights With Turn Signals of 2026 Top Picks",
+    "url": "https://bestcyclingreview.com/mini-bike-lights-with-turn-signals"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core turn-signal function, USB charging with cell protection, and the rear amber strip, and its power plan fits a short, dimmed strip on one 18650 cell. The only real gap is the weather-sealed enclosure and sealed port, which the catalog cannot supply and which is already listed as missing.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The must-have asks for WS2812B driving with level shifting, but the design uses no level shifter because the 5 V Nano's high level already meets the WS2812B input threshold. This is physically sound; keep it, and note in the BOM that the level-shift requirement is met by the 5 V MCU rather than a separate part.",
+     "instance_ids": [
+      "board",
+      "strip_rear"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The enclosure, sealed USB port, cable glands and handlebar button housings are not in the catalog. Source an IP65-class box with a sealed port and strain relief for the button cable before ordering, since the spec requires weather resistance.",
+     "instance_ids": [
+      "usb_port",
+      "btn_left",
+      "btn_right"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MT3608 is rated for roughly 1 A output at 5 V, so the strip must be cut to about 10-20 LEDs at reduced brightness. Keep the strip length and brightness firmware cap consistent with this limit, and verify the boost output with a multimeter before connecting the load.",
+     "instance_ids": [
+      "boost_5v",
+      "strip_rear"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Auto-off is firmware-only, so the boost converter keeps drawing quiescent current when the unit is idle. Consider a power switch or a load switch if the battery must last days between charges.",
+     "instance_ids": [
+      "boost_5v",
+      "cell"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Rechargeable battery pack",
+     "status": "covered",
+     "instance_ids": [
+      "cell"
+     ]
+    },
+    {
+     "feature": "USB charging port with charging circuit",
+     "status": "covered",
+     "instance_ids": [
+      "usb_port",
+      "charger"
+     ]
+    },
+    {
+     "feature": "Battery protection circuit (over-charge, over-discharge, short-circuit)",
+     "status": "covered",
+     "instance_ids": [
+      "charger"
+     ]
+    },
+    {
+     "feature": "Left and right momentary handlebar buttons with wiring to the rear unit",
+     "status": "covered",
+     "instance_ids": [
+      "btn_left",
+      "btn_right"
+     ]
+    },
+    {
+     "feature": "Microcontroller with turn-signal logic",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "WS2812B LED strip driver with level shifting and 5 V supply",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "strip_rear",
+      "data_resistor",
+      "strip_cap",
+      "boost_5v"
+     ]
+    },
+    {
+     "feature": "Amber turn-signal LED strip facing backwards",
+     "status": "covered",
+     "instance_ids": [
+      "strip_rear"
+     ]
+    },
+    {
+     "feature": "Weather-sealed enclosure with sealed port and strain relief",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring gives a working rear turn signal: both buttons use internal pull-ups to GND, the strip data line has its 330 ohm resistor, the bulk capacitor is on the strip supply, and the charge and boost chain is in the right order. The remaining points are minor clarity and robustness fixes for a beginner.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "USB D+ is tied to GND and D- to A0 for a charge-only port. Tying D+ to GND is not needed for charging and may confuse a beginner. Either leave D+ and D- unconnected, or state clearly that this is optional and that charging works without them.",
+     "instance_ids": [
+      "usb_port",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The auto-off is firmware-only and the boost stays on, so the battery still drains while the unit sits idle. The note that the boost draws about 1 mA understates the real idle draw, which includes the Nano's regulator and power LED. Add a clear warning that the unit has no power cut and should be unplugged or the cell removed for long storage, or add a power switch later.",
+     "instance_ids": [
+      "boost_5v",
+      "board",
+      "cell"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The firmware sleeps the MCU but no wake pin is listed. If sleep is used, the firmware needs a wake source. D2 (INT0) is a suitable interrupt pin for the left button, so note this in firmware_pin_map or the notes.",
+     "instance_ids": [
+      "board",
+      "btn_left"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A rear-mounted, battery-powered bike turn signal: two wired handlebar buttons make a WS2812B strip blink amber left or right, with USB charging on the housing.",
+  "assumptions": [
+   "Used the Arduino Nano because it runs at 5 V, so the WS2812B data line needs no level shifter. The 5 V rail comes from the boost converter.",
+   "Battery is one 18650 cell with a TP4056 protected charger, charged over a USB-C receptacle on the housing. The TP4056 provides over-charge, over-discharge and short-circuit protection.",
+   "The MT3608 boost converter raises the cell to 5 V. It is rated about 1 A at 5 V, so the strip must run at reduced brightness (about 20-30 %) and should be cut to a short length (about 10-20 LEDs) to stay within that current. Set the boost output with a multimeter before connecting the load.",
+   "Amber is produced in software by mixing red and green on each WS2812B pixel. The strip is not amber-specific.",
+   "Blink rate about 1.5 Hz. Pressing the same button again or the other button switches the blinking; pressing the active button turns it off.",
+   "Auto-off after a set time with no button press is done in firmware: the strip is turned off and the MCU sleeps. The boost converter stays on at about 1 mA quiescent, so this is not a true power cut.",
+   "Buttons use the Nano's internal pull-ups, so no external pull-up resistors are needed.",
+   "Optional extras not included: brake light, hazard mode, low-battery warning, charge-status LED, power switch, wireless handlebar remote. They can be added later.",
+   "Battery runtime is rough: a 2600 mAh cell with a 0.3-0.5 A average draw gives about 5-8 hours of blinking."
+  ],
+  "clarifying_questions": [
+   "How long should one charge last (hours of riding or number of days)? That decides the cell count and whether a larger pack is needed.",
+   "Should the rear unit also have a brake light or a hazard (both sides blink) mode? Both would add a second strip or extra control logic.",
+   "How long should the strip be (about 10 LEDs or the full 60-LED metre)? A full metre at full brightness exceeds the boost converter's current, so the length sets the power design."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Reads the two buttons, runs the blink timing and direction logic, and drives the WS2812B data line",
+    "interface": "gpio",
+    "why": "5 V logic drives the WS2812B directly, it is small enough for a rear unit, and it is low power (about 20 mA typical). It has no wireless, which the spec does not need.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "strip_rear",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "Rear amber turn-signal strip, facing backwards, blinking left or right",
+    "interface": "gpio",
+    "why": "Addressable, so each side can be lit separately with one data pin. Brightness and colour are set in code, so it can show amber.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_left",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Left turn button on the handlebar, wired to the rear unit",
+    "interface": "gpio",
+    "why": "Momentary switch wired between a GPIO and GND, using the internal pull-up.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_right",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Right turn button on the handlebar, wired to the rear unit",
+    "interface": "gpio",
+    "why": "Momentary switch wired between a GPIO and GND, using the internal pull-up.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "data_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor in the WS2812B data line, close to the strip input",
+    "interface": "gpio",
+    "why": "Protects the first LED input and reduces ringing on the data line, as the WS2812B datasheet and catalog recommend.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "strip_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the strip's 5 V and GND, close to the strip",
+    "interface": "power",
+    "why": "Smooths the current spikes when the strip switches, protecting the boost converter and the LEDs.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Steps the single Li-ion cell up to 5 V for the Nano and the strip",
+    "interface": "power",
+    "why": "A single 18650 cell (3.0-4.2 V) cannot power a 5 V strip or board directly, so a boost converter is needed.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 cell over USB and protects it against over-charge, over-discharge and short circuit",
+    "interface": "power",
+    "why": "Protected single-cell charger that matches the research must-have for charging and battery protection.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_port",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C charging port on the housing, feeding 5 V to the TP4056 input",
+    "interface": "power",
+    "why": "Gives a standard charging port on the housing with the CC resistors already on board. Headers must be soldered.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Rechargeable energy store for the whole unit",
+    "interface": "power",
+    "why": "A 2600 mAh Li-ion cell in a holder gives a rechargeable pack that fits a small rear unit.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Same logic, but 3.3 V logic needs a level shifter on the WS2812B data line, and its higher current (about 80 mA typical) drains the cell faster. Choose it only if you later want wireless."
+   }
+  ],
+  "power_plan": "One 18650 Li-ion cell (2600 mAh) in a holder, charged through a TP4056 protected charger from the USB-C receptacle. The cell feeds an MT3608 boost set to 5 V, which powers the Nano 5 V pin and the WS2812B strip (through a 1000 uF bulk capacitor). Grounds are common. Runtime is roughly 5-8 hours of blinking at reduced brightness, depending on the average draw. Charging pauses below about 0 C, so charge indoors if the bike is outside in the cold.",
+  "missing_from_catalog": [
+   "Weather-sealed enclosure with sealed USB port and cable gland for the buttons (IP65-class, rain and road spray)",
+   "Mounting straps or bracket for rack, seat post or seat stay",
+   "Handlebar button housings and cable (wired, to the rear unit)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "to": {
+     "instance_id": "strip_rear",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "data_resistor",
+      "note": "330 ohm series resistor placed close to the strip DIN input"
+     }
+    ],
+    "wire_color": "green",
+    "note": "WS2812B data line, Nano drives it at 5 V so no level shifter is needed"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "btn_left",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Left turn button, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_left",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Left button returns to GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "btn_right",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Right turn button, internal pull-up enabled in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "btn_right",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Right button returns to GND"
+   },
+   {
+    "from": {
+     "instance_id": "usb_port",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "USB D+ unused for charging only; tied to GND so it does not float"
+   },
+   {
+    "from": {
+     "instance_id": "usb_port",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "USB D- unused for charging only; A0 set to INPUT_PULLUP in firmware so the line is defined and not floating"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "usb_port",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "USB 5 V into the TP4056 input"
+   },
+   {
+    "from": {
+     "instance_id": "usb_port",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "USB ground into the TP4056 input"
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell positive to the charger battery terminal (red)"
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Cell negative to the charger battery terminal (black)"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "Protected cell voltage to the boost input"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "note": "Protected ground to the boost input"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boost 5 V output to the Nano 5V pin (set to 5.0 V before connecting)"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost ground to the Nano GND"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "strip_rear",
+     "pin": "5V"
+    },
+    "note": "Strip 5 V supply from the boost output, kept within its 1 A limit by short length and reduced brightness"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "strip_rear",
+     "pin": "GND"
+    },
+    "note": "Strip ground shares the common ground"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "strip_cap",
+     "pin": "+"
+    },
+    "note": "1000 uF bulk capacitor across strip supply, long leg to +5 V"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "strip_cap",
+     "pin": "-"
+    },
+    "note": "Capacitor stripe side to ground, placed close to the strip"
+   }
+  ],
+  "firmware_pin_map": {
+   "STRIP_DIN_PIN": "D6",
+   "BTN_LEFT_PIN": "D2",
+   "BTN_RIGHT_PIN": "D4",
+   "USB_DM_PIN": "A0"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0 V with a multimeter before connecting the Nano or strip.",
+   "Solder the USB-C breakout headers before mounting it on the housing.",
+   "Connect the 1000 uF capacitor with the long leg to +5 V and the stripe to GND, as close to the strip as possible.",
+   "Place the 330 ohm resistor close to the strip DIN input.",
+   "Keep the strip short (about 10-20 LEDs) and at reduced brightness so the MT3608 stays within about 1 A.",
+   "Buttons use the Nano internal pull-ups (INPUT_PULLUP); debounce in software. No external pull-up resistors.",
+   "In firmware, set A0 to INPUT_PULLUP so the unused USB D- line is not floating.",
+   "Build order: check boost output, then connect the cell through the charger, then the Nano and strip; test the charger alone first.",
+   "Use the TP4056 protected charger; the cell must not be connected to any load without the protection board in the path."
+  ],
+  "safety_warnings": [
+   "Li-ion cell: never short, puncture, overcharge or solder directly to the 18650. Use the TP4056 protection and a proper holder.",
+   "Set the MT3608 output to 5.0 V with a multimeter before connecting the Nano or the strip; a wrong output can destroy the Nano and the LEDs.",
+   "Do not exceed the MT3608 about 1 A limit: keep the strip short and dim.",
+   "Charge indoors only; charging pauses below about 0 C and charging a cold cell can damage it.",
+   "Reverse polarity on the cell or the 1000 uF capacitor can destroy parts or cause a hazard."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~26 h (2600 mAh at ~81 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 165,
+    "output_tokens": 1148,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6493,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9876,
+    "output_tokens": 4880,
+    "cache_read_tokens": 2500,
+    "cache_write_tokens": 0,
+    "latency_ms": 19220,
+    "initial_error_codes": [
+     "RESEARCH_TOO_MANY"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2171,
+    "output_tokens": 4406,
+    "cache_read_tokens": 33337,
+    "cache_write_tokens": 0,
+    "latency_ms": 20839,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3648,
+    "output_tokens": 2242,
+    "cache_read_tokens": 5598,
+    "cache_write_tokens": 0,
+    "latency_ms": 10597,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 29387,
+    "output_tokens": 9538,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 34197,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4978,
+    "output_tokens": 3026,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 15063,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 111308,
+  "est_cost_usd": 0.018159
+ },
+ "sourcing": []
+}

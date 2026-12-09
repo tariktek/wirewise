@@ -1,0 +1,1082 @@
+{
+ "spec": {
+  "product_type": "Solar-powered LoRa environmental sensor node (outdoor field station)",
+  "summary": "A field sensor that measures soil moisture plus air temperature, humidity and pressure, then sends a reading over LoRa every 15 minutes. It sleeps between readings and runs year-round on a small solar panel and battery.",
+  "use": "Installed unattended in a remote field, far from WiFi. Mounted on a post or stake, with the soil probe pushed into the ground at crop root depth. Nobody interacts with it day to day; it is checked and maintained only occasionally.",
+  "environment": "Outdoors, year-round, exposed to rain, condensation, dust, UV and temperatures that can drop below freezing. Enclosure must be weatherproof and the solar panel must be angled for winter sun. The soil probe must tolerate wet, buried conditions.</environment>\n<parameter name=\"inputs\">[\"Soil moisture probe (buried in the soil)\", \"Air temperature sensor\", \"Relative humidity sensor\", \"Barometric pressure sensor\", \"Battery voltage monitor (for low-battery reporting)\"]",
+  "inputs": [],
+  "outputs": [
+   "LoRa radio packet with all readings, sent every 15 minutes",
+   "Deep-sleep between measurements to save energy"
+  ],
+  "link": [
+   "lora"
+  ],
+  "power": "battery_solar",
+  "assumptions": [
+   "Outdoor enclosure rated for rain and UV; no local display or LED needed, so none is added",
+   "Solar panel and rechargeable battery sized to carry the node through multi-day cloudy periods and winter; exact sizing depends on location and latitude",
+   "Battery voltage is reported in each packet so low charge can be seen remotely",
+   "The LoRa gateway or network already exists at or near the field; this node only transmits",
+   "Soil probe is inserted at one fixed depth, roughly 15–30 cm, near the root zone",
+   "Readings are sent as small uplink packets; no downlink commands are needed",
+   "Node is mounted on a fixed post and does not move"
+  ],
+  "clarifying_questions": [
+   "Which LoRa network will receive the data: a public LoRaWAN network, a private gateway you own, or a direct point-to-point link to another LoRa radio?",
+   "What is the approximate latitude and how many hours of direct sun do you expect in winter? This decides the solar panel and battery size.",
+   "Do you need a specific soil moisture probe type (for example capacitive or resistive), or should a capacitive probe be assumed for longer life?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Buried soil moisture probe with waterproof cable",
+    "why": "The node's main measurement is soil moisture, and the probe must survive wet, buried conditions at root depth.",
+    "sources": [
+     "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor"
+    ]
+   },
+   {
+    "feature": "Air temperature, humidity and barometric pressure sensor (e.g. BME280 on I2C)",
+    "why": "Air readings are a core part of the spec, and a combined I2C environmental sensor covers all three with few pins.",
+    "sources": [
+     "https://blog.circuit.rocks/weatherxm-d2-mesh-a-solar-lora-weather-station-with-no-wi-fi"
+    ]
+   },
+   {
+    "feature": "LoRa radio module (SX1262 or RFM95 class)",
+    "why": "The node has no WiFi or cellular link, so a LoRa transceiver is the only way to send readings to the field gateway.",
+    "sources": [
+     "https://blog.circuit.rocks/weatherxm-d2-mesh-a-solar-lora-weather-station-with-no-wi-fi",
+     "https://store.mcci.com/products/elecrow-lmm14606d",
+     "https://github.com/TexhFexLabs/HydroNodeStation"
+    ]
+   },
+   {
+    "feature": "Low-power microcontroller with deep-sleep timer",
+    "why": "Sending every 15 minutes on a small battery only works if the MCU sleeps between readings and wakes on a timer.",
+    "sources": [
+     "https://projectech.in/projects/lora-farm-sensor-network-for-large-fields",
+     "https://blog.circuit.rocks/weatherxm-d2-mesh-a-solar-lora-weather-station-with-no-wi-fi"
+    ]
+   },
+   {
+    "feature": "Solar panel with charge controller",
+    "why": "The solar panel keeps the battery charged year-round, and a charge controller protects the cell from overcharge and panel overload.",
+    "sources": [
+     "https://projectech.in/projects/lora-farm-sensor-network-for-large-fields",
+     "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor",
+     "https://www.loraleaf.com"
+    ]
+   },
+   {
+    "feature": "Rechargeable LiPo or Li-ion battery with protection circuit",
+    "why": "The battery carries the node through cloudy days and night, and protection prevents over-discharge and unsafe charging.",
+    "sources": [
+     "https://github.com/TexhFexLabs/HydroNodeStation",
+     "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor"
+    ]
+   },
+   {
+    "feature": "Battery voltage monitor reported in each packet",
+    "why": "Reporting battery voltage lets the operator see low charge remotely before the node goes dark, as the spec requires.",
+    "sources": [
+     "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor"
+    ]
+   },
+   {
+    "feature": "Weatherproof enclosure with antenna connection",
+    "why": "Rain, dust, UV and condensation will destroy electronics unless the enclosure is sealed, and the LoRa radio needs an antenna to reach the gateway.",
+    "sources": [
+     "https://store.mcci.com/products/elecrow-lmm14606d",
+     "https://www.loraleaf.com",
+     "http://buffalora.org/2025/06/07/homemade-inexpensive-outdoor-solar-node"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Radiation shield (Stevenson-style) for the air sensor",
+    "why": "A shield keeps direct sun and rain from skewing air temperature and humidity readings on an outdoor post.",
+    "sources": [
+     "https://github.com/TexhFexLabs/HydroNodeStation"
+    ]
+   },
+   {
+    "feature": "Pole, bracket or U-clamp mounting hardware",
+    "why": "The node is fixed to a post or stake, so mounting brackets make installation and angling the panel for winter sun easier.",
+    "sources": [
+     "https://store.mcci.com/products/elecrow-lmm14606d"
+    ]
+   },
+   {
+    "feature": "Waterproof sensor connectors (e.g. SP11)",
+    "why": "Waterproof connectors let the buried probe and external sensors be attached and replaced in the field without opening the enclosure.",
+    "sources": [
+     "https://store.mcci.com/products/elecrow-lmm14606d"
+    ]
+   },
+   {
+    "feature": "Adjustable solar panel mount",
+    "why": "Tilting the panel toward winter sun keeps the battery charged during the darkest months.",
+    "sources": [
+     "https://store.mcci.com/products/elecrow-lmm14606d"
+    ]
+   },
+   {
+    "feature": "External LoRa antenna with SMA or IPEX connector",
+    "why": "An external antenna mounted higher on the post can extend range to the gateway over rural distances.",
+    "sources": [
+     "http://buffalora.org/2025/06/07/homemade-inexpensive-outdoor-solar-node",
+     "https://projectech.in/projects/lora-farm-sensor-network-for-large-fields"
+    ]
+   },
+   {
+    "feature": "MPPT solar charge controller",
+    "why": "An MPPT controller extracts more energy from a small panel than a basic charger, which helps during short winter days.",
+    "sources": [
+     "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor"
+    ]
+   },
+   {
+    "feature": "Second battery cell for extra capacity",
+    "why": "A larger or dual cell pack extends operation through multi-day cloudy periods and winter.",
+    "sources": [
+     "https://store.mcci.com/products/elecrow-lmm14606d",
+     "https://projectech.in/projects/lora-farm-sensor-network-for-large-fields"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "LoRaLeaf | Wireless Environmental Monitoring for Agriculture & Farms",
+    "url": "https://www.loraleaf.com"
+   },
+   {
+    "title": "WeatherXM D2 Mesh: Solar LoRa Weather Station",
+    "url": "https://blog.circuit.rocks/weatherxm-d2-mesh-a-solar-lora-weather-station-with-no-wi-fi"
+   },
+   {
+    "title": "Elecrow ThinkNode M6 Outdoor Solar LoRa Node – MCCI",
+    "url": "https://store.mcci.com/products/elecrow-lmm14606d"
+   },
+   {
+    "title": "GitHub - TexhFexLabs/HydroNodeStation: Solar-powered open-source LoRaWAN environmental monitoring node. Custom STM32WLE5 4-layer PCB designed in EasyEDA Pro, six sensor channels, 3D-printed Stevenson ",
+    "url": "https://github.com/TexhFexLabs/HydroNodeStation"
+   },
+   {
+    "title": "DIY Meshtastic Solar Node: Build Your Own Self-Sustaining LoRa Device - Meshtastic - LoRaMeshDevices.com",
+    "url": "https://www.lorameshdevices.com/blog/meshtastic/diy-meshtastic-solar-node-build-your-own-self-sustaining-lora-device.html"
+   },
+   {
+    "title": "LoRa Farm Sensor Network for Large Fields",
+    "url": "https://projectech.in/projects/lora-farm-sensor-network-for-large-fields"
+   },
+   {
+    "title": "Inexpensive Homemade Outdoor Solar Node – BuffaLoRa",
+    "url": "http://buffalora.org/2025/06/07/homemade-inexpensive-outdoor-solar-node"
+   },
+   {
+    "title": "Wireless Sensor Node: Solar-Powered LoRa Field Monitor - Zbotic",
+    "url": "https://zbotic.in/wireless-sensor-node-solar-powered-lora-field-monitor"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core of the request: a capacitive soil probe, a BME280 for air temperature, humidity and pressure, an RFM95W LoRa radio, an ESP32 with deep sleep, a 6 V solar panel with charger, a protected 18650 cell and a battery divider. The remaining concerns are power-efficiency and robustness details, not missing functions, so the design can proceed.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The ESP32-DevKitC's USB chip and onboard regulator draw far more in deep sleep than a bare module. For a node that must run all year on one 18650 cell, this is the largest threat to winter endurance. The catalog has no lower-power MCU option, so keep the dev kit but measure its sleep current early and plan to strip the USB/LDO or power them down.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The battery divider (1k + 2k) draws about 1.4 mA all the time, roughly 34 mAh per day. That is a large share of the node's average budget. Use a much higher-value divider (for example 100k/200k) or switch the divider through a GPIO that is enabled only during the battery reading.",
+     "instance_ids": [
+      "batt_monitor_div"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 1000 uF bulk capacitor on the radio supply is marked optional, but the RFM95W transmit peaks plus the boost and dev kit regulator make brownout resets likely on a single cell. Add it to the BOM, and consider a fuse on the battery as well.",
+     "instance_ids": [
+      "lora_radio",
+      "boost_5v",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 6 V, 1-2 W panel is only sized for summer. The winter sizing and the open latitude/sun-hours question are unresolved, so confirm the panel and cell size before ordering for an all-year deployment.",
+     "instance_ids": [
+      "solar_panel",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The soil probe is listed as a capacitive v1.2 module with no explicit waterproof cable in the catalog entry. Confirm that the cable and the probe electronics are sealed for buried use, or source a sealed probe.",
+     "instance_ids": [
+      "soil_probe"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Buried soil moisture probe with waterproof cable",
+     "status": "covered",
+     "instance_ids": [
+      "soil_probe"
+     ]
+    },
+    {
+     "feature": "Air temperature, humidity and barometric pressure sensor (e.g. BME280 on I2C)",
+     "status": "covered",
+     "instance_ids": [
+      "air_sensor"
+     ]
+    },
+    {
+     "feature": "LoRa radio module (SX1262 or RFM95 class)",
+     "status": "covered",
+     "instance_ids": [
+      "lora_radio"
+     ]
+    },
+    {
+     "feature": "Low-power microcontroller with deep-sleep timer",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Solar panel with charge controller",
+     "status": "covered",
+     "instance_ids": [
+      "solar_panel",
+      "solar_buck",
+      "charger"
+     ]
+    },
+    {
+     "feature": "Rechargeable LiPo or Li-ion battery with protection circuit",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "charger"
+     ]
+    },
+    {
+     "feature": "Battery voltage monitor reported in each packet",
+     "status": "covered",
+     "instance_ids": [
+      "batt_monitor_div"
+     ]
+    },
+    {
+     "feature": "Weatherproof enclosure with antenna connection",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring lets each part do its job: the RFM95W, BME280 and soil probe have supply, ground and signal paths, the battery divider reads 2/3 of cell voltage within the 3.3 V ADC range, and the solar-to-cell-to-board power chain is continuous. The issues below are minor and do not block a working build.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The battery divider (1k/2k) is connected directly across the cell and draws about 1.4 mA continuously, which is a large share of the average budget for a deep-sleeping node. Consider a higher-value divider (for example 100k/200k) or switching its low side through a spare GPIO, and say so in wiring_notes.",
+     "instance_ids": [
+      "batt_monitor_div",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MT3608 boost and the dev kit's regulator both keep drawing current at no load. The deep-sleep budget is not reflected in the wiring notes. Add a note that the boost's idle draw adds to the sleep current, or consider a boost with an enable pin.",
+     "instance_ids": [
+      "boost_5v",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes suggests removing the USB-serial chip or the LDO for sleep current. A beginner may damage the board or lose USB programming. Mark this as an advanced, optional step and warn that the board is then harder to reflash.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The RFM95W antenna connector is listed only as missing from the catalog. Add the SMA antenna and its cable to the BOM so the required antenna is not forgotten when the node is built.",
+     "instance_ids": [
+      "lora_radio"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A solar-powered, battery-buffered LoRa field node that wakes every 15 minutes, reads a buried capacitive soil moisture probe plus a BME280 (air temperature, humidity, pressure), reads its battery voltage, sends one LoRa packet, and deep-sleeps in between.",
+  "assumptions": [
+   "ESP32-DevKitC used as the main board because it has a deep-sleep timer and a 3.3 V logic level; a dev kit draws more in deep sleep than a bare module, so expect a few mA average unless the board's USB chip and LDO are removed or powered down. Tune the sleep current in the field.",
+   "LoRa frequency assumed 868 MHz (EU/TR); choose 915 MHz for US/AU use. The RFM95W must have its antenna fitted before any transmission.",
+   "Solar panel assumed 6 V (about 1-2 W). Its output goes through a 5 V step-down (MP1584) before the TP4056 charger, because the charger input is rated 4.5-5.5 V. The step-down drops out in dim light, so the panel only charges when it is bright enough to hold about 6.5 V.",
+   "Battery assumed one 18650 Li-ion cell (~2600 mAh) with protection in the TP4056 module. The MT3608 boost takes the cell up to 5 V for the board's 5V pin; the board's own regulator makes 3.3 V for the BME280, the soil probe and the LoRa module.",
+   "Battery monitor is a 1k/2k divider from the cell to an ADC pin: it reads 2/3 of the cell voltage (about 2.8 V at 4.2 V), within the 3.3 V ADC range. It draws about 1.4 mA continuously; use a higher-value divider or switch it through a GPIO if that drain matters.",
+   "Optional, not included: a 1000 uF bulk capacitor across the radio supply for the 120 mA transmit peaks, and a fuse on the battery.",
+   "Soil probe is the capacitive v1.2 type, inserted to 15-30 cm; its electronics must be sealed against water and it needs dry/wet calibration in firmware.",
+   "Weatherproof enclosure, panel mount and radiation shield for the BME280 are mechanical and are not in the BOM."
+  ],
+  "clarifying_questions": [
+   "Which LoRa network will receive the data: a public LoRaWAN network, a private gateway you own, or a point-to-point link to another LoRa radio? This decides the firmware stack and the 868 vs 915 MHz module.",
+   "What is the approximate latitude and how many hours of direct winter sun do you expect? This decides whether the 6 V panel and single 18650 cell are enough, or whether a larger panel and a second cell are needed.",
+   "Is the 6 V panel acceptable, or do you want a larger panel for winter? A larger panel would need a different charger path."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: wakes on a deep-sleep timer every 15 minutes, reads the sensors, sends the LoRa packet and sleeps.",
+    "interface": "spi",
+    "why": "Has a deep-sleep timer, SPI for the LoRa radio, I2C for the BME280 and ADC pins for the analog sensors. Its 3.3 V logic matches the LoRa module, and it is the cheapest choice with the required features in this catalog.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lora_radio",
+    "id": "rfm95w_lora",
+    "quantity": 1,
+    "role": "LoRa transceiver for sending each reading to the gateway.",
+    "interface": "spi",
+    "why": "The LoRa link is the only way to reach the field gateway. It runs at 3.3 V, matching the board, and its low transmit energy suits a battery node.",
+    "name": "RFM95W LoRa Module (SX1276) on breakout, 868/915 MHz",
+    "category": "communication",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "air_sensor",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Measures air temperature, relative humidity and barometric pressure.",
+    "interface": "i2c",
+    "why": "One I2C sensor covers all three air readings the spec asks for, and its onboard pull-ups mean no extra resistors.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_probe",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Capacitive soil moisture probe buried at root depth.",
+    "interface": "adc",
+    "why": "Capacitive sensing has no exposed metal electrodes to corrode, so it lasts longer buried than a resistive probe.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt_monitor_div",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Divides the battery voltage down to the ADC range so the node can report its charge in each packet.",
+    "interface": "adc",
+    "why": "A simple resistor divider is enough for low-battery reporting and keeps the ADC within 3.3 V.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_panel",
+    "id": "solar_panel_6v",
+    "quantity": 1,
+    "role": "Solar panel that keeps the battery charged through the year.",
+    "interface": "power",
+    "why": "A 6 V small panel is the simplest catalog option that charges one Li-ion cell.",
+    "name": "Small 6V Solar Panel (~1-2W)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_buck",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps the panel voltage down to 5 V for the charger.",
+    "interface": "power",
+    "why": "The TP4056 input is rated 4.5-5.5 V, and a 6 V panel can exceed it in full sun, so a regulator sits in front of it.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the Li-ion cell from the panel and protects the cell from over-discharge and over-charge.",
+    "interface": "power",
+    "why": "Single-cell charger with built-in protection, a simple and cheap way to charge the 18650 safely.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Stores solar energy for cloudy days and night.",
+    "interface": "power",
+    "why": "A single 18650 cell gives about 2600 mAh, enough for several days of 15-minute readings with a small panel.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the cell voltage (3.0-4.2 V) to 5 V for the board's 5V pin.",
+    "interface": "power",
+    "why": "The board needs 5 V on its input, and the cell voltage falls below that for most of its discharge, so a boost converter is needed.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "mp1584_buck",
+    "with_id": "lm2596_buck",
+    "tradeoff": "Accepts up to 40 V input and handles more current, but is larger and slower; a useful swap if the panel is higher voltage."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and a newer chip, but the dev kit's deep-sleep current is similar and the board is pricier, so there's little gain for this job."
+   }
+  ],
+  "power_plan": "Solar panel (6 V, ~1-2 W) -> MP1584 buck (5 V) -> TP4056 charger with protection -> 18650 Li-ion cell (~2600 mAh). The cell feeds an MT3608 boost (5 V) into the ESP32-DevKitC 5V pin; the board's regulator provides 3.3 V for the BME280, the soil probe and the RFM95W. The battery divider is read on an ADC pin each wake-up. Average draw is a few mA with deep sleep and short transmit bursts. Panel and cell size for winter must be checked against latitude and sun hours (open question).",
+  "missing_from_catalog": [
+   "IP65 (or higher) outdoor enclosure with cable glands for the soil probe cable and the solar panel lead, rated for UV and condensation",
+   "868/915 MHz LoRa antenna with SMA connector (mount high on the post; the RFM95W breakout needs a matching antenna)",
+   "Pole/U-clamp bracket to mount the enclosure and the solar panel, with an adjustable tilt for winter sun"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "lora"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "air_sensor",
+     "pin": "VIN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "BME280 breakout supply from the board 3.3 V rail"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "3.3V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "RFM95W supply from the board 3.3 V rail; 120 mA transmit peaks, within the 500 mA rail limit"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Soil probe supply at 3.3 V; AOUT stays within the 3.3 V ADC range"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "air_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data, default SDA pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "air_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C clock, default SCL pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "MOSI"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI default MOSI"
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "MISO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI default MISO"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "SCK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI default SCK"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "NSS"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "LoRa chip select on GPIO4 (not a strapping pin)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "RESET"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LoRa module reset, active low"
+   },
+   {
+    "from": {
+     "instance_id": "lora_radio",
+     "pin": "DIO0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "TX/RX done interrupt; GPIO34 is input-only, which is fine for an input"
+   },
+   {
+    "from": {
+     "instance_id": "soil_probe",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Soil moisture analog output on ADC1 (works with WiFi off and on)"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "batt_monitor_div",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "red",
+    "note": "Battery positive to the 1k/2k monitor divider input"
+   },
+   {
+    "from": {
+     "instance_id": "batt_monitor_div",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "analog",
+    "via": [
+     {
+      "instance_id": "batt_monitor_div",
+      "note": "1k/2k divider: reads 2/3 of cell voltage, about 2.8 V at 4.2 V"
+     }
+    ],
+    "wire_color": "purple",
+    "note": "Battery voltage monitor on ADC1 through the divider"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "air_sensor"
+    ],
+    "pullups": "Onboard pull-ups on the BME280 breakout"
+   },
+   {
+    "type": "spi",
+    "name": "lora_spi",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "lora_radio"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN+"
+    },
+    "note": "6 V panel into the MP1584 input (4.5-28 V range)"
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V-"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN-"
+    },
+    "note": "Panel negative to buck input ground"
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "5.0 V charger input; set the MP1584 to 5.0 V before connecting"
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "note": "Charger input ground"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "note": "Charger to the 18650 positive terminal"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "note": "Charger to the 18650 negative terminal"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "Protected cell output to the MT3608 boost input"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "note": "Boost input ground"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5.0 V into the dev kit 5V pin; set the MT3608 to 5.0 V before connecting"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between the boost output and the board"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "air_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensor ground from the board GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "lora_radio",
+     "pin": "GND"
+    },
+    "note": "LoRa module ground from the board GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "GND"
+    },
+    "note": "Soil probe ground from the board GND"
+   },
+   {
+    "from": {
+     "instance_id": "batt_monitor_div",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Battery divider ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "LORA_NSS": "GPIO4",
+   "LORA_RESET": "GPIO16",
+   "LORA_DIO0": "GPIO34",
+   "LORA_SCK": "GPIO18",
+   "LORA_MISO": "GPIO19",
+   "LORA_MOSI": "GPIO23",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "SOIL_ADC": "GPIO32",
+   "BATT_ADC": "GPIO33"
+  },
+  "wiring_notes": [
+   "Set the MP1584 output to 5.0 V with a multimeter before connecting anything else; the TP4056 input must stay within 4.5-5.5 V.",
+   "Set the MT3608 output to 5.0 V with a multimeter before connecting it to the board 5V pin.",
+   "Fit the 868 MHz (or 915 MHz for US/AU) antenna to the RFM95W before the first power-up; never transmit without it.",
+   "Check that the 5V pin reads 5.0 V and 3V3 reads 3.3 V before connecting the sensors.",
+   "Use the BME280 at 0x76 or 0x77 (check the breakout's SDO jumper); the onboard pull-ups make external resistors unnecessary.",
+   "Calibrate the soil probe: read AOUT in air (dry) and in a cup of water (wet) and store both values in firmware. Seal the probe electronics against water.",
+   "The dev kit draws more in deep sleep than a bare module; measure the average current and consider removing the USB-serial chip or LDO LED if the budget is tight.",
+   "Keep GPIO6-GPIO11 (SPI flash) unused. GPIO33 and GPIO32 are ADC1 pins and remain usable with WiFi on or off.",
+   "Route the soil probe cable and the solar lead through cable glands in an IP65 enclosure; keep the BME280 inside a radiation shield."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion cell: never short, puncture, overcharge or solder to it; keep the TP4056 protection in circuit and add the optional fuse on the battery.",
+   "Do not connect the TP4056 input above 5.5 V; the 6 V panel must go through the MP1584 set to 5.0 V.",
+   "The MT3608 boost can deliver up to about 1 A at 5 V; keep its output wiring short and fused and do not exceed the rated current.",
+   "Do not transmit without the LoRa antenna attached; damage to the RFM95W can result.",
+   "No mains voltage is used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~21 h (2600 mAh at ~100 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 184,
+    "output_tokens": 1342,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7589,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3896,
+    "output_tokens": 2739,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11115,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2232,
+    "output_tokens": 5573,
+    "cache_read_tokens": 34820,
+    "cache_write_tokens": 0,
+    "latency_ms": 26167,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4212,
+    "output_tokens": 2598,
+    "cache_read_tokens": 5753,
+    "cache_write_tokens": 0,
+    "latency_ms": 12615,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 24920,
+    "output_tokens": 12195,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 44903,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "PIN_CONFLICT",
+     "SIGNAL_TYPE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6694,
+    "output_tokens": 2315,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 11294,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 116082,
+  "est_cost_usd": 0.018091
+ },
+ "sourcing": []
+}

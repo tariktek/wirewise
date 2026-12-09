@@ -526,6 +526,9 @@ Rules:
   mains side must be wired by a qualified person. Code refuses anything above 60 V.
 - Every power_out pin needs `max_current_ma`, a current that appears in `current_quote` (e.g.
   'Rated current 10A'): the rail checks compare the loads with it.
+- An adjustable converter (buck, boost) gives one voltage: its power_out `voltage` is the usual setting
+  as one value (e.g. [5.0]), and the adjustable range goes in the pin's note ("Adjustable 1.25-37 V;
+  assumed set to 5.0V"). Code refuses an output range wider than 2:1.
 - A bare two-terminal load (DC motor, solenoid, heater, speaker) has no pinout: give exactly two pins,
   M+ (load_plus, with `voltage`) and M- (load_minus), with source 0 and an empty quote. Put its rated
   voltage in `supply_v` with `supply_quote`, and its stall or maximum current in `peak_current_ma` with

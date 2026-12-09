@@ -1,0 +1,1788 @@
+{
+ "spec": {
+  "product_type": "Ev alarm paneli (merkezi kontrol ünitesi)",
+  "summary": "Ev içine sabit kurulan bir alarm paneli: 4 kapı/pencere sensörü ve 2 PIR hareket sensörünü izler, tuş takımıyla kurulup kapatılır, alarm durumunda 12V sirenі çalar ve 4G üzerinden SMS gönderir. Elektrik kesilince yedek pilden çalışmaya devam eder.</summary>\n<parameter name=\"use\">Bir ev sahibi tarafından, evin giriş yakınında veya ana koridorda sabit olarak monte edilir. Kullanıcı tuş takımıyla alarmı kurar ve kapatır; alarm tetiklenince sirenle birlikte telefonuna SMS alır.",
+  "use": "Bir ev sahibi tarafından, evin giriş yakınında veya ana koridorda sabit olarak monte edilir. Kullanıcı tuş takımıyla alarmı kurar ve kapatır; alarm tetiklenince sirenle birlikte telefonuna SMS alır.",
+  "environment": "İç mekân, ev ortamı; sıcaklık normal oda aralığında. Sirene ve kablolara erişimi olmayan, ancak tuş takımına yakın bir yerde.",
+  "inputs": [
+   "4 adet kapı/pencere manyetik sensörü (açık/kapalı)",
+   "2 adet PIR hareket sensörü",
+   "Tuş takımı (kurma, kapama ve kod girişi)",
+   "Elektrik kesintisi algılama (şebeke gerilimi izleme)"
+  ],
+  "outputs": [
+   "12V siren (alarm durumunda)",
+   "4G üzerinden SMS bildirimi",
+   "Tuş takımı geri bildirimi (durum göstergesi)"
+  ],
+  "link": [
+   "lte"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Ana güç şebekeden adaptörle sağlanır; elektrik kesildiğinde ünite şarjlı yedek pile geçer (yedek pil bu projede istendiği için dahildir).",
+   "Kapı/pencere sensörleri ve PIR sensörleri kablolu olarak panele bağlanır; kablosuz sensör kullanılmaz.",
+   "12V siren, panelin kendi 12V çıkışından veya yedek pilden beslenir; siren kendi ayrı güç kaynağına sahip değildir.",
+   "Kurma/kapama için 4 haneli kullanıcı kodu kullanılır.",
+   "SMS, önceden tanımlı tek bir telefon numarasına gönderilir.",
+   "Tuş takımında durum LED'leri (kurulu/kapalı/alarm) bulunur, ekran yoktur.",
+   "Panel haftalık otomatik test veya uzaktan kurulum gibi bulut özellikleri içermez; yalnızca SMS bildirimi yapar.",
+   "Yedek pil, elektrik kesintisinde alarmın en az birkaç saat çalışacak kapasitededir."
+  ],
+  "clarifying_questions": [
+   "Sensörler kablolu mu olacak, yoksa kablosuz (radyo) mu? Kablosuz ise panelin hangi frekans ve protokolü desteklemesi gerekir ve bu da donanımı değiştirir.",
+   "SMS birden fazla telefon numarasına gidecek mi, ve yedek pil elektrik kesintisinde kaç saat çalışmalı?",
+   "Tuş takımı duvara mı monte edilecek, yoksa panelin üzerinde mi olacak; ayrıca alarm durumunu gösteren LED'ler yeterli mi, yoksa küçük bir ekran ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Kablolu zon girişleri (4 kapı/pencere + 2 PIR)",
+    "why": "Panelin her manyetik ve PIR sensör hattını ayrı bir bölge olarak izlemesi gerekir; bölge kapasitesi bu iş için şarttır.",
+    "sources": [
+     "https://plusonesmart.com/alarm-paneli",
+     "https://www.opax.com/hirsiz-alarm-sistemleri/alarm-kontrol-panelleri"
+    ]
+   },
+   {
+    "feature": "Tuş takımı ve kullanıcı kodu girişi",
+    "why": "Alarmın kurulup kapatılması için panelin kod girişi yapabilmesi gerekir.",
+    "sources": [
+     "https://oseguvenliksistemleri.com/alarm-sistemleri-nasil-calisir",
+     "https://www.kalealarm.com.tr/ev-alarm-sistemleri-nelerden-olusur"
+    ]
+   },
+   {
+    "feature": "Durum LED'leri (kurulu/kapalı/alarm)",
+    "why": "Kullanıcı sistemin durumunu görmeden alarmı güvenle kuramaz veya kapatamaz; ekran yoksa LED geri bildirimi zorunludur.",
+    "sources": [
+     "https://oseguvenliksistemleri.com/alarm-sistemleri-nasil-calisir"
+    ]
+   },
+   {
+    "feature": "12V siren çıkış sürücüsü",
+    "why": "Alarm durumunda sireni çalıştırmak için panelin 12V çıkışı ve sürücü devresi olmalıdır.",
+    "sources": [
+     "https://www.kalealarm.com.tr/ev-alarm-sistemleri-nelerden-olusur"
+    ]
+   },
+   {
+    "feature": "4G LTE modülü ve SIM yuvası",
+    "why": "SMS bildirimi göndermek için panelde hücresel modül ve SIM kart bulunmalıdır.",
+    "sources": [
+     "https://www.roombanker.com/tr/blog/what-is-home-alarm-control-panel"
+    ]
+   },
+   {
+    "feature": "Adaptör girişi ve şebeke kesintisi algılama",
+    "why": "Ana güç adaptörden gelir; elektrik kesintisini algılamak ve yedek pile geçişi tetiklemek için gerilim izleme gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Şarjlı yedek pil ve şarj devresi",
+    "why": "Elektrik kesintisinde alarmın çalışmaya devam etmesi için pil ve pili şarj eden devre gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Sabotaj (tamper) koruması",
+    "why": "Panel veya sensör kutusu açılır ya da sökülürse alarmın tetiklenmesi, sistemin devre dışı bırakılmasını önler.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Ethernet veya WiFi yedek bağlantı",
+    "why": "Ana iletişim kesildiğinde bildirimin başka bir yoldan gitmesi için yedeklilik sağlar.",
+    "sources": [
+     "https://www.roombanker.com/tr/blog/what-is-home-alarm-control-panel",
+     "https://www.opax.com/hirsiz-alarm-sistemleri/alarm-kontrol-panelleri"
+    ]
+   },
+   {
+    "feature": "Birden fazla SMS numarası",
+    "why": "Bildirimin birden fazla kişiye ulaşması için birden fazla hedef numara desteklenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Küçük LCD ekran",
+    "why": "Durum ve arıza bilgisini LED'den daha ayrıntılı göstermek için ekran eklenebilir.",
+    "sources": [
+     "https://oseguvenliksistemleri.com/alarm-sistemleri-nasil-calisir"
+    ]
+   },
+   {
+    "feature": "Kablosuz sensör alıcısı",
+    "why": "Kablolu montaj yerine radyo sensörleri kullanmak isteyen kurulumlar için alıcı eklenebilir.",
+    "sources": [
+     "https://www.roombanker.com/tr/blog/what-is-home-alarm-control-panel",
+     "https://www.incehesap.com/ezviz_akilli-ev-merkezi-kontrol-uniteleri-fiyatlari/sirala-satilan"
+    ]
+   },
+   {
+    "feature": "Arıza ve pil düşük uyarısı",
+    "why": "Pil zayıfladığında veya bir hat koptuğunda kullanıcıyı uyarmak sistemin güvenilirliğini artırır.",
+    "sources": [
+     "https://plusonesmart.com/alarm-paneli"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Ev Alarm Kontrol Paneli Nedir ve Neden Birine İhtiyacınız Var?",
+    "url": "https://www.roombanker.com/tr/blog/what-is-home-alarm-control-panel"
+   },
+   {
+    "title": "Alarm Sistemleri Nasıl Çalışır ? – OSE Güvenlik Sistemleri",
+    "url": "https://oseguvenliksistemleri.com/alarm-sistemleri-nasil-calisir"
+   },
+   {
+    "title": "Alarm Paneli | PlusOneSmart",
+    "url": "https://plusonesmart.com/alarm-paneli"
+   },
+   {
+    "title": "How to build a simple DIY home security alarm system",
+    "url": "https://www.facebook.com/groups/195259792384293/posts/1331667795410148"
+   },
+   {
+    "title": "Akıllı Ev Kontrol Paneli Nedir? | Evnovo",
+    "url": "https://www.evnovo.com/blog/akilli-ev-kontrol-paneli-nedir"
+   },
+   {
+    "title": "Hırsız Alarm Kontrol Panelleri: Profesyonel Güvenlik Kontrol Üniteleri - Opax",
+    "url": "https://www.opax.com/hirsiz-alarm-sistemleri/alarm-kontrol-panelleri"
+   },
+   {
+    "title": "Alarm Sistemi Nedir? | Kale Alarm",
+    "url": "https://www.kalealarm.com.tr/ev-alarm-sistemleri-nelerden-olusur"
+   },
+   {
+    "title": "Ezviz Akıllı Ev Merkezi Kontrol Üniteleri - Uygun Fiyatlar",
+    "url": "https://www.incehesap.com/ezviz_akilli-ev-merkezi-kontrol-uniteleri-fiyatlari/sirala-satilan"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "revise",
+   "summary": "The BOM covers all must-have features and the core architecture (ESP32, 4G, keypad, 12V siren driver, adapter plus 18650 backup) is sound. It needs two fixes before ordering: the mains-sense divider is the wrong part for 12V, and the siren stays silent during a power cut even though the spec expects the alarm to keep working on backup.</parameter>\n<parameter name=\"issues\">[{\"severity\":\"major\",\"message\":\"The mains-sense divider 'voltage_divider' is 1k + 2k. On 12V it outputs about 4V, which exceeds the ESP32 ADC's 3.3V limit and can damage the pin. The BOM's own assumptions say this, but the part was not replaced. Replace it with a 12V-appropriate divider (for example 10k + 4.7k built from catalog resistors, which gives about 3.9V at 12V, so a lower-ratio pair or a zener clamp is safer) and update the mains_divider entry.\",\"instance_ids\":[\"mains_divider\"]},{\"severity\":\"major\",\"message\":\"During a mains outage the 12V siren gets no power, because the backup is only 5V (18650 + boost). The spec says the panel keeps working from backup and the siren is a core output (spec assumption: the siren is fed from the 12V output or the backup battery). Add a 12V backup source for the siren, such as a 12V SLA/lead-acid battery with charging, or drop the 12V siren in favour of a 5V-powered one, then update the power plan and battery line.\",\"instance_ids\":[\"siren\",\"battery\",\"charger\",\"boost_bat\",\"siren_driver\"]},{\"severity\":\"minor\",\"message\":\"The tamper input is a NO tactile push button. A cover-pressed NO switch only works if the cover presses it when closed, and it gives no line-cut detection. Prefer an NC microswitch mounted on the cover and wired in series with the zone so that opening or removing the cover triggers the alarm.\",\"instance_ids\":[\"tamper\"]},{\"severity\":\"minor\",\"message\":\"The siren base resistor is listed as resistor_10k_pullup, but it is a pull-down, and the value is marked as a placeholder in the assumptions. Use a ~1k base resistor for the 2N2222 (the catalog has no 1k part, so note it in the BOM). Also check that the siren's current (EB-165W) is within the TO-92 2N2222 rating of about 600 mA; if it is not, use the IRLZ44N alternative.\",\"instance_ids\":[\"r_siren_base\",\"siren_driver\"]},{\"severity\":\"minor\",\"message\":\"The SIM card and LTE antenna are not in the BOM, and the enclosure is not in the catalog (already listed in missing_from_catalog). Make sure a data-capable SIM and an antenna are added to the order.\",\"instance_ids\":[\"lte\"]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Kablolu zon girişleri (4 kapı/pencere + 2 PIR)",
+     "status": "covered",
+     "instance_ids": [
+      "door_1",
+      "door_2",
+      "door_3",
+      "door_4",
+      "pir_1",
+      "pir_2"
+     ]
+    },
+    {
+     "feature": "Tuş takımı ve kullanıcı kodu girişi",
+     "status": "covered",
+     "instance_ids": [
+      "keypad"
+     ]
+    },
+    {
+     "feature": "Durum LED'leri (kurulu/kapalı/alarm)",
+     "status": "covered",
+     "instance_ids": [
+      "led_armed",
+      "led_disarmed",
+      "led_alarm",
+      "r_led_armed",
+      "r_led_disarmed",
+      "r_led_alarm"
+     ]
+    },
+    {
+     "feature": "12V siren çıkış sürücüsü",
+     "status": "covered",
+     "instance_ids": [
+      "siren",
+      "siren_driver",
+      "r_siren_base",
+      "siren_flyback"
+     ]
+    },
+    {
+     "feature": "4G LTE modülü ve SIM yuvası",
+     "status": "covered",
+     "instance_ids": [
+      "lte"
+     ]
+    },
+    {
+     "feature": "Adaptör girişi ve şebeke kesintisi algılama",
+     "status": "covered",
+     "instance_ids": [
+      "adapter",
+      "mains_divider"
+     ]
+    },
+    {
+     "feature": "Şarjlı yedek pil ve şarj devresi",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "charger",
+      "boost_bat",
+      "diode_buck",
+      "diode_boost"
+     ]
+    },
+    {
+     "feature": "Sabotaj (tamper) koruması",
+     "status": "covered",
+     "instance_ids": [
+      "tamper"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Kablolu zonlu ev alarm paneli: 4 kapı/pencere manyetik sensörü ve 2 PIR sensörü izlenir, 4x4 tuş takımıyla kurulup kapatılır, 12V siren çalar ve 4G LTE üzerinden tek numaraya SMS gönderilir. Şebeke kesilince şarjlı Li-ion pilden çalışmaya devam eder.</project_summary>\n<parameter name=\"assumptions\">[\"Ana kontrol olarak ESP32-DevKitC seçildi: 3.3V mantık, yeterli GPIO ve kolay geliştirme. Kablosuz (WiFi) bağlantı kullanılmıyor; yalnızca 4G.\", \"Kapı/pencere sensörleri kablolu NO (normalde açık) reed kontaklar varsayıldı; kontak bir GPIO ile GND arasına bağlanır, dahili pull-up kullanılır. NC tip gerekirse yazılım mantığı ters çevrilir.\", \"PIR sensörler HC-SR501 varsayıldı: 5V ile beslenir, çıkışı 3.3V olduğu için ESP32 pinine doğrudan bağlanır.\", \"Tuş takımı 4x4 matris membran tuş takımı; 4 haneli kullanıcı kodu yazılımda işlenir. Ekran yok; durum için 3 adet 5mm LED (kurulu / kapalı / alarm) ve 330 ohm dirençler eklendi.\", \"Sabotaj (tamper) için kutu kapağına monte edilen bir tactile push button (NO) kullanıldı; açılınca alarm tetiklenir.\", \"Siren sürücüsü: 2N2222 ile düşük taraf anahtar. Tabanda ~1k seri direnç gerekir (katalogda yok; 10k pull-down olarak gösterildi). Siren indüktif ise 1N4007 serbest dönüş diyodu sirenin uçlarına ters bağlanır.\", \"Ana güç: 12V 3A adaptör (şebeke). Siren doğrudan 12V'tan beslenir. LM2596 buck modülü 12V'u 5V'a indirir (ESP32, PIR'lar, LTE modülü). Buck çıkışı 5V'a trimmer ile ayarlanmalıdır.\", \"Yedek pil: 18650 hücre + TP4056 şarj devresi (koruma dahil) + MT3608 boost (hücreyi 5V'a yükseltir). İki 5V kaynak 1N5822 Schottky diyotlarla OR'lanır; pil ve adaptör aynı 5V hattını besler.\", \"Şebeke kesintisi algılama: 12V hattı bir gerilim bölücüden ESP32 ADC pinine okunur. Katalogdaki 1k/2k bölücü 12V için uygun değildir; 12V'u ADC'nin 3.3V sınırının altına indiren daha yüksek dirençli bir bölücü (ör. 10k/4.7k) kullanılmalıdır.\", \"LTE modülü (SIM7600 sınıfı) 2A'ya kadar pik çeker: 1000 uF bulk kondansatör modülün besleme uçlarına yakın konur. SIM kart veri paketli olmalıdır.\", \"Yedek pil yalnızca 5V devreyi besler; siren ve 12V hat elektrik kesildiğinde çalışmaz. Kesintide sirenin de çalışması isteniyorsa 12V yedek akü gerekir (bu BOM'da yok).\", \"Opsiyonel (eklenmedi): WiFi yedek bağlantı, ikinci SMS numarası, LCD ekran, kablosuz sensör alıcısı, pil düşük uyarısı.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Elektrik kesintisinde sirenin de çalışması gerekiyor mu? Gerekiyorsa 12V akü ve şarj devresi eklenmeli; şu an siren yalnızca şebekeyle çalışır.",
+   "SMS yalnızca tek numaraya mı gidecek, yoksa birden fazla numara mı gerekli? Yedek pil kaç saat çalışmalı? (2600 mAh 18650 ile birkaç saat varsayıldı.)"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol ünitesi: zon okuma, tuş takımı, siren sürücüsü, LTE UART, pil ve şebeke izleme",
+    "interface": "gpio",
+    "why": "3.3V mantık, çok sayıda serbest GPIO ve UART; sensör, tuş ve LED sayısını karşılar.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "door_1",
+    "id": "mc38_reed_door_contact",
+    "quantity": 1,
+    "role": "1. kapı/pencere manyetik sensörü",
+    "interface": "gpio",
+    "why": "Kablolu, güç gerektirmeyen reed kontak; zon girişine doğrudan bağlanır.",
+    "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   },
+   {
+    "instance_id": "door_2",
+    "id": "mc38_reed_door_contact",
+    "quantity": 1,
+    "role": "2. kapı/pencere manyetik sensörü",
+    "interface": "gpio",
+    "why": "Ayrı zon için ayrı kontak.",
+    "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   },
+   {
+    "instance_id": "door_3",
+    "id": "mc38_reed_door_contact",
+    "quantity": 1,
+    "role": "3. kapı/pencere manyetik sensörü",
+    "interface": "gpio",
+    "why": "Ayrı zon için ayrı kontak.",
+    "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   },
+   {
+    "instance_id": "door_4",
+    "id": "mc38_reed_door_contact",
+    "quantity": 1,
+    "role": "4. kapı/pencere manyetik sensörü",
+    "interface": "gpio",
+    "why": "Ayrı zon için ayrı kontak.",
+    "name": "MC-38 Wired Magnetic Door/Window Contact (2-wire reed switch with magnet)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.semiconductorforu.com/mc-38-wired-door-window-sensor-working-pinout-specifications-and-applications"
+   },
+   {
+    "instance_id": "pir_1",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "1. PIR hareket sensörü",
+    "interface": "gpio",
+    "why": "Hareket zonu; 3.3V çıkış ESP32 için güvenli, 5V ile beslenir.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pir_2",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "2. PIR hareket sensörü",
+    "interface": "gpio",
+    "why": "İkinci hareket zonu.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "keypad",
+    "id": "keypad_4x4_membrane",
+    "quantity": 1,
+    "role": "Kurma/kapama ve 4 haneli kod girişi",
+    "interface": "gpio",
+    "why": "Dahili pull-up ile 8 GPIO'ya bağlanan pasif matris tuş takımı; ek sürücü gerektirmez.",
+    "name": "4x4 Matrix Membrane Keypad (16 keys, 8-pin ribbon)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_armed",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Kurulu durum LED'i",
+    "interface": "gpio",
+    "why": "Sistemin kurulu olduğunu gösterir.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_disarmed",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Kapalı durum LED'i",
+    "interface": "gpio",
+    "why": "Sistemin kapalı olduğunu gösterir.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_alarm",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Alarm durum LED'i",
+    "interface": "gpio",
+    "why": "Alarm durumunu gösterir.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_led_armed",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kurulu LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_led_disarmed",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kapalı LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_led_alarm",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Alarm LED akım sınırlama",
+    "interface": "gpio",
+    "why": "LED'i korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "tamper",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Sabotaj (kutu açılma) anahtarı",
+    "interface": "gpio",
+    "why": "Kutu kapağına monte edilir; açılınca alarm tetiklenir.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "siren",
+    "id": "eb165w_12v_110db_siren",
+    "quantity": 1,
+    "role": "Alarm sireni (12V)",
+    "interface": "power",
+    "why": "Alarm durumunda sesli uyarı; 12V hattan beslenir ve düşük taraf anahtarla sürülür.",
+    "name": "EB-165W White 12V 110dB Wired Alarm Siren (2-wire, 12V DC)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.securitysystemssupplier.com/products/Electric-Siren-Strobe-Siren.htm"
+   },
+   {
+    "instance_id": "siren_driver",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "12V siren düşük taraf anahtarı",
+    "interface": "gpio",
+    "why": "3.3V GPIO ile sürülebilir; siren akımı için yeterli.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "r_siren_base",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Siren transistörü taban pull-down direnci",
+    "interface": "gpio",
+    "why": "Açılış sırasında sireni kapalı tutar.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "siren_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Siren bobini için serbest dönüş diyodu",
+    "interface": "power",
+    "why": "Siren indüktif ise anahtarlama darbesinden transistörü korur.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lte",
+    "id": "sim7600_lte",
+    "quantity": 1,
+    "role": "4G LTE SMS gönderimi",
+    "interface": "uart",
+    "why": "Hücresel SMS için tek bağlantı; GNSS de içerir.",
+    "name": "SIM7600-class 4G LTE Module (breakout)",
+    "category": "communication",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lte_bulk",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LTE modülü besleme tamponu",
+    "interface": "power",
+    "why": "LTE 2A'ya kadar pik çeker; gerilim düşüşünü önler.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "Ana şebeke güç adaptörü (12V)",
+    "interface": "power",
+    "why": "Siren ve buck regülatörüne 12V sağlar.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "12V'tan 5V üretimi (board, PIR, LTE)",
+    "interface": "power",
+    "why": "Ayarlanabilir buck; 5V rayı için 3A kapasite yeterli.",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "mains_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "12V hattı şebeke kesintisi izleme bölücüsü",
+    "interface": "adc",
+    "why": "12V'u ESP32 ADC'sinin okuyabileceği seviyeye indirir (değerler 12V için yeniden seçilmeli).",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Yedek pil",
+    "interface": "power",
+    "why": "Şebeke kesilince 5V devreyi besler.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Yedek pil şarj ve koruma devresi",
+    "interface": "power",
+    "why": "Li-ion hücreyi güvenli şarj eder ve korur.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_bat",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pilden 5V üretimi",
+    "interface": "power",
+    "why": "Hücre 3.0-4.2V'u 5V'a yükseltir.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "diode_buck",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Adaptör 5V kaynağının OR diyodu",
+    "interface": "power",
+    "why": "Adaptör 5V'u ile pil 5V'unun birbirini beslemesini önler.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   },
+   {
+    "instance_id": "diode_boost",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Pil 5V kaynağının OR diyodu",
+    "interface": "power",
+    "why": "Pil 5V'unun adaptör hattına geri akmasını önler.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "irlz44n_mosfet",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "IRLZ44N daha büyük siren akımına dayanır ve daha az ısınır, ama 3.3V GPIO ile tam açılmaz; 5V gate sürüşü gerekir."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W de WiFi/BLE ve UART sunar; ancak yalnızca 3 ADC girişi var, şebeke izleme ve GPIO sayısı için daha dar."
+   },
+   {
+    "replace_id": "adapter_12v_3a",
+    "with_id": "dc_adapter_12v_1a_barrel",
+    "tradeoff": "Daha ucuz ve küçük, fakat 1A sınırı siren ve buck'ı birlikte taşımaz; yalnızca küçük siren ve düşük yük için uygundur."
+   }
+  ],
+  "power_plan": "Ana güç: 12V 3A adaptör (şebeke). Adaptörün 12V çıkışı siren hattına (2N2222 düşük taraf anahtarından) ve LM2596 buck'a gider; buck 5V üretir (ESP32, PIR'lar, LTE modülü; LTE için 1000 uF tampon). Yedek pil: 18650 hücre, TP4056 ile 5V hattından şarj edilir; MT3608 boost pili 5V'a yükseltir. Adaptör 5V ve pil 5V'u 1N5822 diyotlarla OR'lanır. Şebeke kesilirse 12V hattı düşer, ESP32 bunu bölücüden okuyup pilde çalışmaya devam eder. Siren yalnızca şebekede çalışır (12V yedek akü eklenirse düzelir). Tüm GND'ler ortaktır. Pil süresi: 2600 mAh hücre ve düşük ortalama tüketimle birkaç saat; LTE gönderimleri pili hızlı tüketir.",
+  "missing_from_catalog": [
+   "Plastik veya metal alarm kutusu (panel montajı, kapak ve sabotaj kapağı için mekanik kasa)",
+   "LTE anteni ve veri paketli SIM kart (anten modüle takılır; SIM kart yuvaya girer)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "lte"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "door_1",
+     "pin": "Wire 1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kapı/pencere 1 zonu. Dahili pull-up (INPUT_PULLUP). Açıkken HIGH, kapalıyken LOW."
+   },
+   {
+    "from": {
+     "instance_id": "door_1",
+     "pin": "Wire 2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Reed kontağın diğer ucu GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "door_2",
+     "pin": "Wire 1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kapı/pencere 2 zonu. Dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "door_2",
+     "pin": "Wire 2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "door_3",
+     "pin": "Wire 1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kapı/pencere 3 zonu. Dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "door_3",
+     "pin": "Wire 2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "door_4",
+     "pin": "Wire 1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kapı/pencere 4 zonu. Dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "door_4",
+     "pin": "Wire 2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "pir_1",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "PIR 1 çıkışı 3.3V; yalnızca giriş pini."
+   },
+   {
+    "from": {
+     "instance_id": "pir_2",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "PIR 2 çıkışı 3.3V; yalnızca giriş pini."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş satırı 1 (çıkış olarak sürülür)."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş satırı 2."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş satırı 3."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "R4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş satırı 4."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş sütunu 1, dahili pull-up. Sıra multimetre ile kontrol edilmeli."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş sütunu 2, dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş sütunu 3, dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "keypad",
+     "pin": "C4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tuş sütunu 4, dahili pull-up."
+   },
+   {
+    "from": {
+     "instance_id": "led_armed",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO2"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "r_led_armed",
+      "note": "330 ohm akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Kurulu LED. GPIO2 strapping pini; LED GND'ye bağlı."
+   },
+   {
+    "from": {
+     "instance_id": "led_armed",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "led_disarmed",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO15"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "r_led_disarmed",
+      "note": "330 ohm akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Kapalı LED. GPIO15 strapping pini."
+   },
+   {
+    "from": {
+     "instance_id": "led_disarmed",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "led_alarm",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "r_led_alarm",
+      "note": "330 ohm akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Alarm LED. GPIO5 strapping pini; boot'ta PWM çıkabilir."
+   },
+   {
+    "from": {
+     "instance_id": "led_alarm",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "tamper",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO0"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sabotaj anahtarı. GPIO0 dahili pull-up kullanır; kart BOOT butonuyla aynı pin."
+   },
+   {
+    "from": {
+     "instance_id": "tamper",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "siren_driver",
+     "pin": "B"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO14"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Siren sürücü tabanı. Tabanda ~1k seri direnç gerekli (BOM'da yok). GPIO14 boot'ta PWM çıkarabilir."
+   },
+   {
+    "from": {
+     "instance_id": "lte",
+     "pin": "RXD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "ESP32 TX (UART2) -> LTE RXD. Çapraz bağlantı."
+   },
+   {
+    "from": {
+     "instance_id": "lte",
+     "pin": "TXD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "uart_rx",
+    "via": [],
+    "wire_color": "white",
+    "note": "LTE TXD (3.3V) -> ESP32 RX (UART2). Çapraz bağlantı."
+   },
+   {
+    "from": {
+     "instance_id": "lte",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LTE GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "mains_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "12V şebeke izleme, ADC1 (GPIO36). Bölücü oranı yaklaşık 0.176 (örn. 22k/4.7k); 12V'ta yaklaşık 2.1V. Katalog 1k/2k 12V için uygun değil."
+   },
+   {
+    "from": {
+     "instance_id": "mains_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "LTE_UART",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "lte"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "mains_divider",
+     "pin": "IN"
+    },
+    "note": "12V şebeke izleme bölücüsü girişi."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "12V adaptör, buck girişi (kırmızı)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Adaptör GND buck girişine (siyah)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND kart GND'sine ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "siren",
+     "pin": "M+"
+    },
+    "note": "Siren 12V+ doğrudan adaptörden."
+   },
+   {
+    "from": {
+     "instance_id": "siren",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "siren_driver",
+     "pin": "C"
+    },
+    "note": "Siren 12V- tarafı 2N2222 kollektörüne (düşük taraf anahtar)."
+   },
+   {
+    "from": {
+     "instance_id": "siren_driver",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "2N2222 emitter GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "r_siren_base",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "siren_driver",
+     "pin": "B"
+    },
+    "note": "Taban pull-down: taban ile emitter arasında."
+   },
+   {
+    "from": {
+     "instance_id": "r_siren_base",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Pull-down diğer ucu GND."
+   },
+   {
+    "from": {
+     "instance_id": "siren_flyback",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "siren",
+     "pin": "M+"
+    },
+    "note": "Flyback diyot katodu sirenin + ucuna (ters polarite)."
+   },
+   {
+    "from": {
+     "instance_id": "siren_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "siren",
+     "pin": "M-"
+    },
+    "note": "Flyback diyot anodu sirenin - ucuna."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "diode_buck",
+     "pin": "Anode"
+    },
+    "note": "Buck 5V çıkışı, OR diyodu girişi. Buck çıkışı diyot düşümünü telafi için yaklaşık 5.3V ayarlanmalı."
+   },
+   {
+    "from": {
+     "instance_id": "diode_buck",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5V'u kartın 5V pinine."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "lte",
+     "pin": "VIN"
+    },
+    "note": "UYARI: kart 5V rayi 500 mA ile sınırlı, LTE 2A'ya kadar pik çeker. Kurulumdan önce ayrı 5V/3A bir besleme yolu ile değiştirilmeli."
+   },
+   {
+    "from": {
+     "instance_id": "lte_bulk",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "lte",
+     "pin": "VIN"
+    },
+    "note": "1000 uF tampon, LTE besleme uçlarına yakın (+ uzun bacak)."
+   },
+   {
+    "from": {
+     "instance_id": "lte_bulk",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "lte",
+     "pin": "GND"
+    },
+    "note": "Tampon kondansatörün - ucu GND."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck çıkış GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "pir_1",
+     "pin": "VCC"
+    },
+    "note": "PIR 1 besleme 5V (düşük akım, 0.1 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "pir_1",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "PIR 1 GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "pir_2",
+     "pin": "VCC"
+    },
+    "note": "PIR 2 besleme 5V (düşük akım)."
+   },
+   {
+    "from": {
+     "instance_id": "pir_2",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "PIR 2 GND."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Li-ion hücre + ucu TP4056 B+ (kırmızı). Kısa devre yapmayın."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Hücre - ucu TP4056 B-."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_bat",
+     "pin": "VIN+"
+    },
+    "note": "Korumalı pil çıkışı MT3608 girişine."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_bat",
+     "pin": "VIN-"
+    },
+    "note": "Pil GND MT3608 girişine."
+   },
+   {
+    "from": {
+     "instance_id": "boost_bat",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "diode_boost",
+     "pin": "Anode"
+    },
+    "note": "Pil 5V çıkışı (MT3608 önceden 5.2V ayarlanmalı), OR diyodu girişi."
+   },
+   {
+    "from": {
+     "instance_id": "diode_boost",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Pil 5V'u kartın 5V rayına (OR'lanmış)."
+   },
+   {
+    "from": {
+     "instance_id": "boost_bat",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost GND ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "DOOR_1_PIN": "GPIO27",
+   "DOOR_2_PIN": "GPIO13",
+   "DOOR_3_PIN": "GPIO4",
+   "DOOR_4_PIN": "GPIO23",
+   "PIR_1_PIN": "GPIO34",
+   "PIR_2_PIN": "GPIO35",
+   "KEY_ROW1_PIN": "GPIO32",
+   "KEY_ROW2_PIN": "GPIO33",
+   "KEY_ROW3_PIN": "GPIO25",
+   "KEY_ROW4_PIN": "GPIO26",
+   "KEY_COL1_PIN": "GPIO19",
+   "KEY_COL2_PIN": "GPIO18",
+   "KEY_COL3_PIN": "GPIO21",
+   "KEY_COL4_PIN": "GPIO22",
+   "LED_ARMED_PIN": "GPIO2",
+   "LED_DISARMED_PIN": "GPIO15",
+   "LED_ALARM_PIN": "GPIO5",
+   "TAMPER_PIN": "GPIO0",
+   "SIREN_PIN": "GPIO14",
+   "LTE_TX_PIN": "GPIO17",
+   "LTE_RX_PIN": "GPIO16",
+   "MAINS_SENSE_PIN": "GPIO36"
+  },
+  "wiring_notes": [
+   "Önce güç: buck modülünü 12V girişe bağlayıp çıkışı multimetre ile 5.3V'a ayarlayın, sonra yükü bağlayın. MT3608'i pil bağlanmadan önce 5.2V'a ayarlayın.",
+   "KRİTİK AÇIK: LTE modülü kartın 5V pininden beslenmemeli (500 mA sınırı, 2A pik). LTE için ayrı 5V/3A kaynak yolu kurulmadan sistem çalıştırılmamalıdır.",
+   "TP4056 şarj girişi (IN+) bu şemada bağlanmadı: şarj için 5V kaynağı (1A) ayrı bir 5V girişe bağlanmalıdır; aksi halde pil şarj olmaz.",
+   "Reed kontaklar NO tip olmalı; NC kullanılırsa yazılımda mantık ters çevrilir. Mıknatıs 15-25 mm mesafede.",
+   "PIR'lar yaklaşık 1 dakika ısınma süresi gerektirir.",
+   "Tuş takımı şeridinin pin sırasını (R1..R4, C1..C4) kurulumdan önce multimetre ile doğrulayın.",
+   "Siren tabanına 1k seri direnç eklenmelidir (BOM'da yok). Sürücü tabanı 10k ile emitter'a çekilmiştir.",
+   "Sabotaj anahtarı için ayrı pull-up yok; GPIO0 dahili pull-up kullanır. Kart BOOT butonuyla aynı pin olduğu için yeniden başlatmada dikkat edin.",
+   "Şebeke bölücüsü 1k/2k değil, 22k/4.7k gibi yüksek dirençli olmalıdır (12V için).",
+   "Strapping pinler (GPIO2, GPIO5, GPIO15, GPIO14) LED ve siren için kullanıldı; boot sırasında sorun olursa değiştirin.",
+   "LTE SIM kartı veri paketli olmalı; anten modüle takılmalı. Modül ilk açılışta 20-30 saniye kayıt süresi alabilir.",
+   "Açık sorular: Kesintide siren çalışmalı mı (12V akü gerekir)? SMS tek numaraya mı gidecek? Pil süresi hedefi nedir?"
+  ],
+  "safety_warnings": [
+   "Şebeke adaptörü 230V şebekeden beslenir: kutu içinde mains bağlantıları yalıtılmış ve sigortalı olmalı; kurulumu yetkili kişi yapmalı.",
+   "18650 Li-ion hücre: kısa devre, delme, lehimleme ve ters bağlantıdan kaçının; korumalı TP4056 kullanın ve yangına dayanıklı bir yerde şarj edin.",
+   "Siren ve buck yaklaşık 2-3A akım taşır; kablolar yeterli kesitte olmalı, buck ısınabilir.",
+   "LTE modülü 2A'ya kadar pik çeker; kart 5V pinine bağlanması aşırı yük riskidir (yukarıdaki uyarıya bakın).",
+   "Elektrik kesintisinde yalnızca 5V devre pilden çalışır; siren 12V olmadan çalışmaz."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~4 h (2600 mAh at ~516 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "PIN_CONFLICT",
+     "message": "board.GPIO36 carries several different signals: siren.M+, adapter.+12V.",
+     "instance_ids": [
+      "board",
+      "siren",
+      "adapter"
+     ],
+     "pins": [
+      "board.GPIO36",
+      "siren.M+",
+      "adapter.+12V"
+     ]
+    }
+   ],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO0 is a strapping/boot-sensitive pin (BOOT button; LOW at reset enters download mode).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO0"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO14 is a strapping/boot-sensitive pin (Outputs a PWM signal at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO14"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO15 is a strapping/boot-sensitive pin (MTDO strapping; outputs PWM at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO15"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO2 is a strapping/boot-sensitive pin (Strapping (LOW/floating to flash); onboard LED on many clones).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO2"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO5 is a strapping/boot-sensitive pin (Strapping pin; outputs PWM at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO5"
+     ]
+    },
+    {
+     "level": "warning",
+     "code": "RAIL_OVERCURRENT",
+     "message": "Parts on board.5V can draw ~2000 mA at peak, above its ~500 mA limit; use an external supply.",
+     "instance_ids": [
+      "pir_1",
+      "pir_2",
+      "lte",
+      "board"
+     ],
+     "pins": [
+      "board.5V"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 210,
+    "output_tokens": 1936,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 10177,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4882,
+    "output_tokens": 2284,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10988,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 74622,
+    "output_tokens": 21053,
+    "cache_read_tokens": 70664,
+    "cache_write_tokens": 0,
+    "latency_ms": 84936,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 18023,
+    "output_tokens": 2115,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 14961,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 13384,
+    "output_tokens": 3632,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 17346,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 92152,
+    "output_tokens": 36040,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 132225,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "PIN_CONFLICT",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN",
+     "FLOATING_GROUND"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 275850,
+  "est_cost_usd": 0.054707
+ },
+ "sourcing": [
+  {
+   "request": "12V 110dB elektronik iç mekan alarm sireni (2 telli, 12V DC, ~300 mA, ör. 'HY-S12 12V 110dB indoor siren')",
+   "status": "found",
+   "id": "eb165w_12v_110db_siren",
+   "name": "EB-165W White 12V 110dB Wired Alarm Siren (2-wire, 12V DC)",
+   "urls": [
+    "https://www.securitysystemssupplier.com/products/Electric-Siren-Strobe-Siren.htm"
+   ],
+   "reason": ""
+  }
+ ]
+}

@@ -1,0 +1,656 @@
+{
+ "spec": {
+  "product_type": "Battery-powered smart mailbox sensor with phone notifications",
+  "summary": "Detects when mail is dropped into the mailbox and sends a notification to the user's phone. It runs on batteries for months by sleeping between mail events.",
+  "use": "Fixed to the inside of a home mailbox or letter slot. The user installs it once, then gets a phone alert each time mail arrives. No interaction is needed day to day.",
+  "environment": "Outdoor, exposed to rain, humidity, dust and temperature swings (assumed about -20 to 50 °C). Enclosure must be sealed against water and dust.",
+  "inputs": [
+   "Mail-drop sensor on the slot or flap (e.g. reed switch or magnetic flap sensor, or an infrared break-beam)",
+   "Battery voltage monitor"
+  ],
+  "outputs": [
+   "Bluetooth Low Energy notification to the user's phone when mail is detected",
+   "Low-battery alert sent to the phone"
+  ],
+  "link": [
+   "ble"
+  ],
+  "power": "battery",
+  "assumptions": [
+   "Sensor is mounted inside a mailbox or on a letter slot, fixed in place, with no mains power available",
+   "Phone connects directly over BLE, so no Wi-Fi or cellular module is needed; phone must be within BLE range (roughly 10 m) to receive alerts",
+   "Battery is replaceable (e.g. standard lithium cells), designed for at least 6 months between changes",
+   "Device sleeps and wakes only on a mail-drop event to save power",
+   "Notification means a push message from a companion phone app; the app is not part of this hardware spec",
+   "No display, buzzer or status LED, to keep power use low; setup is done through the phone app",
+   "Enclosure is weatherproof (rated for outdoor use) and mounts with screws or adhesive"
+  ],
+  "clarifying_questions": [
+   "Do you need alerts when you are away from home (out of Bluetooth range)? That would need a Wi-Fi or cellular link, which uses much more battery and would likely cut battery life to weeks, not months.",
+   "What kind of mailbox is it: a wall-mounted slot, a locked box with a flap, or a curbside box? This decides how the mail-drop sensor is mounted and how it is protected from weather.",
+   "Should the device also detect when the mail is picked up, or only when new mail arrives?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "mail-drop sensor (reed switch or magnetic flap sensor)",
+    "why": "Something must detect the flap or door opening when mail drops in, or the device has no event to report.",
+    "sources": [
+     "https://1c3d.com/projects/esp32-smart-mailbox-notifier-build",
+     "https://botmonster.com/smart-home/build-diy-mailbox-notification-sensor-esphome",
+     "https://www.instagram.com/reel/DgHRhqMBPD4"
+    ]
+   },
+   {
+    "feature": "BLE radio for phone notifications",
+    "why": "The phone must receive the alert directly, so the device needs a short-range wireless link that can reach the phone without a hub.",
+    "sources": []
+   },
+   {
+    "feature": "battery power with replaceable cells",
+    "why": "The spec has no mains power, so a battery supply must power the device, and replacing cells is needed to keep it running long-term.",
+    "sources": [
+     "https://1c3d.com/projects/esp32-smart-mailbox-notifier-build",
+     "https://botmonster.com/smart-home/build-diy-mailbox-notification-sensor-esphome"
+    ]
+   },
+   {
+    "feature": "deep-sleep power mode with wake on mail event",
+    "why": "Mail arrives only occasionally, so the device must sleep most of the time to reach months of battery life.",
+    "sources": [
+     "https://www.instagram.com/reel/DgHRhqMBPD4",
+     "https://botmonster.com/smart-home/build-diy-mailbox-notification-sensor-esphome"
+    ]
+   },
+   {
+    "feature": "battery voltage monitor and low-battery alert",
+    "why": "Batteries run down silently, so the device must measure its voltage and warn the phone before the sensor stops working.",
+    "sources": [
+     "https://notific.at/en"
+    ]
+   },
+   {
+    "feature": "sealed weatherproof enclosure",
+    "why": "The mailbox is outdoors, so rain, humidity and dust would damage the electronics unless the housing is sealed.",
+    "sources": []
+   },
+   {
+    "feature": "fixed mounting (screws or self-adhesive strips)",
+    "why": "The sensor must stay fixed to the mailbox or slot so the magnet and switch stay aligned.",
+    "sources": [
+     "https://notific.at/en"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "vibration sensor",
+    "why": "A vibration sensor can confirm a mail drop or detect tampering in addition to the flap switch.",
+    "sources": [
+     "https://www.instagram.com/reel/DgHRhqMBPD4"
+    ]
+   },
+   {
+    "feature": "time-of-flight distance sensor inside the box",
+    "why": "A distance sensor can detect mail stacking inside the box without relying on a flap.",
+    "sources": [
+     "https://botmonster.com/smart-home/build-diy-mailbox-notification-sensor-esphome"
+    ]
+   },
+   {
+    "feature": "USB-rechargeable battery",
+    "why": "A rechargeable pack lets the user top up the battery without buying new cells.",
+    "sources": [
+     "https://notific.at/en"
+    ]
+   },
+   {
+    "feature": "battery level shown in the phone app",
+    "why": "Reporting the level before it is low lets the user plan a battery change.",
+    "sources": [
+     "https://notific.at/en"
+    ]
+   },
+   {
+    "feature": "long-range link (LoRa, Wi-Fi or cellular) for alerts away from home",
+    "why": "Alerts outside Bluetooth range need a longer-range link, though it uses much more battery.",
+    "sources": [
+     "https://notific.at/en",
+     "https://www.smarthomeexplorer.com/guides/best-smart-mailbox-sensors-notifications-2026"
+    ]
+   },
+   {
+    "feature": "mail pickup detection",
+    "why": "A second event can show when mail is removed, which needs a second sensing method.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Best Smart Mailbox Sensors of 2026: Top Picks Tested",
+    "url": "https://www.smarthomeperfected.com/mailbox-sensor"
+   },
+   {
+    "title": "AethelBotics, on Instagram: \"I Built a Battery-Powered Smart Mailbox That Texts Me When Mail Arrives! 📬📱 DIY Smart Mailbox Alert …\"",
+    "url": "https://www.instagram.com/reel/DgHRhqMBPD4"
+   },
+   {
+    "title": "Notificat - Smart mailbox sensor with push notifications",
+    "url": "https://notific.at/en"
+   },
+   {
+    "title": "Build a Battery-Powered ESP32 Smart Mailbox Notifier · Projects · 1c3d://",
+    "url": "https://1c3d.com/projects/esp32-smart-mailbox-notifier-build"
+   },
+   {
+    "title": "15 Best Mailbox Alert Systems That Actually Work Hard – Nerd Techy",
+    "url": "https://nerdtechy.com/best-mailbox-alert-system"
+   },
+   {
+    "title": "Iot - Tag - Botmonster Tech",
+    "url": "https://botmonster.com/tags/iot/page/2"
+   },
+   {
+    "title": "Best Smart Mailbox Sensors 2026: Ring, eufy & USPS",
+    "url": "https://www.smarthomeexplorer.com/guides/best-smart-mailbox-sensors-notifications-2026"
+   },
+   {
+    "title": "ESP32 mailbox sensor: reed switch, VL53L0X, $15, months battery | Botmonster Tech",
+    "url": "https://botmonster.com/smart-home/build-diy-mailbox-notification-sensor-esphome"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The plan covers the core idea: an ESP32 wakes from deep sleep on a reed-switch GPIO, sends BLE alerts, and reads the AA pack voltage for a low-battery alert. The reed switch, sealed enclosure and mounting hardware are not in the catalog and are listed as missing, which is acceptable. The main risk is that the DevKit's regulator and power LED likely draw far more than the tens of microamps the power plan assumes, so \"several months\" is optimistic.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The power plan says deep sleep is tens of microamps plus regulator and LED, but an ESP32-DevKitC's onboard regulator and power LED usually draw from about 1 mA to several mA even in deep sleep. At that rate a 2000 mAh pack may last weeks, not months. Measure the real sleep current early, and remove the power LED (or the regulator's LED) if you can. The bare-module design mentioned in the assumptions would fix this, but it is outside the catalog.",
+     "instance_ids": [
+      "board",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 10k/10k divider draws about 0.3 mA from the pack all the time. To save power, power the divider from a spare GPIO (for example through a 2N2222 transistor) and enable it only when reading the battery. Also, resistor_10k_pullup is a pull-up part, so the divider is a repurposed item; plain 10k resistors work the same.",
+     "instance_ids": [
+      "batt_div_top",
+      "batt_div_bottom"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BOM does not list a reed switch, so the mail-drop sensor is not covered by any catalog part. This is acceptable because it is listed under missing_from_catalog, but buy a normally-open reed switch with a magnet and check the pinout before ordering.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "mail-drop sensor (reed switch or magnetic flap sensor)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "BLE radio for phone notifications",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "battery power with replaceable cells",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "deep-sleep power mode with wake on mail event",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "battery voltage monitor and low-battery alert",
+     "status": "covered",
+     "instance_ids": [
+      "batt_div_top",
+      "batt_div_bottom",
+      "board"
+     ]
+    },
+    {
+     "feature": "sealed weatherproof enclosure",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "fixed mounting (screws or self-adhesive strips)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The plan cannot work as written. The board has no power path from the 4xAA pack, and the reed switch that wakes the board is not in the BOM or wired to GPIO33. The divider wiring is correct, but the 10k/10k resistors contradict the months-of-battery-life goal.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "No power path to the board. The AA pack (4.8-6 V) is wired only to the divider and GND, and the notes say a buck converter is needed but it is not in the BOM, the components list, or the connections. Add a buck converter rated for a 4.8-6 V input with a regulated 5 V output to the BOM. Wire BAT+ to its input, its output to the board 5V pin, and BAT- to its ground and board GND.",
+     "instance_ids": [
+      "battery",
+      "board"
+     ]
+    },
+    {
+     "severity": "major",
+     "message": "The reed switch is missing from the BOM and the wiring. GPIO33 (REED_WAKE_PIN) has no connection, so the wake sensor cannot work. Add a normally-open 2-wire reed switch with magnet to the BOM. Wire one lead to GPIO33 and the other to GND, and mount the magnet on the flap so it lines up when the flap closes.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 10k/10k divider draws about 0.3 mA continuously, which is inconsistent with the 'several months' battery-life claim. Use higher-value resistors, such as 100k/100k, or switch the divider from a GPIO so it is powered only during the periodic read. The BOM currently lists 10k parts, so update the components as well as the notes.",
+     "instance_ids": [
+      "batt_div_top",
+      "batt_div_bottom"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Both divider resistors use the catalog ID 'resistor_10k_pullup', which suggests a pull-up. The wiring notes already say they are used only as a divider, but a beginner may be confused. Consider a plain resistor ID or a clearer role label.",
+     "instance_ids": [
+      "batt_div_top",
+      "batt_div_bottom"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The DevKit's onboard power LED and regulator draw current during sleep, which the plan acknowledges. Consider removing the power LED for battery life, and note this in the build steps rather than only in the assumptions.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered mailbox sensor: a flap-mounted reed switch wakes an ESP32 from deep sleep when mail drops in, and it sends a BLE notification to the phone. It also reports low battery over BLE.",
+  "assumptions": [
+   "Used the ESP32-DevKitC because it has BLE and a deep-sleep mode with GPIO wake. The catalog has no ultra-low-power board, so months of battery life depend on the DevKit's regulator and power LED. A bare ESP32 module on a custom board would last longer; remove the DevKit's power LED if you can.",
+   "Replaceable 4x AA pack (4.8-6 V) feeds the DevKit's 5V pin. No charger, boost or battery-level converter is needed.",
+   "The reed switch is a normally-open magnetic switch, wired between a GPIO (internal pull-up, RTC-capable such as GPIO33) and GND. A small magnet is fixed to the flap, and the switch closes when the magnet passes it. The board wakes from deep sleep on that GPIO falling edge.",
+   "Battery voltage is read through a 10k/10k divider (two resistors) from the pack to an ADC1 pin such as GPIO35. The divider draws about 0.3 mA from the pack continuously, which is significant for months of life. Higher-value resistors (for example 100k/100k, not in the catalog) would reduce this.",
+   "Low-battery alert is sent as a BLE notification from the firmware. No buzzer, LED or display, as the spec asks.",
+   "Optional extras left out: an on/off power switch, a status LED, a vibration sensor and a distance sensor inside the box. Add them only if you want them.",
+   "Mounting hardware and the enclosure are mechanical and listed under missing_from_catalog."
+  ],
+  "clarifying_questions": [
+   "Do you need alerts when you are away from home (out of BLE range about 10 m)? That would need Wi-Fi or LTE and would cut battery life to weeks.",
+   "Is the mailbox a wall-mounted slot, a locked box with a flap, or a curbside box? This decides the reed switch mounting and the enclosure."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: wakes from deep sleep on the mail sensor, reads battery voltage, and sends BLE notifications to the phone.",
+    "interface": "gpio",
+    "why": "Has BLE and deep sleep with GPIO wake, and it is cheap and well documented. The catalog has no lower-power board, so this is the closest fit.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_pack_4xaa",
+    "quantity": 1,
+    "role": "Main power: four replaceable AA cells (4.8 V NiMH or 6 V alkaline) feeding the board's 5V pin.",
+    "interface": "power",
+    "why": "Replaceable, no charger or boost needed, and it covers the board's 5 V input directly. NiMH gives a stable voltage.",
+    "name": "4x AA Battery Pack (holder with leads, 4.8-6 V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt_div_top",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Battery voltage divider, upper resistor (battery+ to ADC pin).",
+    "interface": "adc",
+    "why": "Halves the 4.8-6 V pack voltage to within the 3.3 V ADC range.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt_div_bottom",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Battery voltage divider, lower resistor (ADC pin to GND).",
+    "interface": "adc",
+    "why": "Completes the divider so the battery level can be measured for the low-battery alert.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W also has BLE, but its sleep modes are harder to wake from on a GPIO with BLE active and it is less familiar for this use. Keep the ESP32 unless you prefer MicroPython."
+   },
+   {
+    "replace_id": "battery_pack_4xaa",
+    "with_id": "battery_18650",
+    "tradeoff": "A single 18650 cell is rechargeable and smaller, but it needs a TP4056 charger and an MT3608 boost to reach 5 V. The boost's quiescent draw lowers battery life, so the AA pack suits months of use better."
+   }
+  ],
+  "power_plan": "Four AA cells (4.8 V NiMH, 6 V alkaline when new) feed the ESP32-DevKitC 5V pin. The onboard regulator makes 3.3 V for the board. The board sleeps in deep sleep (around tens of microamps plus the regulator and power LED) and wakes on the reed-switch GPIO. A 10k/10k divider from the pack to an ADC pin uses about 0.3 mA continuously, and is read periodically for the low-battery alert. Expect battery life of several months on a 2000 mAh NiMH set, depending on how often mail arrives and how often the battery is read. Use the same GND for all parts.",
+  "missing_from_catalog": [
+   "Weatherproof sealed enclosure (IP65 or better ABS box) with screw or adhesive mounting, sized to hold the DevKit, the battery holder and the reed-switch cable",
+   "Magnetic reed switch, normally-open, glass-encapsulated, 2-wire, sold with its magnet (e.g. Standard NO reed switch with magnet, 10 mm x 40 mm, 0.5 A rated) (The pages describe reed switches in general, or other specific products (e.g. the AirTAC CS1A020 cylinder sensor with 5-240 V AC/DC, 100 mA contact, and a 2 m cable). None gives a labeled pinout for the requested 10 mm x 40 mm, 0.5 A, NO reed switch sold with a magnet. The only wiring information is)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "batt_div_top",
+     "pin": "1"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pack positive to the divider top resistor."
+   },
+   {
+    "from": {
+     "instance_id": "batt_div_top",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divider tap, upper resistor end. Only ADC1 input-only pin used, valid with BLE active."
+   },
+   {
+    "from": {
+     "instance_id": "batt_div_bottom",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divider tap, lower resistor end. Both resistors meet at GPIO35."
+   },
+   {
+    "from": {
+     "instance_id": "batt_div_bottom",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Divider bottom to common ground."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Pack negative to board GND, common ground for the divider and board."
+   }
+  ],
+  "firmware_pin_map": {
+   "REED_WAKE_PIN": "GPIO33",
+   "BATT_ADC_PIN": "GPIO35"
+  },
+  "wiring_notes": [
+   "BLOCKER 1 (power): the 4x AA pack (4.8-6 V) cannot connect to the DevKit 5V pin, which accepts only 4.75-5.25 V. The BOM has no regulator, and this plan cannot add one. Add a buck converter (not an LDO, since an LDO cannot make 5 V from a 4.8 V NiMH pack) rated for a 4.8-6 V input and a regulated 5 V output. Wire BAT+ to its input, its output to board 5V, and BAT- to its ground and board GND. Until this is done the board has no power.",
+   "BLOCKER 2 (reed switch): the normally-open 2-wire reed switch with magnet is not in the BOM, so GPIO33 has no connections. Add the reed switch to the BOM, then wire one lead to GPIO33 and the other to GND (black). Fix the magnet to the flap so it lines up with the switch when the flap closes.",
+   "Firmware for wake: set GPIO33 as an input with its internal pull-up kept enabled during sleep. For ext0 wake on a low level, call esp_sleep_enable_ext0_wakeup(GPIO_NUM_33, 0). The ext0 call wakes on a logic level, not an edge.",
+   "Battery divider: 10k upper resistor from BAT+ to GPIO35, 10k lower resistor from GPIO35 to GND. Use plain 10k resistors (the BOM part name suggests pull-up, but they are used only as a divider). Firmware reads the ADC, multiplies by 2, and sends a low-battery BLE notification below the threshold.",
+   "Battery-life warning: the 10k/10k divider draws about 0.3 mA all the time. On its own that would drain a 2000 mAh pack in roughly 280 days, and the board's sleep current adds to it. For months of life, use higher-value resistors (for example 100k/100k) or a GPIO-switched supply to the divider that is powered only during the periodic read.",
+   "Enter deep sleep after each mail event and after the periodic battery read. Keep BLE advertising and connection time short."
+  ],
+  "safety_warnings": [
+   "The AA pack must not be connected directly to the DevKit 5V pin: at 4.8-6 V it exceeds the 5.25 V limit and can damage the board. Use a buck converter as noted.",
+   "Do not mix old and new cells, alkaline and NiMH, or cells of different charge. Check polarity: reversed AA cells can damage the board.",
+   "No mains voltage is used in this design. Do not add mains power to the enclosure without a separate safety review."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~20 h (2000 mAh at ~80 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 151,
+    "output_tokens": 1430,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7943,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3630,
+    "output_tokens": 1887,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 8592,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 8974,
+    "output_tokens": 7158,
+    "cache_read_tokens": 65890,
+    "cache_write_tokens": 0,
+    "latency_ms": 31218,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 19540,
+    "output_tokens": 1747,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 15416,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3191,
+    "output_tokens": 2638,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 12306,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 38758,
+    "output_tokens": 8497,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 36070,
+    "initial_error_codes": [
+     "VOLTAGE_MISMATCH"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 10642,
+    "output_tokens": 6892,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 33403,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 147915,
+  "est_cost_usd": 0.024532
+ },
+ "sourcing": [
+  {
+   "request": "Magnetic reed switch, normally-open, glass-encapsulated, 2-wire, sold with its magnet (e.g. Standard NO reed switch with magnet, 10 mm x 40 mm, 0.5 A rated)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe reed switches in general, or other specific products (e.g. the AirTAC CS1A020 cylinder sensor with 5-240 V AC/DC, 100 mA contact, and a 2 m cable). None gives a labeled pinout for the requested 10 mm x 40 mm, 0.5 A, NO reed switch sold with a magnet. The only wiring information is"
+  }
+ ]
+}

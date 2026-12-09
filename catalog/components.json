@@ -707,6 +707,38 @@
     "notes": "Needs a bipolar stepper driver (A4988, DRV8825, TMC2208) with a 12-24 V motor supply; the ULN2003 cannot drive it. 1.7 A per phase, 200 steps per turn. Wire colours differ between sellers: find each coil's pair with a multimeter (a few ohms between the two wires of one coil), and set the driver's current limit (Vref) before the first run. If it only shakes, swap the two wires of one coil."
   },
   {
+    "id": "ptc_heater_12v",
+    "name": "12V PTC Ceramic Air Heater (2-wire)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [12.0],
+    "typ_current_ma": 2500,
+    "peak_current_ma": 5000,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "H+", "type": "load_plus", "voltage": [12.0]},
+      {"name": "H-", "type": "load_minus", "note": "To the MOSFET drain"}
+    ],
+    "notes": "A self-limiting heater: it draws most current when cold, then settles as it warms. The current follows its power rating (50 W is about 4 A at 12 V): check the label and size the supply, the wires and a logic-level MOSFET (with a heatsink) for it. Switch it slowly (time-proportional, about 1 s periods), not with fast PWM. Add a thermal fuse or thermostat in series as a hardware cut-off, and keep a fan moving air over it."
+  },
+  {
+    "id": "model_railway_track",
+    "name": "Model Railway Track Feed (12V DC locomotive, two rails)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [12.0],
+    "typ_current_ma": 300,
+    "peak_current_ma": 1000,
+    "needs": ["driver"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "RAIL1", "type": "load_plus", "voltage": [12.0], "note": "Feeder wire to one rail"},
+      {"name": "RAIL2", "type": "load_minus", "note": "Feeder wire to the other rail"}
+    ],
+    "notes": "The train's DC motor is reached through the rails: drive them with an H-bridge (direction = polarity, speed = PWM), never a single MOSFET. A stalled or derailed locomotive shorts the rails: limit or fuse the track current, and check the driver's continuous current (the TB6612FNG gives 1.2 A per channel, enough for one small locomotive). For DC layouts only, not DCC."
+  },
+  {
     "id": "dc_motor_tt",
     "name": "TT Gear Motor (3-6V DC, robot car)",
     "category": "actuator",
@@ -802,6 +834,36 @@
       {"name": "2", "type": "passive", "needs_pullup": true}
     ],
     "notes": "A magnet on the bucket closes a reed switch for a moment at each tip: wire it between a GPIO and GND, enable the pull-up and count falling edges with an interrupt (debounce about 10 ms). The rain per tip is on the gauge's sheet (0.2794 mm for the SparkFun weather meter gauge, 0.2 mm for the metric Davis 7852). Kits with an RJ11 plug use its two middle wires."
+  },
+  {
+    "id": "reed_switch",
+    "name": "Magnetic Reed Switch (normally open, 2-wire, with magnet)",
+    "category": "sensor",
+    "measures": ["door"],
+    "interfaces": ["gpio"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive", "needs_pullup": true},
+      {"name": "2", "type": "passive", "needs_pullup": true}
+    ],
+    "notes": "Closes when the magnet is near (within about 1-2 cm). Wire it between a GPIO and GND with the pull-up on; it draws no current while open, so it suits battery devices that sleep and wake on the pin (use an RTC-capable wake pin on the ESP32). The glass body breaks easily: buy one in a plastic housing for doors and mailboxes."
+  },
+  {
+    "id": "water_level_sensor",
+    "name": "Water Level / Leak Sensor Module (analog, S + -)",
+    "category": "sensor",
+    "measures": ["water_level"],
+    "interfaces": ["analog"],
+    "supply_v": [3.0, 5.0],
+    "typ_current_ma": 20,
+    "peak_current_ma": 20,
+    "price_tier": "low",
+    "pins": [
+      {"name": "S", "type": "analog_out", "note": "Rises as more of the traces are wet"},
+      {"name": "+", "type": "power_in", "voltage": [3.0, 5.0]},
+      {"name": "-", "type": "ground"}
+    ],
+    "notes": "Exposed traces that conduct when water bridges them: good for a leak or overflow alarm, not for exact levels. The traces corrode when powered all the time: power + from a GPIO only while reading, if the board allows it, and read S on an ADC pin (ESP32: ADC1). Keep the module's top edge with the pins dry."
   },
   {
     "id": "push_button",
@@ -1048,6 +1110,46 @@
       {"name": "OUT-", "type": "ground"}
     ],
     "notes": "Set the output with the trimmer and a multimeter BEFORE connecting anything; the input must be at least about 1.5 V above the output. Rated 3 A, about 2 A continuous without a heatsink. Larger and slower than the MP1584 but takes up to 40 V in."
+  },
+  {
+    "id": "adapter_6v_5a",
+    "name": "6V 5A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "provides": ["external_6v_supply"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+6V", "type": "power_out", "voltage": [6.0], "max_current_ma": 5000},
+      {"name": "GND", "type": "ground"}
+    ],
+    "notes": "For a bank of hobby servos (4.8-6 V): several can stall at once. Not for the board's 5V or 3V3 pin: feed the board through a buck converter or from USB, and tie the grounds together."
+  },
+  {
+    "id": "battery_pack_3xaa",
+    "name": "3x AA Battery Pack (holder with leads, 3.6-4.5 V)",
+    "category": "power",
+    "supply_v": [3.6, 4.5],
+    "capacity_mah": 2000,
+    "provides": ["battery"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "BAT+", "type": "power_out", "voltage": [3.6, 4.5], "note": "Red lead"},
+      {"name": "BAT-", "type": "ground", "note": "Black lead"}
+    ],
+    "notes": "Three AA cells in series: 4.5 V with fresh alkaline cells, 3.6 V with NiMH, falling as they drain. Fits a Raspberry Pi Pico's VSYS (1.8-5.5 V) directly; too low for a 5 V part. For months of runtime the board must sleep between events. Capacity is that of one cell."
+  },
+  {
+    "id": "battery_pack_2s_18650",
+    "name": "2S 18650 Li-ion Battery Pack with protection board (7.4 V)",
+    "category": "power",
+    "supply_v": [6.0, 8.4],
+    "capacity_mah": 2600,
+    "provides": ["battery"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "P+", "type": "power_out", "voltage": [6.0, 8.4], "note": "Pack +, after the protection board"},
+      {"name": "P-", "type": "ground", "note": "Pack -, after the protection board"}
+    ],
+    "notes": "Two cells in series with a built-in protection (BMS) board: 8.4 V full, 7.4 V nominal. Charge it only with a 2S (8.4 V CC/CV) charger, never a TP4056. Needs a buck converter for 5 V or 3.3 V; motor drivers for 6-12 V motors can take it directly. Add a power switch and a fuse on P+."
   },
   {
     "id": "ams1117_33",

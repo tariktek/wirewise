@@ -1,0 +1,552 @@
+{
+ "spec": {
+  "product_type": "Dokunmatik tetikli LED gösterge cihazı",
+  "summary": "Dokunmatik bir sensöre her dokunulduğunda bağlı LED kısa süre yanıp sönecek. Cihaz tek başına çalışır ve dış dünyayla haberleşmez.",
+  "use": "Masa üstünde veya bir rafta duran, kullanıcının parmağıyla dokunarak tetiklediği basit bir gösterge. Kişisel deneme veya öğrenme projesi olarak düşünülmüştür.",
+  "environment": "İç mekân, kuru ortam. Özel bir çevre koşulu (su, toz, titreşim, dış hava) belirtilmedi.</environment>\n<parameter name=\"inputs\">[\"1 adet dokunmatik sensör (kapasitif dokunma pedi)\"]",
+  "inputs": [
+   "1 adet dokunmatik sensör (kapasitif dokunma pedi)"
+  ],
+  "outputs": [
+   "1 adet LED, her dokunuşta kısa süre yanıp söner"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz masa üstünde veya rafta kullanılacağı için USB ile beslenir; pil gerekmez.",
+   "Tek bir dokunmatik pad ve tek bir LED kullanılır.",
+   "Her dokunuşta LED bir kez kısa süreli yanıp söner (örneğin birkaç yüz milisaniye); yanıp sönme sayısı ve süresi sabit kabul edildi.",
+   "Dokunma algılama kapasitif yöntemle yapılır ve dokunuş ile gürültü ayrımı yazılımda yapılır.",
+   "Kablosuz bağlantı, telefon uygulaması veya bilgisayar bağlantısı yoktur.",
+   "Ek geri bildirim (ekran, buzzer) eklenmedi; cihaz LED ile zaten kullanılabilir."
+  ],
+  "clarifying_questions": [
+   "Cihaz taşınabilir olacak mı, yani pille mi çalışsın yoksa hep bir prize/USB kablosuna mı bağlı kalsın?",
+   "LED'in rengi veya birden fazla LED isteniyor mu? Her dokunuşta kaç kez ve ne kadar süreyle yansın?",
+   "Dokunmatik pad doğrudan kartın üzerinde mi olsun, yoksa ayrı bir kablo ile uzaktan bağlı bir plaka mı?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Kapasitif dokunma pedi (dokunmatik sensör)",
+    "why": "Spec'in temel girişi; dokunuşu algılamak için pedin kendisi ve kartla bağlantısı gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Dokunma okuyan mikrodenetleyici (GPIO/kapasitif okuma destekli)",
+    "why": "Kapasitif pedin sinyalini okuyup her dokunuşta LED'i yakıp söndürecek kontrol birimi olmadan cihaz çalışmaz.",
+    "sources": []
+   },
+   {
+    "feature": "LED ve akım sınırlama direnci",
+    "why": "LED'i mikrodenetleyici pinine doğrudan bağlamak LED'i ve pini zarara uğratabilir; seri direnç akımı güvenli seviyede tutar.",
+    "sources": []
+   },
+   {
+    "feature": "USB güç girişi ve 5V/3.3V regülasyon",
+    "why": "Cihaz USB ile beslenecek; kartın çalışması için USB gerilimini uygun seviyeye indiren ve sabitleyen devre gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Besleme için dekuplaj kapasitörü",
+    "why": "Mikrodenetleyici ve LED anahtarlamasında oluşan gürültü ve voltaj düşüşlerini azaltarak dokunma okumasının kararlı kalmasını sağlar.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Güç LED'i (açık olduğunu gösteren)",
+    "why": "Cihazın USB ile beslendiğini ve çalıştığını göstermek için kullanılan isteğe bağlı bir göstergedir.",
+    "sources": []
+   },
+   {
+    "feature": "Reset butonu",
+    "why": "Yazılım takıldığında cihazı yeniden başlatmak için pratik bir ekstradır.",
+    "sources": []
+   },
+   {
+    "feature": "Programlama/hata ayıklama konektörü",
+    "why": "Kartı yeniden programlamak ve dokunma eşiğini ayarlamak için faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Dokunma pedi için koruyucu ESD/filtre elemanı",
+    "why": "Parmak statiğine ve elektriksel gürültüye karşı pedi korur ve yanlış tetiklenmeyi azaltır.",
+    "sources": []
+   },
+   {
+    "feature": "Pedin üzerinde dokunma bölgesini gösteren işaret veya yazı",
+    "why": "Kullanıcının pedi kolayca bulmasını sağlar; kişisel bir deneme cihazı için pratik bir eklentidir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Dokunmatik Ekran LED TV: Nihai Kılavuz - JYLED",
+    "url": "https://www.szjy-led.com/tr/dokunmatik-ekran-led-tv"
+   },
+   {
+    "title": "Homemade LED Tester Part 2: DIY Electronics Components Setup | Technical amarjeet",
+    "url": "https://www.facebook.com/TechnicalAmarjeet1/videos/homemade-led-tester-part-2-getting-the-leds-and-components-ready-for-our-diy-led/1768070918220406"
+   },
+   {
+    "title": "Before You Buy a Touchscreen LED Display: A Practical Checklist for Interactive Projects",
+    "url": "https://www.kmtekled.com/before-you-buy-a-touchscreen-led-display-a-practical-checklist-for-interactive-projects.html"
+   },
+   {
+    "title": "Build Your Own Auto-Volt LED Tester: A Step-by-Step Guide | #diy #electronics |",
+    "url": "https://www.youtube.com/watch?v=99PZeLG6V3c"
+   },
+   {
+    "title": "Touch LED Screens: Functionality, Benefits, Drawbacks, and Future Prospects",
+    "url": "https://www.ledscreenparts.com/touch-led-screens-functionality-benefits-drawbacks-and-future-prospects"
+   },
+   {
+    "title": "DIY Auto Volt LED tester 🔌 | Diy Electronics 22",
+    "url": "https://www.facebook.com/61593556531131/videos/diy-auto-volt-led-tester-electronic-ledtester-diy/1070603365614313"
+   },
+   {
+    "title": "Araba ekranının adı nedir?",
+    "url": "https://www.pchardwarepro.com/tr/Araba-ekran%C4%B1n%C4%B1n-ad%C4%B1-nedir"
+   },
+   {
+    "title": "LED Ekran Nasıl Yapılır: Adım Adım Kendin Yap Kılavuzu - Linsn LED",
+    "url": "https://www.linsnled.com/tr/how-to-build-led-display.html"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, USB ile beslenen tek LED'li dokunmatik göstergenin isteğini karşılıyor: TTP223 dokunma pedi, ESP32-DevKitC kontrolcü, 330 ohm seri dirençli LED. Dekuplaj kapasitörü konusu dışında önemli bir eksik yok.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Dekuplaj kapasitörü için ayrı bir parça yok; BOM kart üzerindeki kapasitörlere güveniyor. DevKitC'nin kendi besleme kapasitörleri bu düşük akımlı uygulama için yeterlidir. Bunu netleştirmek istersen, TTP223 modülünün 3.3 V hattına 100 nF gibi küçük bir seramik kapasitör eklenebilir; 1000 uF elektrolitik ise bu cihaz için gereksiz büyüktür.",
+     "instance_ids": [
+      "board",
+      "touch_pad"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Dekuplaj kapasitörü ayrı bir parça olarak listelenmedi; must-have maddesi kart üzerindeki kapasitörlerle karşılanmış sayıldı.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Kapasitif dokunma pedi (dokunmatik sensör)",
+     "status": "covered",
+     "instance_ids": [
+      "touch_pad"
+     ]
+    },
+    {
+     "feature": "Dokunma okuyan mikrodenetleyici (GPIO/kapasitif okuma destekli)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "LED ve akım sınırlama direnci",
+     "status": "covered",
+     "instance_ids": [
+      "led_1",
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "USB güç girişi ve 5V/3.3V regülasyon",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Besleme için dekuplaj kapasitörü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Plan çalışır durumda: TTP223 SIG GPIO25'e, LED 330 ohm direnç üzerinden GPIO26'ya bağlı, katot GND'ye gidiyor ve modül 3V3'ten besleniyor. Kalan sorunlar küçük; kullanıcıya A/B köprü ayarı ve kalibrasyon süresi konusunda daha net bilgi verilmesi önerilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes içindeki TTP223 A/B köprü açıklaması belirsiz. Yeni başlayan biri hangi köprünün kapalı olması gerektiğini bilemez. Anlık (momentary) çıkış modu için hangi köprünün kapatılacağını (genellikle A) ve dokunuşta SIG'in HIGH olduğunu açıkça yazın.",
+     "instance_ids": [
+      "touch_pad"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kalibrasyon süresi 0,5 s olarak verilmiş. TTP223 için tipik değer yaklaşık 0,25 s civarındadır. Veri sayfasını kontrol edip değeri netleştirin veya 'modül veri sayfasına göre' diye belirtin.",
+     "instance_ids": [
+      "touch_pad"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Clarifying question (pad kartın üzerinde mi, ayrı plaka mı) hâlâ açık. Mevcut plan kart üzerindeki pad varsayımıyla çalışıyor; bu varsayım kullanıcıya açıkça bildirilmeli.",
+     "instance_ids": [
+      "touch_pad"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Her dokunuşta LED'i kısa süre yanıp söndüren, USB ile beslenen, tek başına çalışan masa üstü bir dokunmatik gösterge. ESP32 kartı dokunmayı okur ve LED'i sürer.",
+  "assumptions": [
+   "Kontrol kartı olarak ESP32-DevKitC kullanıldı: USB ile beslenir, kart üzerindeki USB ve regülatör yeterli olduğu için ayrı bir regülatör veya USB konektörü eklenmedi.",
+   "Kapasitif dokunma pedi, TTP223 dokunmatik modülüyle sağlandı; modül pedi ve sensör devresini içerir ve çıkışı dijital olarak ESP32'ye verir.",
+   "Dokunma algılaması modül çıkışında yapılır; LED her dokunuşta yaklaşık 300 ms yanıp söner ve bu süre yazılımda ayarlanır.",
+   "LED 5 mm bir adet, 330 ohm seri direnç ile GPIO pinine bağlanır (LED'i doğrudan pine bağlamamak için).",
+   "Kart üzerindeki kondansatörler yeterli olduğu varsayıldı; ayrı bir 1000 uF kondansatör eklenmedi.",
+   "İsteğe bağlı ekstralar (eklenmedi): güç LED'i, reset butonu, ESD koruma elemanı ve pedin üzerindeki dokunma işareti. Gerekirse eklenebilir.",
+   "Kablosuz bağlantı, uygulama veya bilgisayar bağlantısı yok; bu yüzden connectivity boş bırakıldı.",
+   "ESP32 dahili dokunma pinleri (touch) da kullanılabilir; bu durumda ayrı modüle gerek kalmaz ama yazılımda eşik ayarı gerekir."
+  ],
+  "clarifying_questions": [
+   "Dokunmatik pad kartın üzerinde mi olsun, yoksa kablo ile uzakta duran ayrı bir plaka mı olsun?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Dokunmatik girişi okuyan ve LED'i yanıp söndüren ana kontrol kartı",
+    "interface": "gpio",
+    "why": "USB ile beslenir, ücretsiz GPIO pinleri vardır ve yazılımda dokunuş ile LED zamanlaması kolayca yapılır.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "touch_pad",
+    "id": "ttp223_touch_sensor",
+    "quantity": 1,
+    "role": "Kapasitif dokunma padi; dokunuşu algılar ve SIG çıkışını ESP32'ye verir",
+    "interface": "gpio",
+    "why": "Hazır bir dokunmatik modül olduğu için pad ve sensör devresini ayrıca tasarlamaya gerek kalmaz; 3.3 V ile çalışır.",
+    "name": "TTP223 1-Channel Capacitive Touch Sensor Module",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://componentindex.net/components/ttp223"
+   },
+   {
+    "instance_id": "led_1",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Dokunuşta yanıp sönen gösterge LED'i",
+    "interface": "gpio",
+    "why": "Tek LED isteniyor; 5 mm LED basit ve ucuzdur.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED için seri akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i GPIO pinine doğrudan bağlamamak için gerekli; akımı güvenli seviyede tutar.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "ESP32-DevKitC USB'den 5 V ile beslenir; kart üzerindeki regülatör 3.3 V üretir. TTP223 modülü 3.3 V'tan beslenir. LED, 330 ohm direnç üzerinden GPIO'dan sürülür (yaklaşık 10 mA). Toplam akım birkaç on mA'dır, USB için fazlasıyla yeterlidir. Pil yoktur.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "touch_pad",
+     "pin": "SIG"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "TTP223 SIG 3.3 V seviyesinde; dokunuşta HIGH olur. Harici pull-up gerekmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "led_1",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm seri akım sınırlama direnci"
+     }
+    ],
+    "wire_color": "green",
+    "note": "GPIO26 -> 330 ohm direnç -> LED anodu (uzun bacak)."
+   },
+   {
+    "from": {
+     "instance_id": "led_1",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katodu (kısa bacak, düz taraf) GND'ye."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "touch_pad",
+     "pin": "VCC"
+    },
+    "note": "TTP223 modülü 3.3 V ile beslenir; 5 V kullanılmaz ki SIG 3.3 V'ta kalsın."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "touch_pad",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "TOUCH_PIN": "GPIO25",
+   "LED_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "TTP223 modülünü 3V3 pinine bağlayın (5 V değil), böylece SIG çıkışı 3.3 V seviyesinde kalır.",
+   "TTP223 kartının arkasındaki A ve B pad köprülerini kontrol edin: varsayılan mod dokunuştayken HIGH veren moddur. Farklı bir kart kullanılıyorsa polariteyi doğrulayın.",
+   "LED'in 330 ohm direncini GPIO26 ile LED anodu arasına seri bağlayın; LED katodunu GND'ye bağlayın.",
+   "Modül açıldıktan sonra yaklaşık 0,5 s kalibrasyon süresi tanıyın; yazılım bu süre boyunca dokunuşu yok saymalıdır.",
+   "Dokunma padını metal yüzeylerden, röle ve motorlardan uzak tutun.",
+   "Yazılımda GPIO25'i giriş, GPIO26'yı çıkış olarak ayarlayın; dokunuşta LED'i yaklaşık 300 ms yakıp söndürün."
+  ],
+  "safety_warnings": [
+   "Bu tasarımda şebeke gerilimi, Li-ion pil veya yüksek akım yoktur; yaklaşık 10 mA'lik LED akımı USB için güvenlidir.",
+   "Kartı USB ile beslerken 5 V hattına 3.3 V GPIO'larını dışarıdan 5 V ile sürmeyin; ESP32 5 V toleranslı değildir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1743,
+    "output_tokens": 1206,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7537,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3086,
+    "output_tokens": 1449,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 8797,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 7733,
+    "output_tokens": 4555,
+    "cache_read_tokens": 58726,
+    "cache_write_tokens": 0,
+    "latency_ms": 21451,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 18820,
+    "output_tokens": 2896,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 17199,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7900,
+    "output_tokens": 1448,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7301,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4984,
+    "output_tokens": 1884,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 9710,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2785,
+    "output_tokens": 1428,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 7626,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 85802,
+  "est_cost_usd": 0.012775
+ },
+ "sourcing": [
+  {
+   "request": "TTP223 1-channel capacitive touch sensor breakout module (digital output, 2-5.5 V, 3.3 V compatible)",
+   "status": "found",
+   "id": "ttp223_touch_sensor",
+   "name": "TTP223 1-Channel Capacitive Touch Sensor Module",
+   "urls": [
+    "https://componentindex.net/components/ttp223"
+   ],
+   "reason": ""
+  }
+ ]
+}

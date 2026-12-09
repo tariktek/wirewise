@@ -1,0 +1,1572 @@
+{
+ "spec": {
+  "product_type": "WiFi garden irrigation controller (4 zones)",
+  "summary": "A wall- or post-mounted controller that runs watering schedules for four garden zones by switching four 12V solenoid valves through relays. It uses two soil moisture sensors and a flow meter to confirm that water is actually flowing, and it is set up over WiFi.",
+  "use": "Home gardener sets the watering schedule over WiFi from a phone or computer. The box stays fixed in one place near the water supply and the garden, and the valves sit on the outdoor water lines.",
+  "environment": "Outdoor or semi-outdoor: humidity, rain splashes and dust, so the electronics need a weatherproof enclosure. Temperature roughly -10 to 50 °C. The soil sensors and valves are in wet ground.",
+  "inputs": [
+   "2 soil moisture sensors",
+   "1 flow meter (pulse output) on the main water line"
+  ],
+  "outputs": [
+   "4 relay outputs, each switching one 12V solenoid valve (one per zone)",
+   "WiFi web page or app for schedule and status"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Power comes from one 12V mains adapter that also feeds the valves and the controller logic, as the description says. Its current rating must cover four valves plus the controller.",
+   "Solenoid valves are normally closed, so only one valve is energized at a time. Zones run one after another, not together.",
+   "Flow meter gives pulses that the controller counts to see that water flows while a zone is open. If a zone is open and no flow is seen, that zone is shut off and an error is reported.",
+   "Soil sensors are analog moisture probes that the controller reads to skip watering when the soil is already wet enough.",
+   "The schedule is set and status is read through a WiFi web page or app. There is no local display or buttons, so this is the only user interface.",
+   "Relays are driven from the controller with flyback protection for the valve coils, and the valve line is fused.",
+   "Water pressure and pipe size are within the normal range for garden solenoid valves (not high-pressure or hot water)."
+  ],
+  "clarifying_questions": [
+   "Will the controller be indoors (in a shed or house, with the valves wired out) or outdoors in an enclosure exposed to rain? This decides the enclosure and cable entries.",
+   "What should happen when the flow meter sees no flow during a zone run: stop only that zone and report it, or stop everything and alarm? Should a rain sensor also be added?",
+   "Do you need a local display or buttons at the box, or is the WiFi page enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "4 relay outputs with flyback protection for 12V solenoid valve coils",
+    "why": "Each zone needs its own switched output to open and close a valve, and the relay coil or valve inductance needs protection so it does not damage the driver.",
+    "sources": [
+     "https://gardenideasdiy.com/best-irrigation-controllers",
+     "https://fernandolandscape.com/best-wireless-sprinkler-controller"
+    ]
+   },
+   {
+    "feature": "Fuse on the valve supply line",
+    "why": "A fused valve line limits fault current from a shorted or stuck solenoid coil and protects the adapter and wiring.",
+    "sources": []
+   },
+   {
+    "feature": "Weatherproof enclosure with sealed cable entries",
+    "why": "The box sits outdoors in rain, humidity and dust, so the electronics need an IP-rated enclosure to keep working and stay safe.",
+    "sources": [
+     "https://github.com/webdes03/wifi-irrigation",
+     "https://reereviews.com/best-hunter-irrigation-controller"
+    ]
+   },
+   {
+    "feature": "12V DC power adapter sized for four valves plus controller",
+    "why": "One adapter feeds both the controller logic and the valves, so its current rating must cover all valves energized with margin.",
+    "sources": [
+     "https://github.com/webdes03/wifi-irrigation",
+     "https://www.youtube.com/watch?v=pPbZLnsty6Q"
+    ]
+   },
+   {
+    "feature": "WiFi module for schedule and status page",
+    "why": "The schedule is set and status is read over WiFi, so the controller needs a wireless link with an antenna.",
+    "sources": [
+     "https://fernandolandscape.com/best-wireless-sprinkler-controller",
+     "https://www.galaxus.be/en/s4/producttype/toplist/relevance/irrigation-system-370",
+     "https://github.com/webdes03/wifi-irrigation"
+    ]
+   },
+   {
+    "feature": "Pulse input for flow meter with flow-check logic",
+    "why": "Counting flow meter pulses confirms water flows while a zone is open, so a dry or broken zone can be shut off and reported.",
+    "sources": []
+   },
+   {
+    "feature": "Analog input for two soil moisture sensors",
+    "why": "Reading the soil probes lets the controller skip watering when the soil is already wet enough.",
+    "sources": []
+   },
+   {
+    "feature": "Surge or transient protection on the mains and valve lines",
+    "why": "Outdoor wiring and long valve cable runs pick up lightning and switching spikes that can destroy the controller's electronics.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Rain sensor input",
+    "why": "A rain sensor lets the controller skip watering during rain, a common extra on garden controllers.",
+    "sources": [
+     "https://www.galaxus.be/en/s4/producttype/toplist/relevance/irrigation-system-370"
+    ]
+   },
+   {
+    "feature": "External WiFi antenna with RP-SMA connector",
+    "why": "An external antenna improves WiFi reach from an enclosure placed near the water supply.",
+    "sources": [
+     "https://github.com/webdes03/wifi-irrigation"
+    ]
+   },
+   {
+    "feature": "Local status LEDs",
+    "why": "Indicator LEDs show power, WiFi link and zone state for quick checks on site without a phone.",
+    "sources": []
+   },
+   {
+    "feature": "Manual test or override button",
+    "why": "A button lets the user run or stop a zone at the box, useful if WiFi is down.",
+    "sources": []
+   },
+   {
+    "feature": "Temperature sensor",
+    "why": "A temperature sensor enables frost skip and protects the schedule in the -10 to 50 °C range.",
+    "sources": [
+     "https://coffeelovers101.com/vetted/best-premium-smart-sprinkler-controllers"
+    ]
+   },
+   {
+    "feature": "Expansion connector for more zones",
+    "why": "A connector or module port lets the system grow beyond four zones later without replacing the controller.",
+    "sources": [
+     "https://gardenideasdiy.com/best-irrigation-controllers",
+     "https://reereviews.com/best-hunter-irrigation-controller"
+    ]
+   },
+   {
+    "feature": "Battery backup or RTC for schedule retention",
+    "why": "A real-time clock with backup keeps the schedule running through mains dropouts.",
+    "sources": []
+   },
+   {
+    "feature": "Water pressure sensor",
+    "why": "A pressure sensor can detect supply problems or leaks beyond what flow pulses show.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "8 Best Irrigation Controllers for 2026 - Garden Ideas Diy",
+    "url": "https://gardenideasdiy.com/best-irrigation-controllers"
+   },
+   {
+    "title": "Amazon.com : Rachio 3 Smart Sprinkler In-Ground WiFi Irrigation Controller, 4-Zone | 4 Zones, App Control, Rain Skips, Local Weather Scheduling, DIY Install, Smart Home Ready, 2-Year Warranty : Patio,",
+    "url": "https://www.amazon.com/-/zh_TW/Rachio-%E6%99%BA%E6%85%A7%E5%9E%8B%E7%81%91%E6%B0%B4%E5%99%A8%E5%9C%B0%E4%B8%8B-WiFi-%E7%81%8C%E6%BA%89%E6%8E%A7%E5%88%B6%E5%99%A8-%E5%8D%80/dp/B0BCHF917X"
+   },
+   {
+    "title": "The best Irrigation systems in 2026 on Galaxus",
+    "url": "https://www.galaxus.be/en/s4/producttype/toplist/relevance/irrigation-system-370"
+   },
+   {
+    "title": "GitHub - webdes03/wifi-irrigation: Wifi Irrigation Project · GitHub",
+    "url": "https://github.com/webdes03/wifi-irrigation"
+   },
+   {
+    "title": "15 Best Premium Smart Sprinkler Controllers That Will Transform Your Garden in 2025 - Coffee Lovers 101",
+    "url": "https://coffeelovers101.com/vetted/best-premium-smart-sprinkler-controllers"
+   },
+   {
+    "title": "Best Wireless Sprinkler Controllers for Smart Yard Irrigation – Fernando Landscape",
+    "url": "https://fernandolandscape.com/best-wireless-sprinkler-controller"
+   },
+   {
+    "title": "QUICK and EASY WIFI Irrigation Controller for only $10",
+    "url": "https://www.youtube.com/watch?v=pPbZLnsty6Q"
+   },
+   {
+    "title": "Best Hunter Irrigation Controller [Updated On: December 2026]",
+    "url": "https://reereviews.com/best-hunter-irrigation-controller"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core of the spec: a WiFi ESP32 controller, four relay-switched 12V valves with flyback diodes, two soil probes on ADC pins, a pulse flow meter with divider, and one 12V adapter feeding a buck converter. The only gaps are the fuse and the IP65 enclosure, which the catalog cannot supply and which are already listed as missing_from_catalog, plus the mains-side surge protection, which the BOM leaves to the user.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Mains-side surge protection is not in the BOM. The TVS covers only the 12V valve line. Consider adding a surge-protected power strip or surge-rated adapter to the parts list, or state it as a site requirement.",
+     "instance_ids": [
+      "adapter_12v",
+      "valve_supply_tvs"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 5A fuse and the weatherproof enclosure with cable glands are not in the catalog. They are listed in missing_from_catalog, so source them separately and specify the fuse holder and gland sizes at ordering.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "The validator's HIGH_CURRENT_LOAD warnings on the valves are already satisfied: the valves run from the 12V adapter rail, not from the ESP32 or buck output. No change needed, but the 3A adapter should be checked against one valve at a time plus the buck.",
+     "instance_ids": [
+      "valve_1",
+      "valve_2",
+      "valve_3",
+      "valve_4",
+      "adapter_12v"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "4 relay outputs with flyback protection for 12V solenoid valve coils",
+     "status": "covered",
+     "instance_ids": [
+      "zone_relay_1",
+      "zone_relay_2",
+      "zone_relay_3",
+      "zone_relay_4",
+      "flyback_v1",
+      "flyback_v2",
+      "flyback_v3",
+      "flyback_v4"
+     ]
+    },
+    {
+     "feature": "Fuse on the valve supply line",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Weatherproof enclosure with sealed cable entries",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "12V DC power adapter sized for four valves plus controller",
+     "status": "covered",
+     "instance_ids": [
+      "adapter_12v",
+      "buck_5v"
+     ]
+    },
+    {
+     "feature": "WiFi module for schedule and status page",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Pulse input for flow meter with flow-check logic",
+     "status": "covered",
+     "instance_ids": [
+      "flow_meter",
+      "flow_pullup",
+      "flow_divider"
+     ]
+    },
+    {
+     "feature": "Analog input for two soil moisture sensors",
+     "status": "covered",
+     "instance_ids": [
+      "soil_1",
+      "soil_2",
+      "board"
+     ]
+    },
+    {
+     "feature": "Surge or transient protection on the mains and valve lines",
+     "status": "covered",
+     "instance_ids": [
+      "valve_supply_tvs"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A WiFi-controlled 4-zone garden irrigation controller. An ESP32 runs watering schedules and switches four 12V solenoid valves through relays. Two soil moisture sensors skip watering when the soil is wet, and a flow meter confirms water is moving during each zone run. Everything runs from one 12V adapter.",
+  "assumptions": [
+   "Added the ESP32 as the controller because it has WiFi and enough ADC1 pins for two soil sensors while WiFi is on.",
+   "The 12V adapter feeds the valves directly, and a 12V-to-5V buck converter powers the ESP32 5V pin, the 5V relay modules and the flow meter.",
+   "Relay modules are 5V, opto-isolated and active LOW. Check that they switch reliably from the ESP32's 3.3V GPIO.",
+   "Each valve gets its own flyback diode across its coil, since the relay contacts switch an inductive load.",
+   "A 5A fuse on the valve supply and a TVS diode on the 12V output provide the fuse and surge protection the spec asks for. The mains side of the wall adapter is not covered here: use a surge-protected outlet or surge-rated adapter.",
+   "The flow meter signal has a 10k pull-up to the 5V rail, then a 1k/2k divider to bring the pulse down to 3.3V for the ESP32 GPIO.",
+   "Soil sensors run from the ESP32 3.3V rail and feed two ADC1 pins.",
+   "Per the spec, there is no display, buttons, rain sensor, RTC or pressure sensor. Those are optional extras.",
+   "The enclosure is a weatherproof box with cable glands, listed as missing from the catalog. Valve wiring should be sized for the valve current and run through glands."
+  ],
+  "clarifying_questions": [
+   "What are the valves' coil current and thread size (e.g. 1/2 inch BSP at 12V, about 0.3 A each)? This sets the adapter and fuse rating.",
+   "Is the flow meter's pipe thread size known (e.g. 3/4 inch) so the right pulse-output flow sensor can be chosen?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: WiFi schedule page, relay outputs, soil ADC inputs, flow pulse input",
+    "interface": "gpio",
+    "why": "WiFi/BLE board with many free GPIOs and ADC1 pins that stay usable with WiFi on.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "zone_relay_1",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the valve for zone 1",
+    "interface": "gpio",
+    "why": "Opto-isolated relay module that cuts 12V valve current away from the ESP32.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "zone_relay_2",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the valve for zone 2",
+    "interface": "gpio",
+    "why": "Same relay module for each zone, wired separately.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "zone_relay_3",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the valve for zone 3",
+    "interface": "gpio",
+    "why": "Same relay module for each zone, wired separately.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "zone_relay_4",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the valve for zone 4",
+    "interface": "gpio",
+    "why": "Same relay module for each zone, wired separately.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "valve_1",
+    "id": "solenoid_valve_g12_nc_12v",
+    "quantity": 1,
+    "role": "Zone 1 water valve, normally closed, 12V",
+    "interface": "power",
+    "why": "Opens the zone 1 water line when energized and closes on power loss.",
+    "name": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://kitsguru.com/products/12v-dc-1-2-inch-electric-solenoid-water-air-valve-switch-normally-closed"
+   },
+   {
+    "instance_id": "valve_2",
+    "id": "solenoid_valve_g12_nc_12v",
+    "quantity": 1,
+    "role": "Zone 2 water valve, normally closed, 12V",
+    "interface": "power",
+    "why": "Opens the zone 2 water line when energized.",
+    "name": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://kitsguru.com/products/12v-dc-1-2-inch-electric-solenoid-water-air-valve-switch-normally-closed"
+   },
+   {
+    "instance_id": "valve_3",
+    "id": "solenoid_valve_g12_nc_12v",
+    "quantity": 1,
+    "role": "Zone 3 water valve, normally closed, 12V",
+    "interface": "power",
+    "why": "Opens the zone 3 water line when energized.",
+    "name": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://kitsguru.com/products/12v-dc-1-2-inch-electric-solenoid-water-air-valve-switch-normally-closed"
+   },
+   {
+    "instance_id": "valve_4",
+    "id": "solenoid_valve_g12_nc_12v",
+    "quantity": 1,
+    "role": "Zone 4 water valve, normally closed, 12V",
+    "interface": "power",
+    "why": "Opens the zone 4 water line when energized.",
+    "name": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://kitsguru.com/products/12v-dc-1-2-inch-electric-solenoid-water-air-valve-switch-normally-closed"
+   },
+   {
+    "instance_id": "flyback_v1",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Flyback diode across the zone 1 valve coil",
+    "interface": "power",
+    "why": "Clamps the inductive spike when the valve closes.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flyback_v2",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Flyback diode across the zone 2 valve coil",
+    "interface": "power",
+    "why": "Clamps the inductive spike when the valve closes.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flyback_v3",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Flyback diode across the zone 3 valve coil",
+    "interface": "power",
+    "why": "Clamps the inductive spike when the valve closes.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flyback_v4",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Flyback diode across the zone 4 valve coil",
+    "interface": "power",
+    "why": "Clamps the inductive spike when the valve closes.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_1",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Soil moisture probe, zone group 1",
+    "interface": "adc",
+    "why": "Capacitive probe that resists corrosion in wet soil and outputs 1.2-2.5V, which is safe for the ADC.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_2",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Soil moisture probe, zone group 2",
+    "interface": "adc",
+    "why": "Second probe so the controller can check two soil areas.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flow_meter",
+    "id": "yf_s201_water_flow_sensor",
+    "quantity": 1,
+    "role": "Pulse flow meter on the main water line; confirms water flows during a zone run",
+    "interface": "gpio",
+    "why": "Hall-effect pulse output that the ESP32 can count with an interrupt.",
+    "name": "YF-S201 Hall Effect Water Flow Sensor 1/2 inch (1-30 L/min)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://artofcircuits.com/product/hall-effect-water-flow-sensor-1-30lmin-yf-s201"
+   },
+   {
+    "instance_id": "flow_pullup",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pull-up from the flow meter SIG line to the 5V rail",
+    "interface": "gpio",
+    "why": "The open-collector pulse output needs a pull-up so the line returns high between pulses.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flow_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Brings the flow meter's 5V pulse signal down to 3.3V for the ESP32 GPIO",
+    "interface": "gpio",
+    "why": "Protects the non-5V-tolerant ESP32 input.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "valve_supply_tvs",
+    "id": "smbj18a_tvs_diode",
+    "quantity": 1,
+    "role": "Surge clamp across the 12V valve supply",
+    "interface": "power",
+    "why": "Clamps lightning and switching spikes on the outdoor 12V line.",
+    "name": "SMBJ18A 600W TVS Diode (18V standoff, unidirectional, SMB/DO-214AA)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.icpdf.com/baike/1564.html"
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "Steps 12V down to 5V for the ESP32, relay modules and flow meter",
+    "interface": "power",
+    "why": "Adjustable 3A buck module that handles the board and relay logic current from one adapter.",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "adapter_12v",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "Main 12V supply for valves and controller",
+    "interface": "power",
+    "why": "3A rating covers one energized valve plus the buck converter with margin.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "lm2596_buck_module",
+    "with_id": "mp1584_buck",
+    "tradeoff": "Smaller and cheaper, but rated about 2A continuous and less robust under heat."
+   },
+   {
+    "replace_id": "diode_1n4007",
+    "with_id": "1n5822_schottky_diode",
+    "tradeoff": "Faster recovery and better clamping, at a higher price and with a larger lead size."
+   },
+   {
+    "replace_id": "adapter_12v_3a",
+    "with_id": "dc_adapter_12v_1a_barrel",
+    "tradeoff": "Cheaper, but only if one valve runs at a time and the buck and board stay well under 1A total."
+   }
+  ],
+  "power_plan": "A 12V 3A adapter goes through a 5A fuse and the SMBJ18A TVS to the 12V valve rail. The four valves switch on the 12V rail through the relay contacts, one at a time. The LM2596 buck makes 5V for the ESP32 5V pin, the four 5V relay modules and the flow meter. The soil sensors run from the ESP32 3.3V rail. All grounds are common. Set the buck output to 5V with a multimeter before connecting the load.",
+  "missing_from_catalog": [
+   "IP65 weatherproof enclosure with sealed cable glands for the controller box (outdoor, rain and dust)",
+   "5A 250V fast-blow 5x20 mm glass fuse with holder, inline on the 12V valve supply (Littelfuse 0217005 or equivalent)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "zone_relay_1",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zone 1 relay control. Relay is active LOW: drive LOW to energize valve."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "zone_relay_2",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zone 2 relay control, active LOW."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "zone_relay_3",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zone 3 relay control, active LOW."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "zone_relay_4",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zone 4 relay control, active LOW."
+   },
+   {
+    "from": {
+     "instance_id": "soil_1",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Soil probe zone group 1, ADC1 input-only pin. Output 1.2-2.5V, safe for ADC."
+   },
+   {
+    "from": {
+     "instance_id": "soil_2",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Soil probe zone group 2, ADC1 input-only pin."
+   },
+   {
+    "from": {
+     "instance_id": "flow_meter",
+     "pin": "SIG"
+    },
+    "to": {
+     "instance_id": "flow_pullup",
+     "pin": "2"
+    },
+    "signal": "pulse",
+    "via": [],
+    "wire_color": "green",
+    "note": "Open-collector SIG node to 10k pull-up (pin 2); pull-up pin 1 goes to 5V."
+   },
+   {
+    "from": {
+     "instance_id": "flow_meter",
+     "pin": "SIG"
+    },
+    "to": {
+     "instance_id": "flow_divider",
+     "pin": "IN"
+    },
+    "signal": "pulse",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pulse signal to 1k/2k divider input."
+   },
+   {
+    "from": {
+     "instance_id": "flow_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "pulse",
+    "via": [
+     {
+      "instance_id": "flow_divider",
+      "note": "1k/2k divider brings 5V pulse to about 3.3V"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Flow pulse input, count with an interrupt on GPIO13."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "valve_supply_tvs",
+     "pin": "K"
+    },
+    "note": "12V valve rail. Put the 5A fast-blow fuse inline on this wire (fuse not in BOM, see missing_from_catalog)."
+   },
+   {
+    "from": {
+     "instance_id": "valve_supply_tvs",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "note": "TVS clamp from 12V rail to ground."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "Buck input from 12V rail, after the fuse."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Buck input ground."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Buck trimmed to 5.0V (measured with multimeter before connecting the load). Board 5V pin rail."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between buck output and ESP32."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground for the whole system."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "zone_relay_1",
+     "pin": "COM"
+    },
+    "note": "Zone 1 valve feed through relay contact."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_1",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "valve_1",
+     "pin": "M+"
+    },
+    "note": "Relay NO to valve 1 positive coil terminal. NC left free."
+   },
+   {
+    "from": {
+     "instance_id": "valve_1",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "note": "Valve 1 return to ground."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v1",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "valve_1",
+     "pin": "M+"
+    },
+    "note": "Flyback diode, cathode to coil positive, reverse biased."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v1",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "valve_1",
+     "pin": "M-"
+    },
+    "note": "Flyback diode anode to coil return."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "zone_relay_2",
+     "pin": "COM"
+    },
+    "note": "Zone 2 valve feed through relay contact."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_2",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "valve_2",
+     "pin": "M+"
+    },
+    "note": "Relay NO to valve 2 positive coil terminal."
+   },
+   {
+    "from": {
+     "instance_id": "valve_2",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "note": "Valve 2 return to ground."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v2",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "valve_2",
+     "pin": "M+"
+    },
+    "note": "Flyback diode across valve 2 coil."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v2",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "valve_2",
+     "pin": "M-"
+    },
+    "note": "Flyback diode across valve 2 coil."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "zone_relay_3",
+     "pin": "COM"
+    },
+    "note": "Zone 3 valve feed through relay contact."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_3",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "valve_3",
+     "pin": "M+"
+    },
+    "note": "Relay NO to valve 3 positive coil terminal."
+   },
+   {
+    "from": {
+     "instance_id": "valve_3",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "note": "Valve 3 return to ground."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v3",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "valve_3",
+     "pin": "M+"
+    },
+    "note": "Flyback diode across valve 3 coil."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v3",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "valve_3",
+     "pin": "M-"
+    },
+    "note": "Flyback diode across valve 3 coil."
+   },
+   {
+    "from": {
+     "instance_id": "adapter_12v",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "zone_relay_4",
+     "pin": "COM"
+    },
+    "note": "Zone 4 valve feed through relay contact."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_4",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "valve_4",
+     "pin": "M+"
+    },
+    "note": "Relay NO to valve 4 positive coil terminal."
+   },
+   {
+    "from": {
+     "instance_id": "valve_4",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter_12v",
+     "pin": "GND"
+    },
+    "note": "Valve 4 return to ground."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v4",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "valve_4",
+     "pin": "M+"
+    },
+    "note": "Flyback diode across valve 4 coil."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_v4",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "valve_4",
+     "pin": "M-"
+    },
+    "note": "Flyback diode across valve 4 coil."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "zone_relay_1",
+     "pin": "VCC"
+    },
+    "note": "5V relay module supply from buck trimmed to 5.0V."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "zone_relay_2",
+     "pin": "VCC"
+    },
+    "note": "5V relay module supply from buck trimmed to 5.0V."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "zone_relay_3",
+     "pin": "VCC"
+    },
+    "note": "5V relay module supply from buck trimmed to 5.0V."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "zone_relay_4",
+     "pin": "VCC"
+    },
+    "note": "5V relay module supply from buck trimmed to 5.0V."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_1",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay logic ground to common ground."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_2",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay logic ground to common ground."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_3",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay logic ground to common ground."
+   },
+   {
+    "from": {
+     "instance_id": "zone_relay_4",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Relay logic ground to common ground."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "flow_meter",
+     "pin": "VCC"
+    },
+    "note": "Flow meter supply at 5.0V from buck (red wire)."
+   },
+   {
+    "from": {
+     "instance_id": "flow_meter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Flow meter ground (black wire)."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "flow_pullup",
+     "pin": "1"
+    },
+    "note": "Pull-up top end to 5.0V rail."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "soil_1",
+     "pin": "VCC"
+    },
+    "note": "Soil probe 1 supply from 3.3V rail (about 5 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "soil_2",
+     "pin": "VCC"
+    },
+    "note": "Soil probe 2 supply from 3.3V rail."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_1",
+     "pin": "GND"
+    },
+    "note": "Soil probe 1 ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_2",
+     "pin": "GND"
+    },
+    "note": "Soil probe 2 ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "flow_divider",
+     "pin": "GND"
+    },
+    "note": "Divider ground to common ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "ZONE1_RELAY_PIN": "GPIO25",
+   "ZONE2_RELAY_PIN": "GPIO26",
+   "ZONE3_RELAY_PIN": "GPIO27",
+   "ZONE4_RELAY_PIN": "GPIO23",
+   "SOIL_1_ADC_PIN": "GPIO34",
+   "SOIL_2_ADC_PIN": "GPIO35",
+   "FLOW_PULSE_PIN": "GPIO13"
+  },
+  "wiring_notes": [
+   "Set the LM2596 buck output to 5.0V with a multimeter before connecting any load (IN+ at 12V, OUT+ measured against OUT-), then connect the ESP32 and the rest.",
+   "Put the 5A fast-blow fuse inline on the adapter +12V wire before it splits to the TVS, buck IN+, and relay COM terminals.",
+   "Relay modules are active LOW. Drive GPIO LOW to energize a valve. Check at bench that each relay switches reliably from the 3.3V GPIO; if not, use a 3.3V-trigger relay module or a transistor stage.",
+   "Valves are normally closed: they close when unpowered, so a failed controller stops watering.",
+   "Flyback diodes must be reverse biased across each coil (cathode to M+, anode to M-).",
+   "Only one valve should run at a time to keep the 12V draw within the 3A adapter.",
+   "Flow meter: install in line with the flow arrow, vertical if possible, with Teflon tape. Count pulses with an interrupt on GPIO13.",
+   "Soil sensors run from 3V3 and read ADC1 pins GPIO34 and GPIO35 while WiFi is on.",
+   "Before watering, calibrate dry and wet readings for both probes.",
+   "Enclosure: IP65 box with sealed cable glands. Valve wiring should be sized for about 0.6A per coil."
+  ],
+  "safety_warnings": [
+   "The mains side of the wall adapter is not covered by this plan. Use a surge-protected outlet or surge-rated adapter, and keep mains wiring enclosed and grounded.",
+   "Fuse the 12V valve supply at 5A (fast-blow) before the valve and buck branches.",
+   "Do not connect the buck output to the ESP32 until its output is measured at 5.0V; over-voltage can kill the board and relays.",
+   "Never power the flow sensor or valves from a GPIO pin; they run from the 5V rail and 12V rail through the relay contacts.",
+   "Outdoor installation: keep the controller in an IP65 enclosure with sealed glands and keep the TVS on copper for heat."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type) can draw ~600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "valve_1"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type) can draw ~600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "valve_2"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type) can draw ~600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "valve_3"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type) can draw ~600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "valve_4"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "POWER_BUDGET",
+     "message": "Typical draw is ~2790 mA, above the ~500 mA a USB port provides; add an external supply.",
+     "instance_ids": [
+      "board",
+      "zone_relay_1",
+      "zone_relay_2",
+      "zone_relay_3",
+      "zone_relay_4",
+      "valve_1",
+      "valve_2",
+      "valve_3",
+      "valve_4",
+      "flyback_v1",
+      "flyback_v2",
+      "flyback_v3",
+      "flyback_v4",
+      "soil_1",
+      "soil_2",
+      "flow_meter",
+      "flow_pullup",
+      "flow_divider",
+      "valve_supply_tvs",
+      "buck_5v",
+      "adapter_12v"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "buck_5v.OUT+ supplies 1.23-37V but board.5V accepts 4.75-5.25V.",
+     "instance_ids": [
+      "buck_5v",
+      "board"
+     ],
+     "pins": [
+      "buck_5v.OUT+",
+      "board.5V"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "flow_meter.VCC accepts 5-18V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "flow_meter",
+      "buck_5v"
+     ],
+     "pins": [
+      "flow_meter.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "zone_relay_1.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "zone_relay_1",
+      "buck_5v"
+     ],
+     "pins": [
+      "zone_relay_1.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "zone_relay_2.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "zone_relay_2",
+      "buck_5v"
+     ],
+     "pins": [
+      "zone_relay_2.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "zone_relay_3.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "zone_relay_3",
+      "buck_5v"
+     ],
+     "pins": [
+      "zone_relay_3.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "zone_relay_4.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "zone_relay_4",
+      "buck_5v"
+     ],
+     "pins": [
+      "zone_relay_4.VCC",
+      "buck_5v.OUT+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 185,
+    "output_tokens": 1634,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9678,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3932,
+    "output_tokens": 2002,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9938,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 40936,
+    "output_tokens": 16565,
+    "cache_read_tokens": 139280,
+    "cache_write_tokens": 0,
+    "latency_ms": 59882,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID",
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 4,
+    "input_tokens": 66480,
+    "output_tokens": 8529,
+    "cache_read_tokens": 16240,
+    "cache_write_tokens": 0,
+    "latency_ms": 47437,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 16348,
+    "output_tokens": 6113,
+    "cache_read_tokens": 5863,
+    "cache_write_tokens": 0,
+    "latency_ms": 26583,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 56189,
+    "output_tokens": 15570,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 57918,
+    "initial_error_codes": [
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 213086,
+  "est_cost_usd": 0.04533
+ },
+ "sourcing": [
+  {
+   "request": "YF-S201 Hall-effect water flow sensor, 1/2 inch (1-30 L/min, pulse output, 5-18V)",
+   "status": "found",
+   "id": "yf_s201_water_flow_sensor",
+   "name": "YF-S201 Hall Effect Water Flow Sensor 1/2 inch (1-30 L/min)",
+   "urls": [
+    "https://artofcircuits.com/product/hall-effect-water-flow-sensor-1-30lmin-yf-s201",
+    "https://pinouthub.com/yfs201-flow-sensor"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "YF-12V-NC 12V DC normally closed 2-way solenoid valve, G1/2 (about 0.3 A coil, 12V DC)",
+   "status": "found",
+   "id": "solenoid_valve_g12_nc_12v",
+   "name": "G1/2 12V DC Normally Closed 2-Way Solenoid Valve (YF-12V-NC type)",
+   "urls": [
+    "https://kitsguru.com/products/12v-dc-1-2-inch-electric-solenoid-water-air-valve-switch-normally-closed"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "Littelfuse 0217005 5A 250V fast-blow 5x20 mm glass fuse",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe a 5x20 mm glass cartridge fuse, not a module with a pinout. They give no labeled pins or terminals beyond a terminal count of 2 (Arrow), so no pin entries can be made from the pages."
+  }
+ ]
+}

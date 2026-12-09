@@ -1,0 +1,624 @@
+{
+ "spec": {
+  "product_type": "Wi-Fi hava durumu masa saati (Arduino Uno R4 WiFi tabanlı)",
+  "summary": "İnternetten güncel hava durumunu çekip kartın üstündeki LED matriste hava durumu ikonunu gösteren, aynı zamanda oda sıcaklığını ölçen bir masa cihazı.",
+  "use": "Bir masanın üstünde, evde ya da ofiste sabit duran; kullanıcı cihaza dokunmadan bakarak hava durumunu öğrenir. Cihaz açıldığında Wi-Fi'a bağlanır ve periyodik olarak hava verisini günceller.",
+  "environment": "İç mekân, kuru ortam; sıcaklık ölçümü oda koşullarında (yaklaşık 0-40 °C) yeterli.",
+  "inputs": [
+   "Oda sıcaklığını ölçen dijital sıcaklık sensörü (I2C bağlantılı harici modül; R4 WiFi kartında yerleşik sensör yok)",
+   "İnternetten gelen hava durumu verisi (Wi-Fi üzerinden)"
+  ],
+  "outputs": [
+   "Kartın üstündeki 12x8 LED matrisinde hava durumu ikonu (güneşli, bulutlu, yağmurlu, karlı vb.)",
+   "Oda sıcaklığı bilgisi (seri port üzerinden okunabilir)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz masada sabit durduğu için USB güç kaynağı (adaptör/bilgisayar) kullanılır; pil gerekmez.",
+   "Hava durumu verisi ücretsiz bir hava durumu internet servisinden (HTTP/JSON) alınır; servis için bir API anahtarı gerekebilir.",
+   "Konum, kullanıcının belirlediği tek bir şehir olarak kodda sabit tanımlanır; cihazda konum seçme düzeneği yoktur.",
+   "Saat bilgisi internetten (NTP) alınır; ancak saat, LED matriste sayı olarak gösterilmez.",
+   "Veri, yaklaşık 10-30 dakikada bir yenilenir.",
+   "Ayrı düğme, ekran veya buzzer eklenmez; hava ikonu LED matrisle geri bildirim sağlar.",
+   "Bağlantı koptuğunda veya veri alınamadığında son bilinen ikon gösterilmeye devam eder."
+  ],
+  "clarifying_questions": [
+   "Oda sıcaklığı nasıl gösterilsin? LED matris 12x8 olduğu için sayı yazmak zordur; sadece seri porttan mı okunsun, yoksa ayrı bir küçük ekran (ör. OLED) eklensin mi?",
+   "Hangi şehrin hava durumu gösterilsin ve cihaz konumu değiştirilebilsin mi (ör. bir tuşla şehir seçimi)?",
+   "Saat de gösterilsin mi? Gösterilecekse LED matris yerine ayrı bir ekran gerekebilir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Wi-Fi bağlantısı (kartın dahili ESP32-S3 modemi, WiFiS3 kütüphanesi)",
+    "why": "Hava verisini internetten çekmek için gerekir; R4 WiFi'da Wi-Fi ESP32-S3 modülü üzerinden sağlanır ve doğru kütüphane WiFiS3'tür.",
+    "sources": [
+     "https://www.tinkered.ai/components/arduino-uno-r4-wifi",
+     "https://tr.hwlibre.com/hakk%C4%B1nda-yorumlar-nelerdir-arduino-uno-r3-r4-ve-aralar%C4%B1ndaki-farklar"
+    ]
+   },
+   {
+    "feature": "I2C bağlantılı harici oda sıcaklık sensörü (ör. AHT20 veya BME280 modülü)",
+    "why": "R4 WiFi kartında sıcaklık sensörü yoktur; oda sıcaklığını ölçmek için harici bir sensör modülü gerekir.",
+    "sources": [
+     "https://arduinoexpert.com/weather-station-by-using-arduino-uno-r4-wifi",
+     "https://www.youtube.com/watch?v=Up2fUvX9Pfo",
+     "https://forum.etechnophiles.com/arduino/arduino-uno-r4-wi-fi-project-ideas"
+    ]
+   },
+   {
+    "feature": "12x8 LED matris (hava ikonlarını göstermek için)",
+    "why": "Kartın üstündeki 12x8 LED matris, harici ekran olmadan hava durumu ikonlarını göstermeye uygundur.",
+    "sources": [
+     "https://www.youtube.com/watch?v=Up2fUvX9Pfo",
+     "https://tr.hwlibre.com/hakk%C4%B1nda-yorumlar-nelerdir-arduino-uno-r3-r4-ve-aralar%C4%B1ndaki-farklar"
+    ]
+   },
+   {
+    "feature": "5 V USB-C güç kaynağı (adaptör veya bilgisayar)",
+    "why": "Kart USB-C ile beslenir; sabit masa cihazı için USB güç yeterlidir ve pil gerekmez.",
+    "sources": [
+     "https://www.tinkered.ai/components/arduino-uno-r4-wifi"
+    ]
+   },
+   {
+    "feature": "3.3 V uyumlu I2C/Qwiic bağlantısı (sensörü Wire1 / Qwiic portuna bağlamak)",
+    "why": "Birçok I2C sensör modülü 3.3 V çalışır; Qwiic portu bu seviyeyi ve Wire1 hattını sağlar, yanlış seviye sensörü bozabilir.",
+    "sources": [
+     "https://www.tinkered.ai/components/arduino-uno-r4-wifi"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Qwiic/Stemma kablosu (sensörü jumper kablo yerine hazır kablo ile bağlamak)",
+    "why": "Qwiic portuna hazır kablo ile bağlantı, kablo hatalarını azaltır ve kurulumu kolaylaştırır.",
+    "sources": [
+     "https://www.tinkered.ai/components/arduino-uno-r4-wifi"
+    ]
+   },
+   {
+    "feature": "Nem ve basınç ölçen çok sensörlü modül (BME280 gibi)",
+    "why": "Hava durumu projelerinde sıcaklığa ek olarak nem ve basınç ölçümü sık eklenir.",
+    "sources": [
+     "https://arduinoexpert.com/weather-station-by-using-arduino-uno-r4-wifi",
+     "https://www.youtube.com/watch?v=Up2fUvX9Pfo"
+    ]
+   },
+   {
+    "feature": "Küçük OLED ekran (sıcaklık ve saati sayı olarak göstermek için)",
+    "why": "LED matris sayı göstermede zayıf olduğu için sıcaklığı okunabilir yazmak adına ayrı küçük bir ekran eklenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Sensörü kart ısısından uzak konumlandırma / gövde havalandırması",
+    "why": "Kartın ısınması sıcaklık ölçümünü yükseltebilir; sensörü ayırmak ölçümü oda sıcaklığına yaklaştırır.",
+    "sources": []
+   },
+   {
+    "feature": "Gerçek zamanlı saat modülü (RTC) veya NTP ile saat takibi",
+    "why": "Saat bilgisi gerekirse internet zamanı veya RTC ile sağlanabilir; RTC kart zamanı kayarsa düzeltmeye yardımcı olur.",
+    "sources": [
+     "https://www.youtube.com/watch?v=KwFyCGYuV6Q"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "İncelemeler nelerdir? Arduino UNO (R3, R4) ve bunların farklılıkları",
+    "url": "https://tr.hwlibre.com/hakk%C4%B1nda-yorumlar-nelerdir-arduino-uno-r3-r4-ve-aralar%C4%B1ndaki-farklar"
+   },
+   {
+    "title": "Weather Station by Using Arduino UNO R4 WiFi - Arduino Expert",
+    "url": "https://arduinoexpert.com/weather-station-by-using-arduino-uno-r4-wifi"
+   },
+   {
+    "title": "Arduino UNO R4 WiFi pinout, wiring & code | Tinkered",
+    "url": "https://www.tinkered.ai/components/arduino-uno-r4-wifi"
+   },
+   {
+    "title": "Arduino UNO R4 WiFi",
+    "url": "https://vishaworld.com/products/arduino-uno-r4-wifi"
+   },
+   {
+    "title": "Build a Cloud-Connected Weather Station with Arduino UNO R4 WiFi | IoT Project 7 #arduino",
+    "url": "https://www.youtube.com/watch?v=Up2fUvX9Pfo"
+   },
+   {
+    "title": "Arduino Uno R4 WiFi Temperature Sensor with Text and Email Alarm",
+    "url": "https://www.youtube.com/watch?v=KwFyCGYuV6Q"
+   },
+   {
+    "title": "Arduino UNO R4 Wi-Fi Project ideas! – Arduino – eTechnophiles Forum",
+    "url": "https://forum.etechnophiles.com/arduino/arduino-uno-r4-wi-fi-project-ideas"
+   },
+   {
+    "title": "How to Build the Circuit — Basic Starter Kit for Arduino UNO R4 WiFi documentation",
+    "url": "https://basic-starter-kit-for-arduino-uno-r4-wifi.readthedocs.io/en/latest/Get_Started_with_Arduino/How_to_Build_the_Circuit.html"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, Uno R4 WiFi'nin dahili WiFi'si ve 12x8 LED matrisiyle, USB-C 5 V beslemeli, I2C'li SHT31 oda sensörü ve BSS138 seviye dönüştürücüyle isteği ve must-have listesini karşılıyor. Kalan notlar küçük; düzeltme gerektiren büyük bir sorun yok.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Must-have 3.3 V uyumlu I2C/Qwiic bağlantısı için BOM'da Qwiic/Wire1 portu açıkça belirtilmiyor; sensör A4/A5 (Wire) hattına seviye dönüştürücüyle bağlanıyor. Kartın Qwiic (Wire1) portu kullanılırsa ve o hat sensör seviyesiyle uyumluysa BSS138 gereksiz kalabilir; kurulum notunda Qwiic kullanımı netleştirilmeli.",
+     "instance_ids": [
+      "lvl_i2c",
+      "temp_room"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Güç için ayrı USB-C adaptör veya kablo listelenmemiş; cihaz bilgisayar ya da 5 V USB-C adaptörüyle beslenecek. Bu, kullanıcının 5 V USB-C besleme isteğini karşılıyor ancak satın alma listesinde bir adaptör satırı eklenebilir (catalog'da USB-C adaptör yok, mevcut 5 V adaptörler barrel jack tipinde).",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec'te açık bırakılan sorular (şehir seçimi, saat gösterimi, OLED ekran) BOM'a yansımadı; bu bir eksik değil, ancak kullanıcı yanıt verirse ekran veya buton eklenebilir.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Wi-Fi bağlantısı (kartın dahili ESP32-S3 modemi, WiFiS3 kütüphanesi)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "I2C bağlantılı harici oda sıcaklık sensörü (ör. AHT20 veya BME280 modülü)",
+     "status": "covered",
+     "instance_ids": [
+      "temp_room"
+     ]
+    },
+    {
+     "feature": "12x8 LED matris (hava ikonlarını göstermek için)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5 V USB-C güç kaynağı (adaptör veya bilgisayar)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "3.3 V uyumlu I2C/Qwiic bağlantısı (sensörü Wire1 / Qwiic portuna bağlamak)",
+     "status": "covered",
+     "instance_ids": [
+      "lvl_i2c",
+      "temp_room"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır durumda: SHT31 3V3 rayından besleniyor, I2C hatları BSS138 seviye dönüştürücüden 5 V kart tarafı ile 3.3 V sensör tarafı arasında doğru eşleşmiş, ortak GND tamam. Sadece küçük netleştirmeler önerilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Sensör 'via' bağlantısı, kart SDA/SCL pinlerini doğrudan sensöre bağlıymış gibi değil, seviye dönüştürücü üzerinden gösterilmeli. Mevcut haliyle işlevsel, ama bir acemi bağlantıyı yanlış okuyabilir. Kabloları ayrı ayrı (kart SDA -> HV1, LV1 -> sensör SDA) yazmak daha açık olur.",
+     "instance_ids": [
+      "board",
+      "lvl_i2c",
+      "temp_room"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Pull-up dirençlerinin nerede olduğu net değil. Kart tarafında ve SHT31 breakout üzerinde pull-up varsa yeterli; BSS138 modülünün de kendi pull-up'ları olup olmadığını kontrol edip wiring_notes'a yazın. Çift pull-up sorun değildir ama beginner için not düşmek iyi olur.",
+     "instance_ids": [
+      "lvl_i2c",
+      "temp_room"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kart I2C hattında pull-up'lar varsa, seviye dönüştürücü kanalları için de ayrıca bir pull-up gerekip gerekmediği netleştirilmeli. Bu, I2C bağlantısını etkileyen tek belirsiz nokta.",
+     "instance_ids": [
+      "board",
+      "lvl_i2c"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Uno R4 WiFi, internetten hava durumunu çekip kartın 12x8 LED matrisinde ikon gösteren, I2C sıcaklık sensörüyle oda sıcaklığını ölçen sabit masa cihazı.",
+  "assumptions": [
+   "Kartın kendi 12x8 LED matrisi ve WiFi modülü kullanılır; ayrı ekran, buton veya buzzer eklenmedi.",
+   "Hava verisi ücretsiz bir HTTP/JSON hava durumu servisinden alınır; servis API anahtarı isterse kodda tanımlanır.",
+   "Oda sıcaklığı için SHT31 modülü seçildi (I2C, 3.3 V ile çalışır, sadece sıcaklık ve nem gerektiğinden yeterli). Basınç da istenirse BME280 kullanılabilir.",
+   "Uno R4 WiFi'nin I2C hattı 5 V seviyesinde olduğu için sensör 3.3 V rayından beslenir ve I2C hatları BSS138 seviye dönüştürücü ile bağlanır.",
+   "Sensör kart ısısından uzağa, kısa kabloyla yerleştirilirse sıcaklık ölçümü daha doğru olur (isteğe bağlı).",
+   "Saat NTP ile alınır; saat göstermek istenirse ayrı bir ekran gerekir (isteğe bağlı, eklenmedi).",
+   "Cihaz USB-C ile 5 V adaptör ya da bilgisayardan beslenir; pil eklenmedi."
+  ],
+  "clarifying_questions": [
+   "Oda sıcaklığı sadece seri portta mı görünsün, yoksa küçük bir OLED ekran eklensin mi?",
+   "Hangi şehrin hava durumu gösterilsin?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_uno_r4_wifi",
+    "quantity": 1,
+    "role": "Ana kart: WiFi ile hava verisini çeker, 12x8 LED matriste ikon gösterir, sensörü okur.",
+    "interface": "usb",
+    "why": "Kullanıcının istediği kart; dahili WiFi ve LED matris ihtiyacı tek kartta karşılanır.",
+    "name": "Arduino Uno R4 WiFi",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_room",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Oda sıcaklığını (ve nemini) ölçen I2C sensör.",
+    "interface": "i2c",
+    "why": "Sadece sıcaklık gerekiyor; SHT31 doğru ve 3.3 V ile çalışır, yerleşik pull-up'lı breakout hazır gelir.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lvl_i2c",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "5 V I2C hatlarını (SDA/SCL) 3.3 V sensör seviyesine dönüştürür.",
+    "interface": "i2c",
+    "why": "Uno R4 WiFi 5 V I2C kullanır; 3.3 V sensörü korumak için gerekli.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "sht31",
+    "with_id": "bme280",
+    "tradeoff": "BME280 sıcaklık, nem ve basınç ölçer; daha fazla veri ama aynı I2C bağlantısı ve benzer maliyet."
+   }
+  ],
+  "power_plan": "Cihaz USB-C üzerinden 5 V ile beslenir (adaptör veya bilgisayar). Sensör kartın 3V3 rayından beslenir. Pil gerekmez.",
+  "missing_from_catalog": [
+   "Masa üstü kutu (gövde) ve sensör için havalandırmalı kılıf (mekanik)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "lvl_i2c",
+     "pin": "HV1"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "5V tarafı SDA: kartın SDA pini seviye dönüştürücünün HV1 kanalına gider."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "lvl_i2c",
+     "pin": "HV2"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "5V tarafı SCL: kartın SCL pini seviye dönüştürücünün HV2 kanalına gider."
+   },
+   {
+    "from": {
+     "instance_id": "temp_room",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [
+     {
+      "instance_id": "lvl_i2c",
+      "note": "LV1 <-> HV1 kanalı; sensör SDA'sı 3.3 V tarafından seviye dönüştürücüyle kart SDA'ya bağlanır"
+     }
+    ],
+    "wire_color": "blue",
+    "note": "3.3 V tarafı SDA: SHT31 SDA -> LV1 -> HV1 -> kart SDA."
+   },
+   {
+    "from": {
+     "instance_id": "temp_room",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [
+     {
+      "instance_id": "lvl_i2c",
+      "note": "LV2 <-> HV2 kanalı; sensör SCL'ı 3.3 V tarafından seviye dönüştürücüyle kart SCL'ye bağlanır"
+     }
+    ],
+    "wire_color": "yellow",
+    "note": "3.3 V tarafı SCL: SHT31 SCL -> LV2 -> HV2 -> kart SCL."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_bus",
+    "sda": "SDA",
+    "scl": "SCL",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "temp_room",
+     "lvl_i2c"
+    ],
+    "pullups": "Kart I2C hattındaki pull-up dirençleri (5V taraf) ve SHT31 breakout üzerindeki pull-up'lar (3.3 V taraf)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "lvl_i2c",
+     "pin": "HV"
+    },
+    "note": "Seviye dönüştürücünün yüksek taraf gücü 5V (USB)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "lvl_i2c",
+     "pin": "LV"
+    },
+    "note": "Seviye dönüştürücünün düşük taraf gücü 3V3."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_room",
+     "pin": "VIN"
+    },
+    "note": "SHT31 3.3 V rayından beslenir (akım ~1 mA, 3V3 limiti 100 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_room",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "lvl_i2c",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "SDA_PIN": "SDA",
+   "SCL_PIN": "SCL"
+  },
+  "wiring_notes": [
+   "Önce 5V, 3V3 ve GND hatlarını bağlayın; sonra I2C sinyallerini (SDA, SCL) seviye dönüştürücüden geçirin.",
+   "Seviye dönüştürücünün HV tarafı kartın 5V'una, LV tarafı 3V3'e bağlanır; HV1/HV2 kart SDA/SCL, LV1/LV2 SHT31 SDA/SCL tarafındadır.",
+   "SHT31 adresi 0x44 (ADDR pini boş veya GND'de) olarak kodda kullanılır.",
+   "LED matris ve WiFi kartın üzerindedir; ek kablo gerekmez. Hava verisi WiFi ile HTTP/JSON servisinden çekilir.",
+   "Sensörü kart ısısından ve güç regülatöründen uzakta, kısa kabloyla yerleştirin; havalandırmalı bir kılıf kullanın.",
+   "Kablo boyunu kısa tutun (I2C için birkaç on cm) ve sensör ile kart arasındaki GND bağlantısını sağlam yapın."
+  ],
+  "safety_warnings": [
+   "Cihaz yalnızca USB-C üzerinden 5 V ile beslenir; şebeke gerilimi kullanılmaz.",
+   "Pil eklenmez; Li-ion hücre kullanılırsa ayrı koruma devresi gerekir.",
+   "Yüksek akım yoktur; tüm yükler 3V3 ve 5V raylarının limitleri içindedir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 186,
+    "output_tokens": 1627,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8644,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4216,
+    "output_tokens": 2525,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11632,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 35830,
+    "output_tokens": 2203,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10957,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8500,
+    "output_tokens": 2434,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 11147,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 12219,
+    "output_tokens": 6559,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 25980,
+    "initial_error_codes": [
+     "SIGNAL_TYPE_MISMATCH",
+     "SIGNAL_TYPE_MISMATCH"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3291,
+    "output_tokens": 1415,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 7125,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 77852,
+  "est_cost_usd": 0.014896
+ },
+ "sourcing": []
+}

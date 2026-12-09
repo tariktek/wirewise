@@ -1,0 +1,1763 @@
+{
+ "spec": {
+  "product_type": "Çizgi izleyen depo robotu (iki tekerlekli, diferansiyel sürüşlü mobil robot)",
+  "summary": "Robot, zemindeki çizgiyi takip eder, önüne engel çıktığında durur ve iki enkoderli motorun saydığı darbelerle aldığı mesafeyi ölçer. 2S Li-ion (7.4V) pille çalışır, buck regülatörle 5V elde edilir.</product_type>\n<parameter name=\"use\">Depo içinde, zemine çizilmiş bir hat üzerinde malzeme taşıyan kapalı alan robotu. Bir operatör çizgiyi döşer, robotu başlatır ve robot kendi kendine hareket eder. Kullanıcı genellikle robota dokunmaz; bakım ve pil şarjı için yanında olur.</use>\n<environment>İç mekân, kuru zemin, 10–35 °C. Motorlardan ve zemin pürüzlerinden kaynaklanan orta düzeyde titreşim var. Su, toz ağırlıklı ortam beklenmiyor.</environment>\n<inputs>[\"Zemin çizgi sensörü dizisi (yansıma tabanlı kızılötesi, ör. 5 kanal) çizgi konumu için\", \"Önde engel algılama sensörü (ör. ultrasonik ya da kızılötesi mesafe sensörü)\", \"Sol motor enkoderi (A/B kanalları, darbe sayımı)\", \"Sağ motor enkoderi (A/B kanalları, darbe sayımı)\", \"Pil gerilimi okuma (2S pil, düşük gerilim uyarısı için)\"]</inputs>\n<outputs>[\"Çift kanallı motor sürücüsü üzerinden sol ve sağ DC motor (PWM ile hız ve yön)\", \"Dahili durum LED'i (çalışma ve durma durumu)\"]</outputs>\n<link>[]</link>\n<power>battery</power>\n<assumptions\">[\"Diferansiyel sürüş: iki tahrik motoru ve bir serbest dönen destek tekerleği (caster)\", \"Motorlar 7.4V pil hattından sürülür; mantık devresi ve sensörler buck ile üretilen 5V'tan beslenir\", \"Çizgi sensörü için 5 kanallı yansıma sensörü dizisi; çizgi koyu zeminde açık renk ya da tersi varsayıldı\", \"Engel sensörü önde, robotun hareket yönüne bakar; engel algılanınca motorlar durur\", \"Mesafe sayımı yalnızca enkoder darbeleriyle yapılır; mesafe robot üzerinde ekranda gösterilmez, dahili olarak tutulur\", \"Pil 2S Li-ion için aşırı deşarj ve aşırı akım korumalı (BMS'li) paket varsayıldı\", \"Haberleşme yok: robot tek başına çalışır, uzaktan kumanda veya kablosuz bağlantı yok\", \"Kapalı alan, düz zemin; merdiven ve eğimli yüzeyler kapsam dışı\"]</assumptions>\n<clarifying_questions>[\"Çizgi rengi ve genişliği nedir (ör. siyah bant 2 cm) ve zemin açık mı koyu mu?\", \"Mesafeyi okumak için bir ekran, bilgisayara veri aktarımı (USB/Bluetooth) ya da bir uygulama bağlantısı gerekiyor mu?\", \"Engel sensörünün menzili ve robotun maksimum hızı (ör. 0,3 m/s) ne olmalı?\"]</clarifying_questions>\n<summary>Robot, zemindeki çizgiyi takip eder, önüne engel çıktığında durur ve iki enkoderli motorun saydığı darbelerle aldığı mesafeyi ölçer. 2S Li-ion (7.4V) pille çalışır, buck regülatörle 5V elde edilir.</summary>\n",
+  "use": "Depo içinde, zemine çizilmiş bir hat üzerinde malzeme taşıyan kapalı alan robotu. Bir operatör çizgiyi döşer, robotu başlatır ve robot kendi kendine hareket eder. Kullanıcı genellikle robota dokunmaz; bakım ve pil şarjı için yanında olur.</use>\n",
+  "environment": "İç mekân, kuru zemin, 10–35 °C. Motorlardan ve zemin pürüzlerinden kaynaklanan orta düzeyde titreşim var. Su, toz ağırlıklı ortam beklenmiyor.</environment>\n</invoke>\n",
+  "inputs": [
+   "Zemin çizgi sensörü dizisi (yansıma tabanlı kızılötesi, ör. 5 kanal) çizgi konumu için",
+   "Önde engel algılama sensörü (ör. ultrasonik ya da kızılötesi mesafe sensörü)",
+   "Sol motor enkoderi (A/B kanalları, darbe sayımı)",
+   "Sağ motor enkoderi (A/B kanalları, darbe sayımı)",
+   "Pil gerilimi okuma (2S pil, düşük gerilim uyarısı için)"
+  ],
+  "outputs": [
+   "Çift kanallı motor sürücüsü üzerinden sol ve sağ DC motor (PWM ile hız ve yön)",
+   "Dahili durum LED'i (çalışma ve durma durumu)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Diferansiyel sürüş: iki tahrik motoru ve bir serbest dönen destek tekerleği (caster)",
+   "Motorlar 7.4V pil hattından sürülür; mantık devresi ve sensörler buck ile üretilen 5V'tan beslenir",
+   "Çizgi sensörü için 5 kanallı yansıma sensörü dizisi; çizgi koyu zeminde açık renk ya da tersi varsayıldı",
+   "Engel sensörü önde, robotun hareket yönüne bakar; engel algılanınca motorlar durur",
+   "Mesafe sayımı yalnızca enkoder darbeleriyle yapılır; mesafe robot üzerinde ekranda gösterilmez, dahili olarak tutulur",
+   "Pil 2S Li-ion için aşırı deşarj ve aşırı akım korumalı (BMS'li) paket varsayıldı",
+   "Haberleşme yok: robot tek başına çalışır, uzaktan kumanda veya kablosuz bağlantı yok",
+   "Kapalı alan, düz zemin; merdiven ve eğimli yüzeyler kapsam dışı"
+  ],
+  "clarifying_questions": [
+   "Çizgi rengi ve genişliği nedir (ör. siyah bant 2 cm) ve zemin açık mı koyu mu?",
+   "Mesafeyi okumak için bir ekran, bilgisayara veri aktarımı (USB/Bluetooth) ya da bir uygulama bağlantısı gerekiyor mu?",
+   "Engel sensörünün menzili ve robotun maksimum hızı (ör. 0,3 m/s) ne olmalı?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Çizgi sensörü dizisi (yansıma tabanlı kızılötesi, 5 kanal)",
+    "why": "Robotun çizgiye göre konumunu ölçmesi için gereklidir; çizgi takip robotunun temel algılayıcısıdır.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "Çift kanallı motor sürücüsü (PWM ile hız ve yön)",
+    "why": "Mikrodenetleyici düşük akımlı sinyalle iki DC motoru süremez; sol ve sağ motor için ayrı yön ve hız kontrolü gerekir.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "Redüktörlü DC tahrik motorları (iki adet)",
+    "why": "Diferansiyel sürüş için iki bağımsız tahrik motoru gerekir; redüktör düşük hızda yeterli tork sağlar.",
+    "sources": [
+     "https://robiz.net/2wd"
+    ]
+   },
+   {
+    "feature": "Motor enkoderi (A/B kanallı kod diski, her motor için)",
+    "why": "Mesafenin darbe sayımıyla ölçülmesi için her tekerlekte enkoder gerekir; hız ve ilerleme bu sayımla izlenir.",
+    "sources": [
+     "https://robiz.net/2wd"
+    ]
+   },
+   {
+    "feature": "Önde engel algılama sensörü (ultrasonik ya da kızılötesi)",
+    "why": "Önündeki engeli algılayıp motorları durdurmak için robotun hareket yönüne bakan bir mesafe sensörü gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Kontrol kartı (mikrodenetleyici)",
+    "why": "Sensör okuma, enkoder sayımı, PID çizgi takibi ve motor kontrolünü yürüten beyin kart gereklidir.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+    ]
+   },
+   {
+    "feature": "Destek tekerleği (caster) ve iki tahrik tekerleği",
+    "why": "Diferansiyel sürüşte robotun üç noktadan dengede durması için serbest dönen destek tekerleği gerekir.",
+    "sources": [
+     "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir",
+     "https://robiz.net/2wd"
+    ]
+   },
+   {
+    "feature": "Buck regülatör (7.4V den 5V)",
+    "why": "Mantık devresi ve sensörler 5V ile beslenir; motor hattı 7.4V kalır, bu nedenle ayrı bir düşürücü gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Pil gerilimi okuma (düşük gerilim uyarısı)",
+    "why": "2S Li-ion pilin aşırı deşarjını önlemek ve robotu zamanında durdurmak için gerilim ölçümü faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Dahili durum LED'i",
+    "why": "Çalışma ve durma durumunu operatöre göstermek için basit bir gösterge yeterlidir.",
+    "sources": []
+   },
+   {
+    "feature": "Pil koruma devresi (BMS) ve sigorta",
+    "why": "2S Li-ion pilin aşırı deşarj ve aşırı akımdan korunması için önerilir.",
+    "sources": []
+   },
+   {
+    "feature": "Güç anahtarı ve ters polarite koruması",
+    "why": "Robotun kolay açılıp kapanması ve yanlış pil bağlantısına karşı korunması için kullanışlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Şasi ve montaj parçaları (pleksi gövde, distans, vida)",
+    "why": "Sensör, motor ve kartları sabitlemek ve motor titreşimini sınırlamak için gövde gerekir.",
+    "sources": [
+     "https://robiz.net/2wd"
+    ]
+   },
+   {
+    "feature": "Yedek motor ve tekerlek aparatı",
+    "why": "Motor ve aparatlar zamanla kırılabildiğinden değiştirilebilir parça bakımı kolaylaştırır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=hXXMyDPjbxQ"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "MEB Çizgi İzleyen (Temel Seviye) Robot Yarışması 2023",
+    "url": "https://maker.robotistan.com/meb-cizgi-izleyen-temel-seviye-robot-yarismasi-2023"
+   },
+   {
+    "title": "Temel Seviye Çizgi İzleyen Robot Kiti Nitro | MEB 2026",
+    "url": "https://www.robotzade.com/urun/nitro-temel-seviye-cizgi-izleyen-robot-kiti"
+   },
+   {
+    "title": "https://www.tekno-sel.com.tr/pdf/Temel-Cizgi-Izleyen232258.pdf",
+    "url": "https://www.tekno-sel.com.tr/pdf/Temel-Cizgi-Izleyen232258.pdf"
+   },
+   {
+    "title": "Çizgi İzleyen Robot Malzemeleri ve Yapımı | Robotzade",
+    "url": "https://www.robotzade.com/blog/icerik/cizgi-izleyen-robot-malzemeleri-ve-fiyatlari"
+   },
+   {
+    "title": "Çizgi İzleyen Robot Geliştirmek | PDF - Scribd",
+    "url": "https://www.scribd.com/document/879788692/Cizgi-%C4%B0zleyen-Robot-Geli%C5%9Ftirmek"
+   },
+   {
+    "title": "Arduino ile Çizgi İzleyen Robot Nasıl Yapılır? Kod ve Devre | Bilişim Garajı | STEM ve Robotik Eğitimleri",
+    "url": "https://bgsatis.com/blog/arduino-ile-cizgi-izleyen-robot-nasil-yapilir"
+   },
+   {
+    "title": "Demonte 2WD Akıllı Robot Araba Şasi Kiti DIY Pleksi Tekerlek Motor Çizgi İzleyen Engelden Kaçma Labirent Uzaktan Kumandalı Araç",
+    "url": "https://robiz.net/2wd"
+   },
+   {
+    "title": "\"Maraton\" - Hızlı Çizgi İzleyen Robot Montajı",
+    "url": "https://www.youtube.com/watch?v=hXXMyDPjbxQ"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have that the catalog can supply: 5-channel line sensor, two motor drivers, two encoder motors, an ultrasonic front sensor, an ESP32 controller and a 7.4 V to 5 V buck. Wheels and caster are not in the catalog and are listed as missing, as they should be. Remaining points are minor: a 2S charger is needed for the stated maintenance use, and the drivers are oversized for the motors.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The user will charge the battery (\"pil şarjı\"), but the 2S charger is not in the BOM and is not in the catalog. Keep it on the procurement list as a separate item, or add tp4056_charger only if a 1S-based design is acceptable; for 2S it must be sourced separately.",
+     "instance_ids": [
+      "battery_pack",
+      "bms"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BTS7960 43 A drivers are oversized for two JGB37 motors (about 2.3 A stall each). TB6612FNG, already listed as an alternative, is enough and is smaller and cheaper. Consider swapping it in if cost or size matters.",
+     "instance_ids": [
+      "drv_left",
+      "drv_right"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The motor supply is noisy and the environment has moderate vibration. Consider adding capacitor_1000uf (already in the catalog) across the battery/motor supply near the drivers to reduce brownouts and buck noise.",
+     "instance_ids": [
+      "buck_5v",
+      "drv_left",
+      "drv_right"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Çizgi sensörü dizisi (yansıma tabanlı kızılötesi, 5 kanal)",
+     "status": "covered",
+     "instance_ids": [
+      "line_sensor"
+     ]
+    },
+    {
+     "feature": "Çift kanallı motor sürücüsü (PWM ile hız ve yön)",
+     "status": "covered",
+     "instance_ids": [
+      "drv_left",
+      "drv_right"
+     ]
+    },
+    {
+     "feature": "Redüktörlü DC tahrik motorları (iki adet)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_left",
+      "motor_right"
+     ]
+    },
+    {
+     "feature": "Motor enkoderi (A/B kanallı kod diski, her motor için)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_left",
+      "motor_right",
+      "pu_left_c1",
+      "pu_left_c2",
+      "pu_right_c1",
+      "pu_right_c2"
+     ]
+    },
+    {
+     "feature": "Önde engel algılama sensörü (ultrasonik ya da kızılötesi)",
+     "status": "covered",
+     "instance_ids": [
+      "obstacle_sensor",
+      "echo_divider"
+     ]
+    },
+    {
+     "feature": "Kontrol kartı (mikrodenetleyici)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Destek tekerleği (caster) ve iki tahrik tekerleği",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Buck regülatör (7.4V den 5V)",
+     "status": "covered",
+     "instance_ids": [
+      "buck_5v"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Kapalı alanda zemindeki çizgiyi takip eden, önündeki engelde duran ve iki enkoderli motorun darbelerinden aldığı mesafeyi dahili olarak sayan iki tekerlekli diferansiyel robot. 2S Li-ion (7.4 V) pille çalışır; buck regülatörle 5 V elde edilir.",
+  "assumptions": [
+   "Kontrol kartı olarak ESP32-DevKitC seçildi: 3.3 V mantık, yeterli GPIO, PWM ve kesme desteği; kablosuz özellik kullanılmıyor.",
+   "Çizgi sensörü 5 kanallı TCRT5000 dizisi, 3.3 V ile besleniyor (ESP32 mantığıyla aynı seviye); çizgi koyu zeminde açık renk ya da tersi varsayıldı.",
+   "Engel sensörü olarak HC-SR04 (ultrasonik) seçildi; ECHO 5 V çıkar, 1k/2k bölücü ile 3.3 V pine bağlanır. Sensör 5 V rayından beslenir.",
+   "JGB37-520 12V enkoderli redüktörlü motorlar kullanıldı. 7.4 V pilden sürüldüğünde hızları nominal 12 V'un altında kalır ve torkları düşer; 0,3 m/s hedefi bu motorla doğrılanmalı.",
+   "Motor sürücüsü olarak iki adet BTS7960 (43 A) kullanıldı: motor başına bir modül. Daha sade ve ucuz bir alternatif olarak TB6612FNG de yeterli olabilir. Motor besleme (B+) doğrudan 2S pilden, mantık (VCC) 5 V buck çıkışından.",
+   "Enkoder çıkışları açık kollektör; her kanal için 10k pull-up 3.3 V'a bağlanır.",
+   "Buck (LM2596) 7.4 V pilden 5 V üretir; ESP32 5V pinine, sensörlere ve sürücü VCC'lerine besler. Çıkış ayarı kurulum öncesi multimetre ile yapılmalı.",
+   "Pil: iki adet 18650 seri (2S) hücre; 2S 20A BMS koruma kartı eklendi.",
+   "Pil gerilimi okuma: 2S gerilimi (8.4 V max) 10k + 10k (seri, 20k) üst kol ve 10k alt kol ile ölçülür; oran 1/3, yani 8.4 V'ta ADC'ye yaklaşık 2.8 V gider.",
+   "Ana güç anahtarı MTS-102 SPDT toggle, pil artı hattında seri bağlıdır. Sigorta katalogda yok; BMS dışında ayrıca sigorta eklenmesi önerilir.",
+   "2S Li-ion şarj modülü katalogda bulunamadı; BOM'a eklenmedi, ayrıca temin edilmeli (CC/CV 8.4 V, 1 A).",
+   "Durum LED'i (5 mm) ve 330 Ω seri direnç: çalışma/durma göstergesi için dahil edildi.",
+   "Kablosuz bağlantı yok (spec ile uyumlu)."
+  ],
+  "clarifying_questions": [
+   "Çizgi rengi ve genişliği nedir (ör. siyah bant 2 cm) ve zemin açık mı koyu mu?",
+   "Maksimum hız (ör. 0,3 m/s) için JGB37 motorun 7.4 V'ta yeterli olup olmadığını onaylıyor musunuz, yoksa daha yüksek voltajlı bir motor mu isteniyor?",
+   "Pil düşük gerilim uyarısı için yalnızca ölçüm mü yeterli, yoksa durum LED'i de uyarı için yanıp sönmeli mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: çizgi ve engel sensörü okuma, enkoder sayımı, PID çizgi takibi, motor PWM, pil gerilimi okuma ve durum LED'i",
+    "interface": "gpio",
+    "why": "3.3 V mantık, çok GPIO, kesme destekli pinler, ADC ve bol PWM; kart 5 V pinden beslenir. Kablosuz gerekmediği için ucuz ve yeterli.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "line_sensor",
+    "id": "tcrt5000_5ch_line_sensor",
+    "quantity": 1,
+    "role": "Zemin çizgi sensörü (5 kanal yansıma IR), çizgi konumunu dijital çıkış olarak verir",
+    "interface": "gpio",
+    "why": "Spec'te istenen 5 kanallı yansıma sensörü; Schmitt tetikleyicili çıkışları 3.3 V ile doğrudan okunur.",
+    "name": "5-Channel TCRT5000 IR Line Tracking Sensor Module",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://docs.cirkitdesigner.com/component/2e0fc09c-eba1-4d9c-a47d-819576ca4c53/5-way-ir-line-tracking-tcrt5000"
+   },
+   {
+    "instance_id": "obstacle_sensor",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Önde engel algılama (ultrasonik mesafe), engel yakınsa motorları durdurur",
+    "interface": "gpio",
+    "why": "Spec'in istediği ultrasonik mesafe sensörü; düşük maliyetli ve yaygın. ECHO 5 V olduğu için bölücü gerekir.",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "echo_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "HC-SR04 ECHO çıkışını 5 V'tan 3.3 V'a indirir",
+    "interface": "gpio",
+    "why": "ESP32 pinleri 5 V toleranslı değil; 1k/2k bölücü ECHO'yu güvenli seviyeye çeker.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_left",
+    "id": "jgb37_520_12v_encoder_motor_1_90",
+    "quantity": 1,
+    "role": "Sol tahrik motoru (1:90 redüktör, enkoderli)",
+    "interface": "power",
+    "why": "Redüktör ve enkoder bir arada; iki enkoderli mesafe sayımı için gerekli.",
+    "name": "JGB37-520 12V DC Geared Motor with Encoder (1:90, 111RPM, 10kg·cm)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/jgb37-520-motor-110rpm"
+   },
+   {
+    "instance_id": "motor_right",
+    "id": "jgb37_520_12v_encoder_motor_1_90",
+    "quantity": 1,
+    "role": "Sağ tahrik motoru (1:90 redüktör, enkoderli)",
+    "interface": "power",
+    "why": "Diferansiyel sürüş için ikinci bağımsız motor; enkoderi ayrı sayılır.",
+    "name": "JGB37-520 12V DC Geared Motor with Encoder (1:90, 111RPM, 10kg·cm)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/jgb37-520-motor-110rpm"
+   },
+   {
+    "instance_id": "drv_left",
+    "id": "bts7960_driver",
+    "quantity": 1,
+    "role": "Sol motor H-köprüsü sürücüsü (PWM hız ve yön)",
+    "interface": "pwm",
+    "why": "JGB37'nin 2.3 A durma akımını rahatça kaldırır; 5.5-27 V besleme 7.4 V pili destekler.",
+    "name": "BTS7960 43A H-Bridge Motor Driver Module (IBT-2)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.youtube.com/watch?v=OTty7Zlanco"
+   },
+   {
+    "instance_id": "drv_right",
+    "id": "bts7960_driver",
+    "quantity": 1,
+    "role": "Sağ motor H-köprüsü sürücüsü (PWM hız ve yön)",
+    "interface": "pwm",
+    "why": "Sağ motor için ayrı sürücü; her motor bağımsız kontrol edilir.",
+    "name": "BTS7960 43A H-Bridge Motor Driver Module (IBT-2)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.youtube.com/watch?v=OTty7Zlanco"
+   },
+   {
+    "instance_id": "pu_left_c1",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Sol enkoder C1 çıkışı için pull-up (3.3 V'a)",
+    "interface": "gpio",
+    "why": "Enkoder çıkışları açık kollektör; pull-up olmadan darbe okunamaz.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pu_left_c2",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Sol enkoder C2 çıkışı için pull-up (3.3 V'a)",
+    "interface": "gpio",
+    "why": "İki kanallı yön algılama için gerekli.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pu_right_c1",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Sağ enkoder C1 çıkışı için pull-up (3.3 V'a)",
+    "interface": "gpio",
+    "why": "Sağ enkoder kanalı için pull-up.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pu_right_c2",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Sağ enkoder C2 çıkışı için pull-up (3.3 V'a)",
+    "interface": "gpio",
+    "why": "Sağ enkoder yön kanalı için pull-up.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bat_div_top_a",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pil gerilim bölücü üst kol, 1. 10k (seri, toplam 20k)",
+    "interface": "gpio",
+    "why": "2S pil gerilimini 3.3 V ADC'ye indirmek için 10k+10k (20k) üst kol; katalogdaki 10k dirençlerle 1/3 oran sağlanır.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bat_div_top_b",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pil gerilim bölücü üst kol, 2. 10k (seri, toplam 20k)",
+    "interface": "gpio",
+    "why": "Üst kolun ikinci yarısı; 20k toplam için gerekli.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bat_div_bottom",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pil gerilim bölücü alt kol (GND'ye 10k)",
+    "interface": "adc",
+    "why": "Alt kol 10k; üst 20k ile oran 1/3, 8.4 V pil için ADC'de yaklaşık 2.8 V.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "7.4 V pilden 5 V üretir (ESP32 5V pini, HC-SR04, sürücü VCC'leri)",
+    "interface": "power",
+    "why": "Spec'in istediği buck; 4.5-40 V girişle 2S pili kabul eder, 3 A nominal yeterli.",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "bms",
+    "id": "2s_20a_bms_li_ion",
+    "quantity": 1,
+    "role": "2S Li-ion pil koruma kartı (aşırı şarj/deşarj, aşırı akım, kısa devre)",
+    "interface": "power",
+    "why": "Spec'te 2S Li-ion pil için BMS koruması varsayıldı; motor akımı için 20 A sınıfı.",
+    "name": "2S 20A BMS Li-Ion Battery Protection Board",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://electroxbd.com/product/2s-20a-bms-li-ion-battery-protection-board"
+   },
+   {
+    "instance_id": "battery_pack",
+    "id": "battery_18650",
+    "quantity": 2,
+    "role": "2S Li-ion pil paketi (iki hücre seri), 7.4 V nominal",
+    "interface": "power",
+    "why": "Spec'te 2S Li-ion istendi; 2600 mAh hücreler depo görevi için uygun kapasite sağlar.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Ana güç açma/kapama anahtarı (pil artı hattında seri)",
+    "interface": "power",
+    "why": "Robotu operatörün kolayca açıp kapatması için; SPDT 6 A, motor hattı için yeterli marj.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Çalışma/durma durum LED'i",
+    "interface": "gpio",
+    "why": "Spec'te dahili durum LED'i istendi; tek LED yeterli.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Durum LED'i için seri akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i pin akımından korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "drv_left",
+    "with_id": "tb6612fng",
+    "tradeoff": "Tek çipte iki kanal, daha küçük ve ucuz; ancak sürekli 1.2 A sınırlı, JGB37 durma akımında zorlanır. Hafif yük için uygun."
+   },
+   {
+    "replace_id": "drv_right",
+    "with_id": "tb6612fng",
+    "tradeoff": "Sağ kanal için de TB6612FNG kullanılabilir; aynı akım sınırı geçerlidir."
+   },
+   {
+    "replace_id": "obstacle_sensor",
+    "with_id": "fc51_ir_obstacle_sensor",
+    "tradeoff": "Mesafe ölçmez, yalnızca yakında engel var/yok verir; 3.3 V'tan beslenir, bölücü gerektirmez ve daha basittir."
+   },
+   {
+    "replace_id": "battery_pack",
+    "with_id": "battery_pack_4xaa",
+    "tradeoff": "4 AA (4.8-6 V) ile çalışır; ancak spec'teki 2S Li-ion gereksinimine uymaz."
+   }
+  ],
+  "power_plan": "2S Li-ion (7.4 V nominal, 6.0-8.4 V) paket, 2S BMS ve MTS-102 anahtar üzerinden: motor sürücülerinin B+ hattına doğrudan bağlanır (motorlar 7.4 V). Aynı hat LM2596 buck girişine verilir; buck çıkışı 5 V olarak ayarlanır (ESP32 5V pini, HC-SR04, sürücü VCC). ESP32 3.3 V pini TCRT5000, enkoder pull-up'ları ve ECHO bölücüsünü besler. Pil gerilimi 20k/10k bölücü ile ADC'ye okunur. Tüm GND'ler ortak. Motor akımı (durma 2.3 A/motor) pil hattından çekildiği için pil ve BMS bunu karşılamalı; mantık akımı küçük. Pil ömrü motor yüküne bağlı, tahmini birkaç saat.\"",
+  "missing_from_catalog": [
+   "Şasi (iki tekerlek ve caster için taban plakası, montaj distansları, vida)",
+   "Mekanik: tahrik tekerlekleri ve serbest dönen destek tekerleği (caster)",
+   "Pil tutucu / gövde veya kapak (mekanik)",
+   "2S 8.4V Li-ion şarj modülü (CC/CV, 1 A) - katalogda bulunamadı, ayrıca temin edilmeli",
+   "Pil hücre hattı için sigorta (katalogda yok, BMS dışında ayrıca önerilir)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 1 (ADC1 pini, dijital okunuyor)"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 2"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT3"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 3 (yalnızca giriş pini)"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT4"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 4 (yalnızca giriş pini)"
+   },
+   {
+    "from": {
+     "instance_id": "line_sensor",
+     "pin": "OUT5"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çizgi sensörü kanal 5 (yalnızca giriş pini)"
+   },
+   {
+    "from": {
+     "instance_id": "obstacle_sensor",
+     "pin": "TRIG"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR04 tetik çıkışı, 3.3 V tetik kabul eder"
+   },
+   {
+    "from": {
+     "instance_id": "obstacle_sensor",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "echo_divider",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "ECHO 5 V çıkar; bölücünün IN ucuna"
+   },
+   {
+    "from": {
+     "instance_id": "echo_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Bölücü çıkışı ~3.3 V; GPIO21 okur"
+   },
+   {
+    "from": {
+     "instance_id": "motor_left",
+     "pin": "C1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "encoder_a",
+    "via": [
+     {
+      "instance_id": "pu_left_c1",
+      "note": "10k pull-up: pin 1 3V3'e, pin 2 sinyal düğümünde (GPIO25)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sol enkoder kanal A, kesme pini"
+   },
+   {
+    "from": {
+     "instance_id": "pu_left_c1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "encoder_a",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol C1 pull-up alt ucu sinyal düğümünde"
+   },
+   {
+    "from": {
+     "instance_id": "motor_left",
+     "pin": "C2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "encoder_b",
+    "via": [
+     {
+      "instance_id": "pu_left_c2",
+      "note": "10k pull-up: pin 1 3V3'e, pin 2 sinyal düğümünde (GPIO26)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sol enkoder kanal B, yön için"
+   },
+   {
+    "from": {
+     "instance_id": "pu_left_c2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "encoder_b",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol C2 pull-up alt ucu sinyal düğümünde"
+   },
+   {
+    "from": {
+     "instance_id": "motor_right",
+     "pin": "C1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "encoder_a",
+    "via": [
+     {
+      "instance_id": "pu_right_c1",
+      "note": "10k pull-up: pin 1 3V3'e, pin 2 sinyal düğümünde (GPIO27)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sağ enkoder kanal A, kesme pini"
+   },
+   {
+    "from": {
+     "instance_id": "pu_right_c1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "encoder_a",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ C1 pull-up alt ucu sinyal düğümünde"
+   },
+   {
+    "from": {
+     "instance_id": "motor_right",
+     "pin": "C2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "encoder_b",
+    "via": [
+     {
+      "instance_id": "pu_right_c2",
+      "note": "10k pull-up: pin 1 3V3'e, pin 2 sinyal düğümünde (GPIO13)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sağ enkoder kanal B, yön için"
+   },
+   {
+    "from": {
+     "instance_id": "pu_right_c2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "signal": "encoder_b",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ C2 pull-up alt ucu sinyal düğümünde"
+   },
+   {
+    "from": {
+     "instance_id": "drv_left",
+     "pin": "RPWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sol motor ileri PWM"
+   },
+   {
+    "from": {
+     "instance_id": "drv_left",
+     "pin": "LPWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sol motor geri PWM"
+   },
+   {
+    "from": {
+     "instance_id": "drv_right",
+     "pin": "RPWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sağ motor ileri PWM"
+   },
+   {
+    "from": {
+     "instance_id": "drv_right",
+     "pin": "LPWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sağ motor geri PWM"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "drv_left",
+     "pin": "R_EN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sol sürücü ileri enable sabit HIGH"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "drv_left",
+     "pin": "L_EN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sol sürücü geri enable sabit HIGH"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "drv_right",
+     "pin": "R_EN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sağ sürücü ileri enable sabit HIGH"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "drv_right",
+     "pin": "L_EN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sağ sürücü geri enable sabit HIGH"
+   },
+   {
+    "from": {
+     "instance_id": "bat_div_top_a",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "bat_div_top_b",
+     "pin": "1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Üst kol iki 10k seri (20k)"
+   },
+   {
+    "from": {
+     "instance_id": "bat_div_top_b",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO39"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Pil bölücü orta nokta ADC1 GPIO39"
+   },
+   {
+    "from": {
+     "instance_id": "bat_div_bottom",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO39"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Alt kol 10k, ADC orta noktası"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "BM"
+    },
+    "to": {
+     "instance_id": "battery_pack",
+     "pin": "BAT+"
+    },
+    "signal": "sense",
+    "via": [],
+    "wire_color": "red",
+    "note": "BM ara uç: iki hücrenin ortak noktası (cell1+/cell2-); hücre tutucunun orta temasına"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "status_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Durum LED'i sürücü"
+   },
+   {
+    "from": {
+     "instance_id": "status_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "330 Ω seri direnci LED anodunda"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Buck çıkışı 5.0 V olarak ayarlanmış 5 V ray; kart 5V pinine"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery_pack",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "bms",
+     "pin": "B-"
+    },
+    "note": "1. hücrenin eksisi BMS B-'ye"
+   },
+   {
+    "from": {
+     "instance_id": "battery_pack",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "bms",
+     "pin": "B+"
+    },
+    "note": "2. hücrenin artısı BMS B+'ya (2S paket, 7.4 V nominal)"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "P+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "BMS korumalı çıkışından ana anahtarın ortak ucuna"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "drv_left",
+     "pin": "B+"
+    },
+    "note": "Anahtarlı 7.4 V sol motor sürücü B+ (motor gücü pilden)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "drv_right",
+     "pin": "B+"
+    },
+    "note": "Anahtarlı 7.4 V sağ motor sürücü B+"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "Buck girişi 7.4 V (çıkış 5 V olarak ayarlanmalı)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "bat_div_top_a",
+     "pin": "1"
+    },
+    "note": "Pil gerilim bölücü üst kolu, anahtardan sonra"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "P-"
+    },
+    "to": {
+     "instance_id": "drv_left",
+     "pin": "B-"
+    },
+    "note": "Motor sürücü güç GND'si (B- ve GND modülde bağlı)"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "P-"
+    },
+    "to": {
+     "instance_id": "drv_right",
+     "pin": "B-"
+    },
+    "note": "Sağ motor sürücü güç GND'si"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "P-"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "note": "Buck giriş GND'si"
+   },
+   {
+    "from": {
+     "instance_id": "bms",
+     "pin": "P-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: pil negatifi = kart GND"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck çıkış GND'si kart GND'sine"
+   },
+   {
+    "from": {
+     "instance_id": "drv_left",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sol sürücü mantık GND"
+   },
+   {
+    "from": {
+     "instance_id": "drv_right",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sağ sürücü mantık GND"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "drv_left",
+     "pin": "VCC"
+    },
+    "note": "Sol sürücü mantık gücü 5 V (buck çıkışı)"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "drv_right",
+     "pin": "VCC"
+    },
+    "note": "Sağ sürücü mantık gücü 5 V (buck çıkışı)"
+   },
+   {
+    "from": {
+     "instance_id": "drv_left",
+     "pin": "M+"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M+"
+    },
+    "note": "Sol motor güç hattı (ters çevirmek için M+/M- değiştirilir)"
+   },
+   {
+    "from": {
+     "instance_id": "drv_left",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "M-"
+    },
+    "note": "Sol motor güç hattı"
+   },
+   {
+    "from": {
+     "instance_id": "drv_right",
+     "pin": "M+"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M+"
+    },
+    "note": "Sağ motor güç hattı"
+   },
+   {
+    "from": {
+     "instance_id": "drv_right",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "M-"
+    },
+    "note": "Sağ motor güç hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "VCC"
+    },
+    "note": "Sol enkoder besleme 3.3 V (sadece enkoder, motor gücü değil)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "VCC"
+    },
+    "note": "Sağ enkoder besleme 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "motor_left",
+     "pin": "GND"
+    },
+    "note": "Sol enkoder GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "motor_right",
+     "pin": "GND"
+    },
+    "note": "Sağ enkoder GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "obstacle_sensor",
+     "pin": "VCC"
+    },
+    "note": "HC-SR04 5 V rayından"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "obstacle_sensor",
+     "pin": "GND"
+    },
+    "note": "HC-SR04 GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "line_sensor",
+     "pin": "VCC"
+    },
+    "note": "Çizgi sensörü 3.3 V (mantık seviyesiyle aynı)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "line_sensor",
+     "pin": "GND"
+    },
+    "note": "Çizgi sensörü GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pu_left_c1",
+     "pin": "1"
+    },
+    "note": "Sol C1 pull-up üst ucu 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pu_left_c2",
+     "pin": "1"
+    },
+    "note": "Sol C2 pull-up üst ucu 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pu_right_c1",
+     "pin": "1"
+    },
+    "note": "Sağ C1 pull-up üst ucu 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pu_right_c2",
+     "pin": "1"
+    },
+    "note": "Sağ C2 pull-up üst ucu 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "echo_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Bölücü GND"
+   },
+   {
+    "from": {
+     "instance_id": "bat_div_bottom",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Pil bölücü alt kol GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "LED katodu GND'ye"
+   }
+  ],
+  "firmware_pin_map": {
+   "LINE_1_PIN": "GPIO32",
+   "LINE_2_PIN": "GPIO33",
+   "LINE_3_PIN": "GPIO34",
+   "LINE_4_PIN": "GPIO35",
+   "LINE_5_PIN": "GPIO36",
+   "TRIG_PIN": "GPIO4",
+   "ECHO_PIN": "GPIO21",
+   "ENC_LEFT_A_PIN": "GPIO25",
+   "ENC_LEFT_B_PIN": "GPIO26",
+   "ENC_RIGHT_A_PIN": "GPIO27",
+   "ENC_RIGHT_B_PIN": "GPIO13",
+   "LEFT_RPWM_PIN": "GPIO18",
+   "LEFT_LPWM_PIN": "GPIO19",
+   "RIGHT_RPWM_PIN": "GPIO23",
+   "RIGHT_LPWM_PIN": "GPIO22",
+   "BAT_ADC_PIN": "GPIO39",
+   "STATUS_LED_PIN": "GPIO16"
+  },
+  "wiring_notes": [
+   "Sıra: önce tüm GND'leri birleştirin (pil B-, BMS P-, buck OUT-, kart GND, sürücü GND'leri, sensör GND'leri). Sonra buck'ı ayarlayın.",
+   "Buck ayarı: yük bağlanmadan önce buck IN+/IN- girişine güç verip OUT+/OUT- çıkışını multimetre ile ölçün; çok turlu trimmer ile 5.0 V'a ayarlayın, sonra yükü bağlayın.",
+   "Pil iki hücre seri: BMS B+ ikinci hücrenin artısına, B- birinci hücrenin eksisine gider. BMS BM (orta uç) kablosu iki hücrenin ortak noktasına bağlanır; bu kablo olmadan BMS hücre dengesini yapamaz. Kutupluluk kontrol edilmeli.",
+   "Ana anahtar BMS P+ hattında seri: COM BMS P+'a, NO yük hattına (sürücü B+, buck IN+, pil bölücü). NC boş kalır.",
+   "USB ile programlama yaparken pil hattını ayırın: buck çıkışı kart 5V pinine bağlı, USB ile aynı anda beslemeyin (geri besleme riski).",
+   "Sürücülerin R_EN/L_EN pinleri 3V3'e sabit bağlı (her zaman etkin); hız ve yön PWM pinleriyle sürülür. R_IS/L_IS boş bırakıldı.",
+   "Enkoder çıkışları açık kollektör: her kanal için 10k pull-up 3V3'e bağlı.",
+   "Motor (12 V nominal) 7.4 V pilden sürülüyor: hız ve tork düşük olacak; 0.3 m/s hedefi test edilmeli. Motorlar durma akımında (2.3 A) sürülmemeli.",
+   "Pil gerilim bölücü 20k (iki 10k seri) üst kol, 10k alt kol: 8.4 V'ta ADC'de ~2.8 V. Yazılımda oranı 3.0 ile çarpın.",
+   "Kartın 5V pinine buck çıkışı bağlanacağı için kartın USB 5V hattı ile çakışmaması gerekir; yalnızca birini kullanın.",
+   "Sigorta yoktur: pil hattına BMS dışında uygun akımda bir sigorta eklenmesi önerilir. 2S şarj modülü BOM'da yok; ayrıca temin edilmeli (CC/CV 8.4 V).",
+   "Enkoder ve kesme: sayımlar GPIO25/26/27/13 üzerinde kesmeyle yapılmalı; GPIO34-36 yalnızca giriş, çizgi sensörü için kullanılıyor."
+  ],
+  "safety_warnings": [
+   "2S Li-ion pil: kısa devre, delinme, ezilme veya yanlış şarj yangın riski doğurur. Hücreleri lehimlemeyin; uygun 8.4 V CC/CV şarj cihazı kullanın; şarj sırasında gözetleyin.",
+   "Pil kutbunu bağlamadan önce kontrol edin; ters bağlantı buck, BMS ve sürücüleri kalıcı olarak zarar verir.",
+   "Yüksek akım: motorlar kalkışta birkaç amper çeker; kalın kablo kullanın, BMS ve MOSFET'ler ısınabilir. BMS 20 A sürekli değil, dayanıklılık limitini doğrulayın.",
+   "Sigorta eklenmeden pil hattı kısa devreye karşı korumasızdır; uygun akımda sigorta ekleyin.",
+   "Buck (LM2596) çıkış ayarı yapılmadan yük bağlanmamalı; 2 A üzerinde soğutucu gerekir.",
+   "Şebeke gerilimi bu tasarımda yoktur."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~0 h (5200 mAh at ~20400 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery_pack"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "bms.B+ accepts 7.4-8.4V but is fed 3-4.2V from battery_pack.BAT+.",
+     "instance_ids": [
+      "bms",
+      "battery_pack"
+     ],
+     "pins": [
+      "bms.B+",
+      "battery_pack.BAT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "buck_5v.OUT+ supplies 1.23-37V but board.5V accepts 4.75-5.25V.",
+     "instance_ids": [
+      "buck_5v",
+      "board"
+     ],
+     "pins": [
+      "buck_5v.OUT+",
+      "board.5V"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "drv_left.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "drv_left",
+      "buck_5v"
+     ],
+     "pins": [
+      "drv_left.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "drv_right.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "drv_right",
+      "buck_5v"
+     ],
+     "pins": [
+      "drv_right.VCC",
+      "buck_5v.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "obstacle_sensor.VCC accepts 5V but is fed 1.23-37V from buck_5v.OUT+.",
+     "instance_ids": [
+      "obstacle_sensor",
+      "buck_5v"
+     ],
+     "pins": [
+      "obstacle_sensor.VCC",
+      "buck_5v.OUT+"
+     ]
+    }
+   ],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "RAIL_OVERCURRENT",
+     "message": "Parts on board.3V3 can draw ~90650 mA at peak, above its ~500 mA limit; use an external supply.",
+     "instance_ids": [
+      "line_sensor",
+      "motor_left",
+      "motor_right",
+      "drv_left",
+      "drv_right",
+      "buck_5v",
+      "board"
+     ],
+     "pins": [
+      "board.3V3"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 205,
+    "output_tokens": 3123,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 14701,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6236,
+    "output_tokens": 2375,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11340,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 68655,
+    "output_tokens": 25051,
+    "cache_read_tokens": 144212,
+    "cache_write_tokens": 0,
+    "latency_ms": 93587,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 33289,
+    "output_tokens": 6103,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 35105,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 22255,
+    "output_tokens": 5176,
+    "cache_read_tokens": 5952,
+    "cache_write_tokens": 0,
+    "latency_ms": 23872,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 89636,
+    "output_tokens": 41230,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 156088,
+    "initial_error_codes": [
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 338369,
+  "est_cost_usd": 0.065242
+ },
+ "sourcing": [
+  {
+   "request": "2S 7.4V Li-ion BMS koruma kartı (2S 8.4V, 15-20 A, aşırı şarj/deşarj/kısa devre koruması, XH plug)",
+   "status": "found",
+   "id": "2s_20a_bms_li_ion",
+   "name": "2S 20A BMS Li-Ion Battery Protection Board",
+   "urls": [
+    "https://electroxbd.com/product/2s-20a-bms-li-ion-battery-protection-board",
+    "https://docs.cirkitdesigner.com/component/995b7dae-0820-4f99-9b75-6244b37f3a28/2s-bms"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "2S 8.4V Li-ion şarj modülü (CC/CV, 1 A, DC giriş 12 V veya 5 V USB)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not give a pinout for the requested 2S 8.4V 1A charger with 12V or 5V DC input. Page [3] (Motorobit, 1A version) and pages [4] and [5] list specifications but no pin labels. Page [2] is a 2A version with no pin labels. Page [1] names pins (B+, B-, P+, P-, Type-C), but it describes a dif"
+  }
+ ]
+}

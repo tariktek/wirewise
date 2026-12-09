@@ -1,0 +1,1210 @@
+{
+ "spec": {
+  "product_type": "Outdoor temperature logger with e-paper display and freeze alarm",
+  "summary": "An outdoor thermometer that measures the temperature, keeps the day's minimum and maximum, and shows them on an e-paper display. It beeps when the temperature drops below freezing (0 °C).",
+  "use": "Mounted outside on a wall, balcony rail or fence, where it can be read from a window or doorway. It runs unattended and the min/max resets once a day.",
+  "environment": "Outdoor: exposed to rain, humidity, direct sun and temperatures below freezing. The sensor must be shielded from direct sun and rain, and the enclosure should be weatherproof.",
+  "inputs": [
+   "Temperature sensor (outdoor-rated, shielded from sun and rain)",
+   "Push button to manually reset the daily min/max"
+  ],
+  "outputs": [
+   "E-paper display showing current temperature, today's minimum and today's maximum",
+   "Buzzer beep when the temperature is below 0 °C"
+  ],
+  "link": [],
+  "power": "battery_solar",
+  "assumptions": [
+   "Runs on its own with no phone app, PC or internet connection, so link is empty",
+   "Min/max resets automatically at midnight using an internal clock; the clock must be set once by the user",
+   "Min/max values are kept through power interruptions (non-volatile memory)",
+   "Temperature is shown in °C",
+   "Freeze alarm repeats while the temperature stays below 0 °C and stops when it rises above freezing",
+   "E-paper display only updates periodically (e.g. every few minutes) to save power",
+   "Battery powered by a small solar panel with a rechargeable battery, sized for winter days with little sun",
+   "Buzzer is only a beep for the freeze alarm; no other sounds",
+   "Push button is included for resetting min/max and setting the clock",
+   "No status LED added; the display shows the state"
+  ],
+  "clarifying_questions": [
+   "Should the device run from a solar panel with a rechargeable battery, or from a mains adapter (wired power) or a plain battery you replace?",
+   "How should the clock be set and the daily reset timed: set once by hand with the button, or synced automatically from a phone (BLE or WiFi) or the internet?",
+   "Do you want the min/max and freeze alarm sent to a phone or other device too, or is the display and buzzer enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Outdoor temperature sensor with sun and rain shield",
+    "why": "Outdoor loggers need a sensor rated for outdoor use, and a shield keeps direct sun and rain from skewing the reading.",
+    "sources": [
+     "https://www.loggerflex.com/en/product/edge-thermo-cellular",
+     "https://www.elitechus.com/en-ch/collections/indoor-air-quality-monitor/products/temtop-weather-station-w100-multifunctional-weather-station-with-indoor-outdoor-temperature-humidity-atmospheric-pressure-weather-forecast-moon-phase-and-alarm-features"
+    ]
+   },
+   {
+    "feature": "E-paper display for current, minimum and maximum temperature",
+    "why": "The device is read from a distance, and e-paper keeps the last reading visible with very low power use.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger",
+     "https://www.youtube.com/watch?v=eyifLGnNtt4",
+     "https://www.loggerflex.com/en/product/edge-thermo-cellular"
+    ]
+   },
+   {
+    "feature": "Buzzer for the below-freezing alarm",
+    "why": "The freeze alarm must be audible on site, and loggers with freeze alarms use a buzzer that beeps in the freeze condition.",
+    "sources": [
+     "https://www.gtek-india.com/product/vaccine-series-data-logger/equiplog-data-logger",
+     "https://www.elitechus.com/en-ch/collections/indoor-air-quality-monitor/products/temtop-weather-station-w100-multifunctional-weather-station-with-indoor-outdoor-temperature-humidity-atmospheric-pressure-weather-forecast-moon-phase-and-alarm-features"
+    ]
+   },
+   {
+    "feature": "Push button for resetting min/max and setting the clock",
+    "why": "Without a button the user cannot reset the daily min/max or set the time, and loggers commonly use a key for these actions.",
+    "sources": [
+     "https://www.gtek-india.com/product/vaccine-series-data-logger/equiplog-data-logger"
+    ]
+   },
+   {
+    "feature": "Real-time clock with timer for midnight reset",
+    "why": "The min/max must reset once a day at midnight, which needs a clock that keeps time between wake-ups, usually an RTC timer.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Non-volatile memory for min/max values",
+    "why": "Stored min/max must survive power loss, so loggers keep data in external EEPROM or similar non-volatile memory.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Solar panel with rechargeable battery and charge controller",
+    "why": "Solar power needs a charge controller to charge the battery safely and protect it from over-charge and deep discharge.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Weatherproof enclosure",
+    "why": "The unit stays outdoors in rain, humidity and freezing temperatures, so the electronics need a sealed housing.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Battery level monitoring",
+    "why": "Battery monitoring shows when the solar battery is running low, which matters in winter with little sun.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Deep sleep mode between display updates",
+    "why": "Deep sleep with a timed wake-up saves power so the solar system can run unattended.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Power on/off switch",
+    "why": "A soft or hard power switch lets the user turn the unit off for storage or transport.",
+    "sources": [
+     "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+    ]
+   },
+   {
+    "feature": "Alarm acknowledge button to silence the buzzer",
+    "why": "Freeze loggers often let the user silence the buzzer with a key press while the alarm condition is still present.",
+    "sources": [
+     "https://www.gtek-india.com/product/vaccine-series-data-logger/equiplog-data-logger"
+    ]
+   },
+   {
+    "feature": "Frost point symbol on the display",
+    "why": "A frost symbol near 0 °C warns the user before the buzzer sounds.",
+    "sources": [
+     "https://www.elitechus.com/en-ch/collections/indoor-air-quality-monitor/products/temtop-weather-station-w100-multifunctional-weather-station-with-indoor-outdoor-temperature-humidity-atmospheric-pressure-weather-forecast-moon-phase-and-alarm-features"
+    ]
+   },
+   {
+    "feature": "Wireless link (BLE or WiFi) for phone alerts",
+    "why": "A radio link lets min/max and freeze alarms reach a phone, though the spec does not require it.",
+    "sources": [
+     "https://www.loggerflex.com/en/product/edge-thermo-cellular",
+     "https://michaelmanning.ca/e-paper-climate-logger"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "EDGE Thermo Cellular Probe Temperature Logger — LoggerFlex",
+    "url": "https://www.loggerflex.com/en/product/edge-thermo-cellular"
+   },
+   {
+    "title": "GitHub - Michael-Manning/E-Paper-Climate-Logger: Firmware, PCB, and enclosure for the Weathergotchi E-Paper climate logger. · GitHub",
+    "url": "https://github.com/Michael-Manning/E-Paper-Climate-Logger"
+   },
+   {
+    "title": "Temtop Weather Station W100 – Multifunctional Weather Station with Ind – Elitech Technology, Inc.",
+    "url": "https://www.elitechus.com/en-ch/collections/indoor-air-quality-monitor/products/temtop-weather-station-w100-multifunctional-weather-station-with-indoor-outdoor-temperature-humidity-atmospheric-pressure-weather-forecast-moon-phase-and-alarm-features"
+   },
+   {
+    "title": "ESP32 Project: E-Paper Thermometer with Web Dashboard | DIY Smart Home (Inkplate 2)",
+    "url": "https://www.youtube.com/watch?v=eyifLGnNtt4"
+   },
+   {
+    "title": "The Equiplog Data Logger | G-Tek Corporation India",
+    "url": "https://www.gtek-india.com/product/vaccine-series-data-logger/equiplog-data-logger"
+   },
+   {
+    "title": "E-Paper Climate Logger (Weathergotchi) – Michael Manning",
+    "url": "https://michaelmanning.ca/e-paper-climate-logger"
+   },
+   {
+    "title": "Bluetooth or USB Field Temp/RH Data Loggers:",
+    "url": "https://www.instrumart.com/assets/Onset-Bluetooth-or-USB-Field-Temp-RH.pdf"
+   },
+   {
+    "title": "I Built A Simple Temperature Logger You Can Build Too | DIY 1 Day Build",
+    "url": "https://www.youtube.com/watch?v=SKN9c437peA"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core of the request: a waterproof DS18B20 probe, DS3231 RTC with its onboard EEPROM for min/max, e-paper display, passive buzzer for the freeze beep, push button, and a solar, TP4056 and 18650 power chain. The sun/rain shield and the weatherproof enclosure are mechanical items the catalog cannot supply and are correctly listed as missing. Remaining points are minor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Li-ion cells must not be charged below about 0 °C (lithium plating). This device runs below freezing and solar charging happens on cold sunny days, so the TP4056 will charge the 18650 in conditions where it should not. Consider a cold-charge cutoff (for example a low-temperature-cutoff thermistor on the cell, or a rule that inhibits charging) or a note that the cell should be an LiFePO4 or cold-rated type.",
+     "instance_ids": [
+      "charger",
+      "battery",
+      "temp_outdoor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MP1584 buck is a step-down only, so with a 6 V nominal panel it will drop out in weak winter light, leaving the battery uncharged on dim days. This is noted in the assumptions and is acceptable, but a panel sized for winter light or a higher-voltage panel would remove the dependency on this part.",
+     "instance_ids": [
+      "solar_buck",
+      "solar_panel"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The DS3231 module's onboard AT24C32 EEPROM is used for min/max storage. Confirm the chosen module actually carries the EEPROM (not all DS3231 boards do) and that the Pico W writes it sparingly to limit wear.",
+     "instance_ids": [
+      "rtc_eeprom"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Outdoor temperature sensor with sun and rain shield",
+     "status": "covered",
+     "instance_ids": [
+      "temp_outdoor"
+     ]
+    },
+    {
+     "feature": "E-paper display for current, minimum and maximum temperature",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "feature": "Buzzer for the below-freezing alarm",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "Push button for resetting min/max and setting the clock",
+     "status": "covered",
+     "instance_ids": [
+      "btn_reset"
+     ]
+    },
+    {
+     "feature": "Real-time clock with timer for midnight reset",
+     "status": "covered",
+     "instance_ids": [
+      "rtc_eeprom"
+     ]
+    },
+    {
+     "feature": "Non-volatile memory for min/max values",
+     "status": "covered",
+     "instance_ids": [
+      "rtc_eeprom"
+     ]
+    },
+    {
+     "feature": "Solar panel with rechargeable battery and charge controller",
+     "status": "covered",
+     "instance_ids": [
+      "solar_panel",
+      "solar_buck",
+      "charger",
+      "battery"
+     ]
+    },
+    {
+     "feature": "Weatherproof enclosure",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring should work as planned: each part has the connections it needs, the firmware pin map matches the wiring, and the Li-ion, buck-setting and coin-cell safety warnings are present. I found only minor clarity problems, mainly around the 1-Wire pull-up and the buzzer supply.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 1-Wire pull-up is described as being 'in series' from DATA to GP2 (DATA wired to GP2 'via' pullup_1w), but the netlist also wires DATA straight to GP2 and the resistor from GP2 to 3V3. Electrically this is a correct pull-up, but a beginner could read it as a series resistor. Wire the probe DATA to GP2 directly and show pullup_1w only as a 3V3-to-GP2 resistor, and drop the 'via' entry.",
+     "instance_ids": [
+      "temp_outdoor",
+      "pullup_1w"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The buzzer is connected to a '+Vin' pin and held at 3V3 all the time. A KY-006 passive buzzer has S, + and - pins and needs no steady supply; only the PWM signal on S matters. Connect the buzzer's - pin to GND and the S pin to GP15, and leave + unconnected or confirm the module's pin labels before wiring the 3V3 supply.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Solar-powered outdoor thermometer that measures air temperature, keeps the day's minimum and maximum (stored in non-volatile memory), shows current, min and max on an e-paper display, and beeps while the temperature is below 0 °C. A push button resets the min/max and sets the clock.",
+  "assumptions": [
+   "Chose the Raspberry Pi Pico W as the board for its low current draw and its regulated 3V3 rail, which powers the display, RTC and sensor directly. Its Wi-Fi/BLE is not used, so connectivity is empty.",
+   "Outdoor temperature uses a waterproof DS18B20 probe (rated -55 to 125 °C) in a sun and rain shield, which is mechanical and listed as missing.",
+   "Clock and midnight reset come from the DS3231 RTC module (backed by its CR2032 coin cell). Its onboard AT24C32 EEPROM at address 0x57 stores the min/max values across power loss, so no separate memory chip is needed.",
+   "One push button serves both jobs: a short press resets min/max and a long press enters clock setting. Assumed one button is enough; a second button could be added if you want them separate.",
+   "Solar charging: a 6 V panel can exceed the TP4056 input (4.5-5.5 V) in full sun, so an MP1584 buck set to 5.0 V sits between the panel and the charger. In weak winter light the buck may drop out, which is acceptable because it only charges. Set its output with a multimeter before connecting anything.",
+   "Battery (18650) feeds the Pico W VSYS pin directly through the TP4056 protected output, so no boost converter is needed.",
+   "Buzzer is a passive piezo module driven by PWM at about 2 kHz, so the freeze beep is only sounded while the temperature is below 0 °C.",
+   "Display updates only every few minutes and the Pico sleeps between updates to save power.",
+   "Optional extras left out: a power on/off switch, a battery level monitor, a frost symbol on the display, an alarm-silence button and a wireless link to a phone."
+  ],
+  "clarifying_questions": [
+   "How should the clock be set: by hand with the button (as planned), or synced automatically from a phone or the internet? Automatic sync would add a Wi-Fi or BLE link.",
+   "Should the min/max and freeze alarm also be sent to a phone? That would need a wireless link and adds cost and power draw.",
+   "Is a 6 V solar panel with a 2600 mAh 18650 cell enough for your winter sun, or do you want a larger battery?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main controller: reads the probe, drives the display, stores min/max, runs the freeze beep and sleeps between updates",
+    "interface": "i2c",
+    "why": "Lowest-power option with a regulated 3V3 rail and enough GPIO for 1-Wire, I2C, SPI and PWM; it runs from a Li-ion cell directly on VSYS",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_outdoor",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Outdoor air temperature sensor (in the sun and rain shield)",
+    "interface": "onewire",
+    "why": "Waterproof probe rated down to -55 °C, digital output, so it needs no calibrated analog front end",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pullup_1w",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "Pull-up from the DS18B20 data line to 3V3",
+    "interface": "onewire",
+    "why": "The bare DS18B20 has no pull-up, and 4.7k is the standard value for 1-Wire",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc_eeprom",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Real-time clock for the midnight min/max reset, plus its onboard AT24C32 EEPROM to keep min/max through power loss",
+    "interface": "i2c",
+    "why": "Keeps time on a coin cell between wake-ups and provides non-volatile storage on one module with no extra chip",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "display",
+    "id": "epaper_29",
+    "quantity": 1,
+    "role": "Shows current, minimum and maximum temperature",
+    "interface": "spi",
+    "why": "Keeps the last reading visible with no power, which suits a battery device read from a distance",
+    "name": "2.9\" E-Paper Display Module (SPI, 296x128)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_006_passive_buzzer",
+    "quantity": 1,
+    "role": "Freeze alarm beep while the temperature is below 0 °C",
+    "interface": "pwm",
+    "why": "Driven straight from a PWM pin at about 2 kHz, so it needs no transistor and only sounds when the code tells it to",
+    "name": "KY-006 Passive Piezo Buzzer Alarm Module for Arduino Projects",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://shillehtek.com/blogs/shillehtek-product-manuals/ky-006-passive-piezo-buzzer-alarm-module-for-arduino-projects-manual"
+   },
+   {
+    "instance_id": "btn_reset",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Resets the daily min/max (short press) and enters clock setting (long press)",
+    "interface": "gpio",
+    "why": "Enough for the user to reset and set the clock without a keypad; the internal pull-up is used",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_panel",
+    "id": "solar_panel_6v",
+    "quantity": 1,
+    "role": "Charges the battery from sunlight",
+    "interface": "power",
+    "why": "Small panel suited to an outdoor battery device; winter sizing is noted in the assumptions",
+    "name": "Small 6V Solar Panel (~1-2W)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "solar_buck",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "Steps the panel voltage down to 5.0 V so the charger input stays within range",
+    "interface": "power",
+    "why": "A 6 V panel can exceed the TP4056 input rating in full sun, so a regulator is placed before the charger",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the Li-ion cell and protects it from over-charge and over-discharge",
+    "interface": "power",
+    "why": "Simple, cheap, protected single-cell charger for a 5 V input",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Stores solar energy for the device, including nights and cloudy days",
+    "interface": "power",
+    "why": "A Li-ion cell feeds the Pico VSYS directly across its 3.0-4.2 V range without a boost converter",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "ky_006_passive_buzzer",
+    "with_id": "ky_012_active_buzzer",
+    "tradeoff": "Simpler code: plays a fixed ~2.5 kHz tone when powered, with no PWM. Check the variant first, since some draw up to 30 mA straight from the signal pin and may need a transistor."
+   },
+   {
+    "replace_id": "mp1584_buck",
+    "with_id": "lm2596_buck_module",
+    "tradeoff": "Accepts up to 40 V input and is more robust, but it is larger, slower and has a higher quiescent current."
+   },
+   {
+    "replace_id": "ds18b20_waterproof",
+    "with_id": "sht31",
+    "tradeoff": "Adds accurate humidity and faster I2C reads, but the bare breakout is not an outdoor-rated probe, so it must be fully sealed inside the shield and weatherproof housing."
+   },
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Adds Wi-Fi/BLE for a future phone link, but draws about 80 mA typical, which drains the battery much faster in a solar build."
+   }
+  ],
+  "power_plan": "Solar panel (6 V, about 1-2 W) → MP1584 buck set to 5.0 V → TP4056 charger with protection → 18650 Li-ion cell (2600 mAh) → Pico W VSYS. The Pico W's regulator supplies 3V3 to the e-paper display, the DS3231 RTC/EEPROM, the 1-Wire pull-up and the DS18B20. The buzzer is driven from a PWM pin. The DS3231 keeps time on its CR2032 coin cell. Duty cycle: the Pico sleeps between periodic display updates, so the average draw should be a few mA, and the cell carries the device through nights and cloudy days. Winter runtime depends on the sun, so verify it on the bench before deployment.",
+  "missing_from_catalog": [
+   "Weatherproof enclosure (IP65 box) with cable glands, housing the board, charger, battery and e-paper window",
+   "Sun and rain radiation shield (louvred white housing) for the DS18B20 probe, with a sealed cable entry",
+   "Mounting bracket for the solar panel and the enclosure on a wall, balcony rail or fence"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_outdoor",
+     "pin": "VDD"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "DS18B20 probe supply from the Pico W 3V3 rail"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_outdoor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Probe ground"
+   },
+   {
+    "from": {
+     "instance_id": "temp_outdoor",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP2"
+    },
+    "signal": "onewire",
+    "via": [
+     {
+      "instance_id": "pullup_1w",
+      "note": "4.7k pull-up from DATA to 3V3 (the probe has none)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "1-Wire data line through the pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc_eeprom",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "DS3231 module supply at 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc_eeprom",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "to": {
+     "instance_id": "rtc_eeprom",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SDA, shared with the AT24C32 EEPROM at 0x57"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "to": {
+     "instance_id": "rtc_eeprom",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C0 SCL; module pull-ups are on board"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "E-paper supply at 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Display ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP19"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DIN"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI0 TX (MOSI) to display data in"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP18"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CLK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI0 SCK"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP17"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CS"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "SPI0 CSn"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP20"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DC"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Data/command select"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP21"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "RST"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Display reset"
+   },
+   {
+    "from": {
+     "instance_id": "display",
+     "pin": "BUSY"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP22"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Display busy flag into the Pico"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Passive buzzer driven with a ~2 kHz PWM square wave"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "+Vin"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Buzzer supply at 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buzzer ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "to": {
+     "instance_id": "btn_reset",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Reset/clock button, internal pull-up enabled"
+   },
+   {
+    "from": {
+     "instance_id": "btn_reset",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button to ground"
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Panel output into the buck input"
+   },
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V-"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Panel ground"
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "5.0 V (set before connecting) into the TP4056 input"
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buck output ground"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Cell positive to charger battery terminal"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Cell negative to charger battery terminal"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Protected cell output feeds Pico VSYS"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground for the whole device"
+   },
+   {
+    "from": {
+     "instance_id": "pullup_1w",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP2"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-up pin 2 on the 1-Wire data node at GP2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pullup_1w",
+     "pin": "1"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pull-up pin 1 to 3V3"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0_bus",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc_eeprom"
+    ],
+    "pullups": "On-board pull-ups on the DS3231 module; no extra resistors"
+   },
+   {
+    "type": "spi",
+    "name": "spi0_epaper",
+    "sda": null,
+    "scl": null,
+    "mosi": "GP19",
+    "miso": null,
+    "sck": "GP18",
+    "members": [
+     "display"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "onewire",
+    "name": "onewire_outdoor",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "temp_outdoor"
+    ],
+    "pullups": "4.7k pullup_1w from GP2 to 3V3"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "solar_panel",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "solar_buck",
+     "pin": "IN+"
+    },
+    "note": "Panel to buck input; buck must be set to 5.0 V before connecting"
+   },
+   {
+    "from": {
+     "instance_id": "solar_buck",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "note": "5.0 V to TP4056 input"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "18650 cell to charger"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "Protected cell output to Pico VSYS"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pullup_1w",
+     "pin": "1"
+    },
+    "note": "Pico 3V3 rail to 1-Wire pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "+Vin"
+    },
+    "note": "3V3 rail to buzzer supply"
+   }
+  ],
+  "firmware_pin_map": {
+   "ONEWIRE_DATA_PIN": "GP2",
+   "I2C_SDA_PIN": "GP4",
+   "I2C_SCL_PIN": "GP5",
+   "EPD_MOSI_PIN": "GP19",
+   "EPD_SCK_PIN": "GP18",
+   "EPD_CS_PIN": "GP17",
+   "EPD_DC_PIN": "GP20",
+   "EPD_RST_PIN": "GP21",
+   "EPD_BUSY_PIN": "GP22",
+   "BUZZER_PWM_PIN": "GP15",
+   "BUTTON_PIN": "GP14"
+  },
+  "wiring_notes": [
+   "Set the MP1584 output to 5.0 V with a multimeter before connecting the panel, the TP4056 or the battery.",
+   "Check the DS3231 module: if it carries a 200 ohm resistor and diode for a rechargeable LIR2032, remove them, because the CR2032 must not be charged.",
+   "Only one 4.7k pull-up on the 1-Wire line (pullup_1w); the DS18B20 probe itself has none.",
+   "I2C uses GP4/GP5 with the module's on-board pull-ups; do not add extra pull-ups to that bus.",
+   "Keep the total load on the 3V3 rail under about 300 mA: the display, probe, RTC and buzzer together draw well below that.",
+   "The buzzer needs a PWM square wave at about 2 kHz on GP15; it is silent when the pin is steady high or low, so only start PWM when the temperature is below 0 C.",
+   "Button on GP14 uses the internal pull-up; debounce in software and treat a long press as entering clock setting.",
+   "Keep the battery holder, charger and board in the IP65 enclosure, and seal the DS18B20 cable entry; the probe sits in the separate sun and rain shield.",
+   "Test the charge and discharge cycle on the bench before deployment, and check that the device runs through a cloudy winter day."
+  ],
+  "safety_warnings": [
+   "Li-ion cell (18650): never short, puncture or solder it directly. Use only the protected TP4056 output and a proper holder.",
+   "Set the MP1584 buck to 5.0 V before connecting it to the TP4056; an unset buck can overvoltage the charger.",
+   "Do not charge the CR2032 coin cell of the DS3231; remove any charging resistor or diode on the module.",
+   "The solar panel can reach about 7 V open-circuit; keep its leads insulated and away from the battery terminals until the buck is wired.",
+   "Keep the enclosure sealed against moisture; a damp battery compartment is a fire and short-circuit risk."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~28 h (2600 mAh at ~75 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 166,
+    "output_tokens": 1276,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7063,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3920,
+    "output_tokens": 2562,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 12509,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1995,
+    "output_tokens": 6879,
+    "cache_read_tokens": 32945,
+    "cache_write_tokens": 0,
+    "latency_ms": 31446,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4247,
+    "output_tokens": 2673,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 12148,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 25645,
+    "output_tokens": 13114,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 45465,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7705,
+    "output_tokens": 2719,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 13728,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 124109,
+  "est_cost_usd": 0.019454
+ },
+ "sourcing": []
+}

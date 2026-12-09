@@ -1,0 +1,810 @@
+{
+ "spec": {
+  "product_type": "Audio spectrum visualizer (LED matrix display)",
+  "summary": "A desk or wall display that listens to sound through a digital microphone, runs an FFT on an ESP32-S3, and shows the frequency bars as animated colors on a 16x16 LED matrix. A knob sets the overall brightness.",
+  "use": "Indoors, in a room such as a living room, bedroom or workshop. It is placed in one spot, plugged into the wall, and left running while music or other sound plays. Users turn the knob to adjust brightness and otherwise just watch the display.",
+  "environment": "Indoor, dry, room temperature. Stationary, no vibration or water exposure.",
+  "inputs": [
+   "I2S digital microphone for audio capture",
+   "Brightness knob (rotary potentiometer or encoder)"
+  ],
+  "outputs": [
+   "16x16 WS2812B addressable RGB LED matrix (256 LEDs) showing the spectrum bars"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Works standalone with no phone app, computer link, or wireless connection",
+   "Powered by a 5 V DC wall adapter, sized for the LED matrix (about 5 A or more) with brightness limited in firmware so the supply is not overloaded",
+   "The ESP32-S3 is programmed over its own USB port, which is not part of the normal operation",
+   "The microphone is mounted near the front of the display and faces the room",
+   "The display shows a single fixed visualization mode, with no mode selection button",
+   "Brightness knob is the only user control; no on/off switch beyond unplugging the adapter",
+   "No status LED, display screen, or buzzer is added; the matrix itself gives all feedback",
+   "Enclosure and diffuser for the LED matrix are not part of this spec"
+  ],
+  "clarifying_questions": [
+   "Where will the display sit (desk, shelf, wall) and how far will the listener be from it? This sets the mounting, the enclosure, and how the microphone should face.",
+   "Do you need a power budget that allows full-white operation of all 256 LEDs, or is a lower current limit acceptable so a smaller adapter can be used?",
+   "Should the device have a mode button or a second control to switch between visual styles, or is one fixed style enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "I2S digital microphone",
+    "why": "The spec's audio input must capture sound for the FFT; without a microphone there is no spectrum to show.",
+    "sources": [
+     "https://github.com/shajeebtm/Arduino-audio-spectrum-visualizer-analyzer"
+    ]
+   },
+   {
+    "feature": "5 V DC power input with adequate current rating",
+    "why": "The 256 WS2812B LEDs can draw several amps at full white, so the device needs a sufficiently rated 5 V supply to run reliably.",
+    "sources": [
+     "https://altway.shop/product/24x16-music-spectrum-display-circuit-diy-kit"
+    ]
+   },
+   {
+    "feature": "LED data-line level shifting or series resistor on the WS2812B data input",
+    "why": "WS2812B expects a 5 V logic high while the ESP32-S3 outputs 3.3 V, so a level shifter improves reliable data signaling to the matrix.",
+    "sources": []
+   },
+   {
+    "feature": "Bulk decoupling capacitor across the LED supply",
+    "why": "A large capacitor (about 1000 µF) at the matrix power input smooths inrush current and protects the first LED from voltage spikes when the matrix switches on.",
+    "sources": []
+   },
+   {
+    "feature": "Brightness potentiometer or rotary encoder with ADC input",
+    "why": "The brightness knob is the only user control and must be read by the ESP32-S3 to set the firmware brightness limit.",
+    "sources": [
+     "https://github.com/shajeebtm/Arduino-audio-spectrum-visualizer-analyzer"
+    ]
+   },
+   {
+    "feature": "Firmware brightness limiting and power budget",
+    "why": "Limiting the maximum brightness in firmware keeps the supply from being overloaded, since the full-white current of 256 LEDs exceeds what a small adapter can deliver.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Status indication via the matrix itself",
+    "why": "The spec leaves out a status LED, so the matrix alone gives startup and error feedback; a dedicated indicator is optional.",
+    "sources": []
+   },
+   {
+    "feature": "Mode or style selection button",
+    "why": "Some visualizers offer several display styles switched by a button, though the spec chose one fixed mode.",
+    "sources": [
+     "https://github.com/shajeebtm/Arduino-audio-spectrum-visualizer-analyzer",
+     "https://altway.shop/product/24x16-music-spectrum-display-circuit-diy-kit"
+    ]
+   },
+   {
+    "feature": "Stereo or dual-channel microphone input",
+    "why": "Commercial spectrum displays often split left and right channels, though a single mono mic meets the spec.",
+    "sources": [
+     "https://framework.wiki/docs/community-projects/led-matrix/fw16-led-matrix-visualizer"
+    ]
+   },
+   {
+    "feature": "Peak-hold or falling-bar smoothing",
+    "why": "Slow-falling peak markers make the bars easier to read and are common in spectrum displays.",
+    "sources": [
+     "https://duino4projects.com/arduino-based-bi-color-led-matrix-audio-spectrum-visualizer"
+    ]
+   },
+   {
+    "feature": "Microphone mounted to face the room",
+    "why": "Mounting the microphone at the front of the display improves pickup of room sound.",
+    "sources": []
+   },
+   {
+    "feature": "Ventilation or heat sink for the LED driver and power supply",
+    "why": "Full-brightness LED operation can warm the enclosure, so ventilation helps long unattended runs.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "FW16 LED Matrix Visualizer | Unofficial Framework Wiki",
+    "url": "https://framework.wiki/docs/community-projects/led-matrix/fw16-led-matrix-visualizer"
+   },
+   {
+    "title": "24×16 Music Spectrum Display Circuit DIY Kit - ALTWAY.SHOP",
+    "url": "https://altway.shop/product/24x16-music-spectrum-display-circuit-diy-kit"
+   },
+   {
+    "title": "GitHub - shajeebtm/Arduino-audio-spectrum-visualizer-analyzer: 32 band audio spectrum analyzer using Arduino · GitHub",
+    "url": "https://github.com/shajeebtm/Arduino-audio-spectrum-visualizer-analyzer"
+   },
+   {
+    "title": "Arduino Audio Spectrum Visualizer with LED Matrix Display - DFRobot Maker Community",
+    "url": "https://community.dfrobot.com/makelog-318013.html"
+   },
+   {
+    "title": "Audio Visualizer Pro – LED Music Spectrum Display",
+    "url": "https://audiorays.com/product-category/audio-spectrum-visualizer-pro"
+   },
+   {
+    "title": "DIY Arduino FFT Audio Spectrum Visualizer | Roboattic Lab - Robotics Projects & Automation Tutorials",
+    "url": "https://www.roboatticlab.com/blogs/diy-arduino-fft-audio-spectrum-visualizer"
+   },
+   {
+    "title": "Best Audio Spectrum Displays for Creators & Studios",
+    "url": "https://electronics.alibaba.com/product/audio-spectrum-display"
+   },
+   {
+    "title": "Arduino based Bi-color LED Matrix Audio Spectrum Visualizer - duino",
+    "url": "https://duino4projects.com/arduino-based-bi-color-led-matrix-audio-spectrum-visualizer"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature with a sensible, low-parts design: INMP441 I2S mic, 10k pot on an ADC pin, 330 ohm data resistor, 1000 uF bulk cap, and a 5 V adapter with firmware brightness capping. The main gaps are the undersized 4 A supply against the spec's \"about 5 A or more\" and the 60-LED strip standing in for the 256-LED matrix; both are flagged in the BOM and are minor for this review.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The spec asks for a 5 V adapter of about 5 A or more, but the BOM uses the 5 V 4 A adapter (adafruit_5v_4a_psu_1466) and caps brightness at about 20 % in firmware. This works within the 4 A rating, but full brightness is not possible. The catalog has no 5 A+ supply, so list a 5 V 5 A+ adapter under missing_from_catalog and keep the firmware cap in place until one is chosen.",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 'matrix' part is a 60-LED WS2812B strip used as a stand-in for the 16x16 (256-LED) matrix. The power plan is calculated for 256 LEDs, so the part and the power figures do not match. Add the 16x16 matrix to missing_from_catalog or a part request, and confirm its pad order (5V, DIN, GND) and current before ordering. The HIGH_CURRENT_LOAD warning on this part comes from the 60-LED strip's rating and does not apply to the real matrix.",
+     "instance_ids": [
+      "matrix"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "I2S digital microphone",
+     "status": "covered",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "feature": "5 V DC power input with adequate current rating",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "LED data-line level shifting or series resistor on the WS2812B data input",
+     "status": "covered",
+     "instance_ids": [
+      "data_resistor"
+     ]
+    },
+    {
+     "feature": "Bulk decoupling capacitor across the LED supply",
+     "status": "covered",
+     "instance_ids": [
+      "matrix_bulk_cap"
+     ]
+    },
+    {
+     "feature": "Brightness potentiometer or rotary encoder with ADC input",
+     "status": "covered",
+     "instance_ids": [
+      "brightness_pot",
+      "board"
+     ]
+    },
+    {
+     "feature": "Firmware brightness limiting and power budget",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan works for a beginner. The mic, pot, LED data path, bulk capacitor and grounds are all wired so each part can do its job, and the firmware pin map matches the wiring. The remaining points are minor clarity and spec notes.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The wire_color for SD (GPIO6) and WS (GPIO5) are both blue. Use a different colour for SD so the two I2S data and word-select lines are easy to tell apart while wiring.",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring note says to power the ESP32-S3 from the adapter through the 5V pin. Add a warning not to connect USB to the DevKit at the same time as the adapter, because the two 5 V sources can back-feed each other.",
+     "instance_ids": [
+      "board",
+      "psu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec asks for about 5 A, but the adapter is 4 A and firmware caps brightness at about 20 %. The BOM flags this, but the wiring notes should state clearly that the device will not reach full brightness with this supply.",
+     "instance_ids": [
+      "psu",
+      "matrix"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The catalog item is a 60-LED strip, not the 256-LED matrix. The notes already say to confirm the LED count, pad order and current before wiring. Keep that as a hard step before the build starts.",
+     "instance_ids": [
+      "matrix"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone desk or wall audio spectrum visualizer: an I2S MEMS microphone feeds an FFT on an ESP32-S3, which drives a 16x16 WS2812B matrix showing frequency bars, with a potentiometer knob setting brightness. It runs from a 5 V wall adapter with no wireless link.",
+  "assumptions": [
+   "Standalone device with no wireless link, so connectivity is empty and no phone app is used.",
+   "Brightness knob is a 10k potentiometer read by an ADC pin on the ESP32-S3, powered from the 3V3 rail so the wiper stays within the ADC range.",
+   "The INMP441 microphone is wired for left channel (L/R tied to GND), mono input, with SCK, WS and SD on I2S pins.",
+   "The LED matrix is powered from the 5 V adapter; the ESP32-S3 is powered from the same adapter through its 5V pin, with all grounds shared.",
+   "Firmware caps brightness to about 20 % (roughly 3 A at full-field white, the ceiling for the 4 A adapter). The spec asks for about 5 A, so if full brightness is wanted a 5 V 5 A or larger supply is required instead.",
+   "The catalog WS2812B item is a 60-LED strip, used here as a stand-in for the 256-LED 16x16 matrix. Before buying, confirm the matrix's LED count, pad order (5V, DIN, GND) and current on its datasheet.",
+   "Data line: a 330 ohm series resistor between the ESP32-S3 GPIO and the matrix DIN. The catalog's BSS138 level shifter is left out, since the resistor alone is accepted for WS2812B data and a one-way BSS138 channel would need extra pull-ups.",
+   "The 1000 uF capacitor sits across the matrix 5 V and GND, close to the matrix input.",
+   "Optional extras left out: a status LED, a buzzer, a mode button and a power switch (the spec excludes them). The enclosure and diffuser are not part of this BOM.",
+   "Peak-hold or falling-bar smoothing is firmware only and needs no extra parts."
+  ],
+  "clarifying_questions": [
+   "Do you need full-white operation of all 256 LEDs? If so, a 5 V 5 A or larger supply is needed instead of the 4 A adapter in this BOM, and the firmware cap can be raised.",
+   "Should the microphone be mounted at the front of the display, facing the room? This sets the enclosure and wire length."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_s3_devkitc",
+    "quantity": 1,
+    "role": "Main controller: samples the I2S microphone, runs the FFT, drives the LED matrix and reads the brightness knob.",
+    "interface": "i2s",
+    "why": "ESP32-S3 has enough RAM and speed for a real-time FFT, has I2S for the microphone and ADC for the knob, and its extra power and RAM suit audio work.",
+    "name": "ESP32-S3-DevKitC-1",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mic",
+    "id": "inmp441",
+    "quantity": 1,
+    "role": "Digital I2S microphone that captures room sound for the FFT.",
+    "interface": "i2s",
+    "why": "A digital MEMS mic with I2S output connects straight to the ESP32-S3 without an analog front end.",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "brightness_pot",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Brightness knob; its wiper sets the firmware brightness limit.",
+    "interface": "adc",
+    "why": "A simple 10k pot on an ADC pin is the cheapest reliable knob and matches the spec's rotary potentiometer option.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "matrix",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "16x16 WS2812B matrix (256 LEDs) that shows the spectrum bars; wired 5V, DIN, GND.",
+    "interface": "gpio",
+    "why": "The addressable RGB LED display required by the spec. This is the closest catalog WS2812B part; confirm the 256-LED matrix's specs before purchase.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "data_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor on the WS2812B data line to damp ringing and protect the first LED.",
+    "interface": "gpio",
+    "why": "Simple, accepted data-line protection for WS2812B; avoids a level shifter that would need pull-ups.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "matrix_bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor across the matrix 5 V supply to smooth inrush current and protect the first LED.",
+    "interface": "power",
+    "why": "Requested by the research for WS2812B strips and matrices at the LED supply input.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adafruit_5v_4a_psu_1466",
+    "quantity": 1,
+    "role": "5 V DC wall adapter powering the LED matrix and the ESP32-S3 5V pin.",
+    "interface": "power",
+    "why": "A 5 V 4 A UL-listed supply is the closest catalog match to the 5 V, about 5 A spec; firmware brightness capping at about 20 % keeps the load within its 4 A rating.",
+    "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.adafruit.com/product/1466"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "resistor_330r",
+    "with_id": "level_shifter_bss138",
+    "tradeoff": "A BSS138 level shifter gives a stronger 5 V high on DIN and is more reliable, but a one-way data channel needs a pull-up to 5 V on the high side, so it adds wiring and parts."
+   },
+   {
+    "replace_id": "psu",
+    "with_id": "adapter_5v_2a",
+    "tradeoff": "A 2 A adapter is much cheaper but only supports roughly 40 LEDs at low brightness. Use it only if the device is limited to a very low brightness cap."
+   }
+  ],
+  "power_plan": "5 V DC wall adapter (Adafruit 5V 4A, 4 A max, mains side wired by a qualified person). The 5 V rail feeds the matrix 5 V pad through a 1000 uF bulk capacitor and the ESP32-S3 5V pin, which feeds its 3V3 regulator. The INMP441 and the pot use the board's 3V3 rail. All grounds are common. Full white on 256 LEDs is about 15 A, so the firmware must cap output to about 20 % (roughly 3 A at full-field content) to stay within the 4 A adapter, leaving headroom for the ESP32-S3 at about 0.25 A peak. Full brightness needs a 5 V 5 A or larger supply.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "VDD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "INMP441 runs at 3.3 V from the board's 3V3 rail"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "L/R"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Tied low selects the left channel"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SCK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S bit clock"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "WS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S word select"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO6"
+    },
+    "signal": "i2s_data",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S serial data from mic to ESP32-S3"
+   },
+   {
+    "from": {
+     "instance_id": "brightness_pot",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pot powered from 3V3 so the wiper stays within ADC range"
+   },
+   {
+    "from": {
+     "instance_id": "brightness_pot",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Wiper to ADC1 channel for brightness"
+   },
+   {
+    "from": {
+     "instance_id": "brightness_pot",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "matrix",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "data_resistor",
+      "note": "330 ohm series resistor on the WS2812B data line"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Resistor pin 1 to GPIO21, pin 2 to matrix DIN"
+   },
+   {
+    "from": {
+     "instance_id": "matrix",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground between LED supply and ESP32-S3"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2s",
+    "name": "i2s_mic",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO4",
+    "members": [
+     "mic"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adapter feeds the ESP32-S3 5V pin, which feeds its 3V3 regulator"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "matrix",
+     "pin": "5V"
+    },
+    "note": "5 V adapter feeds the matrix 5V pad directly, in parallel with the bulk capacitor"
+   },
+   {
+    "from": {
+     "instance_id": "matrix_bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "matrix",
+     "pin": "5V"
+    },
+    "note": "Bulk capacitor long leg on matrix 5V, placed close to the matrix input"
+   },
+   {
+    "from": {
+     "instance_id": "matrix_bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "matrix",
+     "pin": "GND"
+    },
+    "note": "Capacitor stripe to matrix GND; observe polarity"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2S_BCLK_PIN": "GPIO4",
+   "I2S_WS_PIN": "GPIO5",
+   "I2S_SD_PIN": "GPIO6",
+   "BRIGHTNESS_ADC_PIN": "GPIO1",
+   "LED_DATA_PIN": "GPIO21"
+  },
+  "wiring_notes": [
+   "Power the ESP32-S3 from the 5 V adapter through the board 5V pin; the 3V3 pin then supplies the INMP441 and the pot. Do not feed 5 V into any 3V3 pin.",
+   "Connect all grounds to one common star point: adapter negative (barrel sleeve), board GND, matrix GND, capacitor stripe.",
+   "Fit the 1000 uF capacitor with its long leg to matrix 5V and its stripe to matrix GND, close to the matrix input.",
+   "The 330 ohm resistor sits in the data line next to the matrix DIN pad. Keep the data run short.",
+   "The catalog WS2812B item is a 60-LED strip; the target is a 256-LED 16x16 matrix. Confirm its LED count, pad order (5V, DIN, GND) and current before wiring.",
+   "Firmware must cap brightness to about 20 % to stay within the 4 A adapter. Full brightness needs a 5 V 5 A or larger supply.",
+   "Mic L/R is tied to GND, so it outputs on the left I2S slot. Set the I2S driver to left-channel mono.",
+   "Wire the mic and the pot before powering up; check the 3V3 rail has no short."
+  ],
+  "safety_warnings": [
+   "The 5 V adapter's AC mains side (100-240 VAC) must be wired by a qualified person; only the DC output is used by the maker.",
+   "The adapter is rated 4 A. At full-field white the 256 LEDs can draw about 15 A, so brightness must be capped in firmware to stay within the rating; exceeding it can overheat or damage the supply.",
+   "Keep the adapter ventilated; it gets warm under load.",
+   "The 1000 uF electrolytic capacitor is polarised. Reversed polarity can rupture it; check the + and stripe before power-up.",
+   "Size the 5 V and GND wiring for 4 A total."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "matrix"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 187,
+    "output_tokens": 1185,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6446,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4074,
+    "output_tokens": 1184,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 5964,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 53016,
+    "output_tokens": 9514,
+    "cache_read_tokens": 72106,
+    "cache_write_tokens": 0,
+    "latency_ms": 38936,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 7200,
+    "output_tokens": 5231,
+    "cache_read_tokens": 11826,
+    "cache_write_tokens": 0,
+    "latency_ms": 24535,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6756,
+    "output_tokens": 3772,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 15621,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6010,
+    "output_tokens": 1870,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9356,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 103914,
+  "est_cost_usd": 0.019995
+ },
+ "sourcing": [
+  {
+   "request": "WS2812B 16x16 256-LED addressable RGB LED matrix panel, 5 V (flexible or rigid 16x16 serpentine, with DIN, DOUT, 5V and GND pads)",
+   "status": "known",
+   "id": "ws2812b_strip",
+   "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+   "urls": [],
+   "reason": ""
+  }
+ ]
+}

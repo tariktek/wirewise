@@ -1,0 +1,617 @@
+{
+ "spec": {
+  "product_type": "Masaüstü NTC termometre (USB seri port çıkışlı)",
+  "summary": "Bir NTC termistörle ortam sıcaklığını ölçer ve sonucu USB üzerinden bilgisayarın seri port ekranına düzenli aralıklarla yazdırır. Cihazda ekran veya buton yoktur; okuma bilgisayardaki seri monitörden yapılır.",
+  "use": "Geliştirici veya öğrenci tarafından masa üstünde, bilgisayara bağlı olarak kullanılır. Sensör kablo ucunda serbest şekilde tutulur veya bir yere sabitlenir; sıcaklık değerleri bilgisayarda okunur.",
+  "environment": "Kapalı alan, normal oda koşulları. Nem, su veya titreşim beklenmiyor.</environment>\n<parameter name=\"inputs\">[\"NTC termistör (sıcaklık sensörü, sabit dirençle gerilim bölücü oluşturacak şekilde bağlı)\"]",
+  "inputs": [],
+  "outputs": [
+   "Seri porta sıcaklık değeri (°C), yaklaşık her 1 saniyede bir satır olarak"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Ölçüm aralığı oda sıcaklığı civarı kabul edildi (yaklaşık 0 °C ile 50 °C arası); daha geniş aralık gerekirse ayrı sensör seçimi gerekir.",
+   "NTC sabit bir seri direnç (ör. 10 kΩ) ile gerilim bölücü olarak bağlanır ve mikrodenetleyicinin analog girişi okur.",
+   "Sıcaklık, NTC için beta denklemi veya Steinhart-Hart yaklaşımıyla hesaplanır; doğruluk birkaç derece düzeyinde beklenir, kalibrasyon yapılmadı.",
+   "Yazdırma formatı düz metin satırı (örn. '23.5 C') olarak varsayıldı; zaman damgası eklenmedi.",
+   "Cihaz 5 V USB ile beslenir ve bilgisayara bağlı kaldığı sürece çalışır; pil yoktur.",
+   "Ekran, LED veya buton eklenmedi; cihaz seri monitör olmadan da tek başına çalışabilir ama bu projede çıktı yalnızca seri porttadır.",
+   "Sensör ucu standart bir NTC (ör. 10 kΩ, 25 °C'de) olarak düşünüldü; kapsüllü veya kablolu bir prob kullanılabilir."
+  ],
+  "clarifying_questions": [
+   "Sıcaklığı sadece seri monitörde mi görmek yeterli, yoksa cihaz üzerinde bir ekran (ör. küçük LCD) da olsun mu?",
+   "Ölçüm hangi aralıkta olacak (ör. buzdolabı, fırın, sıvı veya sadece oda sıcaklığı)? Bu, NTC tipini ve kapsül seçimini değiştirir.",
+   "Sensör cihazın kendisinde mi duracak, yoksa kablo ile uzağa bağlı bir prob mu olacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "NTC termistör (10 kΩ, sıcaklık sensörü)",
+    "why": "Sıcaklığı ölçen ana eleman; cihazın temel işlevi bu sensöre dayanır.",
+    "sources": [
+     "https://www.radiolocman.com/shem/schematics.html?di=45979",
+     "https://www.origin-ic.com/blog/ntc-thermistor-tutorial-beginners-diy-projects-guide/48071",
+     "https://diyables.io/products/10k-ntc-thermistor-3950-waterproof-temperature-sensor-with-resistor"
+    ]
+   },
+   {
+    "feature": "Sabit seri direnç (10 kΩ) ile gerilim bölücü devresi",
+    "why": "NTC direncindeki değişimi mikrodenetleyicinin analog girişinin okuyabileceği bir gerilime çevirmek için gereklidir.",
+    "sources": [
+     "https://www.origin-ic.com/blog/ntc-thermistor-tutorial-beginners-diy-projects-guide/48071",
+     "https://diyables.io/products/10k-ntc-thermistor-3950-waterproof-temperature-sensor-with-resistor"
+    ]
+   },
+   {
+    "feature": "Analog okuma girişi (ADC) ve mikrodenetleyici",
+    "why": "Gerilim bölücünün orta noktasını okuyup sıcaklığa çevirecek bir işlemci ve ADC gerekir.",
+    "sources": [
+     "https://www.origin-ic.com/blog/ntc-thermistor-tutorial-beginners-diy-projects-guide/48071",
+     "https://fritzenlab.net/2026/08/10/smallest-thermometer-project-with-attiny85"
+    ]
+   },
+   {
+    "feature": "USB seri bağlantı arayüzü (USB-seri dönüştürücü veya USB CDC)",
+    "why": "Ölçümün bilgisayarın seri portuna aktarılması için gerekli bağlantıdır.",
+    "sources": [
+     "https://www.amazon.com.tr/KEYNICE-Termometre-Fahrenheit-Santigrat-Hassasiyet-Siyah/dp/B01H1RDJOI",
+     "https://www.ctscorp.com/Product-Series/DTU6022-001.htm"
+    ]
+   },
+   {
+    "feature": "5 V USB güç girişi ve regülatörü",
+    "why": "Cihaz pilsiz çalıştığı için bütün devre USB 5 V hattından beslenir; kararlı gerilim gerekir.",
+    "sources": [
+     "https://www.amazon.com.tr/KEYNICE-Termometre-Fahrenheit-Santigrat-Hassasiyet-Siyah/dp/B01H1RDJOI",
+     "https://fritzenlab.net/2026/08/10/smallest-thermometer-project-with-attiny85"
+    ]
+   },
+   {
+    "feature": "Besleme filtre kapasitörü",
+    "why": "USB hattındaki gürültüyü ve dalgalanmayı bastırarak ADC okumasının kararlı olmasını sağlar.",
+    "sources": [
+     "https://www.radiolocman.com/shem/schematics.html?di=45979",
+     "https://www.origin-ic.com/blog/ntc-thermistor-tutorial-beginners-diy-projects-guide/48071"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Koruma diyotu (USB'ye ters bağlantı/ters akım için)",
+    "why": "Kaynak devresini ters gerilim ve yanlış bağlantıya karşı korur; basit devrelerde kullanılır.",
+    "sources": [
+     "https://www.radiolocman.com/shem/schematics.html?di=45979"
+    ]
+   },
+   {
+    "feature": "Kablolu uzak prob (paslanmaz çelik kapsüllü NTC)",
+    "why": "Sensörü cihazdan ayırıp ortama ya da sıvıya yerleştirmek için kullanılır; ölçüm yerini esnek hale getirir.",
+    "sources": [
+     "https://diyables.io/products/10k-ntc-thermistor-3950-waterproof-temperature-sensor-with-resistor",
+     "https://www.ctscorp.com/Product-Series/DTU6022-001.htm"
+    ]
+   },
+   {
+    "feature": "Sensörü kartın ısısından yalıtma",
+    "why": "Kartın kendi ısısı NTC'yi etkileyip okumayı yukarı çekebildiği için sensörün kart üzerinden ayrılması gerekir.",
+    "sources": [
+     "https://fritzenlab.net/2026/08/10/smallest-thermometer-project-with-attiny85"
+    ]
+   },
+   {
+    "feature": "Güç LED'i",
+    "why": "Cihazın USB ile enerjili olduğunu gösterir; isteğe bağlı bir göstergedir.",
+    "sources": []
+   },
+   {
+    "feature": "Küçük LCD ekran",
+    "why": "Sıcaklığı bilgisayar olmadan görmek için isteğe bağlıdır; mevcut ürünlerde yaygındır.",
+    "sources": [
+     "https://www.amazon.com.tr/KEYNICE-Termometre-Fahrenheit-Santigrat-Hassasiyet-Siyah/dp/B01H1RDJOI"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "KEYNICE Dijital Termometre, Sıcaklık Sensörü USB Güç Kaynağı, Fahrenheit Derece ve Santigrat Derecesi Renkli LCD Ekran, Yüksek Hassasiyet-Siyah : Amazon.com.tr: Bilgisayar",
+    "url": "https://www.amazon.com.tr/KEYNICE-Termometre-Fahrenheit-Santigrat-Hassasiyet-Siyah/dp/B01H1RDJOI"
+   },
+   {
+    "title": "Simple PC thermometer",
+    "url": "https://www.radiolocman.com/shem/schematics.html?di=45979"
+   },
+   {
+    "title": "TxBlock-USB - Head Mounted Temperature Transmitter",
+    "url": "https://www.bemakotomasyon.com/en/transmitters/18-txblock-usb-head-mounted-temperature-transmitter.html"
+   },
+   {
+    "title": "Smallest thermometer project with Attiny85 - FritzenLab electronics",
+    "url": "https://fritzenlab.net/2026/08/10/smallest-thermometer-project-with-attiny85"
+   },
+   {
+    "title": "DTU6022-001",
+    "url": "https://www.ctscorp.com/Product-Series/DTU6022-001.htm"
+   },
+   {
+    "title": "NTC Thermistor Tutorial for Beginners | ODG",
+    "url": "https://www.origin-ic.com/blog/ntc-thermistor-tutorial-beginners-diy-projects-guide/48071"
+   },
+   {
+    "title": "How to Choose the Right NTC Thermistor | EI Sensor",
+    "url": "https://www.ei-sensor.com/how-to-choose-the-right-ntc-thermistor"
+   },
+   {
+    "title": "DIYables 10K NTC Thermistor 3950 Waterproof Temperature Sensor with Resistor for Arduino, ESP32, ESP8266, Raspberry Pi",
+    "url": "https://diyables.io/products/10k-ntc-thermistor-3950-waterproof-temperature-sensor-with-resistor"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, USB'den beslenen Arduino Nano, B3950 NTC, 10k sabit direnç ve bulk kapasitörle tüm must-have özelliklerini karşılıyor ve spec'e uygun. Yalnızca küçük iyileştirmeler önerilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Arduino Nano'nun 5 V regülatörü ve USB-seri çevirici kartın üzerinde olduğu için ayrı parça gerekmiyor; bu doğru. Yine de BOM'da bu iki özelliğin kart tarafından karşılandığı açıkça belirtilebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Bulk kapasitör için 1000 µF tek başına yeterli; ADC gürültüsü için önerilen 100 nF seramik kapasitör katalogda olmadığından isteğe bağlı bırakılmış. Ürün listesine eklenemediği için kullanıcıya ayrıca not düşülmeli.",
+     "instance_ids": [
+      "c_bulk"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "NTC probunun kart ısısından uzak tutulması önerisi doğru; kablolu prob kullanımı spec'te de geçtiği için kablo uzunluğu ve konumu montajda netleştirilmeli.",
+     "instance_ids": [
+      "ntc_probe"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "NTC termistör (10 kΩ, sıcaklık sensörü)",
+     "status": "covered",
+     "instance_ids": [
+      "ntc_probe"
+     ]
+    },
+    {
+     "feature": "Sabit seri direnç (10 kΩ) ile gerilim bölücü devresi",
+     "status": "covered",
+     "instance_ids": [
+      "r_fixed_10k"
+     ]
+    },
+    {
+     "feature": "Analog okuma girişi (ADC) ve mikrodenetleyici",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB seri bağlantı arayüzü (USB-seri dönüştürücü veya USB CDC)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5 V USB güç girişi ve regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Besleme filtre kapasitörü",
+     "status": "covered",
+     "instance_ids": [
+      "c_bulk"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Bağlantılar çalışan bir NTC gerilim bölücü kuruyor: 5V–NTC–A0–10k–GND, firmware_pin_map de A0 ile eşleşiyor. Düzeltilmesi gereken büyük bir sorun yok; yalnızca küçük iyileştirmeler önerilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Opsiyonel 100 nF seramik kapasitör (ADC gürültüsü için) planda 'katalogda yok' diye geçiyor. İsterseniz 5V ile GND arasına, Nano'ya yakın bir yere ekleyin; zorunlu değil.",
+     "instance_ids": [
+      "board",
+      "c_bulk"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içinde NTC'nin kart ve kablolardan uzak tutulması anlatılıyor ama NTC breadboard'da kısa tellerle takılıysa kart ısısının etkisi küçüktür. Ölçümü bozmaması için NTC'yi kart üzerinde değil, kabloyla uzakta tutma önerisini netleştirin.",
+     "instance_ids": [
+      "ntc_probe"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Firmware pin haritası yalnızca NTC_ADC_PIN içeriyor. USB seri çıkış için ek pin gerekmez; yine de baud hızı (ör. 9600) firmware tarafında sabit olarak belirtilmeli, aksi halde seri monitörde bozuk satırlar görülebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Bir NTC termistörle ortam sıcaklığını ölçüp USB üzerinden bilgisayarın seri port ekranına her saniye yazdıran masaüstü termometre. Cihazda ekran ya da buton yok.",
+  "assumptions": [
+   "Kart olarak USB'den 5 V alan ve ADC referansı 5 V olan Arduino Nano seçildi; seri çıkış kartın USB bağlantısıyla yapılır, ayrı USB-seri dönüştürücü gerekmez.",
+   "NTC, sabit 10 kΩ dirençle 5 V ile GND arasında gerilim bölücü oluşturur; NTC'nin bir ucu 5 V'a, diğer ucu A0 girişine ve 10 kΩ direnç A0'dan GND'ye bağlanır (ya da sıra değiştirilebilir, yazılımda buna göre hesap yapılır).",
+   "Sıcaklık beta denklemi veya Steinhart-Hart ile hesaplanır; doğruluk birkaç derece düzeyindedir, kalibrasyon yapılmadı.",
+   "Çıktı düz metin satırı (ör. '23.5 C'), yaklaşık 1 saniyede bir; zaman damgası yok.",
+   "Bulk kapasitör 5 V ile GND arasına eklendi. Ayrıca 100 nF seramik kapasitör ADC gürültüsünü azaltmak için önerilir ama katalogda yoktur; isteğe bağlıdır.",
+   "Sensör kartın ısısından uzak tutulmalı: kablolu prob kullanılırsa kart üzerinde durmamalı, kablo ile uzağa konmalı.",
+   "Opsiyonel (eklenmedi): ters bağlantı koruma diyotu (1N5822), güç LED'i, küçük LCD ekran.",
+   "Ortam: kapalı alan, nem ve titreşim yok; 0-50 °C aralığı varsayıldı."
+  ],
+  "clarifying_questions": [
+   "Ölçüm aralığı 0-50 °C ile sınırlı mı, yoksa sıvı ya da daha sıcak/soğuk ortamlar da ölçülecek mi? Bu, NTC tipini ve kapsül seçimini değiştirir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici: NTC gerilim bölücüyü A0 üzerinden okur, sıcaklığı hesaplar ve USB seri porttan yazdırır.",
+    "interface": "adc",
+    "why": "5 V USB ile beslenir, ADC'si ve USB seri çıkışı var; 5 V mantıklı olduğu için seviye dönüştürücü gerekmez. Kablosuz ihtiyaç yok, bu yüzden en basit ve ucuz seçim.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ntc_probe",
+    "id": "ntc_thermistor_10k_b3950",
+    "quantity": 1,
+    "role": "Sıcaklık sensörü (10 kΩ @25 °C NTC, B3950).",
+    "interface": "adc",
+    "why": "Projenin ana sensörü; 0-50 °C aralığında 10 kΩ bölücüyle iyi çözünürlük verir.",
+    "name": "10kΩ NTC Thermistor B3950 (MF52 radial bead, two-wire)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/thermistor-ntc-10k.md"
+   },
+   {
+    "instance_id": "r_fixed_10k",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "NTC ile gerilim bölücü oluşturan sabit 10 kΩ seri direnç.",
+    "interface": "adc",
+    "why": "NTC direncindeki değişimi A0'ın okuyabileceği gerilime çevirir.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "c_bulk",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "5 V besleme hattını filtreleyen bulk kapasitör.",
+    "interface": "power",
+    "why": "USB hattındaki dalgalanmayı azaltır, ADC okumasını stabilize eder. Polariteye dikkat edilmeli.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/BLE eklenebilir ama 3.3 V mantık olduğu için bölücünün 3.3 V referansına göre hesap gerekir; daha pahalı ve bu proje için fazla."
+   },
+   {
+    "replace_id": "resistor_10k_pullup",
+    "with_id": "resistor_4k7_pullup",
+    "tradeoff": "4.7 kΩ ile ölçüm aralığı kayar ve düşük sıcaklıkta hassasiyet azalır; 10 kΩ NTC için önerilmez."
+   }
+  ],
+  "power_plan": "Cihaz USB'den 5 V ile beslenir (Arduino Nano USB girişi). Bulk kapasitör 5 V ile GND arasına bağlanır. Bölücü akımı yaklaşık 0,25-0,5 mA düzeyindedir; USB bunu rahatça karşılar. Pil yok; bilgisayar bağlı kaldığı sürece çalışır.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "ntc_probe",
+     "pin": "pin2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "NTC ile 10k direncin ortak noktası (gerilim bölücü çıkışı) A0 girişine."
+   },
+   {
+    "from": {
+     "instance_id": "r_fixed_10k",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Sabit 10k direncin üst ucu aynı ortak noktaya (A0) bağlanır."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "ntc_probe",
+     "pin": "pin1"
+    },
+    "note": "NTC'nin serbest ucu 5 V'a bağlanır (bölücünün üst ucu)."
+   },
+   {
+    "from": {
+     "instance_id": "r_fixed_10k",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sabit 10k direncin alt ucu GND'ye bağlanır (bölücünün alt ucu)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "c_bulk",
+     "pin": "+"
+    },
+    "note": "Bulk kapasitörün uzun bacağı (+) 5 V hattına, kapasitöre yakın bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "c_bulk",
+     "pin": "-"
+    },
+    "note": "Bulk kapasitörün gövde işaretli (-) ucu GND'ye bağlanır. Polariteye dikkat."
+   }
+  ],
+  "firmware_pin_map": {
+   "NTC_ADC_PIN": "A0"
+  },
+  "wiring_notes": [
+   "Önce Arduino Nano'yu breadboard'a yerleştirin; 5V ve GND raylarını breadboard'un kırmızı/siyah hatlarına alın.",
+   "NTC'nin bir ucunu 5V rayına, diğer ucunu A0 ile 10k direncin ortak noktasına bağlayın; 10k direncin alt ucu GND rayına gider. NTC polarize değildir, uçlar yer değiştirebilir (yazılımda hesap buna göre yapılmalı).",
+   "1000 uF bulk kapasitörü 5V ve GND arasına kapasitörün uzun bacağı (+) 5V'a olacak şekilde takın. Ters takılırsa zarar görebilir.",
+   "Bağlantıları yaptıktan sonra USB kablosunu takın ve Arduino IDE seri monitöründe satır satır sıcaklık değerlerinin geldiğini kontrol edin.",
+   "NTC'yi kart ve kablolardan en az birkaç santimetre uzağa, havadan etkilenmeyecek şekilde yerleştirin; kart ısısı ölçümü bozar.",
+   "Lehim yapılırsa NTC bacaklarında gövdeye en az 2 mm mesafe bırakın, lehim süresi 3 saniyeyi geçmesin.",
+   "Sıcaklık hesabı B3950 denklemiyle yapılmalı; kalibrasyon yapılmadığı için değerler birkaç derece sapabilir.",
+   "Seri port baud hızı ve satır formatı yazılımda ayarlanır (ör. 9600 baud, her ~1 saniyede bir '23.5 C' tarzı satır)."
+  ],
+  "safety_warnings": [
+   "Cihaz yalnızca USB'den 5 V ile çalışır; şebeke gerilimi kullanılmaz ve bağlanmamalıdır.",
+   "Elektrolitik kapasitörün polaritesi ters takılırsa patlayabilir veya ısınabilir; (+) ucu 5V'a, (-) ucu GND'ye bağlanmalıdır.",
+   "Harici bir güç kaynağı kullanılırsa GND'lerin ortak olması ve Nano'nun 5V ile VIN'in aynı anda beslenmemesi gerekir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 156,
+    "output_tokens": 1588,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8844,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4096,
+    "output_tokens": 1799,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 8420,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 19118,
+    "output_tokens": 7355,
+    "cache_read_tokens": 96468,
+    "cache_write_tokens": 0,
+    "latency_ms": 31229,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 34130,
+    "output_tokens": 3454,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 17948,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8931,
+    "output_tokens": 1541,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7206,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4362,
+    "output_tokens": 2236,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 11189,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3461,
+    "output_tokens": 1604,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 8236,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 95310,
+  "est_cost_usd": 0.018325
+ },
+ "sourcing": [
+  {
+   "request": "10k NTC thermistor, B3950 (10 kΩ at 25 °C, B = 3950 K), radial leaded bead or MF52-type probe with two wires",
+   "status": "found",
+   "id": "ntc_thermistor_10k_b3950",
+   "name": "10kΩ NTC Thermistor B3950 (MF52 radial bead, two-wire)",
+   "urls": [
+    "https://www.tinkered.ai/components/thermistor-ntc-10k.md"
+   ],
+   "reason": ""
+  }
+ ]
+}

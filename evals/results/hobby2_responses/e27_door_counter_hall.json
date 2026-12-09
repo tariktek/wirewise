@@ -1,0 +1,569 @@
+{
+ "spec": {
+  "product_type": "Door open counter (magnet and Hall sensor, USB serial readout)",
+  "summary": "Counts how many times a door opens, using a magnet on the door and a Hall sensor on the frame. Each open event adds one to the count, and the running total is printed to a PC serial monitor.",
+  "use": "Mounted on a door frame indoors, with the magnet on the door edge, and connected by USB cable to a nearby computer where the count is read in a serial monitor.",
+  "environment": "Indoor, dry, normal room temperature. No water, vibration or outdoor exposure.",
+  "inputs": [
+   "1 Hall effect sensor on the door frame, detecting the magnet on the door",
+   "1 magnet mounted on the door edge"
+  ],
+  "outputs": [
+   "Running open count printed as text lines to the PC serial monitor"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "The Hall sensor is fixed to the door frame and the magnet to the door, so the magnet is close to the sensor when the door is closed and moves away when it opens.",
+   "One counted event is one transition from closed to open, with a short debounce so a single door movement is not counted several times.",
+   "The count is printed once per open event, and the count restarts from zero when the device loses power.",
+   "The device is powered from the USB cable connected to the computer, so the computer must be within cable reach of the door.",
+   "No status LED, display or buzzer, since the serial output is the only feedback needed.",
+   "A digital (switch-type) Hall sensor is sufficient; no measurement of the exact door angle is needed."
+  ],
+  "clarifying_questions": [
+   "Is the computer close enough to the door to run a USB cable, or should the device run on batteries and send the count some other way?",
+   "Must the count survive power loss or a reset (saved to memory), or is it fine if it starts again from zero each time?",
+   "Should it count every opening, or only openings that last longer than a set time, such as a few seconds?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Hall effect sensor (digital switch type) on door frame",
+    "why": "The Hall sensor detects the magnet on the door and is the core input that triggers each count.",
+    "sources": [
+     "https://startingelectronics.org/hall-effect-sensor",
+     "https://www.circuits-diy.com/tag/hall-effect-sensor",
+     "https://zbotic.in/reed-switch-magnetic-sensor-door-counter-and-speed-meter"
+    ]
+   },
+   {
+    "feature": "Magnet mounted on the door edge",
+    "why": "A magnet on the door gives the field change that the sensor reads when the door moves away from the frame.",
+    "sources": [
+     "https://zbotic.in/reed-switch-magnetic-sensor-door-counter-and-speed-meter",
+     "https://www.adafruit.com/product/375"
+    ]
+   },
+   {
+    "feature": "Debounce in firmware for the open event",
+    "why": "A single door movement can bounce the sensor output, so a short debounce keeps one opening from counting several times.",
+    "sources": [
+     "https://startingelectronics.org/hall-effect-sensor"
+    ]
+   },
+   {
+    "feature": "USB serial link to PC",
+    "why": "The count is read on a PC serial monitor, which needs a USB serial connection that also supplies power.",
+    "sources": [
+     "https://startingelectronics.org/hall-effect-sensor"
+    ]
+   },
+   {
+    "feature": "Microcontroller board with USB serial and power",
+    "why": "Something must read the sensor, count the transitions and print lines over USB; the board provides this.",
+    "sources": [
+     "https://startingelectronics.org/hall-effect-sensor",
+     "https://zbotic.in/reed-switch-magnetic-sensor-door-counter-and-speed-meter"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Pull-up or defined input level on the sensor signal line",
+    "why": "A digital sensor output needs a defined logic level, so a pull-up resistor or equivalent is commonly used.",
+    "sources": []
+   },
+   {
+    "feature": "Non-volatile memory (EEPROM or flash) to keep the count across power loss",
+    "why": "Saving the count lets it survive a reset or power loss, which the user may want; the spec currently says it restarts from zero.",
+    "sources": [
+     "https://cyboltsolutions.com/blog/0x01-door-sensor"
+    ]
+   },
+   {
+    "feature": "Status LED on the board",
+    "why": "A visible indicator can show the sensor is triggering, though the spec excludes an LED for now.",
+    "sources": [
+     "https://startingelectronics.org/hall-effect-sensor"
+    ]
+   },
+   {
+    "feature": "Minimum open-time filter",
+    "why": "Ignoring very short triggers can avoid false counts; the spec asks whether openings shorter than a set time should count.",
+    "sources": []
+   },
+   {
+    "feature": "Sensor mounting tabs or adhesive mount",
+    "why": "Fixed mounting keeps the magnet and sensor aligned so the switching distance stays consistent.",
+    "sources": [
+     "https://www.adafruit.com/product/375"
+    ]
+   },
+   {
+    "feature": "Enclosure for the sensor board",
+    "why": "A simple housing protects the wiring and board on a door frame in an indoor setting.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Door Counting Sensor Counter Guide: How to Choose Right",
+    "url": "https://electronics.alibaba.com/buyingguides/door-counting-sensor-counter-guide-what-actually-works"
+   },
+   {
+    "title": "0x01 - Designing a Better Door Sensor (Part 1) - Cybolt Solutions",
+    "url": "https://cyboltsolutions.com/blog/0x01-door-sensor"
+   },
+   {
+    "title": "ESP32-C3 Fishing Line Counter with a 3D-Printed Wheel - Hackster.io",
+    "url": "https://www.hackster.io/ifreecox/esp32-c3-fishing-line-counter-with-a-3d-printed-wheel-b0b09d"
+   },
+   {
+    "title": "DIY Kit Door opening alarm (Hall Sensor) || KitsGuru",
+    "url": "https://kitsguru.com/products/door-opening-alarm-hall-sensor"
+   },
+   {
+    "title": "Reed Switch Magnetic Sensor: Door Counter and Speed Meter - Zbotic",
+    "url": "https://zbotic.in/reed-switch-magnetic-sensor-door-counter-and-speed-meter"
+   },
+   {
+    "title": "Magnetic contact switch (door sensor) : Adafruit Industries, Unique & fun DIY electronics and kits",
+    "url": "https://www.adafruit.com/product/375"
+   },
+   {
+    "title": "Hall Effect Sensor: How It Works, Types, and Applications",
+    "url": "https://startingelectronics.org/hall-effect-sensor"
+   },
+   {
+    "title": "hall effect sensor",
+    "url": "https://www.circuits-diy.com/tag/hall-effect-sensor"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core door counter: a digital Hall switch on the frame, an Arduino Nano powered and read over USB, and firmware debounce. The magnet and mounts are mechanical and correctly listed under missing_from_catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 10k pull-up on the KY-003 OUT line may be redundant, since many KY-003 breakouts already have a pull-up on the module. Confirm on the module before ordering, and drop the resistor if it is already there.",
+     "instance_ids": [
+      "pullup_hall_out",
+      "hall_door"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec's clarifying question on whether to ignore very short openings is still open. Handle it in firmware, as the BOM notes, and keep the counting rule in the sketch.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Hall effect sensor (digital switch type) on door frame",
+     "status": "covered",
+     "instance_ids": [
+      "hall_door"
+     ]
+    },
+    {
+     "feature": "Magnet mounted on the door edge",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Debounce in firmware for the open event",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB serial link to PC",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Microcontroller board with USB serial and power",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a USB door counter. The Hall output is read on D2 with a pull-up, the module is powered from the Nano's 5V and GND, and the firmware map matches the wiring. Only minor clarity points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The pull-up is listed twice: once as the via on the hall_door Pin (S) to D2 connection, and again as a separate pullup_hall_out pin 2 to hall_door Pin (S) connection. Keep one of these so a beginner does not wonder whether two wires are needed at the sensor pin.",
+     "instance_ids": [
+      "pullup_hall_out",
+      "hall_door"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The firmware_pin_map only lists HALL_PIN. This is sufficient for this design, but adding a note that the serial baud rate is 9600 would keep it consistent with the wiring_notes.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered door open counter: a Hall switch on the door frame senses a magnet on the door edge, the firmware debounces each opening, and the running count is printed to the PC serial monitor.",
+  "assumptions": [
+   "Chose the Arduino Nano because it is a small 5V board that is powered and read over USB, with no wireless needed. The 5V Hall module connects directly to it.",
+   "The debounce and open-event counting are done in firmware, so no extra parts are needed for them.",
+   "Added a 10k pull-up on the Hall output so the line has a defined level when the sensor is open-collector. Drop it if your Hall module already has one.",
+   "The count restarts from zero at power-up, as the spec says. Saving it to EEPROM would be an optional extra.",
+   "Optional extras left out: status LED, buzzer, minimum open-time filter (can be added in firmware), enclosure and adhesive mounts for the sensor and magnet.",
+   "Mechanical parts for the door (magnet holder, sensor mount) are not electronic, so they are listed under missing_from_catalog."
+  ],
+  "clarifying_questions": [
+   "Is the computer close enough to the door for a USB cable, or should the counter run on batteries and send the count another way?",
+   "Should openings shorter than a few seconds be ignored, or should every magnet-separation event count?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Reads the Hall sensor output, counts open events with debounce, and prints the count over USB serial",
+    "interface": "gpio",
+    "why": "Small, cheap, 5V logic that matches the 5V Hall module and USB serial monitor. Simple to program for a single digital input.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "hall_door",
+    "id": "ky_003_hall_sensor",
+    "quantity": 1,
+    "role": "Detects the door magnet on the frame and gives a digital signal change for each opening",
+    "interface": "gpio",
+    "why": "Digital Hall switch module that matches the spec's switch-type sensor and runs at 5V with the Nano.",
+    "name": "KY-003 Hall Magnetic Sensor Module (A3144 digital switch, 3-pin)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.espboards.dev/sensors/ky-003"
+   },
+   {
+    "instance_id": "pullup_hall_out",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pull-up from the Hall sensor OUT line to 5V, so the digital input has a defined high level",
+    "interface": "gpio",
+    "why": "Open-collector Hall switches need a pull-up to produce a clean high/low signal.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Adds WiFi/BLE so the count could be sent without a cable, but it is a 3.3V board and needs a 3.3V Hall module or level shifting, and it is more than this USB-only job needs."
+   }
+  ],
+  "power_plan": "The Nano is powered from the computer's USB cable (5V). The Hall sensor is powered from the Nano's 5V pin. Total draw is only a few milliamps, so no external supply is needed. Grounds are shared.",
+  "missing_from_catalog": [
+   "Small neodymium magnet (about 10 mm disc or block) for the door edge, with a holder or adhesive mount",
+   "Fixed mounting for the Hall sensor on the door frame, such as a bracket or adhesive pad, to keep the switching distance consistent"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "hall_door",
+     "pin": "Pin (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "pullup_hall_out",
+      "note": "10k pull-up from the OUT line to 5V, in parallel with the module's onboard pull-up"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Active-LOW door-open signal; one falling edge per opening. The Nano is 5V logic, so no level shifter is needed."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_hall_out",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pull-up supply end of the 10k resistor."
+   },
+   {
+    "from": {
+     "instance_id": "pullup_hall_out",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "hall_door",
+     "pin": "Pin (S)"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Pull-up output end of the 10k resistor, tied to the Hall OUT line at the sensor pin."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "hall_door",
+     "pin": "Pin (+)"
+    },
+    "note": "Hall module supply from the Nano 5V pin (about 8 mA typical, well under the 500 mA rail limit)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hall_door",
+     "pin": "Pin (-)"
+    },
+    "note": "Common ground for the Hall module and the Nano."
+   }
+  ],
+  "firmware_pin_map": {
+   "HALL_PIN": "D2"
+  },
+  "wiring_notes": [
+   "Power the Nano from the computer's USB cable. No external supply is needed.",
+   "Mount the KY-003 on the door frame and the magnet on the door edge. The magnet's south pole must face the marked side of the A3144, and the switching gap is roughly 1-15 mm depending on magnet strength.",
+   "Connect the Hall module's Pin (+) to the Nano 5V pin, Pin (-) to GND, and Pin (S) to D2 through the 10k pull-up to 5V.",
+   "Firmware: read D2 with INPUT_PULLUP or INPUT. Count one event on each HIGH-to-LOW transition, and add a debounce delay of about 50 ms. Print the running count on Serial at 9600 baud.",
+   "The count starts at zero on each power-up, as the spec requires.",
+   "Open the Arduino IDE Serial Monitor at 9600 baud to see the count. Keep the Nano's D0 and D1 pins free, since they are shared with USB serial.",
+   "The module's onboard pull-up and the added 10k resistor in parallel are fine. Drop the 10k resistor if you want only the module's pull-up."
+  ],
+  "safety_warnings": [
+   "No mains voltage or Li-ion cells are used. Power comes from USB at 5V.",
+   "The total load is only a few milliamps, so no high-current paths are involved. Do not connect the Hall module's supply to motor or relay loads."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 151,
+    "output_tokens": 1296,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7710,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3606,
+    "output_tokens": 1107,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 5210,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 5768,
+    "output_tokens": 3567,
+    "cache_read_tokens": 59414,
+    "cache_write_tokens": 0,
+    "latency_ms": 15774,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 17510,
+    "output_tokens": 3321,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 17868,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7388,
+    "output_tokens": 1157,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5192,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9092,
+    "output_tokens": 3127,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 13034,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2380,
+    "output_tokens": 1113,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 5974,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 75469,
+  "est_cost_usd": 0.012658
+ },
+ "sourcing": [
+  {
+   "request": "KY-003 Hall magnetic sensor module (digital switch output, 3-pin VCC/GND/OUT, A3144-type, 5V)",
+   "status": "found",
+   "id": "ky_003_hall_sensor",
+   "name": "KY-003 Hall Magnetic Sensor Module (A3144 digital switch, 3-pin)",
+   "urls": [
+    "https://www.espboards.dev/sensors/ky-003",
+    "https://sklep.avt.pl/pl/products/modul-czujnika-halla-ky-003-czujnik-halla-3144-przelaczajacy-3pin-187171.html"
+   ],
+   "reason": ""
+  }
+ ]
+}

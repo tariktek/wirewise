@@ -1,0 +1,791 @@
+{
+ "spec": {
+  "product_type": "Bisiklet hız ve mesafe göstergesi (gidona monte, pille çalışan)",
+  "summary": "Tekerleğe takılan bir mıknatısın her turda hall sensörü tarafından sayılmasıyla anlık hızı km/h olarak ve toplam/gezi mesafesini km olarak hesaplayıp OLED ekranda gösterir. Cihaz tek başına çalışır, telefon veya bilgisayar bağlantısı gerektirmez.</summary>\n<parameter name=\"use\">Bisikletçi, bisikletin gidonuna sabitlenmiş bir cihaza bakarak sürüş sırasında hız ve mesafeyi okur. Sürüş açık havada, tekerlek her dönüşte mıknatısın sensörün önünden geçmesiyle çalışır.",
+  "use": "Bisikletçi, bisikletin gidonuna sabitlenmiş cihaza bakarak sürüş sırasında hız ve mesafeyi okur.",
+  "environment": "Açık hava: yağmur ve sıçrayan su, toz, titreşim (yol darbeleri), güneş ışığında okunabilir ekran gereksinimi; sıcaklık yaklaşık -10 °C ile +50 °C arası varsayıldı",
+  "inputs": [
+   "Hall sensörü (tekerlekteki mıknatısı sayar, tur başına bir darbe)"
+  ],
+  "outputs": [
+   "OLED ekranda anlık hız (km/h)",
+   "OLED ekranda mesafe (km)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Tekerlekte tek bir mıknatıs var; her tur bir darbe üretir ve tekerlek çevresi (ör. 700c için ~2100 mm) cihazın yazılımına girilir",
+   "Sensör, gidon veya çatala sabit bir braket ile mıknatıs tekerlek jantına yakın bir noktaya monte edilir",
+   "Pil bir 18650 Li-ion hücredir; şarj USB üzerinden yapılır ve cihazın içinde koruma/şarj devresi bulunur",
+   "Ekran sürekli açık kalır ya da hız yokken uyku moduna geçer; sürüş dışında pil tasarruf modu varsayıldı",
+   "Mesafe değeri cihaz açılınca sıfırdan başlar; kalıcı toplam mesafe kaydı yapılmaz",
+   "Cihaz su geçirmez muhafazada (en az IP65 benzeri sıçrama koruması) olacak şekilde tasarlanır",
+   "Sürüş sırasında ekran değişimi veya sıfırlama için ek bir düğme eklenmedi; ihtiyaç olursa eklenebilir",
+   "Ekran ve kontrol kadar bir uyarı LED'i, buzzer veya Bluetooth/telefon uygulaması eklenmedi"
+  ],
+  "clarifying_questions": [
+   "Mesafe sadece bu sürüşte mi (gezi) yoksa toplam kilometre olarak cihazda kalıcı olarak mı saklansın? Kapanınca sıfırlansın mı, yoksa hafızada mı kalsın?",
+   "Sıfırlama, ekran değiştirme veya ortalama hız gibi ayarlar için bir düğme istiyor musunuz, yoksa cihaz tamamen düğmesiz mi olsun?",
+   "Bisiklette birden fazla tekerlek ebatı kullanılacak mı, yoksa tek bir bisiklet için mi tasarlanıyor (çevre değeri sabit girilebilir)?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Hall sensörü ve tekerlek mıknatısı (tur başına bir darbe)",
+    "why": "Hız ve mesafe, mıknatısın her tur sensörün önünden geçmesiyle üretilen darbelerin sayılmasıyla hesaplanır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+    ]
+   },
+   {
+    "feature": "Tekerlek çevresi ayarı (yazılımda sabit değer)",
+    "why": "Km/h ve km değerleri doğru olması için tekerlek çevresinin cihaza girilmesi gerekir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (darbe sayımı ve hesaplama)",
+    "why": "Darbe sayma, hız ve mesafe hesabı ile ekran güncellemesi bir mikrodenetleyici tarafından yapılır.",
+    "sources": [
+     "https://www.hackster.io/JeremyCook/gps-led-bike-speedometer-c8f956"
+    ]
+   },
+   {
+    "feature": "OLED ekran (anlık hız ve mesafe)",
+    "why": "Sürücünün hız ve mesafeyi sürüş sırasında okuyabilmesi için ekran gerekir; güneşte okunabilirlik önemlidir.",
+    "sources": [
+     "https://www.amazon.com.tr/bilgisayar%C4%B1-g%C3%B6stergesi-kilometre-ayd%C4%B1nlatmas%C4%B1-fonksiyonlu/dp/B07MFJWB8V",
+     "https://volta-motors.de/wp-content/uploads/2025/10/VB1-KullanimKilavuzu-2024-TR11.pdf"
+    ]
+   },
+   {
+    "feature": "18650 Li-ion pil ve yuva",
+    "why": "Cihaz gidonda kablosuz ve taşınabilir çalışması için kendi pilini kullanır.",
+    "sources": [
+     "https://www.hackster.io/JeremyCook/gps-led-bike-speedometer-c8f956"
+    ]
+   },
+   {
+    "feature": "Şarj ve pil koruma devresi (USB şarj modülü)",
+    "why": "Li-ion hücrenin aşırı şarj, aşırı deşarj ve kısa devreye karşı güvenli şarj edilmesi için koruma/şarj modülü gerekir.",
+    "sources": [
+     "https://www.hackster.io/JeremyCook/gps-led-bike-speedometer-c8f956"
+    ]
+   },
+   {
+    "feature": "Gerilim regülatörü (pil gerilimini ekran ve işlemci için düzenler)",
+    "why": "Pil gerilimi değiştiği halde mikrodenetleyici ve OLED kararlı besleme ister.",
+    "sources": []
+   },
+   {
+    "feature": "Su geçirmez muhafaza ve montaj braketi",
+    "why": "Yağmur, sıçrayan su ve titreşime karşı elektronik korunmalı, cihaz gidona sabitlenmelidir.",
+    "sources": [
+     "https://www.amazon.com.tr/bilgisayar%C4%B1-g%C3%B6stergesi-kilometre-ayd%C4%B1nlatmas%C4%B1-fonksiyonlu/dp/B07MFJWB8V",
+     "https://tr.made-in-china.com/co_paint-tool/product_Waterproof-Odometer-Bicycle-Computer-Speedometer-Road-Bike-Speedometer-Computer-Wireless_uohgyhssyg.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Uyku modu / otomatik uyandırma",
+    "why": "Hız yokken ekranı kapatmak pil ömrünü uzatır.",
+    "sources": [
+     "https://www.amazon.com.tr/Bisiklet-GPS-H%C4%B1z-G%C3%B6stergesi-Fonksiyonlu/dp/B0GMS5VDDN",
+     "https://www.amazon.com.tr/bilgisayar%C4%B1-g%C3%B6stergesi-kilometre-ayd%C4%B1nlatmas%C4%B1-fonksiyonlu/dp/B07MFJWB8V"
+    ]
+   },
+   {
+    "feature": "Sıfırlama ve ekran değiştirme için düğme(ler)",
+    "why": "Mesafeyi sıfırlamak ve ekran modlarını değiştirmek için en az bir düğme yaygındır; kullanıcı düğmesiz istemezse eklenebilir.",
+    "sources": [
+     "https://www.amazon.com.tr/bilgisayar%C4%B1-g%C3%B6stergesi-kilometre-ayd%C4%B1nlatmas%C4%B1-fonksiyonlu/dp/B07MFJWB8V"
+    ]
+   },
+   {
+    "feature": "Ekran arka aydınlatması ve parlaklık ayarı",
+    "why": "Karanlıkta ve değişen ışıkta okunabilirlik için yaygındır.",
+    "sources": [
+     "https://tr.made-in-china.com/co_paint-tool/product_Waterproof-Odometer-Bicycle-Computer-Speedometer-Road-Bike-Speedometer-Computer-Wireless_uohgyhssyg.html",
+     "https://volta-motors.de/wp-content/uploads/2025/10/VB1-KullanimKilavuzu-2024-TR11.pdf"
+    ]
+   },
+   {
+    "feature": "Ortalama ve maksimum hız, geçen süre",
+    "why": "Sürüş verisini zenginleştiren yaygın ölçümlerdir; yazılım ağırlıklı olsa da ek sayım gerektirmez.",
+    "sources": [
+     "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+    ]
+   },
+   {
+    "feature": "Mesafe hafızası (kalıcı toplam km için EEPROM/flash)",
+    "why": "Toplam kilometrenin kapanmada kaybolmaması için kalıcı bellek kullanılır; spec'te kalıcı kayıt istenmedi.",
+    "sources": [
+     "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+    ]
+   },
+   {
+    "feature": "Gerçek zamanlı saat (RTC)",
+    "why": "Saat ve zaman bilgisi isteniyorsa ayrı zamanlama donanımı gerekir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Hız göstergesi - Odometer - Android Uygulama Haritaları Ve Navigasyon Için Son 3.1.2",
+    "url": "https://apkgk.com/tr/com.gps.speedometer.odometer.speedtracker.pedometer.stepcounter"
+   },
+   {
+    "title": "Sunding SD-548C Bicycle Computer",
+    "url": "https://www.youtube.com/watch?v=kGd7CXuMgGk"
+   },
+   {
+    "title": "Güneş enerjili bisiklet bilgisayarı, hız göstergesi ve kilometre sayacı, kablosuz, su geçirmez, LCD, arka plan aydınlatması, otomatik uyandırma ve çok fonksiyonlu",
+    "url": "https://www.amazon.com.tr/bilgisayar%C4%B1-g%C3%B6stergesi-kilometre-ayd%C4%B1nlatmas%C4%B1-fonksiyonlu/dp/B07MFJWB8V"
+   },
+   {
+    "title": "GPS LED Bike Speedometer - Hackster.io",
+    "url": "https://www.hackster.io/JeremyCook/gps-led-bike-speedometer-c8f956"
+   },
+   {
+    "title": "Bisiklet Gidon Tipleri: Hangi Gidon Kime Göre? - GranFondo",
+    "url": "https://granfondo.com.tr/rehber/bisiklet-gidonu-tipleri-hangi-gidon-kime-gore/5619"
+   },
+   {
+    "title": "Su geçirmez Kilometre Sayacı Bicbisiklet Bilgisayarı Hız Göstergesi yol Bisiklet Göstergesi Bilgisayarı Kablosuz-Çin'inBisiklet parçaları, Bisiklet beyni",
+    "url": "https://tr.made-in-china.com/co_paint-tool/product_Waterproof-Odometer-Bicycle-Computer-Speedometer-Road-Bike-Speedometer-Computer-Wireless_uohgyhssyg.html"
+   },
+   {
+    "title": "https://volta-motors.de/wp-content/uploads/2025/10/VB1-KullanimKilavuzu-2024-TR11.pdf",
+    "url": "https://volta-motors.de/wp-content/uploads/2025/10/VB1-KullanimKilavuzu-2024-TR11.pdf"
+   },
+   {
+    "title": "LCD Ekranlı Su | Geçirmez Kablolu Hız Göstergesi | Fonksiyonlu Bisiklet Bilgisayarı | Şeffaf Verili Taşınabilir Kilometre İzleyici | T için",
+    "url": "https://www.amazon.com.tr/Bisiklet-GPS-H%C4%B1z-G%C3%B6stergesi-Fonksiyonlu/dp/B0GMS5VDDN"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, bisiklet hız ve mesafe göstergesinin ana özelliklerini karşılıyor: hall sensörü, ESP32 işlemci, SSD1306 OLED, 18650 pil, TP4056 şarj/koruma ve MT3608 ile 5 V regülasyon. Mıknatıs, braket ve su geçirmez muhafaza kataloğda olmadığı için doğru biçimde missing_from_catalog listesinde.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"Şarj için TP4056 modülünün kendi USB girişi kullanılıyor; muhafaza IP65 benzeri olacaksa bu USB portu kapalı muhafazanın içinde kalır. Şarj için kapaklı/contalı bir USB portu veya kablo rakoru planlanmalı; ayrıca USB-C breakout (usb_c_female_breakout_geekworm_yg003) bu amaçla kullanılabilir.\",\"instance_ids\":[\"charger\"]},{\"severity\":\"minor\",\"message\":\"Tekerlek çevresi değeri yazılımda sabit girilecek; bu bir parça değil, firmware ayarıdır. Ek parça gerekmiyor, ancak kullanıcının tek bisiklet varsayımı onaylanmalı.\",\"instance_ids\":[\"board\"]},{\"severity\":\"minor\",\"message\":\"Boost çıkışının 5.0 V'a trimmer ile ayarlanması montaj adımı olarak bırakılmış; bağlamadan önce ölçülmesi notu yeterli.\",\"instance_ids\":[\"boost\"]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Hall sensörü ve tekerlek mıknatısı (tur başına bir darbe)",
+     "status": "covered",
+     "instance_ids": [
+      "hall"
+     ]
+    },
+    {
+     "feature": "Tekerlek çevresi ayarı (yazılımda sabit değer)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (darbe sayımı ve hesaplama)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED ekran (anlık hız ve mesafe)",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "18650 Li-ion pil ve yuva",
+     "status": "covered",
+     "instance_ids": [
+      "battery"
+     ]
+    },
+    {
+     "feature": "Şarj ve pil koruma devresi (USB şarj modülü)",
+     "status": "covered",
+     "instance_ids": [
+      "charger"
+     ]
+    },
+    {
+     "feature": "Gerilim regülatörü (pil gerilimini ekran ve işlemci için düzenler)",
+     "status": "covered",
+     "instance_ids": [
+      "boost"
+     ]
+    },
+    {
+     "feature": "Su geçirmez muhafaza ve montaj braketi",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır görünüyor: hall sensörü 1k/2k bölücü üzerinden GPIO27'ye, OLED I2C ile GPIO21/22'ye, güç zinciri pil → TP4056 → MT3608 → ESP32 5V şeklinde bağlı ve GND ortak. Firmware pin haritası bağlantılarla eşleşiyor; güvenlik uyarıları Li-ion ve kutup riskini kapsıyor. Aşağıdaki maddeler küçük iyileştirmeler.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "KY-003 çıkışı için bölücü tasarımı uygun (5 V x 2k/3k ≈ 3.33 V). Yine de KY-003 kartında dahili pull-up olduğunu montajdan önce multimetreyle doğrulayın; pull-up yoksa GPIO27 tarafına ayrı bir pull-up gerekir.",
+     "instance_ids": [
+      "hall",
+      "hall_divider"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Bağlantı listesinde hall_divider kendi üzerinden 'via' olarak gösteriliyor; bu bir bağlantı yolu değil, bölücü bileşenin kendisi. Kafa karıştırmamak için bu 'via' girişi kaldırılabilir ya da bölücünün 1k ve 2k dirençlerinin pin pin bağlantıları açıkça yazılabilir.",
+     "instance_ids": [
+      "hall_divider"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "OLED I2C hatları SSD1306 kartındaki pull-up dirençlerine bağlı. Çoğu modülde bu dirençler var, ancak bazı ucuz kartlarda yok veya çok yüksek değerli olabilir; I2C çalışmazsa GPIO21/22 hatlarına 4.7 kΩ pull-up eklenmesini not edin.",
+     "instance_ids": [
+      "oled",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içinde 'Pil bağlı değilken' boost ayarı yapılması öneriliyor; boost çıkışı 5.0 V ayarlandıktan sonra ESP32'ye bağlanmadan önce yük altında gerilimin de kontrol edilmesi faydalı olur (ortalama 100 mA, tepe 350 mA).",
+     "instance_ids": [
+      "boost",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Bisiklet gidonuna monte edilen, pille çalışan hız ve mesafe göstergesi: tekerlekteki mıknatısı hall sensörü her turda sayar, ESP32 hızı km/h ve mesafeyi km olarak hesaplayıp OLED'de gösterir. Şarj USB üzerinden TP4056 modülüyle yapılır.</project_summary>\n<parameter name=\"assumptions\">[\"Hall sensörü olarak KY-003 (A3144) modülü seçildi; tekerlekte tek bir mıknatıs var ve sensör ona 1-15 mm mesafede monte edilecek.\", \"KY-003 çıkışı 5 V seviyesinde olduğu için 1k/2k bölücü ile 3.3 V'a indirildi; KY-003 5 V rayından beslenir.\", \"Pil 18650 Li-ion; TP4056 koruma modülü şarj ve aşırı şarj/deşarj koruması sağlar. Şarj girişi TP4056 modülünün kendi USB girişidir, ayrı USB-C breakout eklenmedi.\", \"MT3608 boost, pil gerilimini 5 V'a çıkarıp ESP32'nin 5V pinine verir; ESP32 kendi 3.3 V regülatörüyle OLED'i besler. Boost çıkışı modül üzerindeki trimmer ile 5.0 V'a ayarlanmalı.\", \"Spec gereği düğme, buzzer, LED, Bluetooth/telefon uygulaması ve kalıcı toplam km hafızası eklenmedi. Kalıcı toplam km istenirse ESP32 flash bellek yazılımla kullanılabilir.\", \"Uyku modu ve arka aydınlatma yazılım tarafında isteğe bağlı; ek parça gerektirmez. Güç anahtarı isteğe bağlı olarak eklenebilir (eklenmedi).\", \"Tek bisiklet, sabit tekerlek çevresi yazılımda girilecek varsayıldı.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Mesafe kapanınca sıfırlansın mı, yoksa toplam km cihazda kalıcı olarak saklansın mı? Kalıcı saklama istenirse yazılım ESP32 flash belleğini kullanır.",
+   "Sıfırlama veya ekran modu değiştirmek için tek bir düğme eklensin mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: hall darbelerini sayar, hız ve mesafeyi hesaplar, OLED'i günceller",
+    "interface": "gpio",
+    "why": "Kablosuz ve düşük maliyetli; 3.3 V mantık ve yeterli GPIO sağlar. Ekstra kablosuz özellik gerekmediği için sade tutuldu.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Anlık hız (km/h) ve mesafe (km) göstergesi",
+    "interface": "i2c",
+    "why": "128x64 I2C OLED; küçük, düşük akımlı ve 3.3 V ile uyumlu. Güneşte okunurluk için parlak beyaz/sarı-mavi panel tercih edilebilir.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "hall",
+    "id": "ky_003_hall_sensor",
+    "quantity": 1,
+    "role": "Tekerlek mıknatısını tur başına bir darbe olarak algılar",
+    "interface": "gpio",
+    "why": "Hazır A3144 hall modülü; dijital çıkış, dahili pull-up ve kolay montaj sağlar.",
+    "name": "KY-003 Hall Magnetic Sensor Module (A3144 digital switch, 3-pin)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.espboards.dev/sensors/ky-003"
+   },
+   {
+    "instance_id": "hall_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "KY-003 5 V çıkışını ESP32'nin 3.3 V GPIO'suna güvenli seviyeye indirir",
+    "interface": "gpio",
+    "why": "KY-003 çıkışı 5 V'a çıkabilir; ESP32 pinleri 5 V tolere etmez.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Cihazın enerji kaynağı (tek 18650 hücre)",
+    "interface": "power",
+    "why": "Gidonda kablosuz ve uzun süreli çalışma için yeterli kapasite (~2600 mAh).",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "18650 hücreyi USB'den şarj eder ve aşırı şarj/deşarj/kısa devreye karşı korur",
+    "interface": "power",
+    "why": "Koruma devreli TP4056 modülü, Li-ion pil için güvenli ve ucuz çözüm.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pil gerilimini (3.0-4.2 V) 5 V'a yükseltir; ESP32 ve KY-003 bu rayı kullanır",
+    "interface": "power",
+    "why": "Tek hücreden 5 V almanın en basit ve verimli yolu; ESP32 5V pinini besler.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla RAM ve yerleşik USB; ileride grafik veya fazla özellik gerekirse daha uygun, ama bu tasarım için gereksiz ve daha pahalı."
+   },
+   {
+    "replace_id": "mt3608_boost",
+    "with_id": "lm2596_buck_module",
+    "tradeoff": "Buck yalnızca pil gerilimini düşürür; 5 V için pil 5 V'un üstünde olmalıdır, bu yüzden tek hücrede çalışmaz. Önerilmez."
+   }
+  ],
+  "power_plan": "18650 Li-ion hücre (3.0-4.2 V) -> TP4056 koruma modülü (şarj girişi USB, çıkış B+/B-) -> MT3608 boost (çıkış 5.0 V olarak trimmer ile ayarlanır) -> ESP32 5V pini (kart içi 3.3 V regülatörü OLED'i besler) ve KY-003 VCC. Ortak GND. Tahmini tüketim: ortalama ~100 mA, tepe ~350 mA; 2600 mAh hücre ile yaklaşık 15-20 saat sürüş/çalışma süresi beklenir (boost kaybı dahil). Boost'u bağlamadan önce 5.0 V'a ayarlayın.",
+  "missing_from_catalog": [
+   "Tekerlek mıknatısı (neodim, tek parça, KY-003 ile uyumlu boyutta) ve jant üzerine sabitleme",
+   "Hall sensörü için gidon/çatal braketi ve mıknatıs-sensör mesafesini sabitleyen montaj parçası",
+   "Su geçirmez muhafaza (en az IP65 benzeri, şeffaf ekran penceresi ile)",
+   "Kablo geçişli kablo rakoru / sızdırmazlık contası"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "hall",
+     "pin": "Pin (S)"
+    },
+    "to": {
+     "instance_id": "hall_divider",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "KY-003 darbe çıkışı (aktif LOW, 5 V seviyesinde) bölücü girişine."
+   },
+   {
+    "from": {
+     "instance_id": "hall_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "hall_divider",
+      "note": "1k/2k bölücü: 5 V sinyali ~3.3 V'a indirir"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Bölücü çıkışı (~3.3 V) GPIO27'ye. Tekerlek mıknatısı her turda bir darbe üretir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; varsayılan SDA pini. OLED kartındaki pull-up dirençleri kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı; varsayılan SCL pini."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED kartı üzerindeki pull-up dirençleri (ek direnç eklenmedi)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Pil artı ucu TP4056 koruma modülünün B+ girişine. Kırmızı kablo."
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Pil eksi ucu TP4056 B- girişine. Siyah kablo."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "note": "Korumalı pil çıkışı MT3608 boost girişine. Boost'u bağlamadan önce çıkışı 5.0 V'a ayarlayın."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Korumalı pil eksi çıkışı boost girişine."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5.0 V ray ESP32 5V pinine. Kart içi 3.3 V regülatör OLED'i besler. KY-003 de bu raydan beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: boost çıkışı ile kart GND'si bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "hall",
+     "pin": "Pin (+)"
+    },
+    "note": "KY-003 besleme (5 V tipik, 4.5-24 V aralığında). Sensör 5 V rayından beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hall",
+     "pin": "Pin (-)"
+    },
+    "note": "KY-003 GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3.3 V ile beslenir (kart 3V3 pini, en fazla ~20-30 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED GND."
+   },
+   {
+    "from": {
+     "instance_id": "hall_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Bölücü GND ortak toprağa bağlanır."
+   }
+  ],
+  "firmware_pin_map": {
+   "HALL_PIN": "GPIO27",
+   "OLED_SDA_PIN": "GPIO21",
+   "OLED_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Önce MT3608 boost çıkışını multimetreyle 5.0 V'a ayarlayın; pil bağlı değilken yapın.",
+   "Sırayla bağlayın: önce pil TP4056 B+/B-, sonra TP4056 OUT -> boost, sonra boost -> ESP32 5V ve GND. Kutup hatasında kartı yakabilirsiniz.",
+   "KY-003 sinyali 5 V çıkar; GPIO27'ye doğrudan bağlamayın, mutlaka 1k/2k bölücüden geçirin.",
+   "Mıknatıs KY-003'ün işaretli yüzüne karşı güney kutbu ile 1-15 mm mesafede olmalı; kuzey kutbu veya arka yüz algılanmaz.",
+   "Tekerlek çevresi yazılımda sabit girilmeli; hız = çevre / tur süresi, mesafe = tur sayısı x çevre.",
+   "Şarj USB girişi TP4056 modülünün kendi USB girişinden yapılır; ayrı USB-C breakout yoktur.",
+   "Mıknatıs, sensör ve kablolar titreşimden ve sürtünmeden korunmalı; kablolar jant ve zincire yaklaşmamalı.",
+   "Uyku modu ve arka aydınlatma yazılımda isteğe bağlıdır. Kalıcı toplam km için ESP32 flash belleği kullanılabilir."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion hücre: kısa devre, delme, ezme, ısıtma veya doğrudan lehimleme yapmayın; yalnızca koruma devreli TP4056 ve tutucu kullanın.",
+   "Şarj sırasında gözetimsiz bırakmayın; şişen, ısınan veya koku yayan hücreyi kullanmayın ve hemen çıkarın.",
+   "Pil kutbunu (+/-) bağlamadan önce mutlaka multimetreyle kontrol edin; ters bağlantı TP4056 ve boost'u yakabilir.",
+   "Boost çıkışı 5.0 V dışında ayarlanmış ise ESP32 zarar görebilir; ayarı bağlamadan önce doğrulayın.",
+   "Sistem düşük akımlıdır (ortalama ~100 mA, tepe ~350 mA); yine de kablolarda kısa devre olmamasına dikkat edin.",
+   "Su geçirmez muhafaza kullanın; nemli ortamda pil ve kart kısa devre yapabilir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~19 h (2600 mAh at ~109 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 186,
+    "output_tokens": 1742,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9781,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4941,
+    "output_tokens": 3162,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 14369,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2815,
+    "output_tokens": 4559,
+    "cache_read_tokens": 33337,
+    "cache_write_tokens": 0,
+    "latency_ms": 22604,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4395,
+    "output_tokens": 2216,
+    "cache_read_tokens": 5598,
+    "cache_write_tokens": 0,
+    "latency_ms": 10639,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 21078,
+    "output_tokens": 8556,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 33844,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5384,
+    "output_tokens": 2964,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 16259,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 111108,
+  "est_cost_usd": 0.015959
+ },
+ "sourcing": []
+}

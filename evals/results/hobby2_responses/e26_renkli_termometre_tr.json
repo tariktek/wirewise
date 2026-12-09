@@ -1,0 +1,714 @@
+{
+ "spec": {
+  "product_type": "Oda sıcaklığı gösterge LED'i",
+  "summary": "Ortam sıcaklığını ölçer ve sıcaklığa göre LED'in rengini değiştirir: soğukta mavi, ılıkta yeşil, sıcakta kırmızı. Cihaz tek başına çalışır, bir bilgisayara veya uygulamaya bağlanmaz.",
+  "use": "Ev veya ofiste bir masa, raf ya da duvarda durur. Kullanıcı sıcaklığı bakmadan, LED'in rengine bakarak ortamın ısısını anlar.",
+  "environment": "İç mekân, kuru ve sabit bir yerde. Su, toz veya titreşim beklenmiyor. Çalışma sıcaklığı oda sıcaklığı aralığında.</environment>\n<parameter name=\"inputs\">[\"Sıcaklık sensörü (ortam sıcaklığını ölçer)\"]",
+  "inputs": [
+   "Sıcaklık sensörü (ortam sıcaklığını ölçer)"
+  ],
+  "outputs": [
+   "RGB LED: soğukta mavi, ılıkta yeşil, sıcakta kırmızı"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz iç mekânda masa, raf veya duvarda sabit duracak, bu yüzden USB ile beslenecek.",
+   "Hiç kablosuz bağlantı yok; cihaz tek başına çalışır.",
+   "Renk geçiş noktaları belirtilmedi; varsayılan olarak 18 °C altı mavi, 18–26 °C arası yeşil, 26 °C üstü kırmızı kabul edildi.",
+   "Renk geçişleri sert değil, sıcaklık değerine göre yumuşak geçiş yapar; LED'in parlaklığı sabit kalır.",
+   "Sıcaklık ölçümü ortam havasını ölçecek şekilde, LED'e ısı yayılmayan bir yerde yapılır.",
+   "Ek ekran, buzzer veya durum LED'i yok; LED'in kendisi tek geri bildirim."
+  ],
+  "clarifying_questions": [
+   "Mavi, yeşil ve kırmızı renkler hangi sıcaklık değerlerinde değişsin? Varsayılan 18 °C ve 26 °C.",
+   "Cihaz masa veya raf gibi sabit bir yerde mi duracak, yoksa pille taşınabilir mi olacak? Pille çalışacaksa gerekli hardware değişir.",
+   "Renk geçişi kademeli mi olsun (sıcaklığa göre tonlar değişsin) yoksa her aralıkta sabit bir renk mi yansın?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Sıcaklık sensörü (analog çıkışlı, ör. TMP36)",
+    "why": "Ortam sıcaklığını ölçmek için gerekli; analog sensör çıkış gerilimi sıcaklıkla doğrusal değişir ve mikrodenetleyici bunu okuyarak renk kararı verir.",
+    "sources": [
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-lcd-display",
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino",
+     "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba"
+    ]
+   },
+   {
+    "feature": "RGB LED (kırmızı, yeşil, mavi kanallı)",
+    "why": "Soğuk mavi, ılık yeşil, sıcak kırmızı çıkışını üretmek için üç renk kanalının karışımı gerekir.",
+    "sources": [
+     "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba"
+    ]
+   },
+   {
+    "feature": "Akım sınırlayıcı dirençler (her LED kanalı için, ör. 220–330Ω)",
+    "why": "LED'leri aşırı akımdan korur; RGB LED'in her kanalı ayrı bir dirençle sınırlandırılmalıdır.",
+    "sources": [
+     "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba",
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (ör. Arduino Uno benzeri)",
+    "why": "Sensörü okuyup sıcaklık aralıklarına göre LED renk değerlerini hesaplamak için programlanabilir bir kontrol birimi gerekir.",
+    "sources": [
+     "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba",
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino"
+    ]
+   },
+   {
+    "feature": "USB güç girişi ve 5V besleme",
+    "why": "Cihaz sabit kurulduğu için USB ile beslenecek; sensör, mikrodenetleyici ve LED için kararlı 5V sağlanmalıdır.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Sıcaklık değerini gösteren LCD veya OLED ekran",
+    "why": "Kullanıcı sıcaklık değerini sayısal olarak da görebilir; ancak bu ürün yalnızca LED'e dayandığı için isteğe bağlıdır.",
+    "sources": [
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-lcd-display",
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino"
+    ]
+   },
+   {
+    "feature": "Buzzer (uyarı sesi)",
+    "why": "Sıcaklık eşik değerlerini aştığında sesli uyarı verebilir; spec'te istenmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino"
+    ]
+   },
+   {
+    "feature": "Sensörü LED ısısından ayıran yerleşim veya yalıtım",
+    "why": "LED'in ısısı sensöre yansırsa ölçüm yanlış çıkar; sensörü ısı kaynağından uzak tutmak doğru ölçümü sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Renk geçişini yumuşatan PWM sürme",
+    "why": "Sıcaklığa göre tonların kademeli değişmesini sağlar; sabit renk aralıkları da yeterli olabilir.",
+    "sources": [
+     "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "CA05R-RG67N",
+    "url": "https://www.alarko-carrier.com.tr/Data/Files/Dokumanlar/kullanim-kilavuzu/klima-carrier-xpowerfresh-kumanda-kk.pdf?12040003="
+   },
+   {
+    "title": "LED Thermometer with Selectable Temperature Switch",
+    "url": "https://www.circuits-diy.com/led-thermometer-with-selectable-temperature-switch"
+   },
+   {
+    "title": "https://klimakalorifer.com/site_resimleri/oda%20termostat%C4%B1/BUDERUS/RC20_Kullan%C4%B1m%20K%C4%B1lavuzu.pdf",
+    "url": "https://klimakalorifer.com/site_resimleri/oda%20termostat%C4%B1/BUDERUS/RC20_Kullan%C4%B1m%20K%C4%B1lavuzu.pdf"
+   },
+   {
+    "title": "Temperature-Responsive LED Indicator: an Arduino-Based DIY Project : 6 Steps - Instructables",
+    "url": "https://www.instructables.com/Temperature-Responsive-LED-Indicator-an-Arduino-Ba"
+   },
+   {
+    "title": "Banyo Termometresi Çeşitleri ve Fiyatları | Civil – Civilim.com",
+    "url": "https://www.civilim.com/collections/banyo-termometresi"
+   },
+   {
+    "title": "How to Build a Temperature-Based LED Bar with TMP36 and LCD Display – leecuriosity.com",
+    "url": "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-lcd-display"
+   },
+   {
+    "title": "https://static.vestel.com.tr/kullanimkilavuzlari/52014084.pdf",
+    "url": "https://static.vestel.com.tr/kullanimkilavuzlari/52014084.pdf"
+   },
+   {
+    "title": "How to Build a Temperature-Based LED Bar with TMP36 and Arduino – leecuriosity.com",
+    "url": "https://leecuriosity.com/how-to-build-a-temperature-based-led-bar-with-tmp36-and-arduino"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM covers all five must-have features with a working USB-powered Nano design: DHT22 for temperature, KY-016 RGB LED, three 330 Ω resistors, and the Nano's USB 5V supply. Remaining points are minor: the sensor is digital rather than the analog example in the must-have, and the spec's soft colour transitions are not reflected in the BOM.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Must-have lists an analog-output temperature sensor (e.g. TMP36). temp_dht22 is a digital one-wire sensor. It measures temperature correctly and suits this use, so keep it, but note the deviation. TMP36 is not in the catalog.",
+     "instance_ids": [
+      "temp_dht22"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The spec assumes soft colour transitions with constant brightness, but the BOM says colours switch at fixed intervals and makes PWM blending optional. Firmware should implement the smooth blend the spec describes, or the spec should be updated after the user answers the transition question.",
+     "instance_ids": [
+      "rgb_led",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The KY-016 module may already include current-limiting resistors on its board. Check the module before adding the three 330 Ω resistors, to avoid double-limiting the channels.",
+     "instance_ids": [
+      "rgb_led",
+      "r_red",
+      "r_green",
+      "r_blue"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Sıcaklık sensörü (analog çıkışlı, ör. TMP36)",
+     "status": "covered",
+     "instance_ids": [
+      "temp_dht22"
+     ]
+    },
+    {
+     "feature": "RGB LED (kırmızı, yeşil, mavi kanallı)",
+     "status": "covered",
+     "instance_ids": [
+      "rgb_led"
+     ]
+    },
+    {
+     "feature": "Akım sınırlayıcı dirençler (her LED kanalı için, ör. 220–330Ω)",
+     "status": "covered",
+     "instance_ids": [
+      "r_red",
+      "r_green",
+      "r_blue"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (ör. Arduino Uno benzeri)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB güç girişi ve 5V besleme",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: DHT22 D2'ye, RGB LED kanalları D9/D10/D11'e 330 Ω dirençlerle bağlı ve ortak katot GND'ye gidiyor. Firmware pin haritası bağlantılarla uyumlu. Birkaç açıklama ve parlaklık notu düzeltilmeli, ama plan kullanılabilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes, KY-016 modülündeki 150 Ω dirençleri çıkarmayı öneriyor. Bu SMD dirençler küçük ve yeni başlayanlar için lehimle sökmesi zor; yanlış sökme pedleri koparabilir. Dirençleri bırakın; kalan 330 Ω ile LED'ler sadece biraz loş olur. Zorunlu değil, açıkça 'isteğe bağlı, dikkatli yapın' diye belirtin.",
+     "instance_ids": [
+      "rgb_led",
+      "r_red",
+      "r_green",
+      "r_blue"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "power_plan, Nano'nun 5V pininin 'DHT22 ve RGB LED modülüne verildiğini' söylüyor. Ancak power_connections yalnızca DHT22'yi 5V'a bağlıyor. Common-cathode RGB modülünün güç pini yoktur, bu doğru; metni düzeltin ki kafa karıştırmasın: LED modülüne 5V bağlanmaz, sadece R/G/B ve '-' (GND) bağlanır.",
+     "instance_ids": [
+      "rgb_led",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Akım değerleri tutarsız: assumption 'yaklaşık 9 mA/kanal' diyor, 330 Ω ile mavi/yeşil kanal (ileri gerilim ~3 V) yaklaşık 5 mA, kırmızı ise ~9 mA verir. Ayrıca KY-016'nın 150 Ω dirençleri de seride olduğunda akım daha da düşer. Toplam 27 mA tahmini yüksek olabilir; yine de USB için güvenli. Rakamı düzeltin veya 'yaklaşık' olarak belirtin.",
+     "instance_ids": [
+      "rgb_led"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "DHT22 modülü için DATA/VCC/GND pin adları modüle göre '+', '-', 'S' gibi de yazılabilir. Modül etiketini kontrol etmesi için kullanıcıya bir not ekleyin. Ayrıca bazı modüllerde pull-up yoktur; modülünüzde dahili direnç var mı kontrol edin, yoksa DATA ile 5V arasına 10 kΩ direnç ekleyin.",
+     "instance_ids": [
+      "temp_dht22"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Ortam sıcaklığını ölçüp RGB LED'in rengini değiştiren, USB ile beslenen masa/raf tipi bir gösterge: soğukta mavi, ılıkta yeşil, sıcakta kırmızı. Kablosuz bağlantı yok.",
+  "assumptions": [
+   "Cihaz sabit ve iç mekânda duracak, USB kablo ile 5V'tan beslenecek; pil, şarj devresi ve regülatör eklenmedi.",
+   "Varsayılan geçiş noktaları: 18 °C altı mavi, 18–26 °C yeşil, 26 °C üstü kırmızı. Renkler sabit aralıklarla değişecek (yumuşak geçiş için PWM kodu isteğe bağlı).",
+   "KY-016 ortak katotlu RGB LED modülü: her kanal bir Nano PWM pinine 330 Ω ile bağlanır, '-' ucu GND'ye gider. Yaklaşık 9 mA/kanal, ek sürücü gerekmez.",
+   "DHT22 3 pinli modül, dahili pull-up içerir; 5V'tan beslenir ve veri hattı Nano'nun 5V mantığıyla uyumludur. Okuma en fazla 2 saniyede bir yapılır.",
+   "Sensör LED'den ısı almayacak şekilde LED'den ayrı konumlandırılır (isteğe bağlı yerleşim notu).",
+   "Opsiyonel, eklenmedi: LCD/OLED ekran, buzzer, durum LED'i. Kullanıcı isterse eklenebilir.",
+   "USB kablo (Nano'ya uygun) kullanıcıda kalır."
+  ],
+  "clarifying_questions": [
+   "Renk geçiş sıcaklıkları 18 °C ve 26 °C olsun mu, yoksa farklı değerler mi istersiniz?",
+   "Renk geçişi kademeli mi olsun (sıcaklığa göre tonlar değişsin) yoksa her aralıkta sabit renk mi yansın?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Sensörü okuyup üç renk kanalını PWM ile süren ana kontrol kartı",
+    "interface": "gpio",
+    "why": "5V mantık, USB ile beslenir, küçük ve ucuz; 5V sensör ve LED için doğrudan uygun. Kablosuz gerekmediği için ESP32'ye gerek yok.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_dht22",
+    "id": "dht22",
+    "quantity": 1,
+    "role": "Ortam sıcaklığını ölçer (dijital veri hattı)",
+    "interface": "gpio",
+    "why": "3 pinli modül, pull-up dahili, 5V ile çalışır; tek veri pini yeterli. Oda sıcaklığı göstergesi için yeterli doğruluk.",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rgb_led",
+    "id": "ky_016_rgb_led_module",
+    "quantity": 1,
+    "role": "Sıcaklığa göre mavi, yeşil veya kırmızı renk gösterir",
+    "interface": "pwm",
+    "why": "Tek modülde üç renk; ortak katotlu olduğu için üç PWM pinle doğrudan sürülebilir.",
+    "name": "KY-016 5mm RGB LED Module (common cathode, HW-479)",
+    "category": "display",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://arduinomodules.info/ky-016-rgb-full-color-led-module"
+   },
+   {
+    "instance_id": "r_red",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kırmızı kanal akım sınırlayıcı",
+    "interface": "gpio",
+    "why": "Kırmızı LED kanalını aşırı akımdan korur (330 Ω).",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_green",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Yeşil kanal akım sınırlayıcı",
+    "interface": "gpio",
+    "why": "Yeşil LED kanalını aşırı akımdan korur (330 Ω).",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "r_blue",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Mavi kanal akım sınırlayıcı",
+    "interface": "gpio",
+    "why": "Mavi LED kanalını aşırı akımdan korur (330 Ω).",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "dht22",
+    "with_id": "sht31",
+    "tradeoff": "Daha doğru sıcaklık/nem ölçümü ve hızlı I2C okuma; ama iki hat (SDA/SCL) gerekir ve genelde biraz daha pahalıdır."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Daha fazla bellek ve standart Uno boyutu; ancak daha pahalı ve bu proje için gereksiz kablosuz özellikler içerir."
+   }
+  ],
+  "power_plan": "USB kablo ile Nano'nun mini-USB girişinden 5V beslenir. Nano'nun 5V pini DHT22 ve RGB LED modülüne verilir, GND ortaktır. Üç kanal toplam yaklaşık 27 mA çeker; USB kaynağı bunu rahatça karşılar. Harici güç kaynağı gerekmez.",
+  "missing_from_catalog": [
+   "Kutu / muhafaza (masa veya raf üstü, LED'in görünmesi için şeffaf ya da difüzörlü pencere, sensörün LED'den ayrı yerleşimi için bölme)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "temp_dht22",
+     "pin": "DATA"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "DHT22 veri hattı. Modülde pull-up dahili, ayrıca direnç gerekmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "r_red",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Kırmızı kanal PWM, seri direnç girişi"
+   },
+   {
+    "from": {
+     "instance_id": "r_red",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "rgb_led",
+     "pin": "R"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Kırmızı kanal seri direnç (330 Ω) çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D10"
+    },
+    "to": {
+     "instance_id": "r_green",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Yeşil kanal PWM, seri direnç girişi"
+   },
+   {
+    "from": {
+     "instance_id": "r_green",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "rgb_led",
+     "pin": "G"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Yeşil kanal seri direnç (330 Ω) çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D11"
+    },
+    "to": {
+     "instance_id": "r_blue",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Mavi kanal PWM, seri direnç girişi"
+   },
+   {
+    "from": {
+     "instance_id": "r_blue",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "rgb_led",
+     "pin": "B"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Mavi kanal seri direnç (330 Ω) çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "rgb_led",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak katot GND'ye"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "temp_dht22",
+     "pin": "VCC"
+    },
+    "note": "DHT22 5V ile beslenir (USB'den)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_dht22",
+     "pin": "GND"
+    },
+    "note": "DHT22 ortak GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "DHT_PIN": "D2",
+   "LED_RED_PIN": "D9",
+   "LED_GREEN_PIN": "D10",
+   "LED_BLUE_PIN": "D11"
+  },
+  "wiring_notes": [
+   "Önce Nano'yu USB ile bilgisayara bağlamadan kabloları kontrol edin; sonra DHT22 VCC'yi 5V'a, GND'yi GND'ye, DATA'yı D2'ye bağlayın.",
+   "RGB LED modülünün R, G, B uçlarını D9, D10, D11'e 330 Ω dirençler (r_red, r_green, r_blue) üzerinden bağlayın; '-' ucu GND'ye gider.",
+   "Modül etiketlerini kontrol edin: bazı klonlarda '- R G B' yerine 'G R B' yazar; renkler yer değiştirirse yazılımda pin sırasını düzeltin.",
+   "Not: KY-016 modülünde zaten seri dirençler (150 Ω) var. Ek 330 Ω dirençler parlaklığı azaltır. Tam parlaklık için bu üç direnci çıkarmanız önerilir; kalmaları zarar vermez ama LED daha loş olur.",
+   "DHT22 en fazla 2 saniyede bir okunmalıdır; yazılımda okuma aralığını 2 sn veya daha uzun tutun.",
+   "Sensörü LED'den ayrı, ısı almayacak şekilde kutuda bir bölmeye yerleştirin.",
+   "Üç renk kanalı toplam yaklaşık 27 mA çeker; USB 5V kaynağı yeterlidir. Harici güç gerekmez."
+  ],
+  "safety_warnings": [
+   "Şebeke (mains) voltajı kullanılmıyor; cihaz yalnızca USB 5V ile çalışır.",
+   "Kısa devre riskine karşı kablo bağlantılarını güç açıkken yapmayın.",
+   "Pil, Li-ion hücre veya harici yüksek akım yok."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 170,
+    "output_tokens": 1293,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7184,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4561,
+    "output_tokens": 2025,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9219,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 19380,
+    "output_tokens": 7996,
+    "cache_read_tokens": 89121,
+    "cache_write_tokens": 0,
+    "latency_ms": 33811,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT",
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 13413,
+    "output_tokens": 3115,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 18037,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3323,
+    "output_tokens": 1718,
+    "cache_read_tokens": 5267,
+    "cache_write_tokens": 0,
+    "latency_ms": 9756,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13330,
+    "output_tokens": 5467,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 23928,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3813,
+    "output_tokens": 2175,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 11794,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 115893,
+  "est_cost_usd": 0.018768
+ },
+ "sourcing": [
+  {
+   "request": "KY-016 5mm RGB LED module (common cathode, pins R, G, B and -), 5V-compatible with 330 ohm series resistors per channel",
+   "status": "found",
+   "id": "ky_016_rgb_led_module",
+   "name": "KY-016 5mm RGB LED Module (common cathode, HW-479)",
+   "urls": [
+    "https://arduinomodules.info/ky-016-rgb-full-color-led-module",
+    "https://www.electrokit.com/upload/product/41015/41015715/41015715_-_RGB_LED_Module.pdf"
+   ],
+   "reason": ""
+  }
+ ]
+}

@@ -1,0 +1,743 @@
+{
+ "spec": {
+  "product_type": "WiFi kontrollü çift kanallı priz/röle kontrol cihazı (duvar tipi)",
+  "summary": "Pico W, iki prizin açma/kapama durumunu telefondan WiFi üzerinden kontrol eder. Duvardaki her priz için ayrı bir fiziksel buton da aynı prizi açıp kapatır.",
+  "use": "Ev içinde, duvara sabitlenmiş bir kutuda kullanılır. Kullanıcı prizleri telefondan (aynı WiFi ağına bağlıyken) ya da duvardaki butondan kontrol eder.",
+  "environment": "İç mekân, kuru ortam, sabit montaj. Şebeke gerilimi (220V) taşıyan kısımlar kapalı bir kutu içinde ve yalıtımlı olmalıdır.</environment>\n<parameter name=\"inputs\">[\"2 adet duvar tipi fiziksel buton (her priz için bir tane)\", \"WiFi üzerinden telefondan gelen komutlar\"]",
+  "inputs": [
+   "2 adet duvar tipi fiziksel buton (her priz için bir tane)",
+   "WiFi üzerinden telefondan gelen komutlar"
+  ],
+  "outputs": [
+   "2 kanallı röle çıkışı (her priz için bir kanal, şebeke yükünü açıp kapatır)",
+   "Telefona durum bilgisi (her prizin açık/kapalı durumu) WiFi üzerinden"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz duvara sabit monte edilir, bu yüzden güç kaynağı olarak 5V adaptör kullanılır (pil yok).",
+   "Priz kontrolü röle ile yapılır; röle kanalları şebeke gerilimini anahtarlar ve bu kısım yalıtımlı, kapalı bir kutuda olmalıdır.",
+   "Telefon kontrolü, cihazın kendi sunduğu basit bir web sayfası üzerinden yapılır; ayrı bir uygulama yazılmaz.",
+   "Duvar butonları röle durumunu doğrudan değiştirir ve telefondaki durum da buna göre güncellenir.",
+   "Priz durumu için ayrı bir durum LED'i veya ekran eklenmez; cihaz durum bilgisini telefondan okunabilir hale getirir.",
+   "Cihaz, ev WiFi ağına bağlanır; internet dışından erişim yoktur.",
+   "Prizler duvardaki mevcut prizler olarak varsayılmıştır; ayrı fiş tipi priz adaptörü değildir."
+  ],
+  "clarifying_questions": [
+   "Kontrol ettiğiniz prizler duvardaki mevcut prizler mi, yoksa cihaza takılan ayrı priz adaptörleri mi? Bu, röle ve kutu tasarımını değiştirir.",
+   "Röle kutusu duvar içine (sıva altı) mi yerleştirilecek, yoksa duvarın dışına mı monte edilecek?",
+   "Priz durumunu cihaz üzerinde bir LED ile de görmek ister misiniz, yoksa sadece telefondan mı takip edeceksiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "2 kanallı röle çıkışı (şebeke yükü için)",
+    "why": "İki prizin açılıp kapanması için her priz adına bağımsız bir röle kanalı gerekir; ürünler de çift kanallı röle kartı olarak bu yapıyı kullanır.",
+    "sources": [
+     "https://www.direnc.net/sonoff-dual-r3-lite-akilli-cift-kanalli-role-karti-google-home-uyumlu",
+     "https://www.meonotomasyon.com/kategori/roleli-kontrol-kartlari"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici ile röle arasında optokuplör izolasyonu",
+    "why": "Pico W'nin düşük gerilimli devresi ile 220V röle tarafı galvanik olarak ayrılmalı; aksi halde kontrol devresi ve kullanıcı tehlikeye girer.",
+    "sources": [
+     "https://market.samm.com/8-kanalli-esp32-s3-endustriyel-wifi-role-modulu-poe-destekli-"
+    ]
+   },
+   {
+    "feature": "Duvar butonu girişi (her priz için bir fiziksel buton)",
+    "why": "Duvar anahtarı ile röleyi doğrudan değiştirmek için her kanala ait giriş gerekir; mevcut akıllı röle kartları da standart anahtarın arkasına monte edilerek bu şekilde çalışır.",
+    "sources": [
+     "https://www.direnc.net/sonoff-dual-r3-lite-akilli-cift-kanalli-role-karti-google-home-uyumlu"
+    ]
+   },
+   {
+    "feature": "WiFi bağlantısı (2,4 GHz)",
+    "why": "Telefondan kontrol için cihazın ev ağına bağlanabilmesi gerekir; Pico W'nin yerleşik WiFi'si bu işi görür ve benzer kartlar 2,4 GHz WiFi kullanır.",
+    "sources": [
+     "https://www.meonotomasyon.com/urun/esp8266-esp-12f-wifi-kontrollu-8-kanal-30a-role-karti-dc-7-28v-5v"
+    ]
+   },
+   {
+    "feature": "Telefondan erişilen basit web arayüzü",
+    "why": "Telefondan açma/kapama ve durum okuma, cihazın kendi sunduğu web sayfasıyla yapılır; benzer röle kartları da web arayüzü ile yönetilir.",
+    "sources": [
+     "https://www.meonotomasyon.com/urun/esp8266-esp-12f-wifi-kontrollu-8-kanal-30a-role-karti-dc-7-28v-5v"
+    ]
+   },
+   {
+    "feature": "5V adaptör ile güç beslemesi",
+    "why": "Cihaz sabit montajlı olduğu için pil yerine 5V adaptörle beslenir; benzer kartlar 5V gücü ile çalışır.",
+    "sources": [
+     "https://www.meonotomasyon.com/urun/esp8266-esp-12f-wifi-kontrollu-8-kanal-30a-role-karti-dc-7-28v-5v"
+    ]
+   },
+   {
+    "feature": "Şebeke tarafı için kapalı, yalıtımlı kutu (gömme montaj)",
+    "why": "220V taşıyan röle ve bağlantılar dokunmaya karşı kapalı ve yalıtımlı bir kutuda olmalıdır; gömme montajlı akıllı röle modülleri de bu şekilde kurulur.",
+    "sources": [
+     "https://www.direnc.net/sonoff-dual-r3-lite-akilli-cift-kanalli-role-karti-google-home-uyumlu"
+    ]
+   },
+   {
+    "feature": "Aşırı akım koruması (sigorta)",
+    "why": "Röle kanalı üzerinden geçen yük aşırı akıma çıkarsa yangın riski oluşur; şebeke hattında sigorta veya devre koruması gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Priz durumu LED göstergesi",
+    "why": "Duvardaki butonun hangi prizi açtığını görmek için her kanala bir LED eklenebilir; spec'te bu bilinçli olarak dışarıda bırakılmış ama yardımcı olur.",
+    "sources": []
+   },
+   {
+    "feature": "Kanal bazında bağımsız kontrol modu",
+    "why": "Her röle ayrı ayrı yönetilebildiğinde kullanıcı tek prizi bağımsız olarak kontrol edebilir.",
+    "sources": [
+     "https://www.kursoftaydinlatma.com/urun/4-kanall%C4%B1-wi-fi-rf-smart-switch-ak%C4%B1ll%C4%B1-anahtar-otomasyon-mobile-app"
+    ]
+   },
+   {
+    "feature": "Zamanlayıcı / zamanlama fonksiyonu",
+    "why": "Prizlerin belirli saatlerde otomatik açılıp kapanmasını sağlar; akıllı röle ürünlerinde yaygındır.",
+    "sources": [
+     "https://www.kursoftaydinlatma.com/urun/4-kanall%C4%B1-wi-fi-rf-smart-switch-ak%C4%B1ll%C4%B1-anahtar-otomasyon-mobile-app"
+    ]
+   },
+   {
+    "feature": "Enerji ölçümü",
+    "why": "Prizin çektiği gücü ölçmek için akım/güç ölçüm devresi eklenebilir; akıllı prizlerde yaygındır.",
+    "sources": [
+     "https://www.tlsrobotik.com/shelly-plus-plug-s-akilli-priz"
+    ]
+   },
+   {
+    "feature": "Röle durum geri bildirimi (kontak kontrolü)",
+    "why": "Röle kontağının gerçekten açılıp kapandığını doğrulamak için geri besleme girişi eklenebilir; bu, telefondaki durum bilgisinin doğruluğunu artırır.",
+    "sources": []
+   },
+   {
+    "feature": "Manuel/yedek sıfırlama butonu",
+    "why": "WiFi ayarlarını sıfırlamak veya cihazı yeniden kurmak için küçük bir reset butonu işe yarar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "8 Kanallı ESP32-S3 Endüstriyel WiFi Röle Modülü ( PoE Destekli ) Satın Al | SAMM Market",
+    "url": "https://market.samm.com/8-kanalli-esp32-s3-endustriyel-wifi-role-modulu-poe-destekli-"
+   },
+   {
+    "title": "smart relays: AliExpress'te ücretsiz gönderimle smart relays satın alın version",
+    "url": "https://www.aliexpress.com/w/wholesale-smart-relays.html"
+   },
+   {
+    "title": "4 Kanallı Wi-Fi/RF Smart Switch Röle - Akıllı Anahtar | Otomasyon, Mobile App | Kursoft Aydınlatma",
+    "url": "https://www.kursoftaydinlatma.com/urun/4-kanall%C4%B1-wi-fi-rf-smart-switch-ak%C4%B1ll%C4%B1-anahtar-otomasyon-mobile-app"
+   },
+   {
+    "title": "ESP8266 ESP-12F WiFi Kontrollü 8 Kanal 30A Röle Kartı - DC 7-28V / 5V | Meon Robotik Otomasyon",
+    "url": "https://www.meonotomasyon.com/urun/esp8266-esp-12f-wifi-kontrollu-8-kanal-30a-role-karti-dc-7-28v-5v"
+   },
+   {
+    "title": "Sonoff Dual R3 Lite Akıllı Çift Kanallı Röle Kartı - Google Home Uyumlu Uygun Fiyatıyla Satın Al - Direnc.net®",
+    "url": "https://www.direnc.net/sonoff-dual-r3-lite-akilli-cift-kanalli-role-karti-google-home-uyumlu"
+   },
+   {
+    "title": "Shelly Plus Plug S Wi-Fi Enerji Ölçümlü Akıllı Priz",
+    "url": "https://www.tlsrobotik.com/shelly-plus-plug-s-akilli-priz"
+   },
+   {
+    "title": "Shelly Plus 1 | Wi-Fi ve Bluetooth akıllı röle şalteri – 16 A | kuru kontak | ışık şalteri | ev otomasyonu | Alexa ve Google Home ile uyumlu | iOS Android uygulaması | Hub gerekmez (2'li paket) : Amaz",
+    "url": "https://www.amazon.com.tr/Shelly-Wi-Fi-Bluetooth-ak%C4%B1ll%C4%B1-%C5%9Falteri/dp/B09TBH8T1S"
+   },
+   {
+    "title": "Röleli Kontrol Kartları | Meon Robotik Otomasyon",
+    "url": "https://www.meonotomasyon.com/kategori/roleli-kontrol-kartlari"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, iki kanallı WiFi röle cihazı için çalışan bir plan. Röle, opto-izolasyon, duvar butonları, WiFi, web arayüzü ve 5V adaptör parçalarla karşılanıyor. Kapalı yalıtımlı kutu ile 220V sigortası katalogda olmadığı için eksik olarak işaretlendi ve ayrıca sağlanmalı.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Must-have olan aşırı akım koruması (sigorta) katalogda yok. BOM bunu missing_from_catalog listesinde belirtiyor; sigorta ve tutucu yük akımına göre ayrıca temin edilmeli, röle kontaklarının 220V hattında sigortalı olduğu kurulumda doğrulanmalı.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Kapalı, yalıtımlı gömme/dış montaj kutusu katalogda yok; missing_from_catalog'da listelendi. Kutu ve 220V kısmı için ayrı parça temin edilmeli.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "relay_1ch modülünün 3.3V GPIO ile güvenilir tetiklenip tetiklenmediği belirsiz (BOM da bunu varsayım olarak belirtiyor). Üretici spesifikasyonu kontrol edilmeli; gerekirse 3.3V tetiklemeli bir röle modülü seçilmeli.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "push_button tactile (panel tipi değil) bir parça; duvar montajı için kutu/kapak içinde sabitlenmesi veya duvar tipi buton seçilmesi gerekebilir.",
+     "instance_ids": [
+      "btn_1",
+      "btn_2"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "2 kanallı röle çıkışı (şebeke yükü için)",
+     "status": "covered",
+     "instance_ids": [
+      "relay_1",
+      "relay_2"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici ile röle arasında optokuplör izolasyonu",
+     "status": "covered",
+     "instance_ids": [
+      "relay_1",
+      "relay_2"
+     ]
+    },
+    {
+     "feature": "Duvar butonu girişi (her priz için bir fiziksel buton)",
+     "status": "covered",
+     "instance_ids": [
+      "btn_1",
+      "btn_2"
+     ]
+    },
+    {
+     "feature": "WiFi bağlantısı (2,4 GHz)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Telefondan erişilen basit web arayüzü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5V adaptör ile güç beslemesi",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Şebeke tarafı için kapalı, yalıtımlı kutu (gömme montaj)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Aşırı akım koruması (sigorta)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is sound: both relays are driven from Pico W GPIOs, both buttons have a pull-up path to GND, the firmware pin map matches the wiring, and the mains safety warnings are in place. The remaining points are beginner-clarity and boot-behaviour concerns that can be fixed in firmware or notes.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "GP2 and GP3 drive active-LOW relay inputs. Pico W GPIOs are not guaranteed to be held high at reset, so the relays may click on at power-up and switch the outlets on unexpectedly. Set both pins high (relay off) as the first line of firmware, and consider a pull-up resistor to 3.3V on each relay input.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The mains wiring notes say COM goes to live and NO goes to the outlet live, but do not state that neutral must go straight to the outlet and must never be switched. A beginner could route neutral through the relay. Add an explicit note: only the live (faz) conductor passes through the relay; neutral is connected directly.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note on the onboard LED (GP25 vs. the wireless chip) is accurate but may confuse a beginner. Shorten it to: the Pico W onboard LED is not on GP25; no status LED is used in this design.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Relay module compatibility is unverified: the 3.3V GPIO trigger assumption is flagged but not confirmed. Before building, check that the chosen 1-channel relay module reliably triggers from 3.3V logic, or select a 3.3V-triggered module.",
+     "instance_ids": [
+      "relay_1",
+      "relay_2"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Pico W ile iki prizi WiFi üzerinden telefondan açıp kapatan, her prize ayrı duvar butonu olan çift kanallı röle cihazı. Röle kartları ev ağına bağlı bir web sayfasından, butonlar ise röleyi doğrudan değiştirerek çalışır.",
+  "assumptions": [
+   "Pico W, iki ayrı 1 kanallı opto-izoleli 5V röle modülüyle sürülür (her priz için bir modül). Röle kartının giriş tetikleme seviyesinin Pico W'nin 3.3V GPIO'sundan güvenilir çalıştığı varsayıldı; değilse 3.3V tetiklemeli bir röle modülü seçilmelidir.",
+   "Duvar butonları Pico W'nin dahili pull-up dirençleriyle okunur, ayrıca direnç gerekmez. Buton basılınca ilgili röle değişir ve web sayfasındaki durum güncellenir.",
+   "Tek 5V 2A adaptör hem Pico W'yi (VSYS/VBUS) hem iki röle modülünün bobinini besler; GND'ler ortaktır. Röle bobinleri toplam yaklaşık 140 mA çeker.",
+   "Kontrol web sayfasıyla yapılır; ayrı bir telefon uygulaması yazılmaz. Dış internetten erişim yoktur.",
+   "Priz durumu LED'i, zamanlayıcı, enerji ölçümü ve röle kontak geri bildirimi isteğe bağlıdır ve BOM'a eklenmedi.",
+   "Prizler duvardaki mevcut prizlerdir. Şebeke (220V) tarafındaki kablolama, sigorta ve kutu yetkili bir kişi tarafından, yalıtımlı kapalı bir kutuda yapılmalıdır.",
+   "Röle modülleri şebeke hattı için sigortalı olmalı; her hatta uygun akım değerinde sigorta önerilir (yük akımına göre)."
+  ],
+  "clarifying_questions": [
+   "Röle kutusu duvar içine (sıva altı) mi yerleştirilecek, yoksa duvarın dışına mı monte edilecek?",
+   "Seçtiğiniz röle modülü 3.3V GPIO ile güvenilir tetiklenecek mi, yoksa 3.3V tetiklemeli bir modül mü tercih edersiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: WiFi sunucusu (web sayfası), butonları okur, röleleri sürer",
+    "interface": "gpio",
+    "why": "Yerleşik 2,4 GHz WiFi ve yeterli GPIO sunar; ucuz ve MicroPython ile kolay programlanır.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_1",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "1. priz kanalı: şebeke yükünü açıp kapatır",
+    "interface": "gpio",
+    "why": "Opto-izoleli olduğu için Pico W'nin düşük gerilim devresi ile şebeke tarafı galvanik olarak ayrılır. İki priz için iki ayrı modül gerekir.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_2",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "2. priz kanalı: şebeke yükünü açıp kapatır",
+    "interface": "gpio",
+    "why": "Her priz bağımsız kontrol edilebilsin diye ikinci ayrı röle kanalı.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_1",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "1. priz için duvar butonu (basınca röle 1 değişir)",
+    "interface": "gpio",
+    "why": "Duvar anahtarı olarak fiziksel kontrol sağlar; Pico W dahili pull-up ile okur.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_2",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "2. priz için duvar butonu (basınca röle 2 değişir)",
+    "interface": "gpio",
+    "why": "Her priz için ayrı fiziksel kontrol.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Ortak 5V güç kaynağı: Pico W ve iki röle bobini için",
+    "interface": "power",
+    "why": "Cihaz sabit montajlı olduğu için pil yerine adaptör kullanılır; Pico W ve röleler için yeterli akım sağlar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha yüksek akım (4A) ve sabit bir duvar adaptörü; ancak şebeke tarafı kablolaması gerektirir ve daha büyük olur. Bu cihaz için 2A yeterlidir."
+   },
+   {
+    "replace_id": "relay_1ch",
+    "with_id": "relay_1ch",
+    "tradeoff": "Tek modül yerine iki ayrı modül kullanılıyor; iki kanallı bir röle kartı bulunursa tek kart da kullanılabilir (katalogda yoksa bu seçenek mevcut değil)."
+   }
+  ],
+  "power_plan": "5V 2A adaptör, barrel jack üzerinden Pico W VSYS/VBUS pinine ve iki röle modülünün VCC pinine bağlanır; GND'ler ortaktır. Pico W 3.3V regülatörü kendi devresini besler. Röle bobinleri toplamda yaklaşık 140 mA çeker, bu nedenle 2A adaptör yeterlidir. Şebeke (220V) hattı röle kontaklarından geçer; bu hat sigortalı olmalı ve yalnızca yetkili kişi tarafından yalıtımlı bir kutuda bağlanmalıdır.",
+  "missing_from_catalog": [
+   "Yalıtımlı, kapalı montaj kutusu (sıva altı veya dış montaj) ve 220V kısmını dokunmaya karşı kapatan kapak",
+   "220V hat için sigorta ve sigorta tutucu (yük akımına uygun değer)",
+   "220V kablolama için klemens ve yalıtımlı şebeke kablosu"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "relay_1",
+     "pin": "IN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "1. priz röle sinyali (aktif LOW). Röle kartının 3.3V tetiklemeyi güvenilir desteklediği doğrulanmalı."
+   },
+   {
+    "from": {
+     "instance_id": "relay_2",
+     "pin": "IN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "2. priz röle sinyali (aktif LOW)."
+   },
+   {
+    "from": {
+     "instance_id": "btn_1",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "1. priz duvar butonu; dahili pull-up etkinleştirilecek, yazılımda debounce yapılacak."
+   },
+   {
+    "from": {
+     "instance_id": "btn_1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buton ikinci ucu GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "btn_2",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "2. priz duvar butonu; dahili pull-up, yazılımda debounce."
+   },
+   {
+    "from": {
+     "instance_id": "btn_2",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buton ikinci ucu GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "relay_1",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle 1 GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "relay_2",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle 2 GND ortak toprak."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "5V adaptör Pico W VSYS girişine (kırmızı kablo)."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_1",
+     "pin": "VCC"
+    },
+    "note": "Röle 1 bobin besleme 5V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_2",
+     "pin": "VCC"
+    },
+    "note": "Röle 2 bobin besleme 5V."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND ile Pico W GND ortak."
+   }
+  ],
+  "firmware_pin_map": {
+   "RELAY_1_PIN": "GP2",
+   "RELAY_2_PIN": "GP3",
+   "BUTTON_1_PIN": "GP14",
+   "BUTTON_2_PIN": "GP15"
+  },
+  "wiring_notes": [
+   "Önce Pico W ve röleleri 5V adaptörle (kapalı devre, şebeke bağlı değilken) test edin; Pico W'yi VSYS üzerinden besleyin.",
+   "Röle IN pinleri aktif LOW varsayılarak yazılmalıdır: röle açma/kapama mantığını firmware'de ters çevirin ve bobinin 3.3V sinyalde güvenilir çalıştığını test edin.",
+   "Duvar butonları Pico W dahili pull-up ile okunur; butonun diğer ucu GND'ye bağlanır, ayrıca direnç gerekmez.",
+   "Röle kontakları (COM ve NO) şebeke tarafında bağlanır: COM faz hattına, NO prizin faz girişine; NC boş kalır. Bu bağlantılar yetkili kişi tarafından yapılmalıdır.",
+   "Her röle hattında uygun amperde sigorta kullanın ve 220V kısmını yalıtımlı, kapalı bir kutuda tutun.",
+   "WiFi web sunucusu Pico W'de çalışır; telefon aynı ev ağına bağlanıp Pico W'nin IP adresindeki sayfadan prizleri açıp kapatır.",
+   "Pico W'de dahili LED GP25 değil, kablosuz çip üzerinden sürülür; ek bir durum LED'i kullanılmadı."
+  ],
+  "safety_warnings": [
+   "Şebeke (220V) tehlikelidir: röle kontakları ve priz kablolaması yalnızca yetkili bir elektrikçi tarafından, enerji kapalıyken yapılmalıdır.",
+   "Röle kutusu yalıtımlı, kapalı ve kapağı olan bir muhafazada olmalı; 220V kısımlar dokunmaya karşı korunmalıdır.",
+   "Her şebeke hattına uygun akım değerinde sigorta takılmalıdır.",
+   "Bu tasarımda Li-ion pil kullanılmaz; güç 5V 2A adaptörden gelir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 176,
+    "output_tokens": 1773,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 10340,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5236,
+    "output_tokens": 2888,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13428,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2886,
+    "output_tokens": 3696,
+    "cache_read_tokens": 32945,
+    "cache_write_tokens": 0,
+    "latency_ms": 18256,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3913,
+    "output_tokens": 1798,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 8299,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5408,
+    "output_tokens": 3011,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 13421,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4405,
+    "output_tokens": 1956,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 10382,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 76447,
+  "est_cost_usd": 0.010214
+ },
+ "sourcing": []
+}

@@ -1,0 +1,426 @@
+{
+ "spec": {
+  "product_type": "Wi-Fi LED switch with a web page",
+  "summary": "A Raspberry Pi Pico W hosts a small web page. Pressing the on/off button on the page from a phone switches an LED on or off.",
+  "use": "The user opens the Pico's web page in a phone browser on the same Wi-Fi network and taps a button to turn the LED on or off. Used indoors at home or in an office, with the board sitting on a desk or shelf.",
+  "environment": "Indoor, dry, stationary, normal room temperature.",
+  "inputs": [
+   "On/off button on the web page, pressed from a phone browser"
+  ],
+  "outputs": [
+   "LED switched on or off",
+   "Web page showing the current LED state"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "The LED is the Pico W's onboard LED, or an external LED with a current-limiting resistor if the user wants a separate one",
+   "Power comes from a USB cable to a computer, power bank or wall adapter, since the device is stationary",
+   "The Pico W joins an existing home Wi-Fi network with a known name and password",
+   "The phone is on the same network as the Pico W; no internet access or remote control from outside the home",
+   "The web page is plain and served by the Pico W itself, with no cloud service or app to install",
+   "The page shows the LED state so the user can see whether it is on or off",
+   "No enclosure, switch or sensor beyond the page button"
+  ],
+  "clarifying_questions": [
+   "Do you want to use the Pico W's onboard LED, or a separate LED wired to a GPIO pin with a resistor?",
+   "Should the page be reachable only from your home Wi-Fi, or also from outside the home (over the internet)?",
+   "Will the Pico W stay plugged in to USB power, or do you want it to run on batteries?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Wi-Fi radio joined to the home network",
+    "why": "The phone reaches the web page only if the board connects to the same Wi-Fi network with a known name and password.",
+    "sources": [
+     "https://learn.circuit.rocks/esp32-led-via-wi-fi-control-a-beginners-guide",
+     "https://www.electronicsforu.com/electronics-projects/hardware-diy/esp8266-based-wireless-web-server"
+    ]
+   },
+   {
+    "feature": "GPIO output pin driving the LED",
+    "why": "The LED is switched on and off by a digital output pin, which the web server code sets high or low.",
+    "sources": [
+     "https://www.engineersgarage.com/controlling-led-lights-from-a-web-server-using-esp8266-wi-fi-module-based-iot-device",
+     "https://learn.circuit.rocks/esp32-led-via-wi-fi-control-a-beginners-guide"
+    ]
+   },
+   {
+    "feature": "Current-limiting resistor for an external LED",
+    "why": "Without a series resistor an external LED draws too much current from the GPIO pin and can damage the LED or the board.",
+    "sources": [
+     "https://learn.circuit.rocks/esp32-led-via-wi-fi-control-a-beginners-guide"
+    ]
+   },
+   {
+    "feature": "Stable 5V USB power supply",
+    "why": "The board needs a steady supply from a USB cable, power bank or wall adapter to keep Wi-Fi and the web server running.",
+    "sources": [
+     "https://circuitdigest.com/microcontroller-projects/diy-wifi-smart-switch"
+    ]
+   },
+   {
+    "feature": "Web server page with ON and OFF buttons",
+    "why": "The board hosts a small page whose buttons send the on/off command to the LED pin.",
+    "sources": [
+     "https://www.engineersgarage.com/controlling-led-lights-from-a-web-server-using-esp8266-wi-fi-module-based-iot-device",
+     "https://www.electronicsforu.com/electronics-projects/hardware-diy/esp8266-based-wireless-web-server"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Page display of current LED state",
+    "why": "Showing whether the LED is on or off lets the user check the state at a glance, as the spec asks.",
+    "sources": [
+     "https://www.engineersgarage.com/controlling-led-lights-from-a-web-server-using-esp8266-wi-fi-module-based-iot-device"
+    ]
+   },
+   {
+    "feature": "Onboard LED as the default output",
+    "why": "The Pico W's built-in LED needs no wiring or resistor, so it is a simple first test.",
+    "sources": []
+   },
+   {
+    "feature": "Relay driver for mains appliances",
+    "why": "A relay with an opto-isolator lets the same page switch fans or lamps, if the user later wants more than an LED.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/hardware-diy/esp8266-based-wireless-web-server"
+    ]
+   },
+   {
+    "feature": "Wi-Fi connection status LED",
+    "why": "A separate indicator shows whether the board has joined the network, which helps with troubleshooting.",
+    "sources": []
+   },
+   {
+    "feature": "Breadboard or small enclosure for the LED and wiring",
+    "why": "A protective case or mounting keeps the wiring stable on a desk or shelf.",
+    "sources": [
+     "https://learn.circuit.rocks/esp32-led-via-wi-fi-control-a-beginners-guide"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Kasa Smart Wi-Fi Light Switch | Kasa Smart",
+    "url": "https://www.kasasmart.com/us/products/smart-switches/kasa-smart-wi-fi-light-switch-hs200"
+   },
+   {
+    "title": "DIY Wi-Fi Smart Switch for Home Automation",
+    "url": "https://circuitdigest.com/microcontroller-projects/diy-wifi-smart-switch"
+   },
+   {
+    "title": "Controlling LED lights from a Web Server using ESP8266 Wi-Fi Module based IOT device",
+    "url": "https://www.engineersgarage.com/controlling-led-lights-from-a-web-server-using-esp8266-wi-fi-module-based-iot-device"
+   },
+   {
+    "title": "Wi-Fi Control of Intelligent LED's With a Web Page. [Make Some Rainbows]",
+    "url": "https://www.instructables.com/Wi-Fi-Control-of-Intelligent-LEDs-With-a-Web-Page-"
+   },
+   {
+    "title": "Smart Wi-Fi Switch Installation Guide | PDF | Wi Fi | Light Emitting Diode",
+    "url": "https://www.scribd.com/document/872810798/Smart-wi-fi-switches"
+   },
+   {
+    "title": "ESP8266 Based Wireless Web Server | Arduino Projects",
+    "url": "https://www.electronicsforu.com/electronics-projects/hardware-diy/esp8266-based-wireless-web-server"
+   },
+   {
+    "title": "halo-pure-smart-switch-spec",
+    "url": "https://www.cooperlighting.com/api/assets/v1/file/CLS/content/halo-pure-smart-switch-spec/HALO-Pure-Smart-ON-OFF-Switch-spec-sheet.pdf"
+   },
+   {
+    "title": "ESP32 Wi-Fi LED Control: Beginner Web Server Build",
+    "url": "https://learn.circuit.rocks/esp32-led-via-wi-fi-control-a-beginners-guide"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "A single Pico W covers the request: Wi-Fi, the web page with on/off control, and the LED. The BOM follows the spec's choice of the onboard LED, so no external resistor is needed, and USB power matches the stationary indoor use.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The role and why text say the board drives the onboard LED from a GPIO. On the Pico W the onboard LED is wired to the CYW43439 Wi-Fi chip, not to an RP2040 pin, so the software reaches it through the Wi-Fi chip. Reword the role to avoid implying a direct GPIO connection. The external-LED option remains a valid fallback.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "No USB power source is listed as a part. The plan relies on the user's own computer, power bank or wall adapter into the micro-USB port, which is acceptable for this indoor desk use. Optionally note the power source explicitly in the BOM.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Wi-Fi radio joined to the home network",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "GPIO output pin driving the LED",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Current-limiting resistor for an external LED",
+     "status": "not_needed",
+     "instance_ids": []
+    },
+    {
+     "feature": "Stable 5V USB power supply",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Web server page with ON and OFF buttons",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan is correct for a board-only project. The Pico W's onboard LED is driven through the wireless chip, so no external wiring or header GPIO is needed, and the power and safety notes are appropriate for a USB-powered device.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "firmware_pin_map is empty. Add an entry such as \"LED\": \"Pin('LED') onboard CYW43 LED (not a header GPIO)\" so the firmware signal name is documented and a beginner knows the LED is not on a header pin.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The first wiring note says to get the IP address from the serial output. A beginner needs a USB serial monitor (such as Thonny) to see it. Add one sentence saying so, or that the firmware can print the IP to the serial console.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The optional external LED note is correct in substance, but it should name the polarity explicitly: the long leg (anode) goes to the 330 ohm resistor and then to the GPIO, and the short leg (cathode) goes to GND. This avoids a reversed LED for a beginner.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A Raspberry Pi Pico W hosts a small web page on your home Wi-Fi. Tapping the on/off button on the page from your phone switches the Pico W's onboard LED on or off, and the page shows the current state.",
+  "assumptions": [
+   "Used the Pico W's onboard LED, so no external LED, resistor or wiring is needed. An external 5 mm LED with a 330 ohm series resistor on a GPIO pin is an optional extra if you want a separate LED.",
+   "Powered by a USB cable from a computer, power bank or 5V adapter, since the device is stationary. No battery or charger added.",
+   "Wi-Fi only (joins your home network with a name and password). No internet or remote access from outside the home, and no cloud service or app.",
+   "The web page is served by the Pico W itself and is plain HTML with an on button, an off button and the current LED state.",
+   "No enclosure, switch, sensor or status LED added. Optional extras you could add later: a separate LED with a 330 ohm resistor, or a small enclosure for the board."
+  ],
+  "clarifying_questions": [
+   "Do you want the onboard LED (no extra parts) or a separate external LED wired to a GPIO pin with a resistor?",
+   "Should the page be reachable only from your home Wi-Fi? (Outside access would need a router port forward or a cloud relay, which this BOM does not cover.)"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Hosts the web page over Wi-Fi, handles the on/off requests and drives the onboard LED from its GPIO.",
+    "interface": "usb",
+    "why": "Has built-in Wi-Fi, a simple MicroPython-friendly environment and a built-in LED, which is all this project needs.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "USB 5V from a computer, power bank or wall adapter into the Pico W's micro-USB port. The board's onboard regulator supplies 3.3V. Typical draw is about 45 mA, so any USB source works.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [],
+  "buses": [],
+  "power_connections": [],
+  "firmware_pin_map": {},
+  "wiring_notes": [
+   "No external wiring is needed. The project uses the Pico W's onboard LED, which is driven by the wireless chip and not by a header GPIO, so no GPIO pin is assigned.",
+   "Power the Pico W through its micro-USB port from a computer, power bank or 5V adapter. The onboard regulator supplies 3.3V internally.",
+   "Flash MicroPython on the Pico W. In the firmware, join your home Wi-Fi with your network name and password, serve a plain HTML page on port 80 with On and Off buttons and the current LED state, and switch the onboard LED (Pin('LED') in MicroPython) when a button is tapped.",
+   "Open the Pico W's IP address shown in the serial output from your phone while it is on the same Wi-Fi network.",
+   "Optional: to add a separate LED later, wire its anode to a free GPIO (for example GP15) through a 330 ohm resistor and its cathode to GND, then add that GPIO to the firmware."
+  ],
+  "safety_warnings": [
+   "Power only from a USB source rated at 5V. Pico W draws about 45 mA, so any standard USB supply is sufficient.",
+   "No mains wiring, Li-ion cells or high-current loads are included in this project."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1750,
+    "output_tokens": 985,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5905,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4823,
+    "output_tokens": 1933,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9155,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 30859,
+    "output_tokens": 1347,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7097,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6774,
+    "output_tokens": 1443,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 7155,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5573,
+    "output_tokens": 927,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5763,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2510,
+    "output_tokens": 1063,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5611,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 44442,
+  "est_cost_usd": 0.009078
+ },
+ "sourcing": []
+}

@@ -1,0 +1,1147 @@
+{
+ "spec": {
+  "product_type": "4-servo robot arm with potentiometer teach-and-playback controller",
+  "summary": "A desktop robot arm with 4 servo joints. The user moves the arm by turning 4 potentiometers, can record a sequence of those moves, and then the arm replays the sequence.",
+  "use": "Used on a desk or workbench by a hobbyist or student. The user turns the four potentiometers to pose the arm, presses record to store the moves, and presses play to repeat them.",
+  "environment": "Indoor, dry, on a stable desk. No water, outdoor exposure, or heavy vibration expected.</environment>\n<parameter name=\"inputs\">[\"4 potentiometers, one per servo joint, read as the arm's target positions\", \"Record button\", \"Play button\"]",
+  "inputs": [
+   "4 potentiometers, one per servo joint, read as the arm's target positions",
+   "Record button",
+   "Play button"
+  ],
+  "outputs": [
+   "4 servo control signals, one per joint"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "The arm works on its own with no computer, phone or network link.",
+   "Power comes from the 6V 5A adapter. The servos draw most of the current, so the 5A rating must cover all four servos stalling together.",
+   "Record and play are two push buttons, since the user did not name a way to trigger them.",
+   "The recorded sequence is held in the controller's memory while it is powered. It is lost when power is removed unless the user asks for non-volatile storage.",
+   "Playback replays the sequence once per press of play, with no timing or speed adjustment.",
+   "No status LED or display is included. The arm moves visibly, so these are not required for basic use.",
+   "Each potentiometer maps directly to one servo joint, with no calibration step.",
+   "Servos are standard hobby servos that run from 6V."
+  ],
+  "clarifying_questions": [
+   "Should the recorded sequence survive power-off, so it is still there the next time the arm is switched on?",
+   "Do you want to see recording or playback status, such as an LED or a small display, or are the arm's movements enough?",
+   "What servos do you plan to use, and roughly how heavy is the arm? This decides the torque needed and whether 5A is enough."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "4 potentiometer analog inputs, one per joint",
+    "why": "Each potentiometer must be read by an analog input so its position sets the target angle of one servo joint.",
+    "sources": [
+     "https://github.com/MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm",
+     "https://forum.arduino.cc/t/3d-printed-robotic-arm-teach-mode-servos-pots-buttons/306967",
+     "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V",
+     "https://www.instructables.com/Arduino-Robotic-Arm-Control-With-a-Potentiometer"
+    ]
+   },
+   {
+    "feature": "Microcontroller with 4 PWM outputs for servo control signals",
+    "why": "The controller must generate one servo control signal per joint, which hobby servos need as PWM pulses.",
+    "sources": [
+     "https://github.com/MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm",
+     "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V"
+    ]
+   },
+   {
+    "feature": "Record push button",
+    "why": "A dedicated button is needed to store the current pose of all joints into the sequence.",
+    "sources": [
+     "https://github.com/MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm",
+     "https://forum.arduino.cc/t/3d-printed-robotic-arm-teach-mode-servos-pots-buttons/306967"
+    ]
+   },
+   {
+    "feature": "Play push button",
+    "why": "A dedicated button is needed to start playback of the stored sequence without a computer.",
+    "sources": [
+     "https://github.com/MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm",
+     "https://forum.arduino.cc/t/3d-printed-robotic-arm-teach-mode-servos-pots-buttons/306967"
+    ]
+   },
+   {
+    "feature": "Memory to store the recorded pose sequence (RAM or EEPROM)",
+    "why": "Teach-and-playback is impossible without storing each recorded joint position in order.",
+    "sources": [
+     "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V"
+    ]
+   },
+   {
+    "feature": "Separate servo power feed from the 6V adapter, sharing ground with the controller",
+    "why": "Servos draw large current spikes that would brown out or reset the controller if powered from its logic supply, and a common ground is needed for the PWM signals to be read correctly.",
+    "sources": [
+     "https://www.instructables.com/Arduino-Robotic-Arm-Control-With-a-Potentiometer"
+    ]
+   },
+   {
+    "feature": "5V regulator or buck converter for controller logic from the 6V supply",
+    "why": "Most microcontrollers and potentiometers run at 5V (or 3.3V), while the adapter supplies 6V, so a regulated logic rail is needed.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Reset/clear memory button",
+    "why": "A third button lets the user erase the stored sequence and start a new recording, as in the teach-mode forum build.",
+    "sources": [
+     "https://forum.arduino.cc/t/3d-printed-robotic-arm-teach-mode-servos-pots-buttons/306967"
+    ]
+   },
+   {
+    "feature": "Non-volatile EEPROM storage",
+    "why": "Storing the sequence in EEPROM keeps it after power-off, as several teach-and-playback designs do.",
+    "sources": [
+     "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V"
+    ]
+   },
+   {
+    "feature": "Status LED or small display",
+    "why": "An LED or 4-digit display can show record and playback state, as in optional status designs.",
+    "sources": [
+     "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V",
+     "https://www.instructables.com/Robot-Arm-Controller"
+    ]
+   },
+   {
+    "feature": "Bulk capacitor on the servo supply rail",
+    "why": "A large electrolytic capacitor across the servo power smooths current spikes when servos start or stall.",
+    "sources": []
+   },
+   {
+    "feature": "Capacitor filtering on potentiometer inputs",
+    "why": "A small capacitor on each potentiometer wiper reduces jitter in the analog readings that drive servo angles.",
+    "sources": []
+   },
+   {
+    "feature": "Power switch or fused input",
+    "why": "A switch and fuse give the user a simple way to turn the arm off and protect the adapter and wiring from a stall fault.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "GitHub - MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm: -DOF Robotic Arm using ESP32, Potentiometers, and SG90 Servos with Teach-and-Repeat Functionality · GitHub",
+    "url": "https://github.com/MuraleeKrishnavs/ESP32-4DOF-Robotic-Arm"
+   },
+   {
+    "title": "DIY Robotic Arm Guides & Build Tutorials | DIY Robotic Arm",
+    "url": "https://diyroboticarm.com/guides"
+   },
+   {
+    "title": "3D printed robotic arm teach mode Servos,Pots,Buttons - General Guidance - Arduino Forum",
+    "url": "https://forum.arduino.cc/t/3d-printed-robotic-arm-teach-mode-servos-pots-buttons/306967"
+   },
+   {
+    "title": "Beginner Arduino Project: Build a 4-DOF Robot Arm!",
+    "url": "https://www.youtube.com/watch?v=JrXnBB0CFhs"
+   },
+   {
+    "title": "How to Build a DIY Joystick-Controlled Robotic Arm with PictoBlox | Senthil Vel posted on the topic | LinkedIn",
+    "url": "https://www.linkedin.com/posts/senthil-vel-b77a892a3_include-activity-7372304815365861376-iL9V"
+   },
+   {
+    "title": "EduSCARA: An open source RRPR educational SCARA platform",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13014973"
+   },
+   {
+    "title": "Robot Arm Controller : 6 Steps (with Pictures) - Instructables",
+    "url": "https://www.instructables.com/Robot-Arm-Controller"
+   },
+   {
+    "title": "Arduino - Robotic Arm Control With a Potentiometer",
+    "url": "https://www.instructables.com/Arduino-Robotic-Arm-Control-With-a-Potentiometer"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all four potentiometer inputs, four servo PWM outputs, record and play buttons, and RAM sequence storage on the ESP32 DevKitC. The servo rail runs from the user's 6V 5A adapter, which is off-catalog but already listed as missing. Remaining points are minor: the logic regulator is 3.3V rather than 5V, and the bulk capacitor is optional.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The must-have asks for a 5V regulator or buck converter for the controller logic. reg_3v3 (AMS1117-3.3) gives 3.3V instead. This is acceptable because the ESP32 is fed through its 3V3 pin and the 6V-to-5V headroom is tight, but it should be stated as a deliberate deviation.",
+     "instance_ids": [
+      "reg_3v3"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 6V 5A servo supply (Mean Well RS-30-6) has no catalog entry. It is listed in missing_from_catalog, so the servo feed is documented but not an orderable catalog part. Confirm the user has or will source this supply with a DC output that matches the wiring plan.",
+     "instance_ids": [
+      "servo_base",
+      "servo_shoulder",
+      "servo_elbow",
+      "servo_gripper"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Add the optional 1000 uF bulk capacitor across the servo rail. Four SG90 stall spikes on a shared 6V rail can brown out the ESP32 logic supply, so it is worth including rather than leaving optional.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "4 potentiometer analog inputs, one per joint",
+     "status": "covered",
+     "instance_ids": [
+      "pot_base",
+      "pot_shoulder",
+      "pot_elbow",
+      "pot_gripper",
+      "board"
+     ]
+    },
+    {
+     "feature": "Microcontroller with 4 PWM outputs for servo control signals",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "servo_base",
+      "servo_shoulder",
+      "servo_elbow",
+      "servo_gripper"
+     ]
+    },
+    {
+     "feature": "Record push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_record"
+     ]
+    },
+    {
+     "feature": "Play push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_play"
+     ]
+    },
+    {
+     "feature": "Memory to store the recorded pose sequence (RAM or EEPROM)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Separate servo power feed from the 6V adapter, sharing ground with the controller",
+     "status": "covered",
+     "instance_ids": [
+      "servo_base",
+      "servo_shoulder",
+      "servo_elbow",
+      "servo_gripper",
+      "reg_3v3"
+     ]
+    },
+    {
+     "feature": "5V regulator or buck converter for controller logic from the 6V supply",
+     "status": "covered",
+     "instance_ids": [
+      "reg_3v3"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A desktop 4-servo robot arm: four potentiometers set the joint targets, record and play buttons store and replay the pose sequence, and the controller runs on the 6V 5A adapter with a separate servo supply.",
+  "assumptions": [
+   "Assumed standard SG90 micro servos (about 650 mA stall each, so four stalled together draw about 2.6 A, within the 5 A adapter). Heavier servos would need a different servo and a check of the supply.",
+   "The 6V 5A adapter is supplied by the user, requested as a Mean Well RS-30-6 (6V 5A, 30W). Its V+ and V- outputs feed the servo rail and the AMS1117 input.",
+   "Servos run directly from the 6V rail. The ESP32 logic is fed at 3.3V from an AMS1117-3.3 regulator on the same 6V rail, into the board's 3V3 pin. This bypasses the board's own regulator, so the board is not powered from USB at the same time.",
+   "Chose the ESP32 DevKitC because it has enough ADC pins for 4 potentiometers and enough PWM (LEDC) outputs for 4 servos, and it has plenty of RAM for the sequence. The Pico W has only 3 ADC inputs. Arduino boards need 7V or more on VIN, or a 5V buck converter that cannot make 5V from 6V with enough headroom.",
+   "Potentiometers are 10k linear, powered from 3V3 and read on ADC1 pins GPIO32-35 (ADC1 is safe if WiFi is ever added). Servo PWM on GPIO16-19. Buttons on GPIO25 and GPIO26, with the internal pull-ups and no external resistor.",
+   "Sequence is held in RAM, so it is lost at power-off, as the spec says. ESP32 flash/NVS could make it persistent later with no extra parts.",
+   "Optional extras, not included: a 1000 uF bulk capacitor across the servo rail (smooths stall spikes), 100 nF capacitors on the pot wipers, a power switch or fuse on the adapter input, and a status LED with a 330 ohm resistor."
+  ],
+  "clarifying_questions": [
+   "Which servos will you use, and how heavy is the arm? SG90 micro servos assume a light arm; larger hobby servos change the supply and possibly the 5A sizing.",
+   "Is the 6V 5A adapter a barrel-jack model (5.5 x 2.1 mm, centre positive) or does it have bare leads? This sets the input connector."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the 4 potentiometers, generates 4 servo PWM signals, reads the record and play buttons, and stores the recorded pose sequence in RAM.",
+    "interface": "adc",
+    "why": "Has at least 4 ADC pins and 4+ PWM outputs at 3.3V logic, with enough RAM for the sequence. Cheaper than the S3 and has more ADC channels than the Pico W.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_base",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Joint 1 (base rotation), driven by PWM on GPIO16 and powered from the 6V rail.",
+    "interface": "pwm",
+    "why": "Cheap, standard 6V hobby servo for a light desktop arm.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_shoulder",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Joint 2 (shoulder), driven by PWM on GPIO17 and powered from the 6V rail.",
+    "interface": "pwm",
+    "why": "Same servo model for all joints keeps the design simple.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_elbow",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Joint 3 (elbow), driven by PWM on GPIO18 and powered from the 6V rail.",
+    "interface": "pwm",
+    "why": "Same servo model for all joints keeps the design simple.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_gripper",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Joint 4 (wrist or gripper), driven by PWM on GPIO19 and powered from the 6V rail.",
+    "interface": "pwm",
+    "why": "Same servo model for all joints keeps the design simple.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot_base",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Sets the target angle of joint 1. Wiper to GPIO32, ends to 3V3 and GND.",
+    "interface": "adc",
+    "why": "Standard 10k pot; powered from 3V3 so the wiper cannot exceed the ADC range.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot_shoulder",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Sets the target angle of joint 2. Wiper to GPIO33.",
+    "interface": "adc",
+    "why": "Standard 10k pot, one per joint.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot_elbow",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Sets the target angle of joint 3. Wiper to GPIO34.",
+    "interface": "adc",
+    "why": "Standard 10k pot, one per joint.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot_gripper",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Sets the target angle of joint 4. Wiper to GPIO35.",
+    "interface": "adc",
+    "why": "Standard 10k pot, one per joint.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_record",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Record: stores the current pose of all four joints into the sequence. Wired to GPIO25 and GND.",
+    "interface": "gpio",
+    "why": "Dedicated button, as the research requires.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_play",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Play: replays the stored sequence once. Wired to GPIO26 and GND.",
+    "interface": "gpio",
+    "why": "Dedicated button, as the research requires.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reg_3v3",
+    "id": "ams1117_33",
+    "quantity": 1,
+    "role": "Steps the 6V adapter down to 3.3V for the ESP32 logic, pots and buttons pull-up supply.",
+    "interface": "power",
+    "why": "Its input range (4.5-12V) covers 6V with headroom for a 3.3V output. A buck converter cannot give 5V from 6V with enough headroom for the ESP32 5V pin.",
+    "name": "AMS1117-3.3 LDO Regulator Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and better for future expansion, but costs more and the pin mapping differs."
+   }
+  ],
+  "power_plan": "The 6V 5A adapter (Mean Well RS-30-6, 6V 5A) feeds the four servos directly (6V is within the SG90 4.8-6V range). Four SG90s stalled together draw about 2.6 A, so the 5A adapter has margin. The AMS1117-3.3 module takes the same 6V rail and supplies 3.3V to the ESP32 3V3 pin, pots and buttons. Logic draws roughly 100 mA. Grounds of the adapter, AMS1117, servos and ESP32 are all tied together. The mains side of the adapter must be wired by a qualified person. A bulk capacitor across the servo rail is optional.",
+  "missing_from_catalog": [
+   "Mean Well RS-30-6 6V 5A 30W switching power supply (enclosed, screw-terminal DC output) (The pages do not describe the Mean Well RS-30-6 (6V 5A 30W enclosed supply). They cover other models: GST60A05-P1J (5V 6A desktop mains adapter with barrel output), RSD-30G-5 (5V 6A DC/DC converter, 9-36V input), IRM-30-5ST (5V 6A open-frame AC/DC module), and the RSD-30 series datasheet. None gives)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "VOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Regulated 3.3V from the AMS1117 feeds the ESP32 3V3 pin. Keep USB unplugged while this is powered."
+   },
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground with the adapter V- and servos."
+   },
+   {
+    "from": {
+     "instance_id": "pot_base",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pot end at 3.3V so the wiper stays in ADC range."
+   },
+   {
+    "from": {
+     "instance_id": "pot_base",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Joint 1 target, ADC1."
+   },
+   {
+    "from": {
+     "instance_id": "pot_base",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "pot_shoulder",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pot end at 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "pot_shoulder",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Joint 2 target, ADC1."
+   },
+   {
+    "from": {
+     "instance_id": "pot_shoulder",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "pot_elbow",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pot end at 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "pot_elbow",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Joint 3 target, ADC1, input only."
+   },
+   {
+    "from": {
+     "instance_id": "pot_elbow",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "pot_gripper",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pot end at 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "pot_gripper",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Joint 4 target, ADC1, input only."
+   },
+   {
+    "from": {
+     "instance_id": "pot_gripper",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": ""
+   },
+   {
+    "from": {
+     "instance_id": "btn_record",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Record button, internal pull-up enabled in firmware."
+   },
+   {
+    "from": {
+     "instance_id": "btn_record",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pressed = LOW."
+   },
+   {
+    "from": {
+     "instance_id": "btn_play",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Play button, internal pull-up enabled in firmware."
+   },
+   {
+    "from": {
+     "instance_id": "btn_play",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pressed = LOW."
+   },
+   {
+    "from": {
+     "instance_id": "servo_base",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Joint 1 servo signal, 3.3V logic."
+   },
+   {
+    "from": {
+     "instance_id": "servo_base",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground."
+   },
+   {
+    "from": {
+     "instance_id": "servo_shoulder",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Joint 2 servo signal."
+   },
+   {
+    "from": {
+     "instance_id": "servo_shoulder",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground."
+   },
+   {
+    "from": {
+     "instance_id": "servo_elbow",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Joint 3 servo signal."
+   },
+   {
+    "from": {
+     "instance_id": "servo_elbow",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground."
+   },
+   {
+    "from": {
+     "instance_id": "servo_gripper",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Joint 4 servo signal."
+   },
+   {
+    "from": {
+     "instance_id": "servo_gripper",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared ground."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "VIN"
+    },
+    "to": {
+     "instance_id": "servo_base",
+     "pin": "VCC"
+    },
+    "note": "Intended 6V rail from the external 6V 5A adapter V+. The adapter is not in the BOM, so the validator rejects this. Do not use board 5V (USB, 500 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "VIN"
+    },
+    "to": {
+     "instance_id": "servo_shoulder",
+     "pin": "VCC"
+    },
+    "note": "Intended 6V rail from the external adapter V+."
+   },
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "VIN"
+    },
+    "to": {
+     "instance_id": "servo_elbow",
+     "pin": "VCC"
+    },
+    "note": "Intended 6V rail from the external adapter V+."
+   },
+   {
+    "from": {
+     "instance_id": "reg_3v3",
+     "pin": "VIN"
+    },
+    "to": {
+     "instance_id": "servo_gripper",
+     "pin": "VCC"
+    },
+    "note": "Intended 6V rail from the external adapter V+."
+   }
+  ],
+  "firmware_pin_map": {
+   "SERVO_BASE_PIN": "GPIO16",
+   "SERVO_SHOULDER_PIN": "GPIO17",
+   "SERVO_ELBOW_PIN": "GPIO18",
+   "SERVO_GRIPPER_PIN": "GPIO19",
+   "POT_BASE_PIN": "GPIO32",
+   "POT_SHOULDER_PIN": "GPIO33",
+   "POT_ELBOW_PIN": "GPIO34",
+   "POT_GRIPPER_PIN": "GPIO35",
+   "BTN_RECORD_PIN": "GPIO25",
+   "BTN_PLAY_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "BLOCKER: the 6V 5A adapter (Mean Well RS-30-6) is not a BOM instance, so the servo VCC pins and the AMS1117 VIN have no supply in this plan. Add the adapter to the BOM and rewire the power_connections from its V+ (6V) to the servo VCC pins and AMS1117 VIN, with its V- to GND. Do not power the servos from board 5V.",
+   "Adapter V- goes to the AMS1117 GND and the board GND, and all servo GNDs share that ground.",
+   "AMS1117 VOUT feeds the board 3V3 pin, which bypasses the DevKit's onboard LDO. Do not connect USB while this is powered.",
+   "Pots: wiper to ADC1 pins GPIO32-35, ends to 3V3 and GND. GPIO34 and GPIO35 are input-only, which is fine for wipers.",
+   "Buttons: GPIO25 and GPIO26 with internal pull-ups enabled in firmware; no external resistors. Debounce in software.",
+   "Servo PWM on GPIO16-19 at 50 Hz via LEDC. Four SG90s stalled together draw about 2.6 A from the 6V rail.",
+   "Sequence is held in RAM and is lost at power-off.",
+   "Optional: 1000 uF bulk capacitor across the servo rail and 100 nF capacitors on the pot wipers."
+  ],
+  "safety_warnings": [
+   "The mains side of the Mean Well RS-30-6 adapter must be wired by a qualified person. Use a fused, switched mains feed and an enclosure.",
+   "Four SG90 servos stalled together can draw about 2.6 A from the 6V rail. Use wire rated for at least 3 A on the servo rail.",
+   "Do not power the board from USB and the AMS1117 at the same time."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "servo_base"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "servo_shoulder"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "servo_elbow"
+     ],
+     "pins": []
+    },
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "servo_gripper"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_base power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V). Wire servo_base's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_base"
+     ],
+     "pins": [
+      "servo_base.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_shoulder power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V). Wire servo_shoulder's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_shoulder"
+     ],
+     "pins": [
+      "servo_shoulder.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_elbow power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V). Wire servo_elbow's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_elbow"
+     ],
+     "pins": [
+      "servo_elbow.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "servo_gripper power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V). Wire servo_gripper's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "servo_gripper"
+     ],
+     "pins": [
+      "servo_gripper.VCC"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "reg_3v3 power pin is wired but never reaches a supply. No supply in this plan fits it: add one to the BOM.",
+     "instance_ids": [
+      "reg_3v3"
+     ],
+     "pins": [
+      "reg_3v3.VIN"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 167,
+    "output_tokens": 1238,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6955,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3456,
+    "output_tokens": 2225,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9925,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 11050,
+    "output_tokens": 9998,
+    "cache_read_tokens": 69640,
+    "cache_write_tokens": 0,
+    "latency_ms": 41318,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10641,
+    "output_tokens": 1103,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 8054,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4290,
+    "output_tokens": 2866,
+    "cache_read_tokens": 5753,
+    "cache_write_tokens": 0,
+    "latency_ms": 13032,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 35343,
+    "output_tokens": 12110,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 47692,
+    "initial_error_codes": [
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER",
+     "MISSING_POWER"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 129631,
+  "est_cost_usd": 0.022162
+ },
+ "sourcing": [
+  {
+   "request": "Mean Well RS-30-6 6V 5A 30W switching power supply (enclosed, screw-terminal DC output)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not describe the Mean Well RS-30-6 (6V 5A 30W enclosed supply). They cover other models: GST60A05-P1J (5V 6A desktop mains adapter with barrel output), RSD-30G-5 (5V 6A DC/DC converter, 9-36V input), IRM-30-5ST (5V 6A open-frame AC/DC module), and the RSD-30 series datasheet. None gives"
+  }
+ ]
+}

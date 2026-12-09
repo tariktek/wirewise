@@ -1,0 +1,601 @@
+{
+ "spec": {
+  "product_type": "Desk-top Morse code trainer (USB-connected key with sidetone buzzer)",
+  "summary": "A handheld-sized desk key that sounds a buzzer while you press it and decodes your Morse taps into letters. The decoded letters are printed on the computer's serial monitor.",
+  "use": "A beginner sits at a desk next to a computer, taps the button with one finger to send Morse code, hears the beep while pressing, and reads the decoded letters on the PC serial monitor to check their sending.",
+  "environment": "Indoor desk use at room temperature. No water, vibration or outdoor exposure.",
+  "inputs": [
+   "1 push button (straight Morse key: press = tone on, release = tone off)"
+  ],
+  "outputs": [
+   "Buzzer that sounds while the button is pressed (sidetone)",
+   "Decoded letters and word spaces sent as text to the PC serial monitor"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Input is a single straight key (one button), not a paddle with separate dot and dash buttons",
+   "Press length decides dot versus dash; the decoder uses timing thresholds so a dash is roughly three times a dot, and a gap of about seven dot-lengths ends a word",
+   "Decoded output is plain text printed line by line at 9600 baud over USB, with no display, no app and no stored history",
+   "Buzzer tone is a fixed pitch around 600 Hz and sounds only while the button is held",
+   "No status LED or display is added; the serial monitor is the only readout",
+   "Device is powered from the PC's USB port and needs no battery or adapter",
+   "Speed (words per minute) is set in firmware, around 15 WPM, with no adjustment knob"
+  ],
+  "clarifying_questions": [
+   "Is it a straight key (one button) or do you want a paddle with separate dot and dash buttons?",
+   "Should the trainer give a random practice text to copy, or only decode what you send?",
+   "Do you want the words-per-minute speed adjustable on the device, for example with a potentiometer or a second button?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "straight key push button",
+    "why": "The button is the only input; a press-release gives the dot/dash timing that the decoder needs.",
+    "sources": [
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+    ]
+   },
+   {
+    "feature": "pull-down or pull-up resistor on the key input",
+    "why": "Without it the input pin floats, so the decoder reads false presses and releases.",
+    "sources": [
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+    ]
+   },
+   {
+    "feature": "sidetone buzzer (piezo, about 600 Hz)",
+    "why": "The buzzer must sound while the key is held so the user hears the tone they send.",
+    "sources": [
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j",
+     "https://shillehtek.com/blogs/news/arduino-nano-ssd1306-oled-decode-morse-code"
+    ]
+   },
+   {
+    "feature": "microcontroller board for timing and decoding",
+    "why": "A microcontroller measures press lengths, applies the dot/dash and word-gap thresholds, and drives the buzzer.",
+    "sources": [
+     "https://shillehtek.com/blogs/news/arduino-nano-ssd1306-oled-decode-morse-code",
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+    ]
+   },
+   {
+    "feature": "USB serial link to the PC",
+    "why": "The decoded letters are sent to the PC serial monitor over USB, so the device needs a USB data connection, not only power.",
+    "sources": []
+   },
+   {
+    "feature": "USB power from the PC port",
+    "why": "The device has no battery in the spec, so it must run from the 5 V USB supply.",
+    "sources": [
+     "https://www.tindie.com/products/yihang/type-c-manual-cw-morse-code-trainer"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "status LED flashing with the key",
+    "why": "A visual tone indicator helps rhythm training and is common in trainers.",
+    "sources": [
+     "https://www.tindie.com/products/yihang/type-c-manual-cw-morse-code-trainer"
+    ]
+   },
+   {
+    "feature": "current-limiting resistor for the LED",
+    "why": "An LED needs a series resistor to avoid overcurrent from the microcontroller pin.",
+    "sources": [
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+    ]
+   },
+   {
+    "feature": "speed adjust potentiometer or second button",
+    "why": "Trainers often let the learner change words-per-minute, which the spec currently fixes in firmware.",
+    "sources": []
+   },
+   {
+    "feature": "passive buzzer (tone set by firmware)",
+    "why": "A passive buzzer lets the firmware choose the sidetone pitch, as a 600-700 Hz practice tone.",
+    "sources": [
+     "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+    ]
+   },
+   {
+    "feature": "paddle input jack (3.5 mm)",
+    "why": "A jack lets the user later connect a paddle or external key without rewiring.",
+    "sources": [
+     "https://www.hamradio.co.uk/morse-trainer"
+    ]
+   },
+   {
+    "feature": "enclosure for the key and board",
+    "why": "A housing keeps the key stable on the desk and protects the wiring.",
+    "sources": [
+     "https://www.instructables.com/Morse-Key-Trainer"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Type-C Manual CW Morse Code Trainer from YIHANG on Tindie",
+    "url": "https://www.tindie.com/products/yihang/type-c-manual-cw-morse-code-trainer"
+   },
+   {
+    "title": "Arduino Nano SSD1306 OLED: Decode Morse Code Live | ShillehTek",
+    "url": "https://shillehtek.com/blogs/news/arduino-nano-ssd1306-oled-decode-morse-code"
+   },
+   {
+    "title": "TopBytes Morse Trainer Version 2 - Enhanced with Battery Indicator and Charge Cable",
+    "url": "https://www.hamradio.co.uk/morse-trainer"
+   },
+   {
+    "title": "Morse Code Trainer",
+    "url": "https://www.instructables.com/Morse-Key-Trainer"
+   },
+   {
+    "title": "Hoytech - Morse Code Keyer",
+    "url": "https://hoytech.com/articles/morse-code-keyer"
+   },
+   {
+    "title": "Browser-Based Morse Practice Oscillator (and Why Morse Timing Is a Protocol-Design Masterclass) - DEV Community",
+    "url": "https://dev.to/morsezone/browser-based-morse-practice-oscillator-and-why-morse-timing-is-a-protocol-design-masterclass-313j"
+   },
+   {
+    "title": "Amazon.com: Voice Practice Code Kit Morse, Morse Code Telegraph Key Morse Code Communication Morse Code Key Telegraph Tapper Manual Practice Tool Trainer with Buzzer for Beginner : Health & Household",
+    "url": "https://www.amazon.com/Practice-Telegraph-Tapper-Trainer-Beginner/dp/B0C6DQ76R7"
+   },
+   {
+    "title": "Morse Code | SunFounder",
+    "url": "https://www.sunfounder.com/pages/arduino-morse-code-trainer-project"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM fits the request: an Arduino Nano powered and connected over USB, one straight key with a 10k pull-up, and a passive buzzer for the 600 Hz sidetone. Every must-have feature is provided, and no major issues were found.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "straight key push button",
+     "status": "covered",
+     "instance_ids": [
+      "key"
+     ]
+    },
+    {
+     "feature": "pull-down or pull-up resistor on the key input",
+     "status": "covered",
+     "instance_ids": [
+      "key_pullup"
+     ]
+    },
+    {
+     "feature": "sidetone buzzer (piezo, about 600 Hz)",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "microcontroller board for timing and decoding",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB serial link to the PC",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB power from the PC port",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The key circuit is correct: D2 has a 10k pull-up to 5V, and the key closes D2 to GND, so the pin idles HIGH and reads LOW on press. The buzzer on D9 with tone() gives the 600 Hz sidetone, and the firmware pin map matches the wiring. One minor cleanup remains on the buzzer supply.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The buzzer's +Vin pin is wired to 5V. A passive buzzer makes its tone from the square wave on the signal pin, so a steady 5V DC on its supply pin does nothing useful and can cause a click or unnecessary current. Drive the buzzer only from D9 and GND, and remove the board 5V to buzzer +Vin connection, or confirm the KY-006 pinout and state the reason for the supply.",
+     "instance_ids": [
+      "buzzer",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The pull-up is wired from 5V to D2 and the key from D2 to GND, which is correct. The note 'Key is pressed when this pin reads LOW' is correct too. Consider adding a note that the key's two terminals are wired to D2 and GND, so a beginner does not reverse the circuit by mistake.",
+     "instance_ids": [
+      "key",
+      "key_pullup"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk-top Morse code trainer: a straight key button sounds a passive piezo buzzer at about 600 Hz while pressed, and the Arduino Nano decodes the press timing into letters and word spaces printed on the PC serial monitor at 9600 baud over USB.",
+  "assumptions": [
+   "Chose the Arduino Nano because it is a small 5 V board whose USB port gives both power and the serial link to the PC, so no battery, charger or adapter is needed.",
+   "Used a straight key (one push button) as the only input, as the product spec says.",
+   "Added one 10k pull-up resistor on the key input so the pin does not float (the Nano's internal pull-up could be used instead).",
+   "The spec asks for a fixed tone around 600 Hz, which a passive buzzer provides via tone(). The catalog's KY-012 is an active buzzer with a fixed ~2.5 kHz tone, so the KY-006 passive buzzer is used instead.",
+   "Optional, not included: a status LED flashing with the key (nice-to-have), a 3.5 mm paddle jack, and an enclosure to hold the key steady on the desk.",
+   "Decoding thresholds, 15 WPM timing and the serial output are firmware work, not parts."
+  ],
+  "clarifying_questions": [
+   "Is it a straight key (one button) or do you want a paddle with separate dot and dash buttons?",
+   "Should the trainer also give random practice text to copy, or only decode what you send?",
+   "Do you want the words-per-minute speed adjustable on the device (for example a potentiometer or a second button)?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Main controller: measures key press lengths, decodes dots, dashes and word gaps, drives the buzzer and sends text over USB serial",
+    "interface": "gpio",
+    "why": "5 V logic (buzzer and key work directly), USB port powers it and provides the serial link to the PC, small and cheap. No wireless is needed.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "key",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Straight Morse key: press = tone on and dot/dash timing, release = tone off",
+    "interface": "gpio",
+    "why": "The single input the spec asks for. Wired between a digital pin and GND.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "key_pullup",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pull-up on the key input so the pin reads HIGH when the key is released",
+    "interface": "gpio",
+    "why": "Stops the input from floating and giving false presses.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_006_passive_buzzer",
+    "quantity": 1,
+    "role": "Sidetone: sounds a ~600 Hz tone via tone() while the key is held",
+    "interface": "pwm",
+    "why": "Passive buzzer, so the firmware sets the pitch. Runs at 5 V from the Nano and draws about 30 mA peak at most.",
+    "name": "KY-006 Passive Piezo Buzzer Alarm Module for Arduino Projects",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://shillehtek.com/blogs/shillehtek-product-manuals/ky-006-passive-piezo-buzzer-alarm-module-for-arduino-projects-manual"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Adds WiFi/BLE and more pins, but runs at 3.3 V logic, so the buzzer's signal and the serial output need checking; costs more power and is more than this project needs."
+   }
+  ],
+  "power_plan": "Powered only from the PC's USB port (5 V) through the Nano's USB connector. The passive buzzer and key draw a few mA, far within USB limits. No battery or adapter needed.",
+  "missing_from_catalog": [
+   "Enclosure or desk housing for the key and board (optional, mechanical)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "key",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Key input. Key is pressed when this pin reads LOW."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "key_pullup",
+     "pin": "2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "10k pull-up junction: keeps D2 HIGH when the key is released."
+   },
+   {
+    "from": {
+     "instance_id": "key",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Key closes the input to GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Drive with tone(D9, 600) while the key is held, noTone() on release."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "key_pullup",
+     "pin": "1"
+    },
+    "note": "Pull-up top end to 5V from USB."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "+Vin"
+    },
+    "note": "Buzzer supply at 5 V (about 20 mA typical, 30 mA peak), within the Nano's 500 mA limit."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "GND"
+    },
+    "note": "Common ground for the buzzer."
+   }
+  ],
+  "firmware_pin_map": {
+   "KEY_PIN": "D2",
+   "BUZZER_PIN": "D9"
+  },
+  "wiring_notes": [
+   "Power the Nano from the PC USB cable. The serial monitor on the PC runs at 9600 baud and receives the decoded text over the same USB link, so no extra serial wiring is needed.",
+   "Build the key circuit first: D2 to the key, the key to GND, and the 10k resistor from 5V to D2. This gives a HIGH idle state and a LOW press.",
+   "Connect the buzzer S pin to D9 (PWM-capable). Use tone(BUZZER_PIN, 600) while pressed and noTone(BUZZER_PIN) on release.",
+   "Debounce the key in firmware. Measure dot and dash lengths against a unit time (about 120 ms at 10 WPM, or about 80 ms at 15 WPM) and treat longer gaps as letter and word spaces.",
+   "Keep D0 and D1 free: they are shared with the USB serial link.",
+   "Do not use the buzzer as an active buzzer; the KY-006 needs a square wave at about 600 Hz from tone()."
+  ],
+  "safety_warnings": [
+   "No mains voltage or Li-ion cells are used. Power comes only from the PC USB port (5 V, 500 mA max).",
+   "Keep the buzzer and key current well under the Nano's 5V rail limit; the total draw here is about 30 mA peak."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 164,
+    "output_tokens": 1179,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7026,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3583,
+    "output_tokens": 2023,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9363,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 38839,
+    "output_tokens": 4464,
+    "cache_read_tokens": 32156,
+    "cache_write_tokens": 0,
+    "latency_ms": 20226,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 26899,
+    "output_tokens": 4256,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 22775,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7810,
+    "output_tokens": 708,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3969,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3710,
+    "output_tokens": 2026,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 9507,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2537,
+    "output_tokens": 1298,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 6844,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 82363,
+  "est_cost_usd": 0.016799
+ },
+ "sourcing": [
+  {
+   "request": "KY-006 passive piezo buzzer module (3-pin, S / middle VCC / GND, 3.3-5 V, needs a PWM or tone signal)",
+   "status": "found",
+   "id": "ky_006_passive_buzzer",
+   "name": "KY-006 Passive Piezo Buzzer Alarm Module for Arduino Projects",
+   "urls": [
+    "https://shillehtek.com/blogs/shillehtek-product-manuals/ky-006-passive-piezo-buzzer-alarm-module-for-arduino-projects-manual"
+   ],
+   "reason": ""
+  }
+ ]
+}

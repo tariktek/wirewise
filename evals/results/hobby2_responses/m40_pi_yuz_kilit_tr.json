@@ -1,0 +1,730 @@
+{
+ "spec": {
+  "product_type": "Yüz tanımalı kapı kilidi kontrol cihazı",
+  "summary": "Kamera, yüzü tanıdığında röle üzerinden 12V elektrikli kapı kilidini açar. Tanınmayan yüzlerde kilit kapalı kalır. Yüz tanıma işlemi Raspberry Pi 5 üzerinde yerel olarak yapılır.",
+  "use": "Bir kapının yanına monte edilir. Kişi kameraya baktığında sistem yüzünü kayıtlı kişilerle karşılaştırır ve eşleşme olursa kapıyı açar. Kullanıcılar önceden sisteme kaydedilmiş kişilerdir (ev halkı, çalışanlar vb.).",
+  "environment": "İç mekan, kuru ortam. Kameranın kapıya bakacak şekilde sabit monte edildiği varsayılmıştır.</environment>\n<parameter name=\"inputs\">[\"Raspberry Pi kamera modülü (kapı önündeki kişinin yüzünü görüntüler)\"]",
+  "inputs": [
+   "Raspberry Pi kamera modülü (kapı önündeki kişinin yüzünü görüntüler)"
+  ],
+  "outputs": [
+   "Röle kartı ile 12V elektrikli kapı kilidinin açılması (kısa süreli açma, ardından otomatik kilitleme)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Kapı kilidi 12V DC ve ayrı bir 12V güç kaynağıyla beslenir; Raspberry Pi ayrı 5V adaptörle beslenir.",
+   "Röle, Raspberry Pi GPIO pinlerini yalıtmak için optokuplörlü bir röle kartıdır; kilit akımı röle kontağından geçer.",
+   "Kilit yaklaşık 3-5 saniye açık kalır, sonra otomatik olarak kapanır.",
+   "Yüz tanıma yerel çalışır, internet bağlantısı gerekmez; kayıtlı yüz verileri cihazda saklanır.",
+   "Kayıtlı kişi listesi cihaz üzerinden kaydedilir (kişi ekleme/silme yöntemi belirtilmediği için yazılım tarafında yönetilir).",
+   "Ortam ışığı yeterli varsayılmıştır; karanlıkta çalışma için ek aydınlatma yoktur.",
+   "Güvenlik için tanıma eşiği yüksek tutulur ve tek kare yerine birden fazla ardışık kare ile doğrulama yapılır.",
+   "Kapı durumu (açık/kapalı) sensörü, tuş takımı, durum LED'i ve bildirim sistemi eklenmemiştir."
+  ],
+  "clarifying_questions": [
+   "Kilit türü nedir: elektrik kesildiğinde kapıyı kilitleyen (fail-secure) mi, açan (fail-safe) mı? Bu, röle bağlantısını ve güvenlik davranışını değiştirir.",
+   "Karanlıkta veya dışarıdan kullanım gerekiyor mu? Gerekiyorsa kızılötesi (IR) kamera ve IR aydınlatma eklenmesi gerekir.",
+   "Yedek bir açma yöntemi (tuş takımı, kart veya uzaktan bildirim/telefon uygulaması) istiyor musunuz? Bu, bağlantı donanımını (Wi-Fi, tuş takımı vb.) değiştirir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Kamera modülü (Raspberry Pi kamera)",
+    "why": "Yüz tanıma için kapı önündeki kişinin görüntüsünü alacak bir kamera gerekir; yüz tanımalı kilitlerin de ön panelde kamera taşıdığı görülür.",
+    "sources": [
+     "https://www.philips.com.tr/c-p/DDL709NCAGCW_00/7000-serisi-yuez-tanima-oezellikli-akilli-kapi-kilidi",
+     "https://haskilitsistemleri.com/rehber/elektronik-kapi-kilidi-cesitleri"
+    ]
+   },
+   {
+    "feature": "Optokuplörlü röle kartı",
+    "why": "Raspberry Pi'nin GPIO pinlerini korumak ve 12V kilit akımını ayırmak için röle gerekir; yüz tanıma cihazı elektronik kilide tetik göndererek kapıyı açar.",
+    "sources": [
+     "https://www.ilkezaman.com/urunler/kapi-acma-sistemleri"
+    ]
+   },
+   {
+    "feature": "12V DC kilit için ayrı 12V güç kaynağı",
+    "why": "Elektrikli kapı kilidi 12V DC ile beslenir; Raspberry Pi'den ayrı, yeterli akım veren bir kaynak gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Ortak GND bağlantısı (Pi ile 12V kaynak arasında)",
+    "why": "Röle kartının doğru tetiklenmesi için Raspberry Pi ile 12V kaynağın toprakları birbirine bağlanmalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Kilit bobini için serbest dönüş (flyback) diyotu",
+    "why": "Elektrikli kilit bir endüktanstır; röle kapanırken oluşan ters gerilim röleyi ve sürücü devresini bozabilir, bu yüzden diyot şarttır.",
+    "sources": []
+   },
+   {
+    "feature": "Pi 5 için yeterli akımlı 5V adaptör",
+    "why": "Raspberry Pi 5 ve kamera modülü kararlı çalışmak için yeterli akım ve düzgün gerilim ister; zayıf adaptör kapanmalara yol açar.",
+    "sources": []
+   },
+   {
+    "feature": "Kilit tipi uyumu (fail-secure / fail-safe)",
+    "why": "Elektrik kesildiğinde kilidin açık mı kapalı mı kalacağı röle bağlantısını ve güvenlik davranışını belirler; donanım seçimi buna göre yapılmalıdır.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Sigorta (fuse) ile 12V hat koruması",
+    "why": "Kilit hattında kısa devre veya aşırı akıma karşı koruma sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Kızılötesi (IR) kamera ve IR aydınlatma",
+    "why": "Karanlıkta veya dış mekanda yüz tanımayı mümkün kılar; karanlıkta yüz tanıyabilen kilitler kızılötesi sensör kullanır.",
+    "sources": [
+     "https://alock.tr/yuz-tanima-kilidi-ve-dijital-gozlu-kapi-kolu"
+    ]
+   },
+   {
+    "feature": "Ultrasonik yakınlık sensörü",
+    "why": "Kişi kilide yaklaştığında tanımayı başlatarak gereksiz tarama ve enerji kullanımını azaltır.",
+    "sources": [
+     "https://www.philips.com.tr/c-p/DDL709NCAGCW_00/7000-serisi-yuez-tanima-oezellikli-akilli-kapi-kilidi"
+    ]
+   },
+   {
+    "feature": "Yedek açma yöntemi (kart okuyucu veya tuş takımı)",
+    "why": "Yüz tanıma çalışmadığında kapının açılabilmesi için yedek yöntem bulunması kullanım güvenliğini artırır.",
+    "sources": []
+   },
+   {
+    "feature": "Kapı durum (reed) sensörü",
+    "why": "Kapının açık mı kapalı mı olduğunu algılayarak kilidin gereksiz tetiklenmesini önler ve kapının açık kalmasını izler.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i veya ekran",
+    "why": "Tanıma sonucunu ve sistem durumunu kullanıcıya göstermek için kullanılır; iç tarafta ekran taşıyan modeller mevcuttur.",
+    "sources": [
+     "https://haskilitsistemleri.com/rehber/elektronik-kapi-kilidi-cesitleri"
+    ]
+   },
+   {
+    "feature": "Uzaktan bildirim modülü (Wi-Fi)",
+    "why": "Kapı açıldığında veya tanınmayan biri göründüğünde bildirim göndermek için kullanılır; yerel çalışma için zorunlu değildir.",
+    "sources": [
+     "https://www.philips.com.tr/c-p/DDL709NCAGCW_00/7000-serisi-yuez-tanima-oezellikli-akilli-kapi-kilidi"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "7000 series Yüz tanıma özellikli akıllı kapı kilidi DDL709NCAGCW/00 | Philips",
+    "url": "https://www.philips.com.tr/c-p/DDL709NCAGCW_00/7000-serisi-yuez-tanima-oezellikli-akilli-kapi-kilidi"
+   },
+   {
+    "title": "En İyi Akıllı Kilit: Yüz Tanımalı, Parmak İzli ve Yerli Üretim Elektronik Akıllı Kapı Kilidi",
+    "url": "https://shop.desi.com.tr/en-iyi-akilli-kapi-kilidi-modelleri-yuz-tanima-parmak-izi-sifre"
+   },
+   {
+    "title": "Yüz Tanımlama Özellikli Akıllı Kapı Kilidi",
+    "url": "https://www.cyberguvenlik.com/urunler/akilli-kapi-kilitleri/yuz-tanimlama-ozellikli-akilli-kapi-kilidi"
+   },
+   {
+    "title": "Elektronik Kapı Kilidi Çeşitleri ve Seçimi | HAS Kilit",
+    "url": "https://haskilitsistemleri.com/rehber/elektronik-kapi-kilidi-cesitleri"
+   },
+   {
+    "title": "Tutkunlar Çelik Kapı ve Kapı Sistemleri",
+    "url": "https://www.tutkunlar.com.tr"
+   },
+   {
+    "title": "Yüz Tanıma İle Kapı Açma Sistemleri",
+    "url": "https://www.ilkezaman.com/urunler/kapi-acma-sistemleri"
+   },
+   {
+    "title": "Yüz Tanıma Kilidi ve Dijital Gözlü Kapı Kolu - ALOCK",
+    "url": "https://alock.tr/yuz-tanima-kilidi-ve-dijital-gozlu-kapi-kolu"
+   },
+   {
+    "title": "Yüz Tanımlama Özellikli Akıllı Kapı Kilidi – OK0320",
+    "url": "https://shop.onloi.com/yuz-tanimlama-ozellikli-akilli-kapi-kilidi-ok0320"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, yüz tanıma ile 12V maglock açma isteğini karşılıyor: kamera, optokuplörlü röle, ayrı 12V kaynak, flyback diyotu ve Pi 5 için 5.1V 5A kaynak yer alıyor. Kilit tipi (fail-secure/fail-safe) henüz netleşmediği için kesin uyum kullanıcı yanıtına bağlı; bu bir revizyon gerektirmiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Kilit tipi kullanıcı tarafından henüz yanıtlanmadı. Yanıt gelince röle kontağının NO/NC bağlantısı ve kilidin güç kesilmesi davranışı netleştirilmeli; BOM'daki kilit açıklamasında bu not güncellenmeli.",
+     "instance_ids": [
+      "lock",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Ortak GND bağlantısı yalnızca power_plan metninde geçiyor; connectivity listesi boş. Pi GND, 12V kaynak GND ve röle GND bağlantısı connectivity içinde kayıt altına alınmalı.",
+     "instance_ids": [
+      "board",
+      "psu_lock",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Alternatif listesinde relay_1ch, relay_1ch ile değiştiriliyor (aynı parça). Anlamsız; ya kaldırılmalı ya da gerçekten 3.3V tetiklemeli bir röle modülüyle değiştirilmeli.",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "180 kg tutma kuvvetli maglock, iç mekân kapısı için büyük olabilir; hafif bir kilit yeterliyse maliyet ve montaj yükü düşer. Kapı durum sensörü spec'te dışarıda bırakıldığı için güvenlik açısından not düşülmeli.",
+     "instance_ids": [
+      "lock"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Kamera modülü (Raspberry Pi kamera)",
+     "status": "covered",
+     "instance_ids": [
+      "camera"
+     ]
+    },
+    {
+     "feature": "Optokuplörlü röle kartı",
+     "status": "covered",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "feature": "12V DC kilit için ayrı 12V güç kaynağı",
+     "status": "covered",
+     "instance_ids": [
+      "psu_lock"
+     ]
+    },
+    {
+     "feature": "Ortak GND bağlantısı (Pi ile 12V kaynak arasında)",
+     "status": "covered",
+     "instance_ids": [
+      "psu_lock",
+      "relay"
+     ]
+    },
+    {
+     "feature": "Kilit bobini için serbest dönüş (flyback) diyotu",
+     "status": "covered",
+     "instance_ids": [
+      "flyback_lock"
+     ]
+    },
+    {
+     "feature": "Pi 5 için yeterli akımlı 5V adaptör",
+     "status": "covered",
+     "instance_ids": [
+      "psu_pi"
+     ]
+    },
+    {
+     "feature": "Kilit tipi uyumu (fail-secure / fail-safe)",
+     "status": "covered",
+     "instance_ids": [
+      "lock"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Kilit, röle ve güç bağlantıları birbiriyle tutarlı ve istenen davranışı (tanınan kişide kısa açılma, tanınmayanda kapalı kalma) destekliyor. Ancak kamera için gereken 15-22 pin şerit kablosu BOM'da yok ve BOM varsayımı, kameranın kablosunun kutudan çıktığını söylüyor; bu eklenmeden kamera çalışmaz.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "Pi Camera v3 ile Pi 5 CAM0 arasındaki 15-22 pin şerit kablo BOM'a eklenmeli. Wiring'de bu kablonun eksik olduğu açıkça yazılıyor, ama BOM varsayımları 'kamera şeridi pi_camera_v3 ile birlikte gelir' diyerek bunu çelişkili hale getiriyor. Kameranın çalışması için bu kablo bir BOM kalemi olarak listelenmeli ve varsayım metni düzeltilmeli.",
+     "instance_ids": [
+      "camera",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kilit NC ile güç-tutmalı (power-to-hold) bağlandığı için Pi veya 12V adaptör kesilince kapı açılır. Bu tasarım bilinçli seçilmiş ama kullanıcıya açıkça uyarı olarak yazılmalı; kapının elektrik kesintisinde açılmasının güvenlik etkisi ve gerekirse yedek akü/UPS ihtiyacı safety_warnings içine eklenmeli. Kilit tipi sorusu da bu karara bağlı.",
+     "instance_ids": [
+      "relay",
+      "lock",
+      "psu_lock"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO17 boot durumu ve 'gpio=17=pu' ayarı yazılım tarafında doğrulanmalı; pull-up'ın röle modülünün aktif-LOW/aktif-HIGH tipine göre doğru seviyeyi tuttuğu, boot sırasında kilidin açılmadığı test edilmelidir.",
+     "instance_ids": [
+      "board",
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Röle IN'inin 3.3V ile tetiklenip tetiklenmediği belirsiz. Bu, yalnızca 'modül kontrol edilmeli' notuyla bırakılmamalı; 3.3V tetiklemeli bir röle modülü seçilmesi BOM'da net olarak belirtilmeli.",
+     "instance_ids": [
+      "relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "psu_pi USB-C çıkışının doğrudan board 5V pinine bağlandığı power_connections kaydı yeni başlayanı yanıltabilir; bağlantı Pi 5'in USB-C güç girişine yapılmalı, 5V pini kaydı kaldırılmalı veya etiketi değiştirilmeli.",
+     "instance_ids": [
+      "psu_pi",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Raspberry Pi 5 ve Pi kamera modülü, kapı önündeki yüzü yerel olarak tanır. Tanınan kayıtlı kişi için bir röle üzerinden 12V elektrikli kapı kilidini kısa süre açar, sonra kilitler. Tanınmayan yüzlerde kilit kapalı kalır.</project_summary>\n<parameter name=\"assumptions\">[\"Yüz tanıma yazılımı (ör. açık kaynak yüz tanıma kütüphanesi) Raspberry Pi 5 üzerinde çalışır; bu bir yazılım işidir, BOM'a donanım olarak eklenmedi.\",\"Kilit, spec'te belirtildiği gibi 12V DC elektromıknatıslı kilit (maglock) varsayıldı. Kilit türü (fail-secure / fail-safe) henüz netleşmediği için röle bağlantısı buna göre son halini alacak.\",\"Raspberry Pi 5 için resmi 27W USB-C güç kaynağı (5.1V 5A) seçildi; 5V 4A genel adaptörler Pi 5 USB-C girişine uymadığı için kullanılmadı.\",\"Kilidin 12V gücü ayrı bir 12V 1A adaptörden alınır (kilit ~300 mA). Pi ve 12V kaynağın GND'leri ortak bağlanır.\",\"Röle kartı Pi'nin 5V pininden beslenir; röle tetikleme girişi 3.3V GPIO ile çalışmayabilir. Modül 3.3V tetiklemeli değilse bir transistör veya seviye dönüştürücü gerekebilir. Bu, alınacak röle modülüne göre kontrol edilmelidir.\",\"Tuş takımı, kapı durum sensörü, durum LED'i, buzzer ve IR kamera/aydınlatma dahil edilmedi (isteğe bağlı). Karanlık kullanım gerekiyorsa IR kamera ve aydınlatma eklenmelidir.\",\"Kamera şeridi (ribbon cable) pi_camera_v3 ile birlikte gelir ve ayrıca listelenmedi.\",\"Mekanik montaj, kutu ve kapı kilidi montaj parçaları elektronik değildir; bunlar ayrıca temin edilmelidir.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Kilit fail-secure mi (elektrik kesilince kilitli kalır) yoksa fail-safe mi (elektrik kesilince açılır)? Bu, röle kontağının NO/NC bağlantısını ve yedek güç ihtiyacını belirler.",
+   "Kapı karanlıkta veya dışarıdan da kullanılacak mı? Evet ise IR kamera ve IR aydınlatma eklenmesi gerekir.",
+   "Yedek açma yöntemi (tuş takımı, kart veya telefon bildirimi için Wi-Fi) istiyor musunuz? Bu, ek donanım ve bağlantı seçimini değiştirir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "raspberry_pi_5",
+    "quantity": 1,
+    "role": "Yüz tanıma işlemini yerel olarak yürüten ana bilgisayar; röleyi GPIO ile sürer.",
+    "interface": "csi",
+    "why": "Kamera (CSI) bağlantısı ve yeterli işlem gücü ile yerel yüz tanımaya uygun tek kart. Spec'teki Pi 5 gereksinimini karşılar.",
+    "name": "Raspberry Pi 5 (40-pin header)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "camera",
+    "id": "pi_camera_v3",
+    "quantity": 1,
+    "role": "Kapı önündeki kişinin yüzünü görüntüler.",
+    "interface": "csi",
+    "why": "Pi 5 ile resmi uyumlu, otomatik odaklı 12MP kamera; yüz tanıma için yeterli çözünürlük sağlar.",
+    "name": "Raspberry Pi Camera Module 3",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Pi GPIO'sundan 12V kilit devresini optokuplörle ayırarak açar/kapatır.",
+    "interface": "gpio",
+    "why": "Optokuplörlü tek kanallı röle; kilit akımını kontaktan geçirerek Pi pinlerini korur. Tetikleme seviyesi 3.3V ile uyumlu olmalıdır.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lock",
+    "id": "electromagnetic_lock_180kg_12v",
+    "quantity": 1,
+    "role": "Kapıyı kilitler; röle tetiklenince açılır, kapanınca kilitler.",
+    "interface": "power",
+    "why": "12V DC elektromıknatıslı kapı kilidi; spec'teki 12V elektrikli kilit ihtiyacını karşılar.",
+    "name": "Electromagnetic Lock with 180kg Holding Force for 12V Single Door (ME1218S-type maglock)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.doormagneticlock.com/quality-9249237-180kg-door-door-electromagnetic-lock-safety-magnetic-lock-with-full-holding-force"
+   },
+   {
+    "instance_id": "psu_pi",
+    "id": "raspberry_pi_27w_usb_c_psu",
+    "quantity": 1,
+    "role": "Raspberry Pi 5'i besler (5.1V 5A).",
+    "interface": "power",
+    "why": "Pi 5 için resmi 5A profilli güç kaynağı; zayıf adaptörlerin neden olduğu kapanmaları önler.",
+    "name": "Raspberry Pi 27W USB-C Power Supply (SC1153, 5.1V 5A PD)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-white-us"
+   },
+   {
+    "instance_id": "psu_lock",
+    "id": "dc_adapter_12v_1a_barrel",
+    "quantity": 1,
+    "role": "Kilit bobinini 12V DC ile besler; Pi'den ayrı tutulur.",
+    "interface": "power",
+    "why": "12V 1A çıkış, yaklaşık 300 mA'lik kilit için yeterli; spec'teki ayrı 12V kaynak ihtiyacını karşılar.",
+    "name": "12V 1A DC Wall Power Adapter (5.5 x 2.1 mm barrel jack)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.amazon.de/Netzteil-Adapter-100-240V-Hohlstecker-Stromversorgung-Schwarz/dp/B0G645LLS8"
+   },
+   {
+    "instance_id": "flyback_lock",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Kilit bobininin üzerine ters bağlanır; röle kapanırken oluşan ters gerilimi söndürür.",
+    "interface": "power",
+    "why": "Endüktif kilit bobini için serbest dönüş diyotu; röle kontağını ve sürücüyü korur.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "dc_adapter_12v_1a_barrel",
+    "with_id": "adapter_12v_3a",
+    "tradeoff": "Daha büyük akım payı (3A) sağlar ve ileride başka 12V yük eklenirse uygundur; biraz daha pahalı ve büyük."
+   },
+   {
+    "replace_id": "relay_1ch",
+    "with_id": "relay_1ch",
+    "tradeoff": "Modül 3.3V tetiklemeli değilse Pi GPIO ile güvenilir çalışmayabilir; bu durumda 3.3V tetiklemeli bir röle modülü seçilmelidir."
+   }
+  ],
+  "power_plan": "Pi 5, 27W USB-C güç kaynağından (5.1V 5A) beslenir. Kilit, ayrı 12V 1A adaptörden beslenir ve röle kontağı üzerinden anahtarlanır; kilit bobinine 1N4007 flyback diyotu ters bağlanır. Pi ve 12V adaptörün GND'leri birbirine bağlanır. Kilit yaklaşık 300 mA çeker, bu 1A adaptörde yeterlidir.",
+  "missing_from_catalog": [
+   "Kapı montaj parçaları ve kutu (mekanik; kamera ve Pi'nin iç ortamda sabitlenmesi için)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle IN ucu GPIO17'ye bağlanır. Tetikleme seviyesi: aktif LOW modül için GPIO17 LOW = röle çeker = NC açılır = kilit enerjisi kesilir = kapı açılır; GPIO17 HIGH = röle bırakır = kilit kilitli. Seçilen modül aktif HIGH ise bu tablo tersine çevrilmelidir. Modül 3.3V ile güvenilir tetiklenmiyorsa GPIO17 ile IN arasına NPN transistör veya 3.3V tetiklemeli röle modülü seçilmelidir."
+   },
+   {
+    "from": {
+     "instance_id": "camera",
+     "pin": "CSI"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "CAM0"
+    },
+    "signal": "csi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Kameranın 15 pinli şerit ucu, Pi 5 CAM0 (22 pin) konnektörüne 15-22 pin kamera kablosu ile takılır. Bu kablo mevcut BOM'da yoktur; kamera çalışması için eklenmelidir."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_pi",
+     "pin": "USB-C"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "27W USB-C çıkışı Pi 5'in USB-C güç girişine takılır; 5V pini burada yalnızca kart üzerindeki 5V rayini gösterir, GPIO olarak kullanılmaz."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "VCC"
+    },
+    "note": "Röle kartı Pi 5V raydan beslenir (~70 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "GND"
+    },
+    "note": "Röle GND'si Pi GND'sine bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "psu_lock",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "relay",
+     "pin": "COM"
+    },
+    "note": "12V kilit hattı: 12V+ röle COM'una girer."
+   },
+   {
+    "from": {
+     "instance_id": "relay",
+     "pin": "NC"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M+"
+    },
+    "note": "NC kontak kullanılır: röle enerjisizken kilit 12V alarak kilitli kalır. Röle çekince NC açılır, kilit gücü kesilir ve kapı açılır. Pi veya 12V adaptör güç kesilirse de kilit gücünü kaybeder ve kapı açılır (fail-unlock davranışı)."
+   },
+   {
+    "from": {
+     "instance_id": "psu_lock",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M-"
+    },
+    "note": "Kilit bobininin dönüşü 12V adaptörün eksi (-) ucuna gider."
+   },
+   {
+    "from": {
+     "instance_id": "psu_lock",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: 12V adaptör eksi ile Pi GND birbirine bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_lock",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M-"
+    },
+    "note": "Flyback diyot kilit bobinine ters paralel bağlanır: anot M- tarafında."
+   },
+   {
+    "from": {
+     "instance_id": "flyback_lock",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "lock",
+     "pin": "M+"
+    },
+    "note": "Katot (şeritli uç) M+ tarafında, 12V+ yönünde."
+   }
+  ],
+  "firmware_pin_map": {
+   "RELAY_IN_PIN": "GPIO17"
+  },
+  "wiring_notes": [
+   "KRİTİK: Kamera kablosu (15-22 pin) BOM'da yoktur; eklenmeden kamera çalışmaz. Kilit tipi (fail-secure/fail-unlock) netleşene kadar bu kablolama NC ile fail-unlock davranışı verir: güç kesilince kapı açılır. Yedek güç veya mekanik açma kararları verilmelidir.",
+   "27W USB-C adaptörü Pi 5'in USB-C güç girişine takılır; bu bir GPIO bağlantısı değildir.",
+   "Önce Pi 5 kapalıyken kamera kablosunu takın.",
+   "Röle modülünün VCC ve GND'sini Pi'nin 5V ve GND pinlerine, IN'i GPIO17'ye bağlayın.",
+   "12V adaptörün (+) ucunu röle COM'una, röle NC'sini kilit M+ ucuna bağlayın; kilit M- ucunu 12V adaptörün (-) ucuna bağlayın.",
+   "1N4007 diyodu kilit bobinine ters bağlayın: anot M-, katot (şeritli uç) M+.",
+   "12V adaptörün (-) ucunu Pi GND'sine bağlayarak ortak referans sağlayın.",
+   "Yazılım: açılışta GPIO17'yi pull-up ile sabitleyin (config.txt 'gpio=17=pu'), böylece Pi açılırken kilit yanlışlıkla açılmaz. Kişi tanındığında GPIO17 tetikleme seviyesine 3-5 sn çekilir, sonra bırakılır ve kilit yeniden kilitlenir.",
+   "Test: önce röleyi 12V kilit olmadan (LED/multimetre ile) test edin, sonra kilidi bağlayın ve açılıp kapanmayı doğrulayın."
+  ],
+  "safety_warnings": [
+   "27W USB-C adaptörün şebeke (100-240V AC) tarafı yalnızca yetkili bir kişi tarafından bağlanmalıdır; şebeke kablolaması bu planın parçası değildir.",
+   "12V DC hat yaklaşık 300 mA çeker; 12V adaptör en fazla 1A verir, başka yük bağlamayın. Adaptör kullanım sırasında ısınabilir; yalnızca iç mekânda kullanın.",
+   "Röle kontakları şebekeye dayanıklı olsa da bu uygulamada yalnızca 12V DC yük anahtarlanmalıdır; şebeke gerilimini röleye bağlamayın.",
+   "Kilit bobini endüktiftir; flyback diyot takılmadan kilit hattı açılıp kapatılmamalıdır.",
+   "12V adaptörün barrel jack kutupluluğunu (merkez pozitif) bağlamadan önce kontrol edin; ters bağlantı röle ve kilide zarar verir.",
+   "Pi GPIO pinleri 3.3V'tur ve 5V'a dayanıklı değildir; röle modülünün sinyal seviyesini kontrol edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "POWER_BUDGET",
+     "message": "Typical draw is ~1170 mA, above the ~500 mA a USB port provides; add an external supply.",
+     "instance_ids": [
+      "board",
+      "camera",
+      "relay",
+      "lock",
+      "psu_pi",
+      "psu_lock",
+      "flyback_lock"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 171,
+    "output_tokens": 1808,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 10038,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4988,
+    "output_tokens": 2774,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13531,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 37728,
+    "output_tokens": 3880,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 18692,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4441,
+    "output_tokens": 2679,
+    "cache_read_tokens": 5753,
+    "cache_write_tokens": 0,
+    "latency_ms": 13277,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 65837,
+    "output_tokens": 17008,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 69367,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 15880,
+    "output_tokens": 11849,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 60880,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 187498,
+  "est_cost_usd": 0.033125
+ },
+ "sourcing": []
+}

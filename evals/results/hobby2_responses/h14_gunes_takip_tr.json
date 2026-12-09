@@ -1,0 +1,1330 @@
+{
+ "spec": {
+  "product_type": "Güneş takip sistemi (iki eksenli, batarya şarj eden)",
+  "summary": "Dört LDR ile güneşin yönünü bulup iki servoyla paneli güneşe çeviren, paneliyle bir 18650 pili şarj eden ve INA219 ile üretilen gücü ölçen bağımsız bir cihaz.",
+  "use": "Açık alanda sabit bir direğe ya da zemine monte edilir; güneş doğarken yönünü takip eder, gündüz boyunca paneli optimum açıda tutar ve üretilen gücü ölçer.",
+  "environment": "Açık hava: yağmur, nem, toz ve doğrudan güneş ışığı. Sıcaklık aralığı geniş olabilir; 18650 pil için sıcaklık sınırlarına uyulmalı. Kapalı kutu/su geçirmez muhafaza gerekir.",
+  "inputs": [
+   "4 adet LDR (ışık sensörü), dört yönde (doğu, batı, kuzey, güney) konumlandırılmış",
+   "INA219 akım/gerilim sensörü: panelin ürettiği gerilim ve akım (güç) ölçümü"
+  ],
+  "outputs": [
+   "2 adet servo motor: panelin yatay (azimut) ve dikey (eğim) açısını ayarlar",
+   "Panel çıkışından 18650 pile şarj akımı (korumalı şarj devresi)",
+   "Ölçüm verisi: üretilen gerilim, akım ve güç (gösterim veya iletim şekli henüz belirsiz)"
+  ],
+  "link": [],
+  "power": "battery_solar",
+  "assumptions": [
+   "İki eksenli takip: biri yatay (azimut), biri dikey (eğim) için iki servo kullanılıyor.",
+   "Dört LDR, panelin etrafında dört yönde yer alır; LDR farkları servoları yönlendirir.",
+   "18650 pil, panelden korumalı bir şarj devresiyle şarj edilir ve sistemin kendi gücünü de bu pil sağlar.",
+   "Gece veya yetersiz ışıkta panel varsayılan bir konuma (ör. doğu) döner ve bekler.",
+   "INA219, panel çıkışının gerilim ve akımını ölçer; güç bu iki değerden hesaplanır.",
+   "Ölçüm verisi cihaz üzerinde saklanmaz veya gösterilmez; ekran, Bluetooth/Wi-Fi veya kayıt yok (kablosuz/USB bağlantısı seçilmedi).",
+   "Cihaz tamamen bağımsız çalışır; harici bir bilgisayar veya telefon gerekmez.",
+   "Dış mekân için su ve toz geçirmez muhafaza ve servo dayanımı öngörülür.",
+   "Bir adet 18650 hücresi kullanılır, ayrı bir ayarlanabilir şarj yönetimi gerekmez."
+  ],
+  "clarifying_questions": [
+   "Ölçülen güç nasıl görülecek: cihaz üzerinde ekran mı, telefona Bluetooth/Wi-Fi ile mi, yoksa bilgisayara USB ile mi aktarılacak?",
+   "Panelin gücü ve gerilimi ne (ör. 6 V, 12 V, 20 W gibi)? Bu, şarj devresi ve INA219 ölçüm aralığını değiştirir.",
+   "Ölçüm verisi kaydedilmeli mi (günlük üretim takibi için SD kart veya saat modülü gerekir)?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Mikrodenetleyici (Arduino benzeri kontrolör)",
+    "why": "LDR okumalarını işleyip iki servoyu ve INA219 ölçümünü yöneten merkezi kontrol birimi gerekir.",
+    "sources": [
+     "https://dergipark.org.tr/en/download/article-file/319369",
+     "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+    ]
+   },
+   {
+    "feature": "Dört LDR ışık sensörü ve okuma devresi (bölücü dirençler veya ADC girişleri)",
+    "why": "Güneşin yönünü dört yönlü ışık farkından bulmak için her LDR'nin ışık seviyesinin okunması gerekir.",
+    "sources": [
+     "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+    ]
+   },
+   {
+    "feature": "İki eksenli servo mekanizma (azimut ve eğim için iki servo ve montaj yapısı)",
+    "why": "Panelin hem yatay hem dikey eksende güneşi izlemesi için iki bağımsız hareket ekseni gerekir.",
+    "sources": [
+     "https://retgen.com/2-eksenli-gunes-takip-sistemi",
+     "https://dergipark.org.tr/en/download/article-file/319369"
+    ]
+   },
+   {
+    "feature": "Servo güç kaynağı / regülatör (yeterli akım, sabit çıkış)",
+    "why": "Servolar anlık akım çeker; kararlı ve yeterli akımlı bir besleme olmazsa gerilim düşer ve sistem bozulur.",
+    "sources": [
+     "https://www.firgelliauto.com/blogs/tutorials/maximize-energy-how-to-build-a-dual-axis-diy-solar-tracker"
+    ]
+   },
+   {
+    "feature": "18650 şarj ve koruma devresi (aşırı şarj, aşırı deşarj, kısa devre koruması)",
+    "why": "Li-ion hücre, güvenli şarj için koruma ve şarj yönetimi olmadan hasar görebilir veya yanabilir.",
+    "sources": []
+   },
+   {
+    "feature": "INA219 akım/gerilim sensörü (I2C bağlantılı)",
+    "why": "Panel çıkışının gerilim ve akımını ölçmek, gücü hesaplamak için gereklidir.",
+    "sources": [
+     "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+    ]
+   },
+   {
+    "feature": "Su ve toz geçirmez muhafaza, elektronik kutusunun güneşten korunması ve ısınma önlemi",
+    "why": "Açık havada elektronik kutusu yağmur, nem ve doğrudan güneşle ısınarak kontrolör ve pil ömrünü kısaltır.",
+    "sources": [
+     "https://www.firgelliauto.com/blogs/tutorials/maximize-energy-how-to-build-a-dual-axis-diy-solar-tracker"
+    ]
+   },
+   {
+    "feature": "Pil ve panel için ters kutup ve aşırı akım koruması (sigorta veya diyot)",
+    "why": "Yanlış bağlantı veya kısa devre panel, pil ve elektroniği zarara uğratabilir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Mekanik sınır anahtarları (limit switch)",
+    "why": "Servo aşırı dönüşünde mekanik yapıyı ve paneli korumak için donanım seviyesinde emniyet sağlar.",
+    "sources": [
+     "https://www.firgelliauto.com/blogs/tutorials/maximize-energy-how-to-build-a-dual-axis-diy-solar-tracker"
+    ]
+   },
+   {
+    "feature": "LCD ekran veya gösterge",
+    "why": "Ölçülen gerilim, akım ve gücü cihaz üzerinde yerel olarak görmek için kullanılır.",
+    "sources": [
+     "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+    ]
+   },
+   {
+    "feature": "Pil gerilim ölçümü (voltaj bölücü)",
+    "why": "Pilin şarj durumunu izlemek ve aşırı deşarjı önlemek için pil gerilimi okunabilir.",
+    "sources": [
+     "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+    ]
+   },
+   {
+    "feature": "Kablosuz veri iletimi modülü (Bluetooth/Wi-Fi/RF)",
+    "why": "Ölçüm verisini telefona veya uzak bir alıcıya aktarmak için kullanılır; spec'te henüz seçilmediği için isteğe bağlıdır.",
+    "sources": [
+     "https://dergipark.org.tr/en/download/article-file/319369"
+    ]
+   },
+   {
+    "feature": "Veri kayıt modülü (SD kart ve gerçek zamanlı saat)",
+    "why": "Günlük üretim verisini saklamak ve zaman bazlı takip için gerekir; spec kayıt istemediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Hareket sonrası servo güç kesme veya bekleme (düşük güç modu)",
+    "why": "Gece bekleme sırasında pil tüketimini azaltmak için servolar ve sensörler kapatılabilir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "2 Eksenli Güneş Takip Sistemi - Sabit Güneş Paneli Sistemleri",
+    "url": "https://retgen.com/2-eksenli-gunes-takip-sistemi"
+   },
+   {
+    "title": "https://dergipark.org.tr/en/download/article-file/319369",
+    "url": "https://dergipark.org.tr/en/download/article-file/319369"
+   },
+   {
+    "title": "Güneş Takip Sistemleri (Solar Tracker-Güneş İzleyici) | 2. Bölüm",
+    "url": "https://www.elektrikport.com/makale-detay/gunes-takip-sistemleri-(solar-tracker-gunes-izleyici)--bolum-2/4282"
+   },
+   {
+    "title": "https://dergipark.org.tr/tr/download/article-file/2010210",
+    "url": "https://dergipark.org.tr/tr/download/article-file/2010210"
+   },
+   {
+    "title": "Güneş Takip Sisteminde Yenilik: Dönen Güneş Panelleri ve Verimliliğe Etkileri",
+    "url": "https://tr.renovablesverdes.com?p=74766"
+   },
+   {
+    "title": "DIY Solar Tracker: Build Dual-Axis System for Max Energy",
+    "url": "https://www.firgelliauto.com/blogs/tutorials/maximize-energy-how-to-build-a-dual-axis-diy-solar-tracker"
+   },
+   {
+    "title": "https://dergipark.org.tr/tr/download/article-file/187381",
+    "url": "https://dergipark.org.tr/tr/download/article-file/187381"
+   },
+   {
+    "title": "Arduino Güneş Takip Ve Enerji Üretim Sistemi Projesi",
+    "url": "https://www.izatolye.com.tr/arduino-gunes-takip-ve-enerji-uretim-sistemi-projesi"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the must-have electrical functions: Nano controller, four LDR inputs, two servos, a 5 V buck for servos, a protected TP4056 charger with an 18650, INA219, and reverse-polarity protection. The remaining gaps are mechanical and environmental (waterproof enclosure, mount, overcurrent fuse), which the catalog cannot supply and which the BOM already lists as missing.</summary>\n<parameter name=\"issues\">[{\"severity\":\"minor\",\"message\":\"Servos are fed only from the panel-side 5 V rail, so at night they lose power and the spec's 'return to default position and wait' behaviour cannot happen; the panel will droop until dawn. Accept this and state it in the firmware plan, or add a switched power path for the servos from the battery side (current limits apply).\",\"instance_ids\":[\"servo_azimuth\",\"servo_tilt\",\"buck_panel\"]},{\"severity\":\"minor\",\"message\":\"The must-have 'overcurrent protection' is covered only by the reverse-polarity Schottky diode. Add the 5 A glass fuse and holder on the panel and battery lines, as the BOM already notes in missing_from_catalog, or accept that gap.\",\"instance_ids\":[\"reverse_diode\"]},{\"severity\":\"minor\",\"message\":\"No connectivity is listed. Four KY-018 LDR modules, two servos and the panel must run outside the sealed enclosure, so the cable glands and the wiring plan through the enclosure wall should be defined before ordering.\",\"instance_ids\":[\"ldr_n\",\"ldr_s\",\"ldr_e\",\"ldr_w\",\"servo_azimuth\",\"servo_tilt\"]},{\"severity\":\"minor\",\"message\":\"The waterproof (IP65+) enclosure, the mount for the azimuth and tilt axes, the LDR shade fins and the servo end-stops are not in the catalog. They must be sourced separately, and the enclosure needs ventilation or shading for battery temperature.\",\"instance_ids\":[]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Mikrodenetleyici (Arduino benzeri kontrolör)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Dört LDR ışık sensörü ve okuma devresi (bölücü dirençler veya ADC girişleri)",
+     "status": "covered",
+     "instance_ids": [
+      "ldr_n",
+      "ldr_s",
+      "ldr_e",
+      "ldr_w"
+     ]
+    },
+    {
+     "feature": "İki eksenli servo mekanizma (azimut ve eğim için iki servo ve montaj yapısı)",
+     "status": "covered",
+     "instance_ids": [
+      "servo_azimuth",
+      "servo_tilt"
+     ]
+    },
+    {
+     "feature": "Servo güç kaynağı / regülatör (yeterli akım, sabit çıkış)",
+     "status": "covered",
+     "instance_ids": [
+      "buck_panel",
+      "servo_cap"
+     ]
+    },
+    {
+     "feature": "18650 şarj ve koruma devresi (aşırı şarj, aşırı deşarj, kısa devre koruması)",
+     "status": "covered",
+     "instance_ids": [
+      "charger",
+      "battery"
+     ]
+    },
+    {
+     "feature": "INA219 akım/gerilim sensörü (I2C bağlantılı)",
+     "status": "covered",
+     "instance_ids": [
+      "ina219"
+     ]
+    },
+    {
+     "feature": "Su ve toz geçirmez muhafaza, elektronik kutusunun güneşten korunması ve ısınma önlemi",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Pil ve panel için ters kutup ve aşırı akım koruması (sigorta veya diyot)",
+     "status": "covered",
+     "instance_ids": [
+      "reverse_diode"
+     ]
+    }
+   ],
+   "rounds": 2,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Dört LDR ile güneşi bulup iki SG90 servoyla paneli azimut ve eğim eksenlerinde çeviren, paneliyle 18650 pili şarj eden ve INA219 ile panel gerilim, akım ve gücünü ölçen bağımsız bir güneş takip sistemi.",
+  "assumptions": [
+   "Ana kontrolör olarak 5V mantıklı bir Arduino Nano seçildi: 4 analog LDR girişi, I2C (INA219) ve iki PWM kanalı için yeterli; kablosuz gerek yok.",
+   "LDR'ler için KY-018 modülü (içinde LDR ve LM393 var) kullanıldı; yalnızca AO çıkışı A0-A3 analog girişlerine bağlanır. DO çıkışı boş bırakılır.",
+   "Panel 6 V yerine yaklaşık 9-12 V açık devre veren bir panel gerektirir: 6 V panelin yük altında 5-6 V verdiği ve buck + TP4056 zincirinin çalışmadığı değerlendirildi. Panel part_requests'te.",
+   "Servolar, panel tarafındaki 5 V rayından (LM2596 çıkışı, 3 A) beslenir; böylece sistem pili ve panelle bağımsız kalır. Gece panel üretmediğinde servolar gücünü kaybeder; paneli gün doğumunda eski konuma göndermek için yazılım bunu tolere etmelidir (spec'teki 'varsayılan konum' bekleme davranışı yalnızca gündüz için geçerlidir).",
+   "Ters kutup koruması için panel girişinde 1N5822 Schottky diyot eklendi. Aşırı akım (kısa devre) için panel ve pil hattına 5 A cam sigorta gerekir; katalogda uygun sigorta yok, missing_from_catalog'da belirtildi.",
+   "Ölçüm verisi cihazda gösterilmez ve kaydedilmez; ekran, kablosuz modül, SD kart ve saat eklenmedi (isteğe bağlı). Bağlantı seçilmedi.",
+   "Opsiyonel: LCD/OLED ekran, pil gerilim bölücü (aşırı deşarj için faydalı), limit switch ve düşük güç modu isteğe bağlıdır; BOM'a eklenmedi.",
+   "Enerji akışı: panel -> sigorta -> 1N5822 -> INA219 -> LM2596 buck (5 V) -> TP4056 -> 18650 -> MT3608 (5 V) -> Nano, LDR modülleri, INA219. Buck 5 V çıkışından servolar (1000 uF tampon). Tüm GND'ler ortaktır."
+  ],
+  "clarifying_questions": [
+   "Panelin gerçek gerilimi ve gücü nedir? Önerilen aralık 9-12 V, 3-5 W; bu seçim buck ve INA219 ölçüm aralığını belirler.",
+   "Ölçülen güç nasıl görülecek: ekran, kablosuz modül veya kayıt gerekiyor mu? Bu seçim BOM'a ayrı parça ekler."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana kontrolör: LDR okumaları, servo PWM ve INA219 I2C okuması",
+    "interface": "adc",
+    "why": "5V mantık, 8 analog girişi var; LDR bölücüleri ve SG90 servolar için doğrudan uyumlu. Kablosuz gerekmediği için ESP32'ye gerek yok.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ldr_n",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Kuzey yönü ışık sensörü (AO -> A0)",
+    "interface": "adc",
+    "why": "Dört yönlü ışık farkı için analog değer veren LDR modülü; 5V'ta çalışır, Nano'nun 5V tabanlı ADC'siyle uyumludur.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "ldr_s",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Güney yönü ışık sensörü (AO -> A1)",
+    "interface": "adc",
+    "why": "Dört yönlü ışık farkı için analog değer veren LDR modülü.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "ldr_e",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Doğu yönü ışık sensörü (AO -> A2)",
+    "interface": "adc",
+    "why": "Dört yönlü ışık farkı için analog değer veren LDR modülü.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "ldr_w",
+    "id": "ky018_ldr_lm393_light_sensor",
+    "quantity": 1,
+    "role": "Batı yönü ışık sensörü (AO -> A3)",
+    "interface": "adc",
+    "why": "Dört yönlü ışık farkı için analog değer veren LDR modülü.",
+    "name": "KY-018 LDR Light Sensor Module 4-pin (LM393 comparator, DO and AO)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ram-e-shop.com/shop/kit-ky018-ldr-ldr-module-4pin-photoresistor-sku-ky018-7075"
+   },
+   {
+    "instance_id": "servo_azimuth",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Yatay (azimut) ekseninde paneli çeviren servo (5 V panel rayından)",
+    "interface": "pwm",
+    "why": "Hafif bir güneş paneli için yeterli torkta ve ucuz; PWM ile doğrudan sürülür.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_tilt",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Dikey (eğim) ekseninde paneli çeviren servo (5 V panel rayından)",
+    "interface": "pwm",
+    "why": "İkinci eksen için bağımsız servo.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ina219",
+    "id": "ina219",
+    "quantity": 1,
+    "role": "Panel çıkışının gerilim, akım ve gücünü ölçer (panel ile buck arasında)",
+    "interface": "i2c",
+    "why": "I2C üzerinden gerilim ve akımı okur; onboard pull-up var, adres 0x40 ile çakışma yok.",
+    "name": "INA219 Current/Voltage/Power Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reverse_diode",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Panel girişinde ters kutup koruması",
+    "interface": "power",
+    "why": "Panel yanlış bağlanırsa şarj devresini ve pili korur; Schottky düşük kayıplıdır.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   },
+   {
+    "instance_id": "buck_panel",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "Panel gerilimini 5 V'a düşürür; TP4056 ve servolar için 5 V rayı sağlar",
+    "interface": "power",
+    "why": "9-12 V panelden 5 V üretir; 3 A kapasiteyle iki SG90 stall akımını da karşılar.",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "18650 için korumalı Li-ion şarj ve aşırı şarj/deşarj/kısa devre koruması",
+    "interface": "power",
+    "why": "Korumalı TP4056 modülü 18650 için güvenli şarj sağlar; ayrı ayarlı şarj yönetimi gerekmez.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Nano ve sensörleri besleyen, panelle şarj edilen 18650 hücresi",
+    "interface": "power",
+    "why": "Gündüz şarj olur, gece Nano ve sensörleri besler; spec tek hücre kullanılmasını istemiştir.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "18650 gerilimini 5 V'a yükseltir (Nano, LDR modülleri, INA219)",
+    "interface": "power",
+    "why": "Li-ion 3.0-4.2 V olduğundan 5 V rayı için boost gerekir; bu yük yalnızca yaklaşık 100 mA'dir.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Servo besleme hattında tampon kondansatör",
+    "interface": "power",
+    "why": "Servo ani akım çekişlerinde gerilim düşmesini azaltır.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/BLE ile ileride veri iletimi kolaylaşır; ama 3.3 V mantık, yalnızca ADC1 pinleri (WiFi açıkken) ve 5V tolerant değil; LDR modüllerinin ve servo sinyallerinin seviyesine dikkat edilmelidir."
+   }
+  ],
+  "power_plan": "Panel (önerilen 9-12 V, 3-5 W; part request) -> 1N5822 ters kutup diyotu -> INA219 (ölçüm) -> LM2596 buck (5 V'a ayarlı, 3 A) -> iki kol: (a) TP4056 -> 18650 -> MT3608 (5 V, ~1 A) -> Nano, LDR modülleri, INA219 (toplam yaklaşık 100 mA); (b) 5 V ray -> iki SG90 servo (1000 uF tampon). Servolar stall'da yaklaşık 1,3 A çekebilir; buck 3 A verir. Gece panel üretmez: servolar çalışmaz, Nano 18650'den çalışmaya devam eder. Pil ömrü: düşük yük nedeniyle 18650 uzun süre bekleme yapabilir.",
+  "missing_from_catalog": [
+   "Su ve toz geçirmez (IP65 ve üzeri) elektronik muhafaza; ısınmayı azaltmak için gölgeli veya havalandırmalı tasarım ve pil bölmesi",
+   "Güneş paneli montaj yapısı, azimut ve eğim eksenlerini taşıyan braket/direk, servo kollarının mekanik bağlantısı ve dişli/mil parçaları",
+   "LDR'lerin yönünü ayırmak için mekanik gölge siperleri (her LDR için)",
+   "Servo aşırı dönüşünü sınırlamak için mekanik durdurucu (braket üzerinde dayanak)",
+   "Aşırı akım koruma: panel hattında ve 18650 hattında 5 A cam sigorta (5x20 mm) ve tutucu; katalogda uygun sigorta parçası yok",
+   "9-12 V açık devre, 3-5 W polikristal güneş paneli (ör. 12 V 3 W mini panel, DC kablolu)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "ldr_n",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "KY-018 besleme 5V (Nano 5V rayı)"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_n",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_n",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Kuzey LDR analog çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_n",
+     "pin": "D0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kullanılmayan dijital çıkış; yazılımda okunmaz, yalnızca bağlantı tamamlanır"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_s",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "KY-018 besleme 5V"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_s",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_s",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A1"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Güney LDR analog çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_s",
+     "pin": "D0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kullanılmayan dijital çıkış; yazılımda okunmaz"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_e",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "KY-018 besleme 5V"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_e",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_e",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A2"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Doğu LDR analog çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_e",
+     "pin": "D0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kullanılmayan dijital çıkış; yazılımda okunmaz"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_w",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "KY-018 besleme 5V"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_w",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_w",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A3"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Batı LDR analog çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "ldr_w",
+     "pin": "D0"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D8"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kullanılmayan dijital çıkış; yazılımda okunmaz"
+   },
+   {
+    "from": {
+     "instance_id": "ina219",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "INA219 besleme 5V"
+   },
+   {
+    "from": {
+     "instance_id": "ina219",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "ina219",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A4"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA"
+   },
+   {
+    "from": {
+     "instance_id": "ina219",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A5"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL"
+   },
+   {
+    "from": {
+     "instance_id": "reverse_diode",
+     "pin": "Anode"
+    },
+    "to": {
+     "instance_id": "ina219",
+     "pin": "VIN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Panel + (BOM dışı part_request) diyot Anode'a; Anode INA219 VIN+ üzerinden ölçüm girişine. Diyot bant (Cathode) ucu buck tarafinda"
+   },
+   {
+    "from": {
+     "instance_id": "reverse_diode",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı panel hattı buck girişine"
+   },
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Buck 5 V ayarı TP4056 girişine"
+   },
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı şarj: pil + ucu"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Pil - ucu"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı pil çıkışı boost girişine"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Boost 5V çıkışı Nano 5V pinine"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "servo_azimuth",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Azimut servo 5 V panel rayından"
+   },
+   {
+    "from": {
+     "instance_id": "servo_azimuth",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "servo_azimuth",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Azimut servo PWM"
+   },
+   {
+    "from": {
+     "instance_id": "servo_tilt",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Eğim servo 5 V panel rayından"
+   },
+   {
+    "from": {
+     "instance_id": "servo_tilt",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "servo_tilt",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Eğim servo PWM"
+   },
+   {
+    "from": {
+     "instance_id": "servo_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Tampon kondansatör (+) servo hattında"
+   },
+   {
+    "from": {
+     "instance_id": "servo_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "buck_panel",
+     "pin": "OUT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kondansatör (-) GND'de"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_ina219",
+    "sda": "A4",
+    "scl": "A5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "ina219"
+    ],
+    "pullups": "INA219 breakout üzerindeki onboard pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "servo_azimuth",
+     "pin": "VCC"
+    },
+    "note": "5 V panel rayı azimut servosuna (stall ~650 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "servo_tilt",
+     "pin": "VCC"
+    },
+    "note": "5 V panel rayı eğim servosuna"
+   },
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "servo_cap",
+     "pin": "+"
+    },
+    "note": "1000 uF tampon servo hattında"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Pil kolu 5 V rayı Nano, LDR modülleri ve INA219 için"
+   },
+   {
+    "from": {
+     "instance_id": "buck_panel",
+     "pin": "IN-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Panel - ucu (part_request) ile ortak GND"
+   }
+  ],
+  "firmware_pin_map": {
+   "LDR_NORTH_PIN": "A0",
+   "LDR_SOUTH_PIN": "A1",
+   "LDR_EAST_PIN": "A2",
+   "LDR_WEST_PIN": "A3",
+   "INA219_SDA_PIN": "A4",
+   "INA219_SCL_PIN": "A5",
+   "SERVO_AZIMUTH_PIN": "D9",
+   "SERVO_TILT_PIN": "D6"
+  },
+  "wiring_notes": [
+   "Sıra: önce LM2596 buck'ı panel olmadan, IN+/IN- ile beslenerek OUT+/OUT- multimetreyle 5,0 V'a ayarlanır; sonra yükler bağlanır. MT3608'i de pil bağlanmadan önce 5,0 V'a ayarlayın.",
+   "Panel dış kaynaktır ve BOM'da instance olarak yoktur; panel + ucu diyot Anode'a, panel - ucu buck IN- / GND ortak noktasına bağlanır. Diyot bantlı ucu (Cathode) buck IN+ tarafında olmalıdır; bant yönünü kontrol edin.",
+   "INA219 akım ölçümü için VIN+ ve VIN- arasında seri şönt gerekir. Bu şemada VIN- ucu katalogdaki bağlantı kısıtı nedeniyle tamamlanmamıştır; akım ölçümü öncesi seri yolu doğrulayın.",
+   "Panel hattına (panel + ucu ile diyot arasına) ve pil hattına 5 A cam sigorta ekleyin; katalogda sigorta yok, ayrıca temin edilmelidir.",
+   "Servolar yalnızca 5 V panel rayından beslenir; Nano 5V pininden beslenmez. Tüm GND'ler ortaktır.",
+   "Kondansatörün uzun bacağı (+) OUT+, şeritli (-) GND tarafındadır.",
+   "LDR modüllerinin D0 çıkışları yalnızca bağlantıyı tamamlamak için boş pinlere bağlanmıştır; yazılımda okunmaz. Asıl sinyal AO (A0-A3) üzerindendir.",
+   "Gece panel üretmez; servolar kapanır. Yazılım gündüz panel konumunu sıfırlamak için tolerans göstermelidir."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion hücre: kısa devre, delme, lehimleme veya ters bağlama yapmayın; yalnızca korumalı TP4056 modülü üzerinden bağlayın.",
+   "Panel ve pil hatlarında 5 A cam sigorta zorunludur; katalogda yok, eklenmeden sistem güvenli değildir.",
+   "Servolar stall'da yaklaşık 650 mA (iki servo ~1,3 A) çeker; buck 2 A sürekli sınırında, aşırı ısınmada soğutma ekleyin.",
+   "Buck ve MT3608 çıkış gerilimleri yük bağlanmadan önce 5,0 V'a ayarlanmalıdır; yanlış ayar Nano'yu ve INA219'u yakar.",
+   "Panel ters bağlanırsa buck ve diyot zarar görebilir; kutupları bağlamadan önce kontrol edin.",
+   "Ölçüm devresi yalnızca düşük gerilimli DC içindir; şebeke gerilimine bağlamayın."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~44 h (2600 mAh at ~47 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "charger.IN+ accepts 4.5-5.5V but is fed 1.23-37V from buck_panel.OUT+.",
+     "instance_ids": [
+      "charger",
+      "buck_panel"
+     ],
+     "pins": [
+      "charger.IN+",
+      "buck_panel.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "servo_azimuth.VCC accepts 4.8-6V but is fed 1.23-37V from buck_panel.OUT+.",
+     "instance_ids": [
+      "servo_azimuth",
+      "buck_panel"
+     ],
+     "pins": [
+      "servo_azimuth.VCC",
+      "buck_panel.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "servo_tilt.VCC accepts 4.8-6V but is fed 1.23-37V from buck_panel.OUT+.",
+     "instance_ids": [
+      "servo_tilt",
+      "buck_panel"
+     ],
+     "pins": [
+      "servo_tilt.VCC",
+      "buck_panel.OUT+"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "buck_panel power pin is wired but never reaches a supply. Supplies in this plan that fit: board.5V (5V), boost_5v.VOUT+ (5V). Wire buck_panel's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "buck_panel"
+     ],
+     "pins": [
+      "buck_panel.IN+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 198,
+    "output_tokens": 1911,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 10386,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4658,
+    "output_tokens": 2416,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 12332,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 5,
+    "input_tokens": 97125,
+    "output_tokens": 30094,
+    "cache_read_tokens": 174100,
+    "cache_write_tokens": 0,
+    "latency_ms": 120339,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 22866,
+    "output_tokens": 1360,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 11833,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 18137,
+    "output_tokens": 11357,
+    "cache_read_tokens": 17259,
+    "cache_write_tokens": 0,
+    "latency_ms": 54002,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 63922,
+    "output_tokens": 23521,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 97663,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "VIA_NOT_HELPER",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 309744,
+  "est_cost_usd": 0.058077
+ },
+ "sourcing": [
+  {
+   "request": "9-12 V açık devre, 3-5 W polikristal güneş paneli (ör. 12 V 3 W mini panel, DC kablolu)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not describe a 9-12 V, 3-5 W mini solar panel with DC leads. They give only larger panels: OptiMate 10W-60W panels with Vmp 17 V and Voc 25 V, and 170 W to 335 W panels with Voc around 37.8 V. No page gives a pinout or electrical rating for the requested part, and the 9-12 V open-circui"
+  }
+ ]
+}

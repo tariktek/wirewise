@@ -1,0 +1,474 @@
+{
+  "mode": "llm",
+  "depth": "detailed",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "max_repair_rounds": 2,
+  "date": "2026-12-09T16:53:07",
+  "summary": {
+    "cases": 3,
+    "not_run": 0,
+    "passed": 3,
+    "pass_rate": 1.0,
+    "first_try_pass_rate": 0.333,
+    "wiring_valid_rate": 1.0,
+    "avg_repair_rounds": 1.0,
+    "avg_calls": 9.0,
+    "top_initial_error_codes": [
+      [
+        "PART_REQUEST_INVALID",
+        2
+      ],
+      [
+        "PART_NOT_REQUESTED",
+        1
+      ]
+    ],
+    "top_final_error_codes": [],
+    "total_cost_usd": 0.0502,
+    "avg_cost_usd": 0.01674,
+    "avg_latency_ms": 99964,
+    "tokens": {
+      "input_tokens": 188830,
+      "output_tokens": 58118,
+      "cache_read_tokens": 228014,
+      "cache_write_tokens": 0
+    }
+  },
+  "results": [
+    {
+      "id": "e23_pico_web_led",
+      "lang": "en",
+      "difficulty": "easy",
+      "description": "A Raspberry Pi Pico W that serves a small web page with a button to switch an LED on and off from my phone.",
+      "expect": "Pico W (WiFi), LED + 330 ohm resistor on a GPIO, or the Pico W's on-board LED.",
+      "passed": true,
+      "first_try": true,
+      "failed_checks": [],
+      "board": "pico_w",
+      "has_board": true,
+      "bom_ids": [
+        "pico_w"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 6,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 52289,
+        "output_tokens": 7698,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 44442,
+      "cost_usd": 0.009078,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Wi-Fi LED switch with a web page",
+        "summary": "A Raspberry Pi Pico W hosts a small web page on your home Wi-Fi. Tapping the on/off button on the page from your phone switches the Pico W's onboard LED on or off, and the page shows the current state.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "pico_w",
+            "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [],
+        "sourcing": [],
+        "power_plan": "USB 5V from a computer, power bank or wall adapter into the Pico W's micro-USB port. The board's onboard regulator supplies 3.3V. Typical draw is about 45 mA, so any USB source works.",
+        "assumptions": [
+          "Used the Pico W's onboard LED, so no external LED, resistor or wiring is needed. An external 5 mm LED with a 330 ohm series resistor on a GPIO pin is an optional extra if you want a separate LED.",
+          "Powered by a USB cable from a computer, power bank or 5V adapter, since the device is stationary. No battery or charger added.",
+          "Wi-Fi only (joins your home network with a name and password). No internet or remote access from outside the home, and no cloud service or app.",
+          "The web page is served by the Pico W itself and is plain HTML with an on button, an off button and the current LED state.",
+          "No enclosure, switch, sensor or status LED added. Optional extras you could add later: a separate LED with a 330 ohm resistor, or a small enclosure for the board."
+        ],
+        "questions": [
+          "Do you want the onboard LED (no extra parts) or a separate external LED wired to a GPIO pin with a resistor?",
+          "Should the page be reachable only from your home Wi-Fi? (Outside access would need a router port forward or a cloud relay, which this BOM does not cover.)"
+        ],
+        "signal_wires": 0,
+        "power_wires": 0,
+        "wires": [],
+        "safety_warnings": [
+          "Power only from a USB source rated at 5V. Pico W draws about 45 mA, so any standard USB supply is sufficient.",
+          "No mains wiring, Li-ion cells or high-current loads are included in this project."
+        ],
+        "bom_issues": [],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "A single Pico W covers the request: Wi-Fi, the web page with on/off control, and the LED. The BOM follows the spec's choice of the onboard LED, so no external resistor is needed, and USB power matches the stationary indoor use.",
+            "issues": [
+              "minor: The role and why text say the board drives the onboard LED from a GPIO. On the Pico W the onboard LED is wired to the CYW43439 Wi-Fi chip, not to an RP2040 pin, so the software reaches it through the Wi-Fi chip. Reword the role to avoid implying a direct GPIO connection. The external-LED option remains a valid fallback.",
+              "minor: No USB power source is listed as a part. The plan relies on the user's own computer, power bank or wall adapter into the micro-USB port, which is acceptable for this indoor desk use. Optionally note the power source explicitly in the BOM."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "The plan is correct for a board-only project. The Pico W's onboard LED is driven through the wireless chip, so no external wiring or header GPIO is needed, and the power and safety notes are appropriate for a USB-powered device.",
+            "issues": [
+              "minor: firmware_pin_map is empty. Add an entry such as \"LED\": \"Pin('LED') onboard CYW43 LED (not a header GPIO)\" so the firmware signal name is documented and a beginner knows the LED is not on a header pin.",
+              "minor: The first wiring note says to get the IP address from the serial output. A beginner needs a USB serial monitor (such as Thonny) to see it. Add one sentence saying so, or that the firmware can print the IP to the serial console.",
+              "minor: The optional external LED note is correct in substance, but it should name the polarity explicitly: the long leg (anode) goes to the 330 ohm resistor and then to the GPIO, and the short leg (cathode) goes to GND. This avoids a reversed LED for a beginner."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "e32_pi_hareket_kamera_tr",
+      "lang": "tr",
+      "difficulty": "easy",
+      "description": "Raspberry Pi 5 ile hareket algılanınca fotoğraf çeken bir kamera.",
+      "expect": "Raspberry Pi 5, Pi Camera (CSI), HC-SR501 PIR on a 3.3V-safe GPIO, or motion detected in software from the camera image.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "raspberry_pi_5",
+      "has_board": true,
+      "bom_ids": [
+        "raspberry_pi_5",
+        "pi_camera_v3",
+        "ds3231_rtc_module",
+        "raspberry_pi_27w_usb_c_psu"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 2,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 11,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID",
+          "PART_NOT_REQUESTED"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 74546,
+        "output_tokens": 26850,
+        "cache_read_tokens": 142280,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 133309,
+      "cost_usd": 0.022302,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Raspberry Pi 5 tabanlı hareket algılamalı fotoğraf kamerası",
+        "summary": "Raspberry Pi 5 üzerinde çalışan, kamera görüntüsündeki değişimle hareket algılayıp her harekette fotoğraf çekip microSD karta tarih-saat damgalı olarak kaydeden sabit bir kamera. Ağ bağlantısı yoktur.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "raspberry_pi_5",
+            "name": "Raspberry Pi 5 (40-pin header)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "cam",
+            "id": "pi_camera_v3",
+            "name": "Raspberry Pi Camera Module 3",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "rtc",
+            "id": "ds3231_rtc_module",
+            "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "psu",
+            "id": "raspberry_pi_27w_usb_c_psu",
+            "name": "Raspberry Pi 27W USB-C Power Supply (SC1153, 5.1V 5A PD)",
+            "quantity": 1,
+            "learned": true
+          }
+        ],
+        "missing_from_catalog": [
+          "SanDisk High Endurance microSDXC 32GB UHS-I (A1, FAT32) kart: Pi OS ve fotoğraf kaydı için; Pi 5'in microSD yuvasına takılır",
+          "Kamera montaj braketi ve koruyucu kasa (sabit bir noktaya, oda/koridor/kapı önüne montaj için)"
+        ],
+        "sourcing": [
+          {
+            "request": "Raspberry Pi 27W USB-C Power Supply, model SC1153 (official Pi 5 PSU, 5.1 V 5 A USB-C output)",
+            "status": "found",
+            "id": "raspberry_pi_27w_usb_c_psu",
+            "reason": ""
+          },
+          {
+            "request": "SanDisk High Endurance microSDXC 32GB UHS-I (A1, FAT32, Class 10)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe a SanDisk High Endurance microSD memory card (storage media). They give speed, capacity and format specs but no pinout, pins or electrical interface for a wirable module, and a memory card is not a sensor, actuator, display, communication or power part. Not added as a wirable part"
+          }
+        ],
+        "power_plan": "Pi 5, SC1153 27W USB-C PSU (5.1 V / 5 A) ile beslenir. Kamera modülü CSI şerit kablo üzerinden Pi'den beslenir. DS3231 RTC, Pi 5'in 3V3 rayından beslenir ve CR2032 pille zamanı korur. Pil veya güneş paneli gerekmez; cihaz sabit ve kapalı alanda kullanılır.",
+        "assumptions": [
+          "Hareket algılama Pi kamerasının kare karşılaştırmasıyla yapılır; PIR sensör eklenmedi (isteğe bağlı, spec'te ek olarak belirtilmiş).",
+          "Pi 5 kamera modülü için CSI şerit kablo gerekir (Pi 5 kamera konnektörüne uygun 15-22 pin kablo, genellikle kamera modülüyle birlikte gelir); bu bir takılan aksesuar olduğu için ayrı parça olarak listelenmedi.",
+          "Depolama için microSD kart (en az 32 GB, FAT32) Pi 5'in kendi microSD yuvasına takılır; ayrı bir microSD modülü gerekmez.",
+          "Zaman tutma için DS3231 RTC modülü eklendi; modülle gelen CR2032 pil zamanı ağ olmadan da korur. Pi 5'in kendi saat pili yoktur.",
+          "Aktif soğutucu (fan) eklenmedi; sürekli kamera işlemede Pi 5 ısınırsa resmi aktif soğutucu eklenebilir (isteğe bağlı).",
+          "PIR sensör, gece görüntüsü için IR LED/IR kamera ve kablosuz bildirim eklenmedi; spec'e göre kapalı alanda ve yalnızca yerel kayıt için tasarlandı.",
+          "Ortam sıcaklığı 0-40 °C; su ve toz koruması yok."
+        ],
+        "questions": [
+          "Gece görüntüsü gerekiyor mu? Gerekiyorsa IR kamera modülü ve IR LED eklenmesi gerekir.",
+          "Hareket algılama yalnızca kamera görüntüsüyle yetmezse (ışık değişimi, gölge) PIR sensör eklensin mi?"
+        ],
+        "signal_wires": 4,
+        "power_wires": 3,
+        "wires": [
+          "board.GPIO2 -> rtc.SDA",
+          "board.GPIO3 -> rtc.SCL",
+          "board.CAM0 -> cam.CSI",
+          "board.GND -> rtc.GND",
+          "psu.USB-C -> board.5V (power)",
+          "board.3V3 -> rtc.VCC (power)",
+          "board.CAM0 -> cam.CSI (power)"
+        ],
+        "safety_warnings": [
+          "USB-C güç adaptörünün şebeke tarafı 100-240 V AC'dir; bağlantısı yalnızca yetkili bir kişi tarafından yapılmalıdır. Adaptörün kablosu ve fişi hasarlıysa kullanmayın.",
+          "Pi 5 yaklaşık 5.1 V / 5 A ile beslenir; kablo 5 A taşıyabilmelidir. Yetersiz kablo gerilim düşümüne ve Pi'nin yeniden başlamasına yol açar.",
+          "Standart CR2032 pil şarj edilmemelidir; şarj devresi (direnç/diyot) varsa mutlaka çıkarılmalıdır. Pili yutmayın, pil yuvasını çocuklardan uzak tutun.",
+          "GPIO pinleri 3.3 V'tur ve 5 V'a dayanıklı değildir; 5 V ile doğrudan bağlamayın."
+        ],
+        "bom_issues": [
+          "warning:POWER_BUDGET: Typical draw is ~800 mA, above the ~500 mA a USB port provides; add an external supply."
+        ],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM, Pi 5 tabanlı hareket algılamalı fotoğraf kamerasının ana gereksinimlerini karşılıyor: işlemci, kamera, RTC ve 5 A USB-C güç kaynağı yerinde. Kalan eksikler (microSD, CSI kablo, montaj) küçük ve netleştirilebilir.",
+            "issues": [
+              "minor: Pi 5 kamera konnektörü için 22 pin - 15 pin CSI şerit kablo gerekir. Kablo katalogda yok ama missing_from_catalog listesine eklenmeli ya da kamera paketiyle geldiği açıkça not edilmeli; satın alma sırasında gözden kaçabilir.",
+              "minor: Kamera modülü için sabit bir montaj braketi ve koruyucu kasa missing_from_catalog listesinde; spec iç mekânda kullanıldığı için bu isteğe bağlıdır, yalnızca kurulum kolaylığı için önerilir.",
+              "minor: Validator'ın USB port güç uyarısı bu tasarımda geçerli değil: Pi 5 ayrı 5.1 V / 5 A PSU ile besleniyor. Uyarı kullanıcıya gösterildiyse, PSU'nun bu uyarıyı çözdüğü belirtilmeli."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Kablolama çalışır: DS3231 RTC 3V3, GND, GPIO2 (SDA) ve GPIO3 (SCL) ile doğru bağlı, kamera CAM0 üzerinden bağlı ve güvenlik uyarıları mevcut. Birkaç açıklama netleştirilebilir, ancak bunlar planı değiştirmeyi gerektirmiyor.",
+            "issues": [
+              "minor: wiring_notes içindeki I2C açıklaması çelişkili: \"adres çakışması olmaz ama dahili EEPROM (0x57) bulunur\". Düzeltin: DS3231 modülündeki EEPROM 0x57 adresini kullanır; aynı hatta 0x57 adresli başka bir EEPROM varsa çakışır. Başka I2C cihazı eklemeyin ya da adreslerini kontrol edin.",
+              "minor: CR2032 adımı lehim gerektirir ve yeni başlayan biri için riskli. Mümkünse şarj devresi (200 Ω direnç ve diyot) olmayan bir DS3231 modülü seçin ya da bu devreyi kesmeyi adım adım yazın. Şarj devresi kalırsa standart CR2032 şarj edilebilir ve sızıntı/yangın riski oluşur.",
+              "minor: Kamera şerit kablosu açıklaması belirsiz: \"mavi tarafı ters yönde olabilir\" ifadesi yerine, kablonun mavi (sert) tarafının konektör kilidine ve kart yönüne göre nasıl takılacağını adım adım yazın. Konektör kilidini açmadan kabloyu takmayın.",
+              "minor: 3V3 kablosunun renk notu (\"Kırmızı kablo\") connection kaydında wire_color olarak girilmemiş; tutarlılık için wire_color alanına red yazın. GND bağlantısı için de açıklama kaydının içinde pin 9 belirtilmiş, bu uyumlu."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    },
+    {
+      "id": "m24_bt_rgb_serit_tr",
+      "lang": "tr",
+      "difficulty": "medium",
+      "description": "Telefondan Bluetooth ile renk seçtiğim 60 LED'lik WS2812B şerit; ESP32 ve 5V adaptör kullan.",
+      "expect": "ESP32 (BLE), WS2812B on 5V adapter, 330 ohm data resistor, 1000 uF capacitor, level shift or note.",
+      "passed": true,
+      "first_try": false,
+      "failed_checks": [],
+      "board": "esp32_devkitc",
+      "has_board": true,
+      "bom_ids": [
+        "esp32_devkitc",
+        "ws2812b_strip",
+        "adafruit_5v_4a_psu_1466",
+        "resistor_330r",
+        "capacitor_1000uf"
+      ],
+      "repair_rounds": {
+        "spec": 0,
+        "research": 0,
+        "bom": 1,
+        "parts": 0,
+        "bom_review": 0,
+        "wiring": 0,
+        "wiring_review": 0
+      },
+      "calls": 10,
+      "review_verdicts": {
+        "bom": "approve",
+        "wiring": "approve"
+      },
+      "initial_error_codes": {
+        "spec": [],
+        "research": [],
+        "bom": [
+          "PART_REQUEST_INVALID"
+        ],
+        "parts": [],
+        "bom_review": [],
+        "wiring": [],
+        "wiring_review": []
+      },
+      "bom_error_codes": [],
+      "wiring_error_codes": [],
+      "wiring_warning_codes": [],
+      "tokens": {
+        "input_tokens": 61995,
+        "output_tokens": 23570,
+        "cache_read_tokens": 85734,
+        "cache_write_tokens": 0
+      },
+      "latency_ms": 122141,
+      "cost_usd": 0.018842,
+      "model": "claude-haiku-5-5",
+      "details": {
+        "product_type": "Bluetooth ile renk kontrollü LED şerit denetleyicisi",
+        "summary": "Telefondan Bluetooth (BLE) ile renk seçilen, 60 LED'lik WS2812B adresli LED şeridi süren bir denetleyici. ESP32 kartı komutu alır, şerit 5V adaptörden beslenir.",
+        "parts": [
+          {
+            "instance_id": "board",
+            "id": "esp32_devkitc",
+            "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "led_strip",
+            "id": "ws2812b_strip",
+            "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "psu_5v_4a",
+            "id": "adafruit_5v_4a_psu_1466",
+            "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+            "quantity": 1,
+            "learned": true
+          },
+          {
+            "instance_id": "data_resistor",
+            "id": "resistor_330r",
+            "name": "330 ohm Series Resistor (220-330 ohm)",
+            "quantity": 1,
+            "learned": false
+          },
+          {
+            "instance_id": "bulk_cap",
+            "id": "capacitor_1000uf",
+            "name": "1000 uF 10V+ Electrolytic Capacitor",
+            "quantity": 1,
+            "learned": false
+          }
+        ],
+        "missing_from_catalog": [
+          "5A 5x20 mm cam sigorta (fast-blow, 250V) (The pages describe a 5A 5x20 mm fast/quick-blow fuse, which is a passive two-end component. None of the pages name its terminals or give a pinout, so no pin entries can be sourced. Catalog pin types do not describe fuse ends.)"
+        ],
+        "sourcing": [
+          {
+            "request": "5A 5x20 mm cam sigorta (fast-blow, 250V)",
+            "status": "failed",
+            "id": "",
+            "reason": "The pages describe a 5A 5x20 mm fast/quick-blow fuse, which is a passive two-end component. None of the pages name its terminals or give a pinout, so no pin entries can be sourced. Catalog pin types do not describe fuse ends."
+          }
+        ],
+        "power_plan": "5V 4A adaptör (şebekeden) -> 5V dağıtım hattı. Bu hat üzerinde 5A sigorta, ardından şeridin 5V girişine ve 1000 µF kondansatöre (+/-) bağlanır; ESP32'nin 5V pinine de aynı hat verilir. Tüm GND'ler (adaptör, şerit, ESP32) birbirine bağlanır. Veri: ESP32 GPIO -> 330 ohm -> şerit DIN. Tam beyazda ~3,6 A çeker; yazılımla parlaklık %50 civarına sınırlanarak akım düşük tutulur. Pil kullanılmaz; cihaz prizde sürekli çalışır.",
+        "assumptions": [
+          "Kart olarak BLE özellikli ESP32-DevKitC kullanıldı; telefon tarafı hazır bir BLE terminal/renk uygulaması veya basit bir özel uygulama olabilir (yazılım seçimi donanımı değiştirmez).",
+          "Adaptör 5V 4A olarak seçildi (60 LED tam beyazda ~3,6 A). Yazılımda parlaklık en fazla %50 civarına sınırlanmalı. Seçilen ürün ABD fişli; Türkiye'de kullanmak için uygun fişli (ya da eşdeğer 5V 4A) bir adaptör gerekebilir. Şebeke tarafı yetkili kişi tarafından bağlanmalıdır.",
+          "Adaptörün 5V çıkışı hem şeride hem ESP32'nin 5V pinine ortak bir hat üzerinden verilir; GND'ler ortaktır. Sigorta, adaptör çıkışı ile bu dağıtım hattı arasına konur.",
+          "Güç kesilip geri geldiğinde açılışta varsayılan beyaz renk yanar (son renk hafızada tutulmaz).",
+          "Ek durum LED'i, ekran, buton ve kutu eklenmedi. Opsiyonel: dolap altı montajı için muhafaza kutusu veya kılıf; kablo gerginlik koruması ve konnektör.",
+          "Opsiyonel: veri hattı için 3,3V→5V seviye çevirici (BSS138 gibi) WS2812B'de her zaman gerekmez; sorun yaşanırsa eklenebilir. Ana tasarımda 330 ohm direnç yeterli kabul edildi.",
+          "Şerit tek parça 60 LED olarak kullanılır ve kesilmez."
+        ],
+        "questions": [
+          "Adaptörün fişi hangi bölgede kullanılacak (Türkiye/AB için 230V fişli bir 5V 4A adaptöre geçilsin mi)?",
+          "Telefon tarafında hazır bir BLE uygulaması mı kullanılacak, yoksa renk seçimi için basit bir özel uygulama mı yazılacak?"
+        ],
+        "signal_wires": 2,
+        "power_wires": 4,
+        "wires": [
+          "board.GPIO26 -> led_strip.DIN via data_resistor",
+          "board.GND -> led_strip.GND",
+          "psu_5v_4a.5V -> board.5V (power)",
+          "psu_5v_4a.5V -> led_strip.5V (power)",
+          "bulk_cap.+ -> led_strip.5V (power)",
+          "bulk_cap.- -> led_strip.GND (power)"
+        ],
+        "safety_warnings": [
+          "Adaptörün AC (şebeke) tarafı 100-240 V'tur; fiş ve kablolama yalnızca yetkili bir kişi tarafından yapılmalıdır. Açıkta şebeke bağlantısı bırakmayın.",
+          "ABD tipi 2 kutuplu fiş; Türkiye'de kullanmak için uygun fişli veya eşdeğer 5V 4A adaptör gerekir.",
+          "Adaptör yük altında ısınır; havalandırmalı bir yere yerleştirin, kapalı kutu içinde tam yükte çalıştırmayın.",
+          "Tam beyazda şerit yaklaşık 3,6 A çeker; 5A sigorta ve uygun kesitli kablo kullanın, kısa devreye karşı koruma sağlayın.",
+          "Kondansatörün kutupluluğu ters takılırsa patlayabilir; (+) ve (-) uçlarını kontrol edin.",
+          "Pil kullanılmaz; cihaz prizden beslenir."
+        ],
+        "bom_issues": [
+          "warning:HIGH_CURRENT_LOAD: WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board."
+        ],
+        "wiring_issues": [],
+        "reviews": {
+          "bom": {
+            "verdict": "approve",
+            "summary": "BOM covers the requested 60-LED WS2812B strip driven from an ESP32 over BLE, powered by a 5V 4A adapter with a series resistor, bulk capacitor and fuse in the plan. The only gap is the 5V fuse, which the catalog cannot supply and is already listed as missing. Remaining points are minor.",
+            "issues": [
+              "minor: The chosen 5V 4A adapter is a US-plug unit, and the user is in Turkey. The BOM already flags this, but a 230V-plug 5V 4A supply (or an adapter with a suitable plug) should be selected before ordering.",
+              "minor: The 5A fuse is not in the catalog. It is listed in missing_from_catalog, so it must be sourced separately and placed between the adapter output and the 5V distribution line as the power plan describes.",
+              "minor: The common GND and the BLE colour-selection app are wiring and software items with no catalog part. They are covered by the plan and the ESP32 board, not by a separate BOM line."
+            ]
+          },
+          "wiring": {
+            "verdict": "approve",
+            "summary": "Veri hattı (GPIO26 → 330 Ω → DIN), 5V dağıtımı, kondansatör ve GND bağlantıları çalışacak biçimde kurulmuş; firmware_pin_map ile eşleşiyor ve şebeke/akım uyarıları mevcut. Aşağıdaki iki noktayı montajdan önce netleştirmek yeterli.",
+            "issues": [
+              "minor: Adaptörün negatif (-) dönüş hattı wiring listesinde yer almıyor; yalnızca notlarda 'elle yapılmalı' deniyor. Pin katalogda tanımlı olmasa da bu bağlantı şerit akımının dönüş yolu olduğu için, bağlantı listesine ayrı bir not/kayıt olarak eklenmesi (ör. 'psu_5v_4a GND/dönüş → board GND ve led_strip GND') acemi kullanıcının bunu atlamasını önler.",
+              "minor: 5A sigorta bağlantı listesinde yok; güç bağlantıları doğrudan psu_5v_4a 5V → board 5V ve led_strip 5V olarak gösterilmiş, sigorta yalnızca notlarda geçiyor. Sigortanın adaptör çıkışı ile dağıtım hattı arasında seri olduğu wiring'e veya BOM'a açıkça yazılmalı (katalogda uçları tanımlı değilse en azından bir not olarak).",
+              "minor: ESP32 DevKitC'nin 5V pini şerit hattıyla aynı 5V hattına bağlı; kart USB ile bilgisayara da takılırsa iki güç kaynağı arasında geri besleme riski oluşabilir. Notlara 'geliştirme sırasında USB ile birlikte adaptörü takmayın' uyarısı eklenmesi faydalı olur."
+            ]
+          }
+        },
+        "strong_model_steps": []
+      }
+    }
+  ]
+}

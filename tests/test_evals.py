@@ -167,7 +167,7 @@ def test_case_checks_for_parts_outside_the_catalog(greenhouse_resp):
     assert run_evals.check_case(count, greenhouse_resp, CAT) == ["min_count: soil_moisture_cap x1, want 2"]
 
 
-@pytest.mark.parametrize("name", ["hobby_cases.json", "hobby_cases_2.json"])
+@pytest.mark.parametrize("name", ["hobby_cases.json", "hobby_cases_2.json", "hobby_cases_3.json"])
 def test_hobby_cases_are_well_formed(name):
     import re
     hobby = json.loads((ROOT / "evals" / name).read_text(encoding="utf-8"))
@@ -268,3 +268,4 @@ def test_case_checks_read_as_plain_words():
                                  "At least 2 x hc_sr501", "Gives a safety warning", "No BOM or wiring errors"]
     assert checks_text({"max_bom_errors": 0, "max_wiring_errors": 2}).splitlines() == [
         "At most 0 BOM error(s)", "At most 2 wiring error(s)"]
+    assert checks_text({"must_not_include": ["raspberry_pi_5"]}) == "Does not use: raspberry_pi_5"

@@ -178,6 +178,15 @@ def check_part(args: dict, pages: list[dict]) -> list[ValidationIssue]:
                              "wired by a qualified person.", high))
     # A supply's output current is what the rail checks compare loads with: it must be on the page.
     outs = [p for p in pins if p.get("type") == "power_out"]
+    for p in outs:
+        # An adjustable converter's range (1.23-37 V) is not a voltage the rail checks can use (seen with Haiku:
+        # every part fed by a learned LM2596 got VOLTAGE_MISMATCH). A battery's 3.0-4.2 V stays a range.
+        v = [x for x in p.get("voltage") or [] if isinstance(x, (int, float))]
+        if v and min(v) > 0 and max(v) / min(v) > OUTPUT_RANGE_MAX_RATIO:
+            issues.append(_issue("PART_OUTPUT_RANGE", f"Output {p.get('name')}: {min(v):g}-{max(v):g} V is the range "
+                                 "it can be adjusted to, not the voltage it gives. Set voltage to the usual setting as "
+                                 "one value (e.g. [5.0]) and write the range in the pin's note (e.g. 'Adjustable "
+                                 f"{min(v):g}-{max(v):g} V; assumed set to 5.0V').", [str(p.get("name", ""))]))
     if outs:
         fact = args.get("current_quote") or {}
         quoted = _currents_ma(fact.get("text", "")) if page_has(fact.get("source"), fact.get("text", "")) else []
@@ -191,6 +200,7 @@ def check_part(args: dict, pages: list[dict]) -> list[ValidationIssue]:
 
 
 SELV_MAX_V = 60.0  # safety extra-low voltage (DC); anything above is mains or hazardous
+OUTPUT_RANGE_MAX_RATIO = 2.0  # a power output spanning more than 2:1 is an adjustment range
 
 
 def is_bare_load(pins: list[dict]) -> bool:

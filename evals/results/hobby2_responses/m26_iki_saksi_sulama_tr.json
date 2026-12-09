@@ -1,0 +1,922 @@
+{
+ "spec": {
+  "product_type": "İki saksılı otomatik sulama sistemi",
+  "summary": "İki saksıyı birbirinden bağımsız olarak sulayan bir cihaz. Her saksıdaki toprak nemi ölçülür ve nem eşik değerin altına düşünce yalnızca o saksının pompası kısa süreli çalıştırılır.",
+  "use": "Ev içinde ya da balkonda duran iki saksı bitkisi için, kullanıcının müdahalesi olmadan çalışır. Kurulumdan sonra sensörler toprağa, pompalar su kabına bağlanır.",
+  "environment": "Ev içi veya korumalı balkon; sıçrayan su ve nemli ortam olabilir. Pompa ve sensör kabloları su ile temas etmeyecek şekilde yerleştirilmeli.</environment>\n<parameter name=\"inputs\">[\"2 toprak nem sensörü (her saksı için bir tane)\"]",
+  "inputs": [
+   "2 toprak nem sensörü (her saksı için bir tane)"
+  ],
+  "outputs": [
+   "2 su pompası (her saksı için bir tane, her biri kendi sürücüsüyle)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz tek başına çalışır; telefon uygulaması, Wi-Fi veya Bluetooth bağlantısı yok.",
+   "Sulama, toprak nemi belirli bir eşiğin altına düşünce otomatik başlar ve her saksı bağımsız çalışır.",
+   "Pompalar her seferinde kısa bir süre (örneğin birkaç saniye) çalışır ve bir süre beklenerek aşırı sulamanın önüne geçilir.",
+   "Pompalar su kabından çeker; su kabı ve pompalar saksıların dışında, cihaza yakın bir yerdedir.",
+   "Pompalar ve sensörler için bir 5-12 V adaptör kullanılır; pompa akımını karşılayacak şekilde seçilir.",
+   "Ekran, buton veya durum LED'i yoktur; sistem geri bildirim vermeden çalışır.",
+   "Ortam iç mekân veya korumalı balkon kabul edilmiştir."
+  ],
+  "clarifying_questions": [
+   "Pompaları ve sensörleri şu an seçtiniz mi? Pompanın debisi ve besleme gerilimi, adaptör ve sürücü devresini doğrudan belirler.",
+   "Eşik değerini ve sulama süresini cihaz üzerinden (buton veya ekran) mı ayarlamak istersiniz, yoksa sabit mi olsun?",
+   "Sistemin durumunu (son sulama, su bitti uyarısı) görmek ister misiniz? Telefon bağlantısı veya bir LED gerekip gerekmediğini bu belirler."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Her saksı için ayrı toprak nem sensörü",
+    "why": "Her saksının nemini bağımsız ölçmek, yalnızca kuruyan saksıyı sulamak için gereklidir.",
+    "sources": [
+     "https://www.agromini.com.tr/blog/otomatik-sulama?lang=en"
+    ]
+   },
+   {
+    "feature": "Her saksı için ayrı su pompası ve kendi sürücü devresi (röle veya transistör)",
+    "why": "Pompa, mikrodenetleyiciden doğrudan yeterli akım çekemez; her pompanın bağımsız sürülmesi iki saksıyı ayrı sulamanın şartıdır.",
+    "sources": [
+     "https://www.akvaryum.com/Forum/diy_otomatik_su_tamamlama_unitesi_k838061.asp"
+    ]
+   },
+   {
+    "feature": "5-12 V adaptör ve güç dağıtımı",
+    "why": "Pompalar ve sensörler harici bir DC adaptörden beslenir; adaptörün akımı pompaların toplam akımını karşılamalıdır.",
+    "sources": [
+     "https://www.akvaryum.com/Forum/diy_otomatik_su_tamamlama_unitesi_k838061.asp"
+    ]
+   },
+   {
+    "feature": "Su kabı seviye şamandırası (float switch) ile kuru çalışma koruması",
+    "why": "Su bittiğinde pompa boşta çalışıp zarar görmesin diye su seviyesi algılanır.",
+    "sources": [
+     "https://www.akvaryum.com/Forum/diy_otomatik_su_tamamlama_unitesi_k838061.asp"
+    ]
+   },
+   {
+    "feature": "Pompa başına kısa çalışma süresi ve bekleme (kilit) zamanlayıcısı",
+    "why": "Her sulama kısa tutulup bekleme eklenmezse aşırı sulama ve taşma riski oluşur.",
+    "sources": [
+     "https://www.agromini.com.tr/blog/otomatik-sulama?lang=en"
+    ]
+   },
+   {
+    "feature": "Pompa hattında aşırı akım koruması (sigorta veya PTC)",
+    "why": "Pompa tıkanır ya da kilitlenirse sürücü ve adaptör aşırı akımdan korunmalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Pompa sürücüsünde geri EMF (flyback) diyotu",
+    "why": "DC pompa motoru kapanırken oluşan ters gerilim transistör ya da sürücüyü bozmaması için gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Eşik nemi ve sulama süresi için potansiyometre ayarı",
+    "why": "Eşik ve süreyi cihaz üzerinde ayarlamak, sabit değerlere bağlı kalmadan bitkiye göre değiştirmeyi sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i (çalışıyor, sulama yapıyor, su bitti)",
+    "why": "Kullanıcıya sistemin durumunu göstermek için basit bir gösterge eklenebilir.",
+    "sources": [
+     "https://tr.jardineriaon.com/otomatik-sulama-kaplar%C4%B1.html"
+    ]
+   },
+   {
+    "feature": "Arıza ve su bitti uyarı göstergesi veya buzzer",
+    "why": "Sistem arızalarını algılayıp kullanıcıyı uyarmak sulama kayıplarını önler.",
+    "sources": [
+     "https://tr.jardineriaon.com/otomatik-sulama-kaplar%C4%B1.html"
+    ]
+   },
+   {
+    "feature": "Her pompa için sigortalı çıkış ve LED göstergeli röle",
+    "why": "Her pompanın çalışma durumunu ayrı görmek ve arızayı izole etmek için kullanılır.",
+    "sources": []
+   },
+   {
+    "feature": "Uzun kablolu sensörler ve su geçirmez bağlantı klemensleri",
+    "why": "Sensör ve pompa kablolarının su ile temas etmemesi, nemli ortamda kısa devre riskini azaltır.",
+    "sources": []
+   },
+   {
+    "feature": "Ters polarite ve kısa devre koruma diyotu",
+    "why": "Adaptörün yanlış takılmasında devrenin zarar görmesini önler.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Saksılar için otomatik sulama: Sağlıklı bitkiler için eksiksiz bir rehber",
+    "url": "https://tr.jardineriaon.com/otomatik-sulama-kaplar%C4%B1.html"
+   },
+   {
+    "title": "Dy Otomatik Su Tamamlama nitesi",
+    "url": "https://www.akvaryum.com/Forum/diy_otomatik_su_tamamlama_unitesi_k838061.asp"
+   },
+   {
+    "title": "Otomatik Çiçek Sulama Sistemi Rehberi",
+    "url": "https://www.guneysuteknik.com/blog/otomatik-cicek-sulama-sistemi"
+   },
+   {
+    "title": "Çift Çıkışlı Otomatik Sulama Sistemleri 2026",
+    "url": "https://www.accio.com/plp/tr/%C3%A7ift-%C3%A7%C4%B1k%C4%B1%C5%9Fl%C4%B1-otomatik-sulama"
+   },
+   {
+    "title": "Otomatik sulama sistemi kendin yap – İzmir Hunter-Rainbird Otomatik Sulama & Damla Sulama Sistemleri",
+    "url": "https://www.damlamaborusu.com/otomatik-sulama-sistemi-kendin-yap"
+   },
+   {
+    "title": "Otomatik Sulama Sistemi Fiyatları, Modelleri 1178 Ürün",
+    "url": "https://www.hepsiburada.com/otomatik-sulama-sistemi-x-s21735"
+   },
+   {
+    "title": "Otomatik Sulama Sistemi Nedir? Zon Mantığı + Malzeme Listesi",
+    "url": "https://www.toptansulama.com/blog/icerik/otomatik-sulama-sistemi-nedir-zon-mantigi-temel-malzeme-listesi-ve-kurulum-plani"
+   },
+   {
+    "title": "Otomatik Sulama Sistemi–Akıllı Sulama ile Su ve Zaman Tasarrufu",
+    "url": "https://www.agromini.com.tr/blog/otomatik-sulama?lang=en"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan iki saksıyı bağımsız sulamak için uygun: her saksıda nem sensörü, ayrı röle ve ayrı pompa var, flyback diyotları ve 5 V adaptör mevcut. Şamandıra ve PTC sigorta kataloğda yok; bunlar missing_from_catalog'da listelendiği için sipariş öncesi harici olarak temin edilmeli.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Şamandıra (float switch) ve PTC sigorta kataloğda yok. Bunlar missing_from_catalog'da olduğu için kabul edilebilir, ancak part_requests boş bırakılmış; sipariş öncesi bu iki parça harici olarak bulunup eklenmeli.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Şamandıranın Nano'ya bağlantı şekli (pull-up/pull-down direnci dahil) connectivity bölümünde tanımlı değil; kablolama aşamasında netleştirilmeli.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Spec 5-12 V adaptör diyor, BOM 5 V seçti. Pompa 3-6 V olduğu için bu geçerli, ancak debi/besleme sorusu kullanıcıya hâlâ açık; 12 V pompa istenirse adaptör, röle ve pompa değişmeli.",
+     "instance_ids": [
+      "adapter",
+      "pump1",
+      "pump2"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Her saksı için ayrı toprak nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "soil1",
+      "soil2"
+     ]
+    },
+    {
+     "feature": "Her saksı için ayrı su pompası ve kendi sürücü devresi (röle veya transistör)",
+     "status": "covered",
+     "instance_ids": [
+      "pump1",
+      "pump2",
+      "relay1",
+      "relay2"
+     ]
+    },
+    {
+     "feature": "5-12 V adaptör ve güç dağıtımı",
+     "status": "covered",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "feature": "Su kabı seviye şamandırası (float switch) ile kuru çalışma koruması",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Pompa başına kısa çalışma süresi ve bekleme (kilit) zamanlayıcısı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Pompa hattında aşırı akım koruması (sigorta veya PTC)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Pompa sürücüsünde geri EMF (flyback) diyotu",
+     "status": "covered",
+     "instance_ids": [
+      "flyback1",
+      "flyback2"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Pompa, röle, flyback diyotu, nem sensörü ve güç bağlantıları çalışır görünüyor. Ancak kuru çalışma korumasını sağlayacak şamandıra ne BOM'da ne bağlantılarda ne de firmware_pin_map'te yer alıyor; bu eksik giderilmeden plan onaylanmamalı.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "Şamandıra (float switch) için bir BOM parçası yok, bağlantı yok ve firmware_pin_map içinde FLOAT_PIN yok. Wiring notları D4'ten söz ediyor ama bu bağlantı çizilmemiş. Bu koruma istenen gereksinimlerden biri olduğu için BOM'a şamandıra parçası eklenmeli, bir ucu D4'e, diğer ucu GND'ye bağlanmalı ve firmware_pin_map'e \"FLOAT_PIN\": \"D4\" eklenmeli. Yazılımda INPUT_PULLUP kullanılmalı.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "PTC sigorta BOM'da ve bağlantılarda yok; güç planı ve güvenlik uyarısı onu öneriyor. Eklenecekse adaptör +5V ile relay1/relay2 COM arasına seri bağlanmalı. Şu an plan yalnızca öneri olarak kalıyor.",
+     "instance_ids": [
+      "adapter",
+      "relay1",
+      "relay2"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Flyback diyot notları doğru yönü veriyor (katot M+, anot M-), ancak 'katot + tarafa' ifadesi beginner için şeritli ucun kablo tarafını açıkça belirtmeli. Ayrıca diyotun pompa uçlarına lehim/klemensle sabitlendiğini kontrol etmeleri gerektiğini eklemek faydalı olur.",
+     "instance_ids": [
+      "flyback1",
+      "flyback2"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "İki saksıyı birbirinden bağımsız sulayan otomatik sistem: her saksıda bir toprak nem sensörü ve kendi pompası, nem eşiğin altına düşünce yalnızca o saksının pompası kısa süre çalışır. Cihaz Wi-Fi/Bluetooth kullanmadan, adaptörle çalışır.",
+  "assumptions": [
+   "Kart olarak 5 V mantıklı, kablosuz gerektirmeyen Arduino Nano seçildi; iki toprak sensörü için iki analog giriş yeterli.",
+   "Pompalar 5 V adaptörden beslenir (pompa 3-6 V aralığında). Spec 5-12 V dedi; 12 V pompa seçilirse adaptör ve sürücü değişir.",
+   "Her pompa için birer röle modülü kullanıldı (aktif LOW). Röle, pompa akımını ayrı hatta anahtarlar; mikrodenetleyici pompayı doğrudan sürmez.",
+   "Her pompanın uçlarına bir 1N4007 flyback diyotu eklendi (katot + tarafa).",
+   "Su kabında kuru çalışma koruması için bir şamandıra (float switch) eklendi; araştırmada zorunlu olarak istendiği için. Şamandıra, pompa kabının içinde durur ve sinyali Nano'ya okunur.",
+   "Sulama süresi, bekleme (kilit) süresi ve eşik değeri yazılımda sabit tanımlanır; potansiyometre eklenmedi (isteğe bağlı).",
+   "Durum LED'i, buzzer, sigortalı çıkış ve ters polarite diyotu bu sürümde yok; istenirse eklenebilir (isteğe bağlı ek).",
+   "Pompa hattında aşırı akım koruması (PTC sigorta) için ayrı bir parça talep edildi."
+  ],
+  "clarifying_questions": [
+   "Pompanın debisi ve besleme gerilimi nedir? 5 V yerine 12 V pompa istenirse adaptör, röle ve sürücü değişir.",
+   "Eşik nemi ve sulama süresi sabit mi kalsın, yoksa cihaz üzerinden (potansiyometre veya buton) mi ayarlansın?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Ana kontrolcü: iki toprak sensörünü okur, iki rölenin üzerinden pompaları yönetir, şamandırayı izler.",
+    "interface": "adc",
+    "why": "Küçük, ucuz ve 5 V mantıklı; sensör çıkışları (1.2-2.5 V) doğrudan analog girişe gider. Kablosuz gerekmediği için ESP32 gereksiz.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil1",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "1. saksının toprak nemi (analog çıkış)",
+    "interface": "adc",
+    "why": "Kapasitif tip, korozyona dayanıklı ve dirençli sensörlere göre daha uzun ömürlü.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil2",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "2. saksının toprak nemi (analog çıkış)",
+    "interface": "adc",
+    "why": "Her saksı için bağımsız ölçüm; ayrı analog kanal.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay1",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "1. pompanın anahtarı",
+    "interface": "gpio",
+    "why": "Pompa akımını mikrodenetleyiciden ayırır; 5 V tetikleme Nano ile uyumlu.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay2",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "2. pompanın anahtarı",
+    "interface": "gpio",
+    "why": "Her pompa bağımsız sürülsün diye ayrı röle.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump1",
+    "id": "water_pump_5v",
+    "quantity": 1,
+    "role": "1. saksıyı sulayan mini dalgıç pompa",
+    "interface": "power",
+    "why": "Küçük saksılar için yeterli debi, 3-6 V ile 5 V adaptörle uyumlu.",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump2",
+    "id": "water_pump_5v",
+    "quantity": 1,
+    "role": "2. saksıyı sulayan mini dalgıç pompa",
+    "interface": "power",
+    "why": "Her saksı için bağımsız pompa.",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flyback1",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "1. pompanın flyback diyotu",
+    "interface": "power",
+    "why": "Pompa kapanırken oluşan ters gerilimi söndürür.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flyback2",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "2. pompanın flyback diyotu",
+    "interface": "power",
+    "why": "Pompa kapanırken oluşan ters gerilimi söndürür.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Tüm sistemin 5 V güç kaynağı (pompalar, röleler, sensörler, Nano)",
+    "interface": "power",
+    "why": "İki pompa tepe akımı (~0,8 A) ve diğer yükler için 2 A yeterli; ayrı adaptör sayesinde pompa akımı kartı etkilemez.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "relay1",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "Daha ucuz ve sessiz; ancak baz direnci gerekir, ısınma ve kablolama daha dikkat ister. Pompa akımı (~400 mA) 600 mA sınırının altında kalır."
+   },
+   {
+    "replace_id": "relay2",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "Daha ucuz ve sessiz; ancak baz direnci gerekir, ısınma ve kablolama daha dikkat ister."
+   },
+   {
+    "replace_id": "board",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Wi-Fi/Bluetooth ile ileride uzaktan izleme eklenebilir; ancak 3.3 V mantık olduğu için röle ve sensör seviyelerine dikkat edilmeli, ADC'de Wi-Fi açıkken yalnızca ADC1 pinleri kullanılmalı."
+   }
+  ],
+  "power_plan": "Tek 5 V 2 A adaptör (screw terminal ile) hem Nano'nun 5V pinini hem pompa ve röle hatlarını besler; GND'ler ortaktır. Pompa tepe akımı yaklaşık 400 mA x 2 olduğundan adaptör yeterlidir. Röleler ve sensörler ek olarak birkaç yüz mA çeker. Pompa hattına PTC sigorta önerilir.",
+  "missing_from_catalog": [
+   "Su kabı ve saksıları bağlayan hortum, pompa çıkışı ve su geçirmez kablo klemensleri (mekanik parçalar)",
+   "Cihazın muhafazası ve nemli ortam için kapak (mekanik)",
+   "Mini plastik şamandıra seviye şalteri (float switch), NO kontaklı, 2 telli, yaklaşık 1 m kablo, 5-24 V / 1 A ve üzeri (örn. 'Plastic float level switch NO 2-wire') (The pages describe reed-contact float switches (for example elobau 200012: 1 m cable, 1A NO contact), but they are rated 48 V AC/DC and 0.5 A max, not the requested 5-24 V / 1 A. None of the pages name the two cable wires, so no pinout can be quoted.)",
+   "Yeniden kurulabilir PTC sigorta 1,1 A (örn. MF-MSMF110 / 1206 SMD ya da radyal PTC 1.1A 6V) (The pages give ratings for resettable PTC fuses (for example WT-1206-110 with 1.1A hold, 2.2A trip, 6V max), but none gives terminal labels or a pinout. A PTC fuse is a two-terminal series part with no named pins, so no pin entries can be quoted from the pages.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "soil1",
+     "pin": "AOUT"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "1. saksı nem sensörü analog çıkışı; sensör 5 V ile beslenir, çıkış 1,2-2,5 V aralığında kalır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "A1"
+    },
+    "to": {
+     "instance_id": "soil2",
+     "pin": "AOUT"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "2. saksı nem sensörü analog çıkışı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "relay1",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "1. pompa rölesi; röle aktif LOW, pompa kapalı tutulmalı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "relay2",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "2. pompa rölesi; röle aktif LOW."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adaptör Nano'nun 5V pinine girer (regülatör atlanır; 5V rayı 500 mA sınırı içinde kalmalı)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: adaptör ve kart GND'si bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay1",
+     "pin": "VCC"
+    },
+    "note": "1. röle bobini 5 V adaptörden beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay2",
+     "pin": "VCC"
+    },
+    "note": "2. röle bobini 5 V adaptörden beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay1",
+     "pin": "GND"
+    },
+    "note": "1. röle GND ortak topraklaya."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay2",
+     "pin": "GND"
+    },
+    "note": "2. röle GND ortak topraklaya."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "soil1",
+     "pin": "VCC"
+    },
+    "note": "1. nem sensörü 5 V ile beslenir (klon sensörler 5 V gerektirebilir)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "soil2",
+     "pin": "VCC"
+    },
+    "note": "2. nem sensörü 5 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil1",
+     "pin": "GND"
+    },
+    "note": "1. sensör GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil2",
+     "pin": "GND"
+    },
+    "note": "2. sensör GND."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay1",
+     "pin": "COM"
+    },
+    "note": "1. pompa hattı: adaptör +5V röle ortak kontağına gider."
+   },
+   {
+    "from": {
+     "instance_id": "relay1",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "pump1",
+     "pin": "M+"
+    },
+    "note": "1. röle açık kontağı pompa 1 artı ucuna gider (pompa akımı röleden geçer)."
+   },
+   {
+    "from": {
+     "instance_id": "pump1",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "note": "1. pompa eksi ucu adaptör GND'sine gider."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay2",
+     "pin": "COM"
+    },
+    "note": "2. pompa hattı: adaptör +5V röle ortak kontağına gider."
+   },
+   {
+    "from": {
+     "instance_id": "relay2",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "pump2",
+     "pin": "M+"
+    },
+    "note": "2. röle açık kontağı pompa 2 artı ucuna gider."
+   },
+   {
+    "from": {
+     "instance_id": "pump2",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "note": "2. pompa eksi ucu adaptör GND'sine gider."
+   },
+   {
+    "from": {
+     "instance_id": "flyback1",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "pump1",
+     "pin": "M+"
+    },
+    "note": "1N4007 katodu (şeritli uç) pompa artı tarafına, anodu eksi tarafa; ters polarite yönü."
+   },
+   {
+    "from": {
+     "instance_id": "flyback1",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "pump1",
+     "pin": "M-"
+    },
+    "note": "Flyback diyot anodu pompa eksi ucuna."
+   },
+   {
+    "from": {
+     "instance_id": "flyback2",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "pump2",
+     "pin": "M+"
+    },
+    "note": "1N4007 katodu pompa 2 artı tarafına."
+   },
+   {
+    "from": {
+     "instance_id": "flyback2",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "pump2",
+     "pin": "M-"
+    },
+    "note": "Flyback diyot anodu pompa 2 eksi ucuna."
+   }
+  ],
+  "firmware_pin_map": {
+   "SOIL1_PIN": "A0",
+   "SOIL2_PIN": "A1",
+   "RELAY1_PIN": "D2",
+   "RELAY2_PIN": "D3"
+  },
+  "wiring_notes": [
+   "Önce adaptörü takmadan tüm GND bağlantılarını yap; sonra +5V hatlarını bağla ve adaptörü en son prize tak.",
+   "Yazılımın ilk satırında RELAY1_PIN ve RELAY2_PIN OUTPUT olarak ayarlayıp hemen HIGH yazmalı; röle aktif LOW olduğu için HIGH röleyi kapalı tutar. Bu, Nano açılışında pin durumu belirsizken pompanın kendiliğinden çalışmasını engeller.",
+   "Kuru çalışma koruması için şamandıra (NO kontaklı float switch) gerekli, ancak bu BOM'da bu parça yok ve bağlantısı çizilmedi; eklendiğinde bir ucu D4'e, diğer ucu GND'ye bağlanmalı ve yazılımda INPUT_PULLUP kullanılmalı. Tedarikçi kablo renkleri doğrulanmalı.",
+   "PTC sigorta (1,1 A) önerilir ancak bu BOM'da yok ve çizilmedi; eklenirse adaptör +5V ile röle COM arasına seri takılmalıdır.",
+   "Sensörleri önce kuru ve ıslak toprakta okuyup kuru/ıslak eşik değerlerini kalibre et (çıkış ıslakta düşer).",
+   "Sensörlerin üst elektronik kısmını su geçirmez şekilde kapat; pompa ve kablo bağlantılarını klemensle yalıtla."
+  ],
+  "safety_warnings": [
+   "5 V adaptörün giriş tarafı 230 V şebekeye bağlanır ve yüksek gerilim taşır: adaptörü kuru, su ve nemden uzak bir prizde kullan; şebeke kablosu ve priz yalıtılmış olmalı; adaptör takılıyken kablolara dokunma.",
+   "Pompalar su içinde çalışır: tüm elektrik bağlantıları su geçirmez biçimde yalıtılmalı ve adaptör su ile temas etmemeli.",
+   "Şamandıra bu BOM'da olmadığı için pompa kuru çalışmaya karşı korumasızdır; kuru çalışma pompayı ısındırıp zarar verebilir. Şamandıra eklenene kadar pompa süresini kısa tut ve su seviyesini elle kontrol et.",
+   "Pompa hattı yaklaşık 400 mA tepe akımı (iki pompa toplamda ~800 mA) taşır; kısa devreye karşı PTC sigorta önerilir (bu BOM'da henüz yok)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 171,
+    "output_tokens": 1358,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8708,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4505,
+    "output_tokens": 2281,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11516,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2445,
+    "output_tokens": 5282,
+    "cache_read_tokens": 32945,
+    "cache_write_tokens": 0,
+    "latency_ms": 26928,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 40276,
+    "output_tokens": 3166,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 24258,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4527,
+    "output_tokens": 2032,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 9466,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 36603,
+    "output_tokens": 13080,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 51042,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 18807,
+    "output_tokens": 7413,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 38378,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 173256,
+  "est_cost_usd": 0.028645
+ },
+ "sourcing": [
+  {
+   "request": "Mini plastik şamandıra seviye şalteri (float switch), NO kontaklı, 2 telli, yaklaşık 1 m kablo, 5-24 V / 1 A ve üzeri (örn. 'Plastic float level switch NO 2-wire')",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe reed-contact float switches (for example elobau 200012: 1 m cable, 1A NO contact), but they are rated 48 V AC/DC and 0.5 A max, not the requested 5-24 V / 1 A. None of the pages name the two cable wires, so no pinout can be quoted."
+  },
+  {
+   "request": "Yeniden kurulabilir PTC sigorta 1,1 A (örn. MF-MSMF110 / 1206 SMD ya da radyal PTC 1.1A 6V)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages give ratings for resettable PTC fuses (for example WT-1206-110 with 1.1A hold, 2.2A trip, 6V max), but none gives terminal labels or a pinout. A PTC fuse is a two-terminal series part with no named pins, so no pin entries can be quoted from the pages."
+  }
+ ]
+}

@@ -226,7 +226,20 @@ diagram, without the code writer. Goal: that pipeline works cleanly, checked on 
       widened). Final result: `evals/results/2026-12-09_llm_claude-haiku-5-5_hobby-haiku-final.json`
 - [x] I33: curated `lm2596_buck`, `vehicle_12v_supply`, `battery_pack_4xaa`, `load_cell_bar` for the three
       left (h06 car tracker, h07 hexapod, h09 beehive scale); these three are not re-run yet
-- [ ] Then the second set, `evals/hobby_cases_2.json` (50 new projects), once the user has checked it
+- [x] Second set, `evals/hobby_cases_2.json` (50 new projects, checked by the user), on Haiku: 35/50 pass,
+      38/50 after three checks were widened for valid designs (on-board LED, camera motion detection, a
+      larger 5V supply); $1.13, about $0.02 per project. Excel `evals/results/hobby2_projects.xlsx`, review
+      `evals/results/hobby2_review.json`
+- [x] Fixes from the second set (I34-I36, each with tests): curated `reed_switch`, `water_level_sensor`,
+      `battery_pack_3xaa`, `battery_pack_2s_18650`, `adapter_6v_5a`, `ptc_heater_12v`, `model_railway_track`;
+      the part finder refuses an adjustable output range (PART_OUTPUT_RANGE) and gives the set value; a
+      divider watching a rail that also feeds a load is one signal (no PIN_CONFLICT)
+- [ ] Next: re-run the 12 failures of the second set and h06/h07/h09 of the first
+- [x] Third set, `evals/hobby_cases_3.json`: 50 projects chosen to be hard to get right (5V signals into
+      3.3V boards, no ADC on the Pi 5, ADC2 with WiFi, same I2C addresses, ESP32-CAM pin budget, high-current
+      and mains loads, 36V/4S/3S batteries, two boards in one project, a vague request, a prompt injection).
+      Each case has a `risk` line; Excel for review `evals/results/hobby_cases_3.xlsx`
+- [ ] Third set: the user reviews the Excel, then run it on Haiku and fix what it finds
 
 ## Decisions log
 - 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and

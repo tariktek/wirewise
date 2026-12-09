@@ -3,8 +3,9 @@ before the cases are run:
 
     python evals/cases_xlsx.py evals/hobby_cases_2.json -o evals/results/hobby_cases_2.xlsx
 
-Sheet "Projects": one row per case with the request, the expected design, the automatic checks in plain
-words, and two empty columns for the reviewer (a verdict from a list: OK / Change / Remove, and notes).
+Sheet "Projects": one row per case with the request, the expected design, why it may fail (the
+case's "risk", if any), the automatic checks in plain words, and two empty columns for the reviewer
+(a verdict from a list: OK / Change / Remove, and notes).
 Sheet "Summary": cases per difficulty and language.
 """
 from __future__ import annotations
@@ -46,6 +47,8 @@ def checks_text(checks: dict) -> str:
         lines.append(f"Asks at least {checks['min_questions']} question(s)")
     if checks.get("safety_warning"):
         lines.append("Gives a safety warning")
+    if checks.get("must_not_include"):
+        lines.append(f"Does not use: {', '.join(checks['must_not_include'])}")
     errs = (checks.get("max_bom_errors"), checks.get("max_wiring_errors"))
     if errs == (0, 0):
         lines.append("No BOM or wiring errors")
@@ -62,7 +65,7 @@ def build(cases: list[dict], title: str) -> Workbook:
     ws = wb.active
     ws.title = "Projects"
     cols = [("ID", 24), ("Difficulty", 10), ("Lang", 6), ("Request (what the user types)", 60),
-            ("Expected design (by the test author)", 55), ("Automatic checks", 46),
+            ("Expected design (by the test author)", 55), ("Why it may fail", 40), ("Automatic checks", 46),
             ("Your verdict", 13), ("Your notes", 40)]
     ws.append([c for c, _ in cols])
     for k, (_, width) in enumerate(cols, 1):
@@ -72,16 +75,16 @@ def build(cases: list[dict], title: str) -> Workbook:
         ws.column_dimensions[cell.column_letter].width = width
     for c in cases:
         ws.append([c["id"], c.get("difficulty", ""), c.get("lang", ""), c["description"], c.get("expect", ""),
-                   checks_text(c.get("checks", {})), "", ""])
+                   c.get("risk", ""), checks_text(c.get("checks", {})), "", ""])
         row = ws.max_row
         fill = PatternFill("solid", fgColor=FILL.get(c.get("difficulty", ""), "FFFFFF"))
         for k in range(1, len(cols) + 1):
             cell = ws.cell(row=row, column=k)
             cell.alignment = Alignment(vertical="top", wrap_text=True)
-            cell.fill = REVIEW if k > 6 else fill
+            cell.fill = REVIEW if k > 7 else fill
     verdict = DataValidation(type="list", formula1='"OK,Change,Remove"', allow_blank=True)
     ws.add_data_validation(verdict)
-    verdict.add(f"G2:G{ws.max_row}")
+    verdict.add(f"H2:H{ws.max_row}")
     ws.freeze_panes = "D2"
     ws.auto_filter.ref = ws.dimensions
 

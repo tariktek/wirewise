@@ -1,0 +1,823 @@
+{
+ "spec": {
+  "product_type": "Su deposu seviye ölçer ve pompa kontrol cihazı",
+  "summary": "Depo kapağına monte ultrasonik sensör su seviyesini ölçer. Seviye %20'nin altına inince pompayı çalıştırır ve anlık doluluk yüzdesini OLED ekranda gösterir.",
+  "use": "Su deposunun kapağına sabit monte edilir. Kullanıcı ekrandan doluluk oranını takip eder; pompa otomatik çalışır, elle müdahale gerekmez.",
+  "environment": "Depo kapağında, su buharı ve sıçrama olabilecek bir yerde çalışır. Nemli ortam ve yoğuşmaya karşı koruma gerekir. Dış mekân kullanımı varsa hava koşullarına dayanıklı muhafaza gerekir (kesin ortam henüz belirtilmedi).</environment>\n<inputs>[\"Ultrasonik mesafe sensörü (depo kapağına bakacak şekilde, su yüzeyine olan mesafeyi ölçer)\"]</inputs>\n<outputs>[\"OLED ekranda su seviyesi yüzdesi\", \"Pompa sürücüsü (röle veya MOSFET ile pompayı açıp kapatır)\"]</outputs>\n<link>[]</link>\n<power>adapter</power>\n<assumptions>[\"Cihaz tek başına çalışır; telefon, bilgisayar veya bulut bağlantısı yok.\", \"Pompa sabit bir yerde çalışan elektrikli su pompasıdır; bu yüzden güç kaynağı adaptörlüdür.\", \"Pompa, sensör ve OLED için ortak bir adaptör kullanılır; pompanın gerilimi ve akımı belirtilmediği için pompa gücü henüz kesinleşmemiştir.\", \"Pompa %20'nin altında açılır. Kapanma seviyesi belirtilmediği için dolunca (%100 civarı) kapanacak şekilde varsayıldı ve histerezis eklendi.\", \"Seviye yüzdesi, sensör ölçümünden boş/dolu mesafe kalibrasyonu ile hesaplanır.\", \"Pompa kuru çalışmaya karşı korunmaz (ayrı bir koruma sensörü eklenmedi).\"]</assumptions>\n<clarifying_questions>[\"Pompanın gerilimi ve gücü nedir (ör. 220 V şebeke pompası mı, 12 V DC pompa mı)? Bu, röle/sürücü ve muhafaza seçimini değiştirir.\", \"Cihaz dış mekânda mı, yoksa kapalı bir alanda mı kullanılacak? Hava koşullarına dayanıklı kutu gerekip gerekmediğini bu belirler.\", \"Pompa %100 dolunca mı kapansın, yoksa farklı bir üst seviyede mi? Ayrıca pompa su bitince kuru çalışmayı önleyecek bir koruma istenir mi?\"]</clarifying_questions>\n",
+  "inputs": [],
+  "outputs": [],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [],
+  "clarifying_questions": [],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ultrasonik mesafe sensörü (su yüzeyine olan mesafeyi ölçer)",
+    "why": "Seviye yüzdesi sensörün su yüzeyine olan mesafesinden hesaplanır; cihazın temel ölçüm girdisidir.",
+    "sources": [
+     "https://www.aliexpress.com/w/wholesale-ultrasonic-level-gauge-sensor.html",
+     "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu"
+    ]
+   },
+   {
+    "feature": "pompa sürücüsü (röle veya MOSFET)",
+    "why": "Mikrodenetleyici pompayı doğrudan süremez; pompa akımını taşıyan röle ya da MOSFET sürücü gerekir. Kaynak sayfa da sensörün doğrudan pompa çekemediğini ve araya röle konması gerektiğini belirtiyor.",
+    "sources": [
+     "https://www.devremarkt.com/su-seviye-sensoru-52mm-P713",
+     "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu"
+    ]
+   },
+   {
+    "feature": "OLED ekran (doluluk yüzdesi)",
+    "why": "Kullanıcının anlık doluluk oranını takip etmesi için ekran gereklidir; spec'te istenen çıktıdır.",
+    "sources": []
+   },
+   {
+    "feature": "adaptör güç girişi ve gerilim regülasyonu",
+    "why": "Cihaz adaptörle beslenir; sensör, OLED ve pompa sürücüsü için uygun gerilim ve akım sağlanmalıdır, pompa gücü henüz belirsizdir.",
+    "sources": []
+   },
+   {
+    "feature": "üst ve alt seviye eşiği histerezisi (yazılım-destekli kalibrasyon ile boş/dolu mesafe)",
+    "why": "Pompanın %20'de açılıp dolunca kapanması için boş/dolu mesafe kalibrasyonu ve histerezis gerekir; aksi halde pompa sürekli açılıp kapanır.",
+    "sources": [
+     "https://www.devremarkt.com/su-seviye-sensoru-52mm-P713"
+    ]
+   },
+   {
+    "feature": "nem ve sıçramaya karşı muhafaza (IP korumalı kutu, sensör su geçirmez)",
+    "why": "Depo kapağında su buharı ve sıçrama olduğu için elektronik ve sensör koruma gerektirir; IP67 sınıfı kutu ve su geçirmez sensör bu ihtiyacı karşılar.",
+    "sources": [
+     "https://delcomrf.com/urunlerimiz/su-deposu-ve-pompa-arasi-rf-otomasyon",
+     "https://www.aliexpress.com/w/wholesale-ultrasonic-level-gauge-sensor.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "kuru çalışma koruması sensörü",
+    "why": "Su bittiğinde pompanın kuru çalışmasını önlemek için ayrı bir sensör veya alarm eklenebilir; spec bunu eklememiştir.",
+    "sources": [
+     "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu"
+    ]
+   },
+   {
+    "feature": "taşma (üst seviye) koruması",
+    "why": "Pompanın su dolunca kapanmasını garanti eden ayrı bir üst seviye sensörü, taşmayı önler.",
+    "sources": [
+     "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu",
+     "https://tr.made-in-china.com/co_chinagoldenelectric/product_Float-Multi-Point-2-Wires-100-200mm-Water-Level-Magnetic-Stainless-Steel-Float-Switch-Water-Tank-Level-Sensor_ysssursnog.html"
+    ]
+   },
+   {
+    "feature": "yedek şamandıra seviye anahtarı",
+    "why": "Ultrasonik ölçüme ek olarak mekanik şamandıra, sensör arızasında pompa kontrolünü yedekleyebilir.",
+    "sources": [
+     "https://www.devremarkt.com/su-seviye-sensoru-52mm-P713",
+     "https://tr.made-in-china.com/co_chinagoldenelectric/product_Float-Multi-Point-2-Wires-100-200mm-Water-Level-Magnetic-Stainless-Steel-Float-Switch-Water-Tank-Level-Sensor_ysssursnog.html"
+    ]
+   },
+   {
+    "feature": "durum LED'i (pompa çalışıyor / hata)",
+    "why": "Pompanın açık olup olmadığını ve arıza durumunu hızlıca göstermek için basit gösterge eklenebilir.",
+    "sources": [
+     "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu"
+    ]
+   },
+   {
+    "feature": "dış mekân hava koşullarına dayanıklı şeffaf kapaklı kutu",
+    "why": "Dış mekânda kullanılırsa darbe ve hava koşullarına dayanıklı, şeffaf kapaklı bir kutu tercih edilir.",
+    "sources": [
+     "https://delcomrf.com/urunlerimiz/su-deposu-ve-pompa-arasi-rf-otomasyon"
+    ]
+   },
+   {
+    "feature": "sıcaklık sensörü",
+    "why": "Ortam sıcaklığı ile ölçüm hızı değiştiği için sıcaklık kompanzasyonu sağlayabilir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Su Deposu ve Pompa Arası RF Otomasyon - DelcomRF Endüstriyel Otomasyon",
+    "url": "https://delcomrf.com/urunlerimiz/su-deposu-ve-pompa-arasi-rf-otomasyon"
+   },
+   {
+    "title": "Ağırlık Çok Nokta 2 Kablolar 100~200mm Su Seviyesi Manyetik Paslanmaz Çelik Ağırlık Anahtarı Su Deposu Seviye Sensörü-Çin'inŞamandıra Anahtarı, Seviye Kontrol Cihazı",
+    "url": "https://tr.made-in-china.com/co_chinagoldenelectric/product_Float-Multi-Point-2-Wires-100-200mm-Water-Level-Magnetic-Stainless-Steel-Float-Switch-Water-Tank-Level-Sensor_ysssursnog.html"
+   },
+   {
+    "title": "Su Deposu Otomasyonu ve Seviye Kontrol Sistemleri | Segment Otomasyon",
+    "url": "https://segmentotomasyon.com/cozumler/su-deposu-otomasyonu"
+   },
+   {
+    "title": "Su Seviye Sensörü 52mm - Elektronik Komponent ve Geliştirme Kartları | Devremarkt",
+    "url": "https://www.devremarkt.com/su-seviye-sensoru-52mm-P713"
+   },
+   {
+    "title": "SITRANS LT500 seviye, akış, pompa uygulamaları için kontrol cihazı | Siemens",
+    "url": "https://www.siemens.com/tr-tr/products/sitrans/lt500"
+   },
+   {
+    "title": "level float switch: AliExpress'te ücretsiz gönderimle level float switch satın alın version",
+    "url": "https://www.aliexpress.com/w/wholesale-level-float-switch.html"
+   },
+   {
+    "title": "Kuyu Kontrol Panosu | Bilge Sulama ve Otomasyon",
+    "url": "https://www.bilgeakillisulama.com/cozumler/akilli-sulama/kuyu-kontrol-panosu"
+   },
+   {
+    "title": "ultrasonic level gauge sensor: AliExpress'te ücretsiz gönderimle ultrasonic level gauge sensor satın alın version",
+    "url": "https://www.aliexpress.com/w/wholesale-ultrasonic-level-gauge-sensor.html"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, spec'teki ana işlevleri karşılıyor: su geçirmez JSN-SR04T ile seviye ölçümü, röle ile pompa sürüşü, I2C OLED ile yüzde gösterimi ve 5 V adaptörle besleme. Pompa geriliminin henüz belirsiz olması ve IP korumalı muhafazanın katalogda olmaması dışında ciddi bir sorun görmüyorum.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Pompa gerilimi (5 V mini pompa varsayımı) doğrulanmadı. 12 V pompa çıkarsa adaptör, röle ve güç planı değişir. Sipariş öncesi kullanıcıdan pompa gerilimi ve akımı netleştirilmeli.",
+     "instance_ids": [
+      "pump",
+      "psu",
+      "pump_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Histerezis (%20 aç, ~%100 kapat) ve boş/dolu kalibrasyonu yazılımda uygulanacak; BOM'da bunun için ayrı bir parça gerekmiyor, ancak kalibrasyon adımının firmware planında yer aldığından emin olun.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kuru çalışma koruması eklenmedi. Spec bunu açıkça dışarıda bıraktığı için sorun değil, ama pompanın su bitince zarar görme riski kullanıcıya bildirilmeli.",
+     "instance_ids": [
+      "pump"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "IP korumalı muhafaza ve transdüser montaj parçaları katalogda yok; missing_from_catalog içinde listelendiği için kabul edilebilir. Kapak montajında transdüserin aşağı bakacak şekilde sabitlenmesi ve kablo rakorlarının eklenmesi gerekir.",
+     "instance_ids": [
+      "ultrasonic"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ultrasonik mesafe sensörü (su yüzeyine olan mesafeyi ölçer)",
+     "status": "covered",
+     "instance_ids": [
+      "ultrasonic"
+     ]
+    },
+    {
+     "feature": "pompa sürücüsü (röle veya MOSFET)",
+     "status": "covered",
+     "instance_ids": [
+      "pump_relay"
+     ]
+    },
+    {
+     "feature": "OLED ekran (doluluk yüzdesi)",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "adaptör güç girişi ve gerilim regülasyonu",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "board"
+     ]
+    },
+    {
+     "feature": "üst ve alt seviye eşiği histerezisi (yazılım-destekli kalibrasyon ile boş/dolu mesafe)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "nem ve sıçramaya karşı muhafaza (IP korumalı kutu, sensör su geçirmez)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama 5 V pompa, 5 V röle, JSN-SR04T ölçümü ve OLED için çalışır durumda; ECHO bölücüsü, ortak GND ve firmware pin adları tutarlı. Kalan sorunlar küçük: GPIO27 için önerilen pull-up bağlantı listesinde yok ve pompa diyotu isteğe bağlı olarak bırakılmış.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "GPIO27 için önerilen ~10 kΩ pull-up (relay IN ile 3V3 arası) yalnızca notlarda geçiyor, bağlantı listesinde yok. Aktif-LOW röle açılışta yanlışlıkla tetiklenmesin diye bu direnç bağlantı olarak eklenmeli.",
+     "instance_ids": [
+      "pump_relay",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Pompa uçlarına flyback diyot (1N4007 benzeri, ters yönde) bağlantı listesinde yok; notlarda 'isteğe bağlı' denmiş. Röle modülünde diyot yoksa eklenmesi önerilmeli.",
+     "instance_ids": [
+      "pump",
+      "pump_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Notlardaki 'JSN-SR04T kontrol kartı' ifadesi karışıklık yaratabilir; ana kart (ESP32) ile sensör modülü ayrı tutulmalı. Kart kuru bir muhafazada, sadece transdüser kablo ile kapakta olmalı.",
+     "instance_ids": [
+      "ultrasonic",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Depo kapağına monte, ultrasonik sensörle su yüzeyine olan mesafeyi ölçen; seviye %20'nin altına inince pompayı açan ve doluluk yüzdesini OLED'de gösteren cihaz. Adaptörle beslenir, Wi-Fi/Bluetooth bağlantısı kullanılmaz.</project_summary>\n<parameter name=\"assumptions\">[\"Pompa 5 V DC (3-6 V) mini su pompası varsayıldı ve 5 V adaptörden beslenir; pompanın gerçek gerilimi belirtilmediği için bu netleştirilmeli. 12 V pompa çıkarsa adaptör ve röle değişmeli.\", \"Pompa 5 V röle modülüyle anahtarlanır; röle modülü aktif-LOW varsayıldı (3.3 V tetikleme ile çalıştığı doğrulanmalı).\", \"Ultrasonik sensör su geçirmez JSN-SR04T (transdüser ayrı, 2.5 m kablolu) seçildi, çünkü depo kapağında buhar ve sıçrama var; HC-SR04 bu ortam için uygun değil. Transdüser kapağa aşağı bakacak şekilde monte edilir.\", \"JSN-SR04T 5 V ile çalışır ve ECHO çıkışı 5 V olduğu için 1k/2k gerilim bölücü ile ESP32'nin 3.3 V girişine indirilir.\", \"OLED'in I2C pull-up dirençleri modül üzerinde olduğu varsayıldı; ek pull-up gerekmez.\", \"Seviye hesabı sensörün boş/dolu mesafe kalibrasyonundan yapılır; pompa %20'de açılıp %100 civarında kapanacak şekilde histerezisli yazılım mantığı kullanılır.\", \"Opsiyonel (eklenmedi): kuru çalışma koruma sensörü, taşma üst seviye sensörü, durum LED'i, sıcaklık sensörü (sıcaklık kompanzasyonu için), yedek şamandıra anahtarı.\", \"Cihaz dış mekânda kullanılırsa muhafaza hava koşullarına dayanıklı olmalı; kapalı alanda IP65-IP67 kutu yeterlidir.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Pompanın gerilimi ve akımı nedir (5 V mini pompa mı, 12 V DC mi, yoksa 220 V şebeke pompası mı)? Bu, adaptörü ve röle/sürücüyü değiştirir.",
+   "Pompa su bitince kuru çalışmasın diye ayrı bir koruma (seviye şamandırası veya sensör) ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: ultrasonik ölçüm, yüzde hesabı, OLED ve röle kontrolü",
+    "interface": "gpio",
+    "why": "3.3 V I2C OLED, GPIO ve 5 V pin ile yeterli; ucuz ve bol pinli. Wi-Fi/BLE kullanılmasa da bu kart yeterli.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Doluluk yüzdesini gösteren 128x64 ekran",
+    "interface": "i2c",
+    "why": "Spec'te istenen OLED ekran; I2C ile iki hat yeterli ve 3.3 V uyumlu.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ultrasonic",
+    "id": "jsn_sr04t_waterproof_ultrasonic",
+    "quantity": 1,
+    "role": "Depo kapağına bakan su geçirmez mesafe sensörü, su yüzeyine olan mesafeyi ölçer",
+    "interface": "gpio",
+    "why": "Nem ve buhara dayanıklı transdüser; depo kapağı ortamı için HC-SR04'ten uygun.",
+    "name": "JSN-SR04T Waterproof Ultrasonic Distance Sensor (separate transducer on 2.5 m cable)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://components101.com/sensors/jsnsr04t-waterproof-ultrasonic-sensor-pinout-datasheet-working-application-alternative"
+   },
+   {
+    "instance_id": "echo_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "JSN-SR04T ECHO çıkışını (5 V) ESP32'nin 3.3 V girişine indirir",
+    "interface": "gpio",
+    "why": "ESP32 pinleri 5 V toleranslı değil; 1k/2k bölücü ECHO sinyalini güvenli seviyeye çeker.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Pompayı açıp kapatan röle (kontakları pompa akımını taşır)",
+    "interface": "gpio",
+    "why": "Pompa akımı GPIO'dan çekilemez; röle 5 V pompayı güvenle anahtarlar ve modül üzerinde sürücü hazır.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump",
+    "id": "water_pump_5v",
+    "quantity": 1,
+    "role": "Depoya su basan mini daldırma pompası",
+    "interface": "power",
+    "why": "5 V adaptörden beslenen uygun mini su pompası; gerilimi onaylanmalı.",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Tüm cihaz için 5 V güç kaynağı (kart, röle, pompa, sensör)",
+    "interface": "power",
+    "why": "Spec adaptör güç istiyor; 2 A, pompa tepe akımı (~400 mA) dahil yeterli.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "pump_relay",
+    "with_id": "irlz44n_mosfet",
+    "tradeoff": "Mekanik röle yerine MOSFET: sessiz ve uzun ömürlü, ama pompa uçlarına flyback diyot, gate direnci ve pull-down gerekir; 3.3 V PWM ile tam açılmayabilir, 5 V gate sürüşü daha iyi."
+   }
+  ],
+  "power_plan": "Tek 5 V 2 A barrel jack adaptörü (adapter_5v_2a) ile beslenir. Adaptörün 5 V çıkışı kartın 5V pinine, röle modülüne, pompaya ve JSN-SR04T sensöre gider; OLED kartın 3.3 V pininden beslenir. Tüm GND'ler ortak bağlanır. Pompa tepe akımı ~400 mA olduğundan toplam yük 2 A'nın altındadır. Pompa 12 V çıkarsa adaptör 12 V'a değiştirilmeli ve kartın 5 V'u buck regülatörle üretilmelidir.",
+  "missing_from_catalog": [
+   "IP65-IP67 plastik muhafaza (kart, röle ve adaptör girişi için, nemli ortama dayanıklı, kablo rakorlu)",
+   "Depo kapağına sabitleme için transdüser tutucu ve kapak montaj parçaları (transdüser aşağı bakacak şekilde)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "OLED 3.3 V kartın 3V3 pininden beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "OLED GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA varsayılan pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL varsayılan pin"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic",
+     "pin": "Trig"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "10 us HIGH darbe ile ölçüm başlatır; strapping olmayan pin"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic",
+     "pin": "Echo"
+    },
+    "to": {
+     "instance_id": "echo_divider",
+     "pin": "IN"
+    },
+    "signal": "digital_5v",
+    "via": [],
+    "wire_color": "green",
+    "note": "Echo 5 V çıkar; bölücü girişine gider"
+   },
+   {
+    "from": {
+     "instance_id": "echo_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "echo_divider",
+      "note": "1k/2k gerilim bölücü, 5 V -> ~3.3 V"
+     }
+    ],
+    "wire_color": "green",
+    "note": "ECHO kart pinine ~3.3 V olarak girer"
+   },
+   {
+    "from": {
+     "instance_id": "echo_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Bölücü GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sensör GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle aktif-LOW; açılışta pin boşta kalabilir, yazılım ilk satırda HIGH yapmalı"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Röle GND ortak toprak"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "OLED modülü üzerindeki pull-up dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Kart 5V pininden adaptörle beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "ultrasonic",
+     "pin": "5V"
+    },
+    "note": "JSN-SR04T 5 V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "VCC"
+    },
+    "note": "Röle modülü 5 V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "COM"
+    },
+    "note": "Röle ortak kontağına pompa besleme hattı"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "pump",
+     "pin": "M+"
+    },
+    "note": "Pompa pozitif ucu röle NO kontağından; röle kapanınca pompa çalışır"
+   },
+   {
+    "from": {
+     "instance_id": "pump",
+     "pin": "M-"
+    },
+    "to": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "note": "Pompa negatif ucu adaptör GND'sine; akım röle üzerinden geçer"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND ile kart GND ortak"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "ULTRASONIC_TRIG_PIN": "GPIO25",
+   "ULTRASONIC_ECHO_PIN": "GPIO26",
+   "PUMP_RELAY_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Önce adaptörü ve ortak GND'yi kurun; kartı 5V pininden besleyin, OLED'i kartın 3V3 pininden alın.",
+   "JSN-SR04T kontrol kartını kuru tutun; sadece su geçirmez transdüser kabloyla depo kapağına, aşağı bakacak şekilde monte edilsin.",
+   "ECHO hattına mutlaka 1k/2k bölücü koyun; doğrudan GPIO26'ya 5 V vermeyin.",
+   "GPIO27 açılışta boşta kalabilir ve röle aktif-LOW olduğu için pompa kısa süre açılabilir; yazılım ilk satırda GPIO27'yi HIGH yapmalı. Ayrıca IN ile 3V3 arasına yaklaşık 10 kΩ pull-up eklemek güvenli olur.",
+   "Röle aktif-LOW varsayıldı; 3.3 V tetiklemeyi destekleyen bir modül olduğunu doğrulayın. Değilse MOSFET alternatifini değerlendirin.",
+   "Pompa ulaşımında ek güvence olarak pompa uçlarına paralel 1N4007 benzeri bir diyot (ters yönde) eklenebilir; çoğu röle modülünün kendi diyodu vardır.",
+   "Yazılımda %20 altında pompayı aç, %100 civarında kapat (histerezis). Sensör boş/dolu mesafelerini kalibre edin.",
+   "Pompa kuru çalışmamalı; ayrı bir seviye şamandırası eklemeniz önerilir.",
+   "Pompa gerilimi 12 V çıkarsa adaptörü 12 V yapın ve kart 5V'unu buck regülatörle üretin."
+  ],
+  "safety_warnings": [
+   "Adaptörün AC (220 V şebeke) girişi tehlikelidir: yalnızca sertifikalı, kuru ve sigortalı bir adaptör kullanın; AC tarafa sadece yetkili kişi dokunsun, kablo bağlantısı elektrik tesisatı kurallarına uygun yapılsın. Adaptörü su deposundan ve nemden uzak, kuru bir yerde monte edin.",
+   "Pompa ve sensör uçlarını şebeke gerilimine bağlamayın; bu projede tüm DC yük 5 V'tur.",
+   "Röle modlülünün kontak derecesini (ör. 10 A / 250 VAC ya da 30 VDC) kontrol edin; bu projede yalnızca 5 V DC, küçük akımlı pompa yükü kullanılmalı, şebeke yükü bağlanmamalıdır.",
+   "Elektrik bağlantılarını kuru ve IP65-IP67 muhafazada tutun, kablo rakorlarını sızdırmaz yapın.",
+   "Pompa kuru çalışırsa aşırı ısınabilir; kuru çalışma koruması önerilir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 191,
+    "output_tokens": 1642,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 11943,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5369,
+    "output_tokens": 1906,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 8781,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 10889,
+    "output_tokens": 7445,
+    "cache_read_tokens": 66674,
+    "cache_write_tokens": 0,
+    "latency_ms": 33091,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 17423,
+    "output_tokens": 3356,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 20118,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9846,
+    "output_tokens": 1929,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9071,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 20227,
+    "output_tokens": 8348,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 32674,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 11052,
+    "output_tokens": 4862,
+    "cache_read_tokens": 2446,
+    "cache_write_tokens": 0,
+    "latency_ms": 25478,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 142950,
+  "est_cost_usd": 0.023053
+ },
+ "sourcing": [
+  {
+   "request": "JSN-SR04T waterproof ultrasonic distance sensor module (IP67 transducer on 1 m cable, 5 V, 2-400 cm)",
+   "status": "found",
+   "id": "jsn_sr04t_waterproof_ultrasonic",
+   "name": "JSN-SR04T Waterproof Ultrasonic Distance Sensor (separate transducer on 2.5 m cable)",
+   "urls": [
+    "https://components101.com/sensors/jsnsr04t-waterproof-ultrasonic-sensor-pinout-datasheet-working-application-alternative"
+   ],
+   "reason": ""
+  }
+ ]
+}

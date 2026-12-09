@@ -283,8 +283,10 @@ def _pin_conflict(ctx: _Ctx):
         comp_nodes = sorted(n for n in net if not ctx.is_board(n) and ctx.ptype(n) not in NEUTRAL_TYPES | {None})
         # A supply rail read through a divider (battery monitor) is one measured voltage, not several signals:
         # the power pins that reach the board pin only through the divider count as one signal.
+        # Everything on that rail counts, also the loads it feeds (seen: a 12V rail that also feeds a siren's M+).
         copper = ctx.net(b)
-        rail = [n for n in comp_nodes if n not in copper and ctx.ptype(n) in ("power_in", "power_out")]
+        rail = [n for n in comp_nodes if n not in copper
+                and (ctx.ptype(n) in ("power_in", "power_out") or ctx.sources(ctx.net(n)))]
         comp_nodes = [n for n in comp_nodes if n not in rail] + rail[:1]
         if b != board_nodes[0]:
             continue  # report each net once

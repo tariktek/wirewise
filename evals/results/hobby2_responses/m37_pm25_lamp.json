@@ -1,0 +1,809 @@
+{
+ "spec": {
+  "product_type": "Desk air quality lamp (PM2.5 indicator light)",
+  "summary": "A desk lamp that measures fine particles (PM2.5) in the room air and shows the air quality as a colour: green for good, yellow for moderate, red for poor. It works on its own, with no phone app or computer needed.",
+  "use": "Used indoors by one person on a desk, shelf or bedside table. It is switched on and left running, and the user reads the colour at a glance. No buttons are needed for normal use.",
+  "environment": "Indoor, dry room air, normal room temperature (about 0 to 40 °C). Not for outdoor, wet or dusty use. The sensor needs free airflow, so the enclosure must have vents and must not block the sensor inlet.",
+  "inputs": [
+   "PMS5003 laser particle sensor reading PM2.5 (and PM1.0 / PM10) concentration in µg/m³"
+  ],
+  "outputs": [
+   "WS2812B addressable RGB LED ring: green (good), yellow (moderate), red (poor), with the whole ring showing one colour"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Indoor desk or shelf use, so the device is powered from a 5 V USB supply (USB power bank or wall adapter); no battery.",
+   "No wireless link or computer connection: the lamp works on its own.",
+   "Colour bands use PM2.5 thresholds: green below about 12 µg/m³, yellow from 12 to about 35 µg/m³, red above about 35 µg/m³ (roughly the common AQI-style limits for 24-hour PM2.5).",
+   "The PMS5003 is a fan-driven laser sensor: it needs 5 V, draws about 100 mA while running, and sends data over a serial (UART) line about once per second. The microcontroller reads that data.",
+   "The WS2812B ring runs at 5 V; at full brightness it draws a lot of current, so brightness is limited in software and the ring is kept on a separate supply line with a suitable fuse or limit.",
+   "The sensor is switched on and runs continuously. A short warm-up time (about 30 seconds) is accepted before the first reading is shown.",
+   "No display, buzzer or button is added; the coloured ring is the only output."
+  ],
+  "clarifying_questions": [
+   "Do you want the lamp to connect to a phone or computer (Wi-Fi, Bluetooth or USB data), or is the coloured light enough on its own?",
+   "Should the lamp be battery-powered so it can be moved around, or will it always be plugged into USB power?",
+   "Which PM2.5 limits do you want for green, yellow and red: the default WHO-style or US AQI-style bands, or your own numbers?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "PMS5003 laser particle sensor",
+    "why": "The device measures PM2.5 with this sensor; without it there is no reading.",
+    "sources": [
+     "https://www.adafruit.com/product/3686",
+     "https://benjamincongdon.me/blog/2021/08/08/DIY-Air-Quality-Sensor"
+    ]
+   },
+   {
+    "feature": "UART serial link from sensor to microcontroller",
+    "why": "The PMS5003 sends its particle data over a serial line that the microcontroller must read.",
+    "sources": [
+     "https://www.adafruit.com/product/3686",
+     "https://www.youtube.com/watch?v=_d2AUtzcAM8"
+    ]
+   },
+   {
+    "feature": "Microcontroller to read sensor and drive LEDs",
+    "why": "Something has to parse the sensor frames, map PM2.5 to a colour band and drive the LED ring.",
+    "sources": [
+     "https://www.adafruit.com/product/3686",
+     "https://aircconline.com/csit/papers/vol15/csit151917.pdf"
+    ]
+   },
+   {
+    "feature": "WS2812B addressable RGB LED ring",
+    "why": "The coloured ring is the only output that shows green, yellow or red air quality at a glance.",
+    "sources": [
+     "https://aircconline.com/csit/papers/vol15/csit151917.pdf",
+     "https://www.airpurifierfirst.com?p=10480"
+    ]
+   },
+   {
+    "feature": "5 V USB power input",
+    "why": "The sensor and the LED ring both run from 5 V, and the spec powers the lamp from USB.",
+    "sources": []
+   },
+   {
+    "feature": "Fuse or current limit on LED ring supply",
+    "why": "The WS2812B draws high current at full brightness, so a fuse or limit protects the supply and wiring.",
+    "sources": []
+   },
+   {
+    "feature": "Sensor air inlet and vents in enclosure",
+    "why": "The laser sensor is fan-driven and needs free airflow to give valid readings.",
+    "sources": [
+     "https://benjamincongdon.me/blog/2021/08/08/DIY-Air-Quality-Sensor"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Sensor power switch or always-on supply line",
+    "why": "The lamp is left running; a simple on/off or always-on supply keeps it working without buttons.",
+    "sources": []
+   },
+   {
+    "feature": "Brightness limit in software",
+    "why": "Limits LED current and heat when the ring is at full brightness, as the spec assumes.",
+    "sources": []
+   },
+   {
+    "feature": "Sensor warm-up handling",
+    "why": "The sensor needs about 30 seconds before readings are stable, so the lamp should hold a neutral state until then.",
+    "sources": []
+   },
+   {
+    "feature": "Battery power option with charge circuit",
+    "why": "Only needed if the user later wants the lamp to be portable; the spec currently uses USB power.",
+    "sources": []
+   },
+   {
+    "feature": "Brightness adjustment",
+    "why": "Some commercial air quality lights offer several brightness levels to avoid glare at night.",
+    "sources": [
+     "https://lestallion.com/blogs/product-reviews/best-air-quality-monitors-for-office"
+    ]
+   },
+   {
+    "feature": "Wi-Fi or Bluetooth link",
+    "why": "Lets the lamp send readings to a phone or computer; the spec excludes it for now.",
+    "sources": [
+     "https://benjamincongdon.me/blog/2021/08/08/DIY-Air-Quality-Sensor"
+    ]
+   },
+   {
+    "feature": "Automatic shutdown timer",
+    "why": "Some commercial PM2.5 lights switch off after a set time to save power.",
+    "sources": [
+     "https://www.bladeforums.com/threads/xiaomi-smartmi-pm2-5-monitor-know-the-air-quality-you-breathe-clearly.1647988"
+    ]
+   },
+   {
+    "feature": "Reset or restart button",
+    "why": "A button can restart the sensor or microcontroller if the sensor stops responding; not needed for normal use.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "IKEA VINDRIKTNING Air Quality Sensor - Trusted Review (2023)",
+    "url": "https://www.airpurifierfirst.com?p=10480"
+   },
+   {
+    "title": "DIY Air Quality Sensor | Ben Congdon",
+    "url": "https://benjamincongdon.me/blog/2021/08/08/DIY-Air-Quality-Sensor"
+   },
+   {
+    "title": "https://aircconline.com/csit/papers/vol15/csit151917.pdf",
+    "url": "https://aircconline.com/csit/papers/vol15/csit151917.pdf"
+   },
+   {
+    "title": "PM2.5 Air Quality Sensor and Breadboard Adapter Kit [PMS5003] : Adafruit Industries, Unique & fun DIY electronics and kits",
+    "url": "https://www.adafruit.com/product/3686"
+   },
+   {
+    "title": "Xiaomi Smartmi PM2.5 Monitor - Know The Air Quality You Breathe Clearly | BladeForums.com",
+    "url": "https://www.bladeforums.com/threads/xiaomi-smartmi-pm2-5-monitor-know-the-air-quality-you-breathe-clearly.1647988"
+   },
+   {
+    "title": "Build a DIY PM2.5 Air Quality Sensor with PLAN Tower + Arduino | Hub360 Tutorial",
+    "url": "https://www.youtube.com/watch?v=_d2AUtzcAM8"
+   },
+   {
+    "title": "7 Best Air Quality Monitors for Office – LeStallion",
+    "url": "https://lestallion.com/blogs/product-reviews/best-air-quality-monitors-for-office"
+   },
+   {
+    "title": "Monitoring my home's air quality (CO2, PM2.5, Temp/Humidity) with AirGradient's DIY sensor - Jeff Geerling",
+    "url": "https://www.jeffgeerling.com/blog/2021/airgradient-diy-air-quality-monitor-co2-pm25"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core chain: PMS5003 sensor, ESP32 reading it over UART, and a WS2812B ring driven through a level shifter, on a 5 V supply. Two must-haves (the ring fuse and the enclosure vents) are not in the catalog and are listed as missing, which is acceptable. The remaining points are minor: the power input is a barrel jack rather than USB, and the ring is cut from a 60-LED strip.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The spec says USB power and the must-have is a 5 V USB power input, but ring_supply is a barrel-jack adapter. Either use the ESP32 DevKit's micro-USB port as the input for the board, or add a USB supply or the USB-C breakout (usb_c_female_breakout_geekworm_yg003) so the lamp matches the USB power plan.",
+     "instance_ids": [
+      "ring_supply"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ring is made from a 1 m, 60-LED strip, which is more LEDs than a desk ring needs. Consider noting that the strip must be cut and re-wired into a closed ring of about 16 to 24 pixels, or check that the strip's size suits the enclosure.",
+     "instance_ids": [
+      "ring_leds"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The ring fuse (resettable PTC, about 1.5 A) and the enclosure with vents are not in the catalog. Keep both on the purchase list as separate items and confirm the fuse voltage rating.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "PMS5003 laser particle sensor",
+     "status": "covered",
+     "instance_ids": [
+      "pms5003_sensor"
+     ]
+    },
+    {
+     "feature": "UART serial link from sensor to microcontroller",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "pms5003_sensor"
+     ]
+    },
+    {
+     "feature": "Microcontroller to read sensor and drive LEDs",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "WS2812B addressable RGB LED ring",
+     "status": "covered",
+     "instance_ids": [
+      "ring_leds"
+     ]
+    },
+    {
+     "feature": "5 V USB power input",
+     "status": "covered",
+     "instance_ids": [
+      "ring_supply",
+      "board"
+     ]
+    },
+    {
+     "feature": "Fuse or current limit on LED ring supply",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Sensor air inlet and vents in enclosure",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a read-only PMS5003 UART link and a level-shifted WS2812B ring with shared grounds, a bulk cap and a series resistor. Safety warnings cover the mains adapter, high ring current and the absence of Li-ion cells. The remaining points are minor clarity and completeness items.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 1.5 A resettable PTC fuse is not an instance in the wiring. The ring_supply +5V to ring_leds 5V link is drawn direct, with only a note to 'add it here'. Add the fuse as an explicit part in series on that line, or state in the wiring that the blade-fuse option is the chosen one.",
+     "instance_ids": [
+      "ring_supply",
+      "ring_leds"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BSS138 level shifter needs pull-up resistors on both the LV and HV data channels to pass a signal. The plan does not mention them. Confirm the chosen shifter module has them built in, or add 10k pull-ups to 3.3 V and 5 V on the channel.",
+     "instance_ids": [
+      "level_shift"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The firmware_pin_map lists only the two data pins. It has no LED count for the ring (the strip is 60 LEDs, but the ring size is not stated), and no note of which pixel gets the 330 ohm resistor. Add the pixel count to the firmware notes so the colour code and brightness cap are set correctly.",
+     "instance_ids": [
+      "ring_leds",
+      "ring_data_resistor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The PMS5003 RX pin is left unconnected. That is fine for passive readout, but say so in the notes so a beginner does not think the wiring is incomplete. If the firmware ever sends commands (e.g. sleep or passive mode), RX must be wired to a free GPIO.",
+     "instance_ids": [
+      "pms5003_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk air quality lamp: a PMS5003 laser sensor reads PM2.5 and an ESP32 colours a WS2812B ring green, yellow or red. It runs from a 5 V USB-style supply with no wireless link.",
+  "assumptions": [
+   "Used the ESP32-DevKitC because it is cheap, has a spare UART for the PMS5003 and runs at 3.3 V logic, which needs a level shifter for the 5 V ring data line.",
+   "Powered from a 5 V 2 A supply through a barrel jack. The board's 5V pin and the ring both run from this rail, with GND shared.",
+   "The catalog's WS2812B item is a 1 m, 60-LED strip. It is used here as the LED ring's WS2812B pixels: wire it as a ring with the same 5V, DIN and GND pins. Brightness is limited in firmware.",
+   "Colour bands follow the spec: green below 12 ug/m3, yellow 12-35, red above 35 (PM2.5).",
+   "No wireless link, no buzzer, button or display, as the spec says.",
+   "Optional extras not added: a power switch (the lamp is left on), a reset button, and an auto-off timer. Add them if wanted.",
+   "The PMS5003 TX output is 3.3 V, so it connects straight to an ESP32 RX pin without a level shifter.",
+   "The resettable PTC fuse (about 1.5 A, 6 V or higher rating) goes in the ring supply line; a blade fuse in a holder would also work."
+  ],
+  "clarifying_questions": [
+   "Do you want the ring to dim at night (a brightness setting in firmware), or stay at one brightness?",
+   "Should the fuse be a resettable PTC (no replacement needed) or a blade fuse in a holder?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Reads PMS5003 frames over UART, maps PM2.5 to a colour band and drives the LED ring",
+    "interface": "uart",
+    "why": "Has a free UART for the sensor, a 5 V pin for power and enough pins for the ring. Simple to program.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pms5003_sensor",
+    "id": "pms5003",
+    "quantity": 1,
+    "role": "Measures PM2.5 (and PM1.0/PM10) in the room air and sends frames over UART",
+    "interface": "uart",
+    "why": "The laser particle sensor the spec asks for, with a published UART frame format.",
+    "name": "Plantower PMS5003 Laser Particle Sensor (PM1.0/PM2.5/PM10)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://mokxi.com/parts/pms5003"
+   },
+   {
+    "instance_id": "ring_leds",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "Addressable WS2812B LEDs forming the lamp ring; all pixels show the same colour",
+    "interface": "gpio",
+    "why": "The only WS2812B addressable LED part in the catalog, so it is used for the ring pixels.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "level_shift",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "Shifts the ESP32 3.3 V data line up to the 5 V ring DIN",
+    "interface": "gpio",
+    "why": "WS2812B needs a 5 V data level for reliable use. One channel of the 4-channel shifter is used.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ring_bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Smooths the ring supply at switch-on and during brightness changes",
+    "interface": "power",
+    "why": "The WS2812B spikes current when it changes colour. The spec requires a bulk capacitor across the ring supply.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ring_data_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor in the ring data line to protect the first LED",
+    "interface": "gpio",
+    "why": "The WS2812B data line should have a series resistor, as the catalog notes.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ring_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5 V supply for the board, PMS5003 and the LED ring",
+    "interface": "power",
+    "why": "A 2 A supply covers the sensor (about 100 mA) and the ring at a limited brightness (about 0.5 A).",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Cheaper and easy to program in MicroPython, but 3.3 V logic also needs the level shifter and it has fewer free pins. Wireless is not used, so it is not needed."
+   }
+  ],
+  "power_plan": "A 5 V 2 A adapter feeds the ESP32 5V pin, the PMS5003 VCC (about 100 mA) and the WS2812B ring on the same 5 V rail. A 1000 uF bulk capacitor sits across the ring supply and a resettable PTC fuse (about 1.5 A) sits in the ring supply line. Firmware caps the brightness (for example 20-30 %), so the ring draws well under 1 A. All grounds are shared. The sensor warms up for about 30 s before the first reading.",
+  "missing_from_catalog": [
+   "Resettable PTC fuse, about 1.5 A (e.g. Bourns MF-MSMF150 type) for the ring supply line: the lookup found only a 24 V surface-mount version, so pick a 6-15 V or higher rated one, or use a blade fuse in a holder.",
+   "Enclosure: a desk lamp housing with a diffuser for the ring and vent slots or an inlet that gives the PMS5003 free airflow, with the sensor fan outlet not blocked"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pms5003_sensor",
+     "pin": "TX"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "uart_tx",
+    "via": [],
+    "wire_color": "white",
+    "note": "PMS5003 3.3 V TX output goes straight to ESP32 UART2 RX (GPIO16). No level shifter needed. PMS RX left unconnected."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "level_shift",
+     "pin": "LV1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "3.3 V data from ESP32 to the low-voltage side of the level shifter."
+   },
+   {
+    "from": {
+     "instance_id": "level_shift",
+     "pin": "HV1"
+    },
+    "to": {
+     "instance_id": "ring_leds",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "ring_data_resistor",
+      "note": "330 ohm series resistor in the data line at the first LED"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Shifted 5 V data to the WS2812B ring DIN, through the series resistor."
+   }
+  ],
+  "buses": [
+   {
+    "type": "uart",
+    "name": "pms_uart",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "pms5003_sensor",
+     "board"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adapter feeds the ESP32 5V pin (red)."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground (black)."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pms5003_sensor",
+     "pin": "VCC"
+    },
+    "note": "PMS5003 fan supply at 5 V (red)."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pms5003_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground (black)."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "ring_leds",
+     "pin": "5V"
+    },
+    "note": "Ring supply at 5 V, run through the resettable PTC fuse (about 1.5 A) in this line; the fuse is not in the BOM, so add it here."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ring_leds",
+     "pin": "GND"
+    },
+    "note": "Common ground (black)."
+   },
+   {
+    "from": {
+     "instance_id": "ring_bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "ring_leds",
+     "pin": "5V"
+    },
+    "note": "1000 uF bulk cap across ring supply, close to the ring; longer leg to +5 V."
+   },
+   {
+    "from": {
+     "instance_id": "ring_bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "ring_leds",
+     "pin": "GND"
+    },
+    "note": "Stripe side to ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "level_shift",
+     "pin": "LV"
+    },
+    "note": "Low-voltage reference for the level shifter."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "level_shift",
+     "pin": "HV"
+    },
+    "note": "High-voltage reference (5 V) for the level shifter."
+   },
+   {
+    "from": {
+     "instance_id": "ring_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "level_shift",
+     "pin": "GND"
+    },
+    "note": "Common ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "PMS_RX_PIN": "GPIO16",
+   "RING_DATA_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Mount the PMS5003 with clear inlet and outlet, at least 20 cm above the floor, away from air purifier airflow; do not block the fan outlet.",
+   "Wire the 5 V adapter via a barrel-jack-to-screw-terminal adapter; tie its GND to the board GND before powering.",
+   "Add the resettable PTC fuse (about 1.5 A, 6 V or higher rating) in the ring supply line, or a blade fuse in a holder.",
+   "Place the 1000 uF bulk cap close to the ring pads with correct polarity (longer leg to +5 V).",
+   "Route the ring DIN line through the 330 ohm resistor next to the first LED.",
+   "Power the PMS5003 from 5 V only; its TX output is 3.3 V and goes to GPIO16 directly.",
+   "The sensor needs about 30 s to settle after power-up before readings are trusted.",
+   "Cap ring brightness in firmware (about 20-30 %) so the ring draws well under 1 A.",
+   "Colour bands: green below 12 ug/m3, yellow 12-35, red above 35 (PM2.5).",
+   "Do not use GPIO6-GPIO11 (SPI flash pins) or strapping pins for these signals."
+  ],
+  "safety_warnings": [
+   "The 5 V adapter is a mains-powered unit: keep its mains side enclosed and do not open it or wire the mains side.",
+   "High current from the ring at full brightness: keep brightness capped in firmware and keep the fuse in the ring supply line.",
+   "No Li-ion cells are used in this design."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 164,
+    "output_tokens": 1313,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7365,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3966,
+    "output_tokens": 1315,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 6026,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 16658,
+    "output_tokens": 7877,
+    "cache_read_tokens": 100011,
+    "cache_write_tokens": 0,
+    "latency_ms": 33312,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 27907,
+    "output_tokens": 5027,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 29699,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3242,
+    "output_tokens": 2697,
+    "cache_read_tokens": 5707,
+    "cache_write_tokens": 0,
+    "latency_ms": 12271,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6718,
+    "output_tokens": 4103,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 17331,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4067,
+    "output_tokens": 2151,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 10841,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 119429,
+  "est_cost_usd": 0.019717
+ },
+ "sourcing": [
+  {
+   "request": "Plantower PMS5003 laser particle sensor (PM1.0/PM2.5/PM10, 5 V, UART 9600 baud, 8-pin)",
+   "status": "found",
+   "id": "pms5003",
+   "name": "Plantower PMS5003 Laser Particle Sensor (PM1.0/PM2.5/PM10)",
+   "urls": [
+    "https://mokxi.com/parts/pms5003",
+    "https://www.aqmd.gov/docs/default-source/aq-spec/resources-page/plantower-pms5003-manual_v2-3.pdf"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "Adafruit NeoPixel 16-LED WS2812B RGB ring (5 V, addressable, 16 pixels)",
+   "status": "known",
+   "id": "ws2812b_strip",
+   "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+   "urls": [],
+   "reason": ""
+  },
+  {
+   "request": "Bourns MF-MSMF150 1.5 A resettable PTC fuse (polyfuse, 15 V rated, through-hole)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe the Bourns MF-MSMF150/24X-2, a 24V 1.5 A surface-mount 1812 PTC fuse. The request asks for a 15 V, through-hole MF-MSMF150 part, which the pages do not cover. They also give no pinout; a fuse is a two-terminal passive, so no pins are listed."
+  }
+ ]
+}

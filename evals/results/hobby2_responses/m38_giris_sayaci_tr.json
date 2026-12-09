@@ -1,0 +1,812 @@
+{
+ "spec": {
+  "product_type": "Kapı giriş-çıkış sayacı (kapıya monte, tek başına çalışan)",
+  "summary": "Kapıdan geçenlerin yönünü algılayıp içeride kaç kişi olduğunu sayar ve bu sayıyı 7 segment göstergede gösterir. Girişte sayıyı artırır, çıkışta azaltır.",
+  "use": "Bir iç mekân kapısının kasasına veya yanına sabit olarak monte edilir. Kapıdan geçen kişiler sensörlerin önünden geçer; içeride kaç kişi olduğu göstergeden okunur.",
+  "environment": "İç mekân, kuru ortam. Sıcaklık normal oda sıcaklığı aralığında; özel bir dış etki beklenmiyor.</environment>\n<parameter name=\"inputs\">[\"2 adet kızılötesi engel sensörü (kapı geçişinde sıralı yerleşik, yön tespiti için)\"]",
+  "inputs": [
+   "2 adet kızılötesi engel sensörü (kapı geçişinde sıralı yerleşik, yön tespiti için)"
+  ],
+  "outputs": [
+   "7 segment gösterge, içeride bulunan kişi sayısını gösterir"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz kapının bir yanına sabit monte edilir ve bir priz/adaptörden beslenir; pil ile çalışmaz.",
+   "İki sensör kapı geçişinde birbirinin arkasında, aralarında kısa bir mesafe olacak şekilde yerleşir; hangi sensörün önce tetiklendiği yönü belirler.",
+   "Sayaç 0'dan başlar; içeride kimse yokken 0 gösterir ve 0'ın altına inmez.",
+   "Gösterge tek basamaklı veya iki basamaklı bir 7 segment göstergedir (sayı 0-99 arası gösterilebilir).",
+   "Tek kapı, tek geçiş yönü ölçülür; birden fazla kişinin aynı anda geçmesi ayrı ayrı sayılacak kadar sensör aralığı yeterli kabul edilir.",
+   "Sayım elektrik kesilince sıfırlanır (kalıcı hafıza yok) ve sıfırlama için ayrı bir düğme yoktur.",
+   "Kapı bir kişi için kısa süreli sensör tetiklenmesi üretir; yanlış tetiklemeleri önlemek için basit bir zamanlama kuralı kullanılır."
+  ],
+  "clarifying_questions": [
+   "Sayaç elektrik kesildiğinde son sayıyı hatırlasın mı, yoksa her açılışta 0'dan mı başlasın?",
+   "Göstergede kaç basamak gerekiyor (örneğin 0-9 mu, 0-99 mu)? Gerekirse sıfırlama için bir düğme ister misin?",
+   "Kapının yakınında 220 V priz var mı, yoksa 5 V adaptör ile düşük gerilimli bir kablo mu tercih edersin?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "İki kızılötesi engel sensörü (kapı geçişinde sıralı yerleşik)",
+    "why": "Kapı sayaçları kapı boyunca uzanan kızılötesi ışın çiftleriyle geçen kişinin yönünü ancak iki sensörün tetiklenme sırasından anlayabilir.",
+    "sources": [
+     "https://v-count.com/tr/ziyaretci-sayaci"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici ve iki sensör girişi (yön ve sayım mantığı için)",
+    "why": "İki sensörün tetiklenme sırası, giriş ve çıkış sayımına çevrilip sayaç artırılıp azaltılmalıdır; bu işi bir denetleyici yapar.",
+    "sources": []
+   },
+   {
+    "feature": "7 segment gösterge sürücüsü (0-99 için çoklu basamak)",
+    "why": "Sayı göstergede okunabilir olmalı; 7 segment göstergeler basamak başına sürücü devresi veya çoklama ister.",
+    "sources": []
+   },
+   {
+    "feature": "5 V adaptör ve güç girişi koruması",
+    "why": "Cihaz priz/adaptörden beslenir; sensörler ve gösterge için kararlı düşük gerilim ve güç girişi gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Sensör giriş filtreleme (debounce) ve zamanlama kuralı",
+    "why": "Tek bir geçişte sensörlerin titreyerek yanlış sayım üretmemesi için giriş sinyallerinin filtrelenmesi gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Sayaç alt sınırı 0 koruması",
+    "why": "İçeride kimse yokken sayacın 0'ın altına inmemesi, yanlış çıkış sayımlarında göstergenin anlamsız değer göstermesini önler.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Sıfırlama düğmesi",
+    "why": "Sayım hatalı kaldığında elle 0'a dönmek için kullanılır; spec'te açıkça istenmediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Kalıcı hafıza (EEPROM veya benzeri)",
+    "why": "Elektrik kesintisinde son sayının korunması isteniyorsa gerekir; spec'te sıfırlanma tercih edilmiştir.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i (güç ve sensör tetiklenme göstergesi)",
+    "why": "Güç açık ve sensörlerin çalıştığını kurulum sırasında görmeyi kolaylaştırır.",
+    "sources": []
+   },
+   {
+    "feature": "Ters kutup ve aşırı akım koruması (sigorta, diyot)",
+    "why": "Adaptör yanlış bağlanırsa veya kısa devre olursa cihazı korur.",
+    "sources": []
+   },
+   {
+    "feature": "Sensör kabloları için konnektör ve kablo kanalı",
+    "why": "Kapı kasasına monte edilen sensörlerin kolay bağlanması ve kablo kopmasının önlenmesi için kullanılır.",
+    "sources": []
+   },
+   {
+    "feature": "Kapı kasasına monte braketi ve sensör hizalama aparatı",
+    "why": "Iki sensörün kapı geçişinde doğru hizada ve birbirinin arkasında durması için sabit montaj gerekir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Perakende ziyaretçi sayacı: sensörler ve maliyet | V-Count",
+    "url": "https://v-count.com/tr/ziyaretci-sayaci"
+   },
+   {
+    "title": "Lorawan Duvara Monte Tek Faz Akıllı Elektrik Enerji Sayacı, Ön Ödemeli Elektrik Uzaktan Kontrol ve Bir Giriş İki Çıkış Eli864/Us915/Cn470/EU433-Çin'inElektrik Ölçer, Elektrik Ölçer",
+    "url": "https://tr.made-in-china.com/co_timewave/product_Lorawan-Wall-Mounted-Single-Phase-Smart-Electric-Energy-Meter-with-Prepaid-Electricity-Remote-Control-and-One-in-Two-out-Eli864-Us915-Cn470-EU433_yynnugsgig.html"
+   },
+   {
+    "title": "QR Kod ile Kapı Giriş PDKS | Mobil Giriş Çıkış Takibi - Flexit24",
+    "url": "https://flexit24.com/modul/kapi-qr-giris-cikis-yonetimi"
+   },
+   {
+    "title": "Monofaze Sayaç Bağlantı Şeması (Adım Adım Kurulum)",
+    "url": "https://www.baglantisemasi.com/monofaze-sayac-baglanti-semasi"
+   },
+   {
+    "title": "Onur İş Takip — Personel Takip, Puantaj ve Bordro Sistemi",
+    "url": "https://www.onuristakip.com"
+   },
+   {
+    "title": "PN-02_BXP - 2 Kapılı Geçiş Kontrol Paneli",
+    "url": "https://www.desibelguvenlik.com/wp-content/uploads/2026/06/pn-02-bxp.pdf"
+   },
+   {
+    "title": "Kapı Giriş Sistemleri",
+    "url": "http://www.netelsan.com.tr/urun/kapi-giris-sistemleri"
+   },
+   {
+    "title": "https://exodoor.com/files/products/EeGgDxXpSqIMix6RtfZE.pdf",
+    "url": "https://exodoor.com/files/products/EeGgDxXpSqIMix6RtfZE.pdf"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have: two FC-51 IR sensors for direction, an ESP32 for counting and timing, a TM1637 4-digit display with a BSS138 level shifter for 0-99, and a 5 V adapter with reverse-polarity diode and bulk capacitor. Debounce and the zero floor are firmware features, so they need no extra parts.</summary>\n<parameter name=\"issues\">[{\"severity\": \"minor\", \"message\": \"The 1N5822 Schottky drops roughly 0.3-0.4 V at 2 A, so the 5 V rail will sit a little below 5 V. This is acceptable for the ESP32 5 V pin and the TM1637, but the firmware should not rely on a full 5.0 V reference.\", \"instance_ids\": [\"reverse_protect\", \"adapter\"]}, {\"severity\": \"minor\", \"message\": \"Debounce and the direction timing rule are implemented only in firmware. Confirm the lockout window in code is long enough to handle a person passing the two sensors, since no hardware RC filter is included on the sensor outputs.\", \"instance_ids\": [\"board\", \"sensor_in\", \"sensor_out\"]}, {\"severity\": \"minor\", \"message\": \"Mounting bracket, sensor alignment hardware and cable channel are listed as missing from the catalog. They are outside the BOM but must be sourced before the device can be installed.\", \"instance_ids\": []}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "İki kızılötesi engel sensörü (kapı geçişinde sıralı yerleşik)",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_in",
+      "sensor_out"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici ve iki sensör girişi (yön ve sayım mantığı için)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "7 segment gösterge sürücüsü (0-99 için çoklu basamak)",
+     "status": "covered",
+     "instance_ids": [
+      "display",
+      "level_shifter"
+     ]
+    },
+    {
+     "feature": "5 V adaptör ve güç girişi koruması",
+     "status": "covered",
+     "instance_ids": [
+      "adapter",
+      "reverse_protect",
+      "bulk_cap"
+     ]
+    },
+    {
+     "feature": "Sensör giriş filtreleme (debounce) ve zamanlama kuralı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Sayaç alt sınırı 0 koruması",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "Sinyal bağlantıları, firmware pin isimleri ve TM1637/seviye dönüştürücü yapısı doğru. Ancak güç yolu şu haliyle yetersiz: 1N5822 diyot sonrası 5V rayı yaklaşık 4.5-4.7 V olur ve kart bu gerilimde kararsız çalışabilir. Adaptör değiştirilmeden plan onaylanamaz.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "Güç planı, wiring_notes'taki kendi uyarısıyla çelişiyor. BOM power_plan ve power_connections, 5 V adaptörün diyot üzerinden 5V rayına sorunsuz gittiğini varsayıyor; oysa notlar 5V rayının 4.5-4.7 V'a düşeceğini ve kartın 5V pininin 4.75-5.25 V istediğini, bu yüzden planın yeterli olmadığını belirtiyor. Düzeltme: adaptörü 5.5 V veya üzeri bir modelle değiştirin (BOM'daki adapter_5v_2a kaydını ve power_plan metnini buna göre güncelleyin), ya da reverse_protect olarak diyot yerine düşük kayıplı P-kanal MOSFET ters kutup devresi ekleyin. Notlardaki 'kritik' uyarı BOM'a ve güç planına yansıtılmalı.",
+     "instance_ids": [
+      "adapter",
+      "reverse_protect",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Diyot kaybına rağmen 5V pinine 1000 uF kondansatör ve gösterge doğrudan bağlı. Adaptör değişince bu bağlantı aynı kalabilir; yalnızca 5V rayının yeni değerini ölçmek yeterlidir.",
+     "instance_ids": [
+      "bulk_cap",
+      "display"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes 'Montajdan sonra' bölümünde 5V ölçümü önerilmiş; bu ölçüm adaptör değişikliğinden sonra da yapılmalı ve 3V3 ölçümü de eklenmeli. Bu, beginner için açık bir kabul kriteri olarak tek satırda verilebilir.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Kapıdan giren ve çıkanları iki kızılötesi engel sensörüyle ayırt edip içerideki kişi sayısını 7 segment göstergede gösteren, adaptörle çalışan sabit bir kapı sayacı.",
+  "assumptions": [
+   "ESP32-DevKitC seçildi: WiFi/BLE gerekmiyor, ama kart kompakt ve 3.3 V mantıklı; sayım ve gösterge mantığı yazılımda çalışır.",
+   "Gösterge olarak 4 haneli TM1637 kırmızı 7 segment modül kullanıldı; 0-99 aralığı için yalnızca son iki hane gösterilir. İki haneli bir modül bulunursa o tercih edilebilir.",
+   "TM1637 5 V mantıkla çalıştığı için ESP32 hatları (CLK, DIO) BSS138 seviye dönüştürücüden geçer.",
+   "Kızılötesi sensörler (FC-51) 3.3 V ile beslenir; çıkışları 3.3 V seviyesinde kalır ve ESP32 pinlerine doğrudan bağlanabilir.",
+   "Yön tespiti: iki sensörden hangisinin önce tetiklendiği yönü belirler; zamanlama ve debounce yazılımda yapılır, ek parça gerekmez.",
+   "Sayaç 0'da başlar, 0'ın altına inmez; kalıcı hafıza ve sıfırlama düğmesi yoktur (spec'e göre).",
+   "Ters kutup koruması için 1N5822 Schottky diyot adaptör girişinde seri olarak eklendi; 5 V rayına 1000 uF giriş filtre kondansatörü eklendi.",
+   "Opsiyonel (eklenmedi): sıfırlama düğmesi, durum LED'i, kalıcı hafıza için EEPROM. İstersen eklenebilir.",
+   "Sensör montajı için kapı kasasına braket ve kablo kanalı gerekir (mekanik, BOM dışında)."
+  ],
+  "clarifying_questions": [
+   "Kapı genişliği ve iki sensörün kapı kasasındaki aralığı nedir? Bu, sensör menzilini ve hassasiyet ayarını belirler.",
+   "Elektrik kesilince son sayının hatırlanması istenir mi? İstenirse kalıcı hafıza (EEPROM) eklenir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: iki sensörün tetiklenme sırasını okur, sayacı artırıp azaltır ve TM1637 göstergeyi sürer.",
+    "interface": "gpio",
+    "why": "Bol serbest GPIO, 5 V ve 3.3 V raylar, yazılım zamanlaması için yeterli hız. Kompakt ve ucuz.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_in",
+    "id": "fc51_ir_obstacle_sensor",
+    "quantity": 1,
+    "role": "Kapının iç taraftaki (veya ilk geçilen) sensörü; tetiklenme sırasını belirler.",
+    "interface": "gpio",
+    "why": "Kızılötesi engel sensörü, dijital çıkışlı; iki sensör sıralı yerleşerek yönü verir.",
+    "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   },
+   {
+    "instance_id": "sensor_out",
+    "id": "fc51_ir_obstacle_sensor",
+    "quantity": 1,
+    "role": "Kapının dış taraftaki (veya ikinci geçilen) sensörü; diğer yön için tetiklenme sırasını verir.",
+    "interface": "gpio",
+    "why": "Aynı modül, ayrı pinlerle bağlanır; iki bağımsız sensör yön tespiti için gerekli.",
+    "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   },
+   {
+    "instance_id": "display",
+    "id": "tm1637_4digit_display_red",
+    "quantity": 1,
+    "role": "7 segment gösterge: içeride bulunan kişi sayısını (0-99) gösterir.",
+    "interface": "gpio",
+    "why": "Hazır 4 haneli 7 segment modül; iki GPIO ile sürülür, ayrı sürücü devresi gerekmez.",
+    "name": "DIYables 4 Digit 7 Segment Display Module TM1637 0.56 Inch Red",
+    "category": "display",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://diyables.io/products/4-digit-7-segment-display-module-tm1637-0.56-inch-red-for-arduino"
+   },
+   {
+    "instance_id": "level_shifter",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "ESP32 3.3 V ile TM1637 5 V hatları arasında CLK ve DIO seviye dönüşümü.",
+    "interface": "gpio",
+    "why": "TM1637 5 V mantıkla çalışır; 3.3 V çıkış yüksek seviyeyi güvenilir taşımayabilir. İki hat için yeterli.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Cihazın tek güç kaynağı: ESP32 5 V pini ve TM1637 VCC için 5 V.",
+    "interface": "power",
+    "why": "Spec adaptörle besleme istiyor; 2 A kart ve göstergeyi rahat taşır.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reverse_protect",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "Adaptör girişinde seri ters kutup koruması; anot adaptörden, katot 5 V rayına.",
+    "interface": "power",
+    "why": "Adaptör yanlış takılırsa kartı ve göstergeyi korur; 2 A yükte kayıp küçük.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "5 V rayında giriş filtresi; gösterge ve sensör anlık akım dalgalanmalarını yumuşatır.",
+    "interface": "power",
+    "why": "Kararlı 5 V, yanlış tetiklenmeyi ve gösterge sıfırlanmalarını azaltır.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "5 V, 2 A adaptör (barrel jack-vida terminal adaptörü) ile beslenir. Adaptör çıkışı 1N5822 diyot üzerinden 5 V rayına gider; 1000 uF kondansatör bu rayda ve GND ile arasındadır. Bu ray ESP32'nin 5 V pinine ve TM1637 VCC'ye bağlanır; GND ortaktır. İki FC-51 sensör ESP32 3.3 V rayından beslenir (tepe toplam yaklaşık 90 mA). Toplam yük 2 A adaptörün çok altında kalır.",
+  "missing_from_catalog": [
+   "Kapı kasasına montaj braketi ve iki sensörü kapı geçişinde hizalayan aparat",
+   "Sensör kabloları için kablo kanalı veya konnektör"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "sensor_in",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Giriş sensörü çıkışı (aktif LOW). Dahili pull-up var, INPUT modunda kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "sensor_out",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Çıkış sensörü çıkışı (aktif LOW). Dahili pull-up var, INPUT modunda kullanılır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV1"
+    },
+    "signal": "tm1637_clk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "3.3 V tarafı: ESP32 CLK çıkışı seviye dönüştürücünün LV1 kanalına."
+   },
+   {
+    "from": {
+     "instance_id": "level_shifter",
+     "pin": "HV1"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CLK"
+    },
+    "signal": "tm1637_clk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "5 V tarafı: HV1 kanalından göstergenin CLK girişine."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV2"
+    },
+    "signal": "tm1637_dio",
+    "via": [],
+    "wire_color": "blue",
+    "note": "3.3 V tarafı: ESP32 DIO hattı seviye dönüştürücünün LV2 kanalına."
+   },
+   {
+    "from": {
+     "instance_id": "level_shifter",
+     "pin": "HV2"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DIO"
+    },
+    "signal": "tm1637_dio",
+    "via": [],
+    "wire_color": "blue",
+    "note": "5 V tarafı: HV2 kanalından göstergenin DIO hattına (çift yönlü)."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "reverse_protect",
+     "pin": "Anode"
+    },
+    "note": "Adaptör +5V çıkışı, diyotun anoduna (kırmızı kablo)."
+   },
+   {
+    "from": {
+     "instance_id": "reverse_protect",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Diyot katodu (gümüş bant tarafı) ESP32 5V rayına. Diyot kaybı yaklaşık 0.3-0.5 V, yani 5V rayı yaklaşık 4.5-4.7 V olur."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "1000 uF kondansatörün uzun bacağı 5V rayına. Kondansatör en az 10 V dereceli olmalı."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Kondansatörün çizgili (-) tarafı GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND ile kart GND ortaklanır (siyah)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sensor_in",
+     "pin": "VCC"
+    },
+    "note": "Giriş sensörü 3.3 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_in",
+     "pin": "GND"
+    },
+    "note": "Giriş sensörü GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sensor_out",
+     "pin": "VCC"
+    },
+    "note": "Çıkış sensörü 3.3 V ile beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_out",
+     "pin": "GND"
+    },
+    "note": "Çıkış sensörü GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "Gösterge 5 V ile beslenir (yaklaşık 80 mA tam parlaklıkta)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "note": "Gösterge GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "HV"
+    },
+    "note": "Seviye dönüştürücünün yüksek taraf gücü 5 V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "LV"
+    },
+    "note": "Seviye dönüştürücünün düşük taraf gücü 3.3 V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "level_shifter",
+     "pin": "GND"
+    },
+    "note": "Seviye dönüştürücü GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "SENSOR_IN_PIN": "GPIO32",
+   "SENSOR_OUT_PIN": "GPIO33",
+   "TM_CLK_PIN": "GPIO18",
+   "TM_DIO_PIN": "GPIO19"
+  },
+  "wiring_notes": [
+   "KRİTİK - MONTAJDAN ÖNCE ÇÖZÜLMELİ: 1N5822 diyot 5 V adaptörle 5V rayını yaklaşık 4.5-4.7 V'a düşürür; kart 5V pini 4.75-5.25 V ister ve ESP32'nin 3.3 V regilatörü (ve 3V3 rayındaki iki FC-51 ile seviye dönüştürücünün LV tarafı) yetersiz gerilimde kararsız çalışır. Bu yüzden adaptör 5.5 V veya üzeri olmalıdır ya da diyot yerine düşük kayıplı P-kanal MOSFET ters kutup devresi kullanılmalıdır. Bu değişiklik BOM ve güç planına yansıtılmalıdır; şu haliyle güç hattı yeterli değildir.",
+   "Montajdan sonra 5V pininde (diyot sonrası) ve 3V3 pininde gerilimi ölçün; 5V 4.75 V'un altındaysa kartı güçlendirmeden çalıştırmayın.",
+   "1000 uF kondansatör en az 10 V dereceli olmalıdır; ters takılmamalıdır.",
+   "Her iki FC-51 modülünün VCC'si 3V3 rayından beslenir; 5V'a bağlamayın, çıkış 3.3 V sınırını aşar.",
+   "Seviye dönüştürücünün LV tarafı 3V3, HV tarafı 5V'a bağlanmalı; kanal yönünü değiştirmeyin.",
+   "TM1637 modülünde dahili pull-up var; CLK ve DIO hatlarına ek direnç koymayın.",
+   "Diyot yönünü kontrol edin: gümüş bant katot tarafındadır ve karta (5V rayına) doğru bakmalıdır.",
+   "Diyotün gerçek ısınması düşüktür: gösterge yaklaşık 80 mA, kart ve sensörler toplam birkaç yüz mA çeker; bu yükte diyotta yalnızca birkaç yüz mW kayıp oluşur. Ancak kayıp geçerli olduğu için 5V rayı hesaba katılmalıdır.",
+   "Firmware açılışta TM1637 gösterge açma (display-on) ve parlaklık komutunu göndermelidir; aksi halde gösterge boş kalır.",
+   "Sensör potansiyometresini (mavi) menzil ve hassasiyet için kapı genişliğine göre ayarlayın.",
+   "Güç açıldığında sayaç 0 ile başlar; elektrik kesintisinde sayım sıfırlanır (kalıcı hafıza yok)."
+  ],
+  "safety_warnings": [
+   "Adaptör duvar prizinden şebeke gerilimi alır; adaptörü açmayın, ıslak ortamda kullanmayın ve kablo bağlantılarını prizden çekilmiş halde yapın.",
+   "1000 uF elektrolitik kondansatörün kutbu ters takılırsa patlayabilir; (-) çizgili tarafı GND'ye bağlayın ve en az 10 V dereceli seçin.",
+   "Toplam 5V yükü adaptörün 2 A sınırının altındadır; kısa devre yapmamaya dikkat edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 193,
+    "output_tokens": 1561,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9428,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4907,
+    "output_tokens": 1945,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10983,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 56351,
+    "output_tokens": 10223,
+    "cache_read_tokens": 68656,
+    "cache_write_tokens": 0,
+    "latency_ms": 44826,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 28816,
+    "output_tokens": 4288,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 22788,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 7542,
+    "output_tokens": 3671,
+    "cache_read_tokens": 11506,
+    "cache_write_tokens": 0,
+    "latency_ms": 15856,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 69638,
+    "output_tokens": 19297,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 77012,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 16905,
+    "output_tokens": 6987,
+    "cache_read_tokens": 3669,
+    "cache_write_tokens": 0,
+    "latency_ms": 34116,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 216667,
+  "est_cost_usd": 0.043468
+ },
+ "sourcing": [
+  {
+   "request": "FC-51 IR obstacle avoidance sensor module (3-pin VCC/GND/OUT, LM393 comparator, adjustable detection 2-30 cm, 3.3-5 V)",
+   "status": "found",
+   "id": "fc51_ir_obstacle_sensor",
+   "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+   "urls": [
+    "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   ],
+   "reason": ""
+  }
+ ]
+}

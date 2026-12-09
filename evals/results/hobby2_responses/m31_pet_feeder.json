@@ -1,0 +1,1014 @@
+{
+ "spec": {
+  "product_type": "Automatic pet feeder (scheduled auger dispenser with bowl weighing)",
+  "summary": "A feeder that releases a set portion of dry food into the bowl at preset times, using a stepper-driven auger. A load cell under the bowl measures the remaining food so the device knows when the bowl is low.",
+  "use": "Pet owners place it on a kitchen counter or floor near the pet's bowl. It runs unattended and dispenses on a daily schedule; the owner refills the food reservoir by hand.",
+  "environment": "Indoor, dry, room temperature. Keep dust and pet hair away from the auger and the load cell.",
+  "inputs": [
+   "Real-time clock for feeding times (keeps time when powered off)",
+   "Load cell under the food bowl to weigh remaining food",
+   "Schedule setting buttons (set feeding times and portion size)"
+  ],
+  "outputs": [
+   "28BYJ-48 stepper motor turning the auger to dispense food",
+   "Stepper motor driver circuit",
+   "Load cell amplifier to read bowl weight"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Device is plugged into mains through a DC adapter, since it stays in one place and the stepper draws continuous current",
+   "Works standalone with no phone app, Wi-Fi or Bluetooth",
+   "Feeding schedule and portion size are set with push buttons on the device",
+   "Dispenses dry kibble only, not wet food",
+   "Portion is measured by auger turns, and the load cell confirms the amount dispensed and the low-food level",
+   "Real-time clock has a small backup cell so the schedule survives power cuts",
+   "No display or buzzer; the device is usable without one, so none is added",
+   "Bowl is weighed with a fixed tare set at startup"
+  ],
+  "clarifying_questions": [
+   "How should feeding times be set: push buttons on the device, or a phone app over Bluetooth or Wi-Fi? A phone app would add a wireless module.",
+   "Do you want a display or a light/buzzer to show the time, the next feeding, or a low-food warning? Without one, the owner has no way to read the status.",
+   "Is it dry kibble only, and roughly how large is the food reservoir and the portion per meal? These set the size of the auger and the load cell range."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Microcontroller with onboard real-time clock",
+    "why": "The schedule that releases food at set times needs a timekeeper, and a microcontroller with an RTC handles both the clock and the motor timing.",
+    "sources": [
+     "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder",
+     "https://bomwiki.com/item/automatic-pet-feeder"
+    ]
+   },
+   {
+    "feature": "RTC backup cell",
+    "why": "Without a backup cell the feeding schedule is lost on a power cut, so the owner would have to reset it after every outage.",
+    "sources": [
+     "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder"
+    ]
+   },
+   {
+    "feature": "Stepper motor driver circuit for the 28BYJ-48",
+    "why": "A stepper needs a driver board to switch the coil currents in sequence; the motor cannot run from the MCU pins directly.",
+    "sources": [
+     "https://bomwiki.com/item/automatic-pet-feeder"
+    ]
+   },
+   {
+    "feature": "Auger dispensing mechanism",
+    "why": "An auger turned by a motor releases a measured dry-food portion into the bowl, which is the core function of the device.",
+    "sources": [
+     "https://pettechcare.com/wopet-auto-pet-feeder-review-2025-portion-voice-timer",
+     "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder",
+     "https://bomwiki.com/item/automatic-pet-feeder"
+    ]
+   },
+   {
+    "feature": "Load cell under the bowl with HX711 amplifier",
+    "why": "The load cell measures the food in the bowl, and the amplifier turns its tiny signal into a readable weight; without both the low-food and dispensed-amount checks do not work.",
+    "sources": [
+     "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder",
+     "https://lukeangel.co/blog/diy-esp32-pet-feeder-vendor-cloud-independence",
+     "https://bomwiki.com/item/automatic-pet-feeder"
+    ]
+   },
+   {
+    "feature": "Low-food detection from bowl weight",
+    "why": "The device must know when the bowl is low so the owner can refill, which is why the weight reading is used for a low-food threshold.",
+    "sources": [
+     "https://bomwiki.com/item/automatic-pet-feeder",
+     "https://www.amazon.ae/Automatic-Dispenser-Stainless-Weighing-Detachable/dp/B0DS68JMQ7"
+    ]
+   },
+   {
+    "feature": "Mains DC power adapter with regulated supply",
+    "why": "The stepper and electronics draw continuous current, so a plug-in adapter supplies the power for an unattended device kept in one place.",
+    "sources": [
+     "https://lukeangel.co/blog/diy-esp32-pet-feeder-vendor-cloud-independence"
+    ]
+   },
+   {
+    "feature": "Schedule and portion push buttons",
+    "why": "The spec sets feeding times and portion size with on-device buttons, so the user needs input hardware to program the schedule.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Jam detection by weight change",
+    "why": "If the motor turns but the bowl weight does not rise, the device can flag a jam and retry, which protects against clogged kibble.",
+    "sources": [
+     "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder"
+    ]
+   },
+   {
+    "feature": "Microswitch low-food sensor in the hopper",
+    "why": "A simple switch gives a backup low-food signal independent of the bowl weight.",
+    "sources": [
+     "https://lukeangel.co/blog/diy-esp32-pet-feeder-vendor-cloud-independence"
+    ]
+   },
+   {
+    "feature": "Manual dispense button",
+    "why": "A button lets the owner dispense a portion by hand for testing or a treat without changing the schedule.",
+    "sources": [
+     "https://www.amazon.ae/Automatic-Dispenser-Stainless-Weighing-Detachable/dp/B0DS68JMQ7"
+    ]
+   },
+   {
+    "feature": "Removable hopper and bowl for cleaning",
+    "why": "Dry food and pet hair build up in the path, so a removable hopper and washable bowl make cleaning easier.",
+    "sources": [
+     "https://pettechcare.com/wopet-auto-pet-feeder-review-2025-portion-voice-timer"
+    ]
+   },
+   {
+    "feature": "Status LED or display for next feeding and low food",
+    "why": "Without any indicator the owner cannot read the status, so a light or small display is a common addition even though the spec omits it.",
+    "sources": [
+     "https://www.amazon.ae/Automatic-Dispenser-Stainless-Weighing-Detachable/dp/B0DS68JMQ7"
+    ]
+   },
+   {
+    "feature": "Buzzer or alert for low food or jam",
+    "why": "A sound alert tells the owner about a fault or empty bowl without needing to look at the device.",
+    "sources": [
+     "https://www.amazon.ae/Automatic-Dispenser-Stainless-Weighing-Detachable/dp/B0DS68JMQ7"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "WOPET Auto Pet Feeder Review (2025): Portion, Voice & Timer - The Pet Tech Solutions & Guide",
+    "url": "https://pettechcare.com/wopet-auto-pet-feeder-review-2025-portion-voice-timer"
+   },
+   {
+    "title": "How to make an automatic cat feeder · RoboHub",
+    "url": "https://robohub.app/concepts/how-to-make-an-automatic-cat-feeder"
+   },
+   {
+    "title": "MOVA PF10 Pro Automatic Cat Feeder, 3.4L Cat Food Dispenser with Stainless Steel Weighing Bowl, APP Control Remote Feeding, Detachable for Easy Clean, Dual Power Supply Pet Feeder for Cats Dogs: Buy O",
+    "url": "https://www.amazon.ae/Automatic-Dispenser-Stainless-Weighing-Detachable/dp/B0DS68JMQ7"
+   },
+   {
+    "title": "DIY ESP32 pet feeder — vendor-cloud independence for $35",
+    "url": "https://lukeangel.co/blog/diy-esp32-pet-feeder-vendor-cloud-independence"
+   },
+   {
+    "title": "Best Automatic Dog Feeders 2026: Tested WiFi & App Picks",
+    "url": "https://www.pawvortex.com/blogs/news/top-15-smart-automatic-pet-feeders-for-dogs-and-cats-in-the-usa-2025-review"
+   },
+   {
+    "title": "Automatic Pet Feeder parts & bill of materials | BOMwiki",
+    "url": "https://bomwiki.com/item/automatic-pet-feeder"
+   },
+   {
+    "title": "Automatic Cat Feeder: Smart Dry Food Feeding & Buying Guide – PETOLIVA",
+    "url": "https://petoliva.com/blogs/news/automatic-cat-feeder-guide"
+   },
+   {
+    "title": "Automatic Arduino Powered Pet Feeder",
+    "url": "https://www.instructables.com/Automatic-Arduino-Powered-Pet-Feeder"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core of the pet feeder: an ESP32 controller, a DS3231 RTC with backup cell, a 28BYJ-48 with ULN2003 driver, an HX711 load cell path, three push buttons and a regulated 5V adapter. The auger is mechanical and is correctly listed as missing from the catalog, so no change is needed to approve.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The ESP32 has no calendar RTC of its own, so the DS3231 module is what provides the onboard-RTC feature. Keep the DS3231 as the timekeeper in the firmware plan.",
+     "instance_ids": [
+      "board",
+      "rtc"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The DS3231 module may carry a LIR2032 charging resistor and diode. The BOM already says to remove them for a standard CR2032. Make sure this is done at assembly so the cell is not charged.",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Low-food detection is implemented in firmware from the HX711 bowl weight. No separate part is needed, but the threshold and tare-at-startup logic must be written and tested.",
+     "instance_ids": [
+      "loadcell",
+      "hx711_amp",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The auger, hopper, bowl mount and load-cell housing are mechanical and not in the catalog. They still need to be sourced or designed before ordering is complete. Keep dust and pet hair away from the auger and load cell, as the spec asks.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Microcontroller with onboard real-time clock",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "rtc"
+     ]
+    },
+    {
+     "feature": "RTC backup cell",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "feature": "Stepper motor driver circuit for the 28BYJ-48",
+     "status": "covered",
+     "instance_ids": [
+      "stepper_auger"
+     ]
+    },
+    {
+     "feature": "Auger dispensing mechanism",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Load cell under the bowl with HX711 amplifier",
+     "status": "covered",
+     "instance_ids": [
+      "loadcell",
+      "hx711_amp"
+     ]
+    },
+    {
+     "feature": "Low-food detection from bowl weight",
+     "status": "covered",
+     "instance_ids": [
+      "loadcell",
+      "hx711_amp",
+      "board"
+     ]
+    },
+    {
+     "feature": "Mains DC power adapter with regulated supply",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Schedule and portion push buttons",
+     "status": "covered",
+     "instance_ids": [
+      "btn_set",
+      "btn_up",
+      "btn_down"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring is complete and each part can do its job: the stepper has all four coil inputs and motor power, the buttons have pull-up-plus-GND wiring, the RTC and HX711 have power, ground and data lines, and the firmware pin map matches the wiring. The remaining points are minor clarity and calibration items.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The HX711 is powered from 3V3, which gives low load cell excitation (the validator already flagged this). Keep it as is, since the HX711 DOUT line must stay at 3.3V for the ESP32. Expect a small signal, so calibrate with a known weight and tare the empty bowl, and keep the signal wires short.",
+     "instance_ids": [
+      "hx711_amp",
+      "loadcell"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes give two different ways to set the time: one says to set the RTC once with the firmware, the other says to set it with the buttons. Pick one for the beginner, most likely the button method, and say which step to follow.",
+     "instance_ids": [
+      "rtc",
+      "btn_set",
+      "btn_up",
+      "btn_down"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring note about the WROVER module (GPIO16/17 unavailable) is a useful check, but it is a conditional step that a beginner may skip. Put a clear check of the module type before wiring the buttons.",
+     "instance_ids": [
+      "board",
+      "btn_up",
+      "btn_down"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone, mains-powered pet feeder that dispenses dry kibble with a 28BYJ-48 stepper turning an auger on a schedule kept by a backed-up RTC. A load cell under the bowl weighs the remaining food for low-food detection and dispense checks, and three push buttons set the times and portion.",
+  "assumptions": [
+   "ESP32-DevKitC is the controller. The catalog has no MCU with an onboard RTC, so a DS3231 RTC module with a CR2032 backup cell keeps the schedule through power cuts.",
+   "Standalone device: no Wi-Fi or Bluetooth, so connectivity is empty.",
+   "Schedule and portion are set with three push buttons (set, up, down). Internal pull-ups are used, so no extra resistors are needed.",
+   "No display, LED or buzzer, following the spec. Optional extras: a status LED or small display for next feeding and low food, a buzzer for low food or jam, a manual dispense button, and a microswitch low-food sensor in the hopper.",
+   "The 28BYJ-48 is driven by the ULN2003 kit board from a separate 5V adapter (about 300 mA peak). The same adapter powers the ESP32 through its 5V pin, with a shared GND.",
+   "HX711 runs from the ESP32 3.3V pin, as its datasheet note recommends for a 3.3V board. The 5 kg bar load cell suits a kibble bowl.",
+   "The DS3231 module may carry a charging resistor and diode meant for LIR2032 cells. Remove them if using a standard CR2032 so it is not charged.",
+   "Auger, hopper, bowl and housing are mechanical and are not in the BOM."
+  ],
+  "clarifying_questions": [
+   "How big is the food reservoir and how much kibble per meal? This sets the auger size and the load cell range (a 5 kg bar is assumed).",
+   "Do you want a status LED or small display to show the next feeding time and a low-food warning?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the schedule and buttons, drives the stepper and reads the load cell",
+    "interface": "gpio",
+    "why": "Cheap, well documented, with enough free GPIOs for RTC, HX711, stepper and buttons. Wi-Fi is not used.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Real-time clock with CR2032 backup for feeding times",
+    "interface": "i2c",
+    "why": "Keeps time through power cuts, which the spec requires. The on-board pull-ups mean no extra resistors.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "stepper_auger",
+    "id": "stepper_28byj48_uln2003",
+    "quantity": 1,
+    "role": "28BYJ-48 stepper with ULN2003 driver turning the auger",
+    "interface": "gpio",
+    "why": "Matches the spec's 28BYJ-48 and the kit's driver is simple to wire. Its torque is enough for kibble.",
+    "name": "28BYJ-48 5V Stepper Motor with ULN2003 Driver Board (kit)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "loadcell",
+    "id": "yzc_133_5kg_load_cell",
+    "quantity": 1,
+    "role": "Bar load cell under the food bowl",
+    "interface": "analog",
+    "why": "A 5 kg bar fits a kibble bowl and gives a clear reading through the HX711.",
+    "name": "YZC-133 5kg Bar Load Cell (4-wire strain gauge)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.bdtronics.com/load-cell-sensor-5kg-yzc-133-weight-scale-weighing-sensor.html"
+   },
+   {
+    "instance_id": "hx711_amp",
+    "id": "hx711",
+    "quantity": 1,
+    "role": "24-bit amplifier for the load cell, read over DT/SCK GPIO",
+    "interface": "gpio",
+    "why": "Required to turn the load cell's millivolt signal into a readable weight.",
+    "name": "HX711 24-bit Load Cell Amplifier (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_set",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Set button to enter schedule mode",
+    "interface": "gpio",
+    "why": "Needed to program feeding times on the device.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_up",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Increase time or portion",
+    "interface": "gpio",
+    "why": "Needed to adjust values with no app.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_down",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Decrease time or portion",
+    "interface": "gpio",
+    "why": "Needed to adjust values with no app.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Mains 5V supply for the stepper and the ESP32 5V pin",
+    "interface": "power",
+    "why": "Covers the stepper's roughly 300 mA peak plus the board, and the spec calls for a DC adapter.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "yzc_133_5kg_load_cell",
+    "with_id": "load_cell_bar",
+    "tradeoff": "Generic 1-50 kg bar with the same wiring; choose the capacity once the bowl and food load are known."
+   },
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "More current headroom and a UL-listed supply, but larger and pricier than needed for this load."
+   }
+  ],
+  "power_plan": "A 5V 2A barrel-jack adapter (mains side wired by a qualified person) feeds the ULN2003 motor input and the ESP32 5V pin, with GND shared. The ESP32 supplies 3.3V to the DS3231 and HX711. The DS3231 CR2032 keeps the clock running when mains is off. Estimated draw is about 300 mA peak from the adapter, so 2 A is ample.",
+  "missing_from_catalog": [
+   "Auger (screw conveyor) with a hopper, bowl mount and housing for the load cell mechanics"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "DS3231 I2C data on the default SDA pin; the module's onboard pull-ups are used."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "DS3231 I2C clock on the default SCL pin."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "IN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil A through the ULN2003 kit board."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "IN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil B."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "IN3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil C."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "IN4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Stepper coil D."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "DT"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HX711 data out (DOUT). Not I2C."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "SCK"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HX711 clock (PD_SCK)."
+   },
+   {
+    "from": {
+     "instance_id": "loadcell",
+     "pin": "+E"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "E+"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "red",
+    "note": "Load cell excitation+ (red wire) to HX711 E+."
+   },
+   {
+    "from": {
+     "instance_id": "loadcell",
+     "pin": "-E"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "E-"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "black",
+    "note": "Load cell excitation- (black wire) to HX711 E-."
+   },
+   {
+    "from": {
+     "instance_id": "loadcell",
+     "pin": "+S"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "A+"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "green",
+    "note": "Signal+ (green wire) to HX711 A+. Colours vary, so check against the load cell sheet."
+   },
+   {
+    "from": {
+     "instance_id": "loadcell",
+     "pin": "-S"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "A-"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "white",
+    "note": "Signal- (white wire) to HX711 A-."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Set button; internal pull-up enabled in firmware, debounced in software."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "btn_up",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Up button; internal pull-up enabled."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "btn_down",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Down button; internal pull-up enabled."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "2"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Set button return to GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "btn_up",
+     "pin": "2"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Up button return to GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "btn_down",
+     "pin": "2"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Down button return to GND."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_rtc",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc"
+    ],
+    "pullups": "On-board pull-ups on the DS3231 module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V adapter powers the ESP32 through its 5V pin (USB not connected to the adapter)."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "+"
+    },
+    "note": "Stepper and ULN2003 motor supply, about 300 mA peak. Not from a GPIO or 3V3."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Shared ground between adapter and board."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "stepper_auger",
+     "pin": "-"
+    },
+    "note": "Motor ground returns to the adapter ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "note": "DS3231 at 3.3V, matching ESP32 logic. CR2032 backs it up when mains is off."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "note": "Common ground for the RTC."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "VCC"
+    },
+    "note": "HX711 powered from 3.3V, per its datasheet note for 3.3V boards."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hx711_amp",
+     "pin": "GND"
+    },
+    "note": "Common ground for the HX711."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "STEPPER_IN1": "GPIO25",
+   "STEPPER_IN2": "GPIO26",
+   "STEPPER_IN3": "GPIO27",
+   "STEPPER_IN4": "GPIO33",
+   "HX711_DT": "GPIO32",
+   "HX711_SCK": "GPIO13",
+   "BTN_SET": "GPIO4",
+   "BTN_UP": "GPIO16",
+   "BTN_DOWN": "GPIO17"
+  },
+  "wiring_notes": [
+   "Power off and unplug the adapter while wiring. Build the 5V and GND rails first, then the 3V3 loads.",
+   "DS3231 module: if it is a ZS-042-style board, desolder the 200 ohm charging resistor and/or the diode so the standard CR2032 is not charged. Insert the CR2032 before first power-up.",
+   "Set the RTC time once with the firmware. Set the time with the buttons after first power-up.",
+   "The ULN2003 inputs accept 3.3V logic, so the GPIO lines drive it directly. Wire the motor's 5-wire cable into the board's white socket.",
+   "HX711 is powered from 3V3, so excitation is about 3.0-3.3V. This is lower than 5V but acceptable for a kibble scale. Calibrate with a known weight and tare the empty bowl.",
+   "Mount the load cell with one end rigid and load the other in the arrow direction. Keep the signal wires short and away from the motor wires.",
+   "Buttons: wire each between its GPIO and GND, and enable the internal pull-up in firmware. GPIO4, 16 and 17 are not strapping or boot pins and are not used by flash.",
+   "Avoid GPIO6-11 (SPI flash). GPIO12, 14, 5, 0, 2, 15 are not used so the boot is not affected.",
+   "If the board is a WROVER module, GPIO16/17 are unavailable because of PSRAM. Check the module before wiring the buttons; otherwise use GPIO18/19 instead."
+  ],
+  "safety_warnings": [
+   "Mains voltage: the adapter's mains side must be wired by a qualified person. Use a certified adapter and keep mains connections enclosed and insulated.",
+   "CR2032 is a non-rechargeable cell. Do not charge it; remove any charging resistor or diode on the RTC module.",
+   "Load and current: the stepper draws about 300 mA peak from the 5V adapter. Keep the 3V3 rail total well under 500 mA (about 2 mA here). Do not power the motor from a GPIO or the 3V3 pin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "LOW_EXCITATION",
+     "message": "loadcell.+E is excited with 3-4.3V from hx711_amp.E+, below its recommended 5-10V: the signal is smaller (calibrate after wiring).",
+     "instance_ids": [
+      "loadcell",
+      "hx711_amp"
+     ],
+     "pins": [
+      "loadcell.+E",
+      "hx711_amp.E+"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 171,
+    "output_tokens": 1435,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8036,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3815,
+    "output_tokens": 2303,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10285,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2015,
+    "output_tokens": 3137,
+    "cache_read_tokens": 33337,
+    "cache_write_tokens": 0,
+    "latency_ms": 14295,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3225,
+    "output_tokens": 2274,
+    "cache_read_tokens": 5598,
+    "cache_write_tokens": 0,
+    "latency_ms": 9770,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7798,
+    "output_tokens": 5623,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 21752,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5727,
+    "output_tokens": 1910,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 9551,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 77441,
+  "est_cost_usd": 0.011071
+ },
+ "sourcing": []
+}

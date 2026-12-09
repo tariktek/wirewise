@@ -1,0 +1,648 @@
+{
+ "spec": {
+  "product_type": "Raspberry Pi 5 tabanlı hareket algılamalı fotoğraf kamerası",
+  "summary": "Kamera, önündeki alanda hareket algılandığında otomatik olarak fotoğraf çeker ve kaydeder. Raspberry Pi 5 hem hareket algılamayı hem de görüntü kaydını yönetir.",
+  "use": "Bir oda, koridor veya kapı önü gibi sabit bir noktaya yerleştirilir. Kullanıcı hareket anında çekilen fotoğrafları sonradan inceler. Sürekli izleme gerekmez, yalnızca hareket olduğunda kayıt alınır.",
+  "environment": "Kapalı alan, sabit sıcaklık (yaklaşık 0-40 °C). Su ve toza karşı koruma gerekmez.</environment>\n<parameter name=\"inputs\">[\"Raspberry Pi kamera modülü (görüntü, hareket algılama için kare karşılaştırması)\", \"PIR hareket sensörü (isteğe bağlı, kamera tabanlı algılamaya ek olarak)\"]",
+  "inputs": [],
+  "outputs": [
+   "Hareket anında çekilen fotoğrafların microSD karta kaydedilmesi",
+   "Tarih ve saat damgalı dosya adları"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz tek başına çalışır; fotoğraflar yerel microSD karta kaydedilir, ağ bağlantısı yoktur.",
+   "Hareket algılama öncelikle kamera görüntüsündeki değişimle yapılır; PIR sensör ek olarak kullanılabilir.",
+   "Pi 5 için resmi 5 V / 5 A USB-C adaptör kullanılır; cihaz sabit bir noktaya takılacağı için pil gerekmez.",
+   "Dışarıda, nemli ortamda veya hareket halinde kullanılmayacak.",
+   "Kamera modülü standart Raspberry Pi kamera modülü olarak seçilir.",
+   "Durum LED'i veya ekran eklenmez; cihaz kullanım için bunlara ihtiyaç duymaz."
+  ],
+  "clarifying_questions": [
+   "Cihaz dışarıda mı kullanılacak? Dışarıda kullanılacaksa hava koruması ve pil/güneş enerjisi gerekebilir.",
+   "Fotoğrafların telefonunuza veya bilgisayarınıza Wi-Fi üzerinden gönderilmesini mi istiyorsunuz, yoksa yalnızca microSD karta mı kaydedilsin?",
+   "Gece görüntüsü gerekiyor mu? Gerekiyorsa kızılötesi (IR) kamera ve IR LED eklenmesi gerekir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Raspberry Pi 5 kart (işlemci)",
+    "why": "Hareket algılama ve fotoğraf kaydı Pi 5 üzerinde çalıştığı için kartın kendisi zorunludur.",
+    "sources": [
+     "https://www.tme.com/us/en-us/news/library-articles/diy/page/79626/build-your-own-smart-camera-powered-by-ai-hat-for-raspberry-pi-5",
+     "https://electricalflux.com/mcu-raspberry/raspberry-pi-opencv-pan-tilt-camera-build"
+    ]
+   },
+   {
+    "feature": "Raspberry Pi kamera modülü ve CSI şerit kablo",
+    "why": "Hareket algılama için kare yakalamak ve fotoğraf çekmek amacıyla kamera modülü, Pi 5 ile uyumlu bir CSI/FPC kablo üzerinden bağlanmalıdır.",
+    "sources": [
+     "https://www.cytron.io/tutorial/setting-up-arducam-64mp-hawkeye-autofocus-camera-for-raspberry-pi-5",
+     "https://fr.farnell.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/rpi-solution-kit/EU/eBook-Photography-EU.pdf"
+    ]
+   },
+   {
+    "feature": "microSD kart (yerel kayıt)",
+    "why": "Fotoğraflar ağ olmadan yerel olarak microSD karta kaydedildiği için depolama için gereklidir ve işletim sistemini de tutar.",
+    "sources": [
+     "https://www.tme.com/us/en-us/news/library-articles/diy/page/79626/build-your-own-smart-camera-powered-by-ai-hat-for-raspberry-pi-5"
+    ]
+   },
+   {
+    "feature": "5 V / 5 A USB-C güç adaptörü",
+    "why": "Pi 5 kararlı çalışması ve kamera ile birlikte yük altında kapanmadan çalışması için yeterli akım sağlayan adaptör gerektirir.",
+    "sources": [
+     "https://www.aliexpress.com/s/wiki-ssr/article/rpi-robotics"
+    ]
+   },
+   {
+    "feature": "Gerçek zamanlı saat (RTC) veya zaman tutma",
+    "why": "Pi 5 kendi başına saat pilini içermediği için, ağ yokken yeniden başlatmadan sonra tarih-saat damgalı dosya adları doğru olmaz; bu yüzden zaman tutma donanımı gerekir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Aktif soğutucu (fan)",
+    "why": "Pi 5 sürekli kamera görüntüsü işlerken ısınıp kısılabildiği için soğutucu eklenmesi önerilir.",
+    "sources": [
+     "https://www.tme.com/us/en-us/news/library-articles/diy/page/79626/build-your-own-smart-camera-powered-by-ai-hat-for-raspberry-pi-5"
+    ]
+   },
+   {
+    "feature": "PIR hareket sensörü",
+    "why": "Kamera tabanlı algılamaya ek olarak düşük güçle hareketi doğrulamak ve yanlış tetiklemeleri azaltmak için kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Kızılötesi (IR) LED ve IR kamera",
+    "why": "Karanlıkta da hareket fotoğrafı çekilebilmesi için gece görüntüsü gerekirse eklenir.",
+    "sources": []
+   },
+   {
+    "feature": "Entegre IR kesme filtresi",
+    "why": "Gündüz renkli görüntü almak için kamera modüllerinde bulunan IR kesme filtresi görüntü kalitesini iyileştirir.",
+    "sources": [
+     "https://fr.farnell.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/rpi-solution-kit/EU/eBook-Photography-EU.pdf"
+    ]
+   },
+   {
+    "feature": "Otomatik odaklı kamera modülü",
+    "why": "Kapı önü gibi değişken mesafelerde keskin fotoğraf almak için otomatik odak sağlayan modül tercih edilebilir.",
+    "sources": [
+     "https://electricalflux.com/mcu-raspberry/raspberry-pi-opencv-pan-tilt-camera-build"
+    ]
+   },
+   {
+    "feature": "Kamera montaj braketi ve kasa",
+    "why": "Cihazı sabit bir noktaya (oda, koridor, kapı önü) sağlam ve doğru açıyla yerleştirmek için montaj parçası ve koruyucu kasa gerekir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Raspberry Pi 5 için Prophesee GenX320 Başlangıç ​​Kiti: Detaylı Kılavuz",
+    "url": "https://www.ikkaro.net/tr/prophesee-genx320-starter-kit-for-raspberry-pi-5"
+   },
+   {
+    "title": "Raspberry Pi 5 Robotic Arm Kit with HD Camera: A Hands-On Review for DIY Robotics Enthusiasts",
+    "url": "https://www.aliexpress.com/s/wiki-ssr/article/rpi-robotics"
+   },
+   {
+    "title": "https://fr.farnell.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/rpi-solution-kit/EU/eBook-Photography-EU.pdf",
+    "url": "https://fr.farnell.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/rpi-solution-kit/EU/eBook-Photography-EU.pdf"
+   },
+   {
+    "title": "Build your own smart camera powered by AI HAT+ for Raspberry Pi 5 | TME US",
+    "url": "https://www.tme.com/us/en-us/news/library-articles/diy/page/79626/build-your-own-smart-camera-powered-by-ai-hat-for-raspberry-pi-5"
+   },
+   {
+    "title": "Pivistation 5 - A Raspberry Pi 5 Camera Kit to quickly get started with computer vision (Crowdfunding) - CNX Software",
+    "url": "https://www.cnx-software.com/2024/04/26/pivistation-5-raspberry-pi-5-camera-kit-get-started-computer-vision"
+   },
+   {
+    "title": "Raspberry Pi with OpenCV: Pan-Tilt Camera Build & Debugging Guide | ElectricalFlux",
+    "url": "https://electricalflux.com/mcu-raspberry/raspberry-pi-opencv-pan-tilt-camera-build"
+   },
+   {
+    "title": "Look What Sony and Raspberry Pi Did! RPi AI Camera IMX500",
+    "url": "https://www.youtube.com/watch?v=ZJB0YI42Z8s&vl=en"
+   },
+   {
+    "title": "Getting Started with ArduCam 64MP Hawkeye Autofocus Camera on Raspberry Pi 5",
+    "url": "https://www.cytron.io/tutorial/setting-up-arducam-64mp-hawkeye-autofocus-camera-for-raspberry-pi-5"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, Pi 5 tabanlı hareket algılamalı fotoğraf kamerasının ana gereksinimlerini karşılıyor: işlemci, kamera, RTC ve 5 A USB-C güç kaynağı yerinde. Kalan eksikler (microSD, CSI kablo, montaj) küçük ve netleştirilebilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Pi 5 kamera konnektörü için 22 pin - 15 pin CSI şerit kablo gerekir. Kablo katalogda yok ama missing_from_catalog listesine eklenmeli ya da kamera paketiyle geldiği açıkça not edilmeli; satın alma sırasında gözden kaçabilir.",
+     "instance_ids": [
+      "cam",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kamera modülü için sabit bir montaj braketi ve koruyucu kasa missing_from_catalog listesinde; spec iç mekânda kullanıldığı için bu isteğe bağlıdır, yalnızca kurulum kolaylığı için önerilir.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Validator'ın USB port güç uyarısı bu tasarımda geçerli değil: Pi 5 ayrı 5.1 V / 5 A PSU ile besleniyor. Uyarı kullanıcıya gösterildiyse, PSU'nun bu uyarıyı çözdüğü belirtilmeli.",
+     "instance_ids": [
+      "psu"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Raspberry Pi 5 kart (işlemci)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Raspberry Pi kamera modülü ve CSI şerit kablo",
+     "status": "covered",
+     "instance_ids": [
+      "cam"
+     ]
+    },
+    {
+     "feature": "microSD kart (yerel kayıt)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "5 V / 5 A USB-C güç adaptörü",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Gerçek zamanlı saat (RTC) veya zaman tutma",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: DS3231 RTC 3V3, GND, GPIO2 (SDA) ve GPIO3 (SCL) ile doğru bağlı, kamera CAM0 üzerinden bağlı ve güvenlik uyarıları mevcut. Birkaç açıklama netleştirilebilir, ancak bunlar planı değiştirmeyi gerektirmiyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes içindeki I2C açıklaması çelişkili: \"adres çakışması olmaz ama dahili EEPROM (0x57) bulunur\". Düzeltin: DS3231 modülündeki EEPROM 0x57 adresini kullanır; aynı hatta 0x57 adresli başka bir EEPROM varsa çakışır. Başka I2C cihazı eklemeyin ya da adreslerini kontrol edin.",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "CR2032 adımı lehim gerektirir ve yeni başlayan biri için riskli. Mümkünse şarj devresi (200 Ω direnç ve diyot) olmayan bir DS3231 modülü seçin ya da bu devreyi kesmeyi adım adım yazın. Şarj devresi kalırsa standart CR2032 şarj edilebilir ve sızıntı/yangın riski oluşur.",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kamera şerit kablosu açıklaması belirsiz: \"mavi tarafı ters yönde olabilir\" ifadesi yerine, kablonun mavi (sert) tarafının konektör kilidine ve kart yönüne göre nasıl takılacağını adım adım yazın. Konektör kilidini açmadan kabloyu takmayın.",
+     "instance_ids": [
+      "board",
+      "cam"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "3V3 kablosunun renk notu (\"Kırmızı kablo\") connection kaydında wire_color olarak girilmemiş; tutarlılık için wire_color alanına red yazın. GND bağlantısı için de açıklama kaydının içinde pin 9 belirtilmiş, bu uyumlu.",
+     "instance_ids": [
+      "board",
+      "rtc"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Raspberry Pi 5 üzerinde çalışan, kamera görüntüsündeki değişimle hareket algılayıp her harekette fotoğraf çekip microSD karta tarih-saat damgalı olarak kaydeden sabit bir kamera. Ağ bağlantısı yoktur.",
+  "assumptions": [
+   "Hareket algılama Pi kamerasının kare karşılaştırmasıyla yapılır; PIR sensör eklenmedi (isteğe bağlı, spec'te ek olarak belirtilmiş).",
+   "Pi 5 kamera modülü için CSI şerit kablo gerekir (Pi 5 kamera konnektörüne uygun 15-22 pin kablo, genellikle kamera modülüyle birlikte gelir); bu bir takılan aksesuar olduğu için ayrı parça olarak listelenmedi.",
+   "Depolama için microSD kart (en az 32 GB, FAT32) Pi 5'in kendi microSD yuvasına takılır; ayrı bir microSD modülü gerekmez.",
+   "Zaman tutma için DS3231 RTC modülü eklendi; modülle gelen CR2032 pil zamanı ağ olmadan da korur. Pi 5'in kendi saat pili yoktur.",
+   "Aktif soğutucu (fan) eklenmedi; sürekli kamera işlemede Pi 5 ısınırsa resmi aktif soğutucu eklenebilir (isteğe bağlı).",
+   "PIR sensör, gece görüntüsü için IR LED/IR kamera ve kablosuz bildirim eklenmedi; spec'e göre kapalı alanda ve yalnızca yerel kayıt için tasarlandı.",
+   "Ortam sıcaklığı 0-40 °C; su ve toz koruması yok."
+  ],
+  "clarifying_questions": [
+   "Gece görüntüsü gerekiyor mu? Gerekiyorsa IR kamera modülü ve IR LED eklenmesi gerekir.",
+   "Hareket algılama yalnızca kamera görüntüsüyle yetmezse (ışık değişimi, gölge) PIR sensör eklensin mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "raspberry_pi_5",
+    "quantity": 1,
+    "role": "Ana işlemci: kamera görüntüsünde hareket algılama, fotoğraf çekme ve microSD'ye kayıt",
+    "interface": "csi",
+    "why": "Spec'te Pi 5 istendi; CSI kamera konnektörü ve yeterli işlem gücü kare karşılaştırması için uygun.",
+    "name": "Raspberry Pi 5 (40-pin header)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cam",
+    "id": "pi_camera_v3",
+    "quantity": 1,
+    "role": "Hareket algılama ve fotoğraf çekimi için görüntü sensörü (12MP, otomatik odaklı)",
+    "interface": "csi",
+    "why": "Pi 5 ile resmi uyumlu kamera; otomatik odak kapı önü gibi değişken mesafelerde keskin fotoğraf sağlar.",
+    "name": "Raspberry Pi Camera Module 3",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Ağ olmadan tarih-saat damgası için gerçek zamanlı saat",
+    "interface": "i2c",
+    "why": "Pi 5'in saat pili yoktur; DS3231 yeniden başlatmadan sonra da doğru zamanı tutar ve I2C ile bağlanır.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "psu",
+    "id": "raspberry_pi_27w_usb_c_psu",
+    "quantity": 1,
+    "role": "Pi 5'i besleyen 5.1 V / 5 A USB-C güç adaptörü",
+    "interface": "power",
+    "why": "Pi 5 kararlı çalışması ve kamerayla birlikte yük altında yeniden başlamaması için 5 A USB-C kaynağı gerekir.",
+    "name": "Raspberry Pi 27W USB-C Power Supply (SC1153, 5.1V 5A PD)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-white-us"
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "Pi 5, SC1153 27W USB-C PSU (5.1 V / 5 A) ile beslenir. Kamera modülü CSI şerit kablo üzerinden Pi'den beslenir. DS3231 RTC, Pi 5'in 3V3 rayından beslenir ve CR2032 pille zamanı korur. Pil veya güneş paneli gerekmez; cihaz sabit ve kapalı alanda kullanılır.",
+  "missing_from_catalog": [
+   "SanDisk High Endurance microSDXC 32GB UHS-I (A1, FAT32) kart: Pi OS ve fotoğraf kaydı için; Pi 5'in microSD yuvasına takılır",
+   "Kamera montaj braketi ve koruyucu kasa (sabit bir noktaya, oda/koridor/kapı önüne montaj için)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO2"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C1 SDA. Pi 5 üzerinde sabit 1.8k çekme direnci var; DS3231 modülünün kendi çekme dirençleri de olduğu için ek direnç eklenmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C1 SCL. Pi 5 üzerinde sabit 1.8k çekme direnci var; ek direnç eklenmez."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "CAM0"
+    },
+    "to": {
+     "instance_id": "cam",
+     "pin": "CSI"
+    },
+    "signal": "csi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "22-pin - 15-pin CSI şerit kablo (Pi 5 CAM0 konnektörü). Kamera gücünü de bu kablo üzerinden alır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak toprak. Pi 5 üzerindeki herhangi bir GND pini kullanılabilir (pin 9)."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C1",
+    "sda": "GPIO2",
+    "scl": "GPIO3",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc"
+    ],
+    "pullups": "Pi 5 üzerindeki sabit 1.8k dirençler ve DS3231 modülü üzerindeki dahili çekme dirençleri"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "USB-C"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "27W USB-C PSU (5.1 V / 5 A) Pi 5 USB-C güç girişine takılır. Konektör pin adı katalogda yoktur; güç 5V rayı üzerinden Pi'ye verilir. Kablo 5 A taşıyabilmelidir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "note": "DS3231 modülü 3.3 V ile beslenir (3V3 rayı 300 mA bütçesinde; RTC yaklaşık 0.2 mA çeker). Kırmızı kablo."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "CAM0"
+    },
+    "to": {
+     "instance_id": "cam",
+     "pin": "CSI"
+    },
+    "note": "Kamera Module 3, CSI şerit kablo üzerinden Pi 5'ten beslenir (yaklaşık 200 mA, tepe 250 mA)."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO2",
+   "I2C_SCL_PIN": "GPIO3"
+  },
+  "wiring_notes": [
+   "Önce Pi 5'i kapalıyken bağlayın: microSD kartı (FAT32, en az 32 GB) Pi 5'in microSD yuvasına takın.",
+   "Kamera şerit kablosunu Pi 5'in CAM0 konnektörüne takın (mavi tarafı ters yönde olabilir; kontakların metal yüzü kartın konektörüne bakmalı). Kamera modülüne 22-15 pin kabloyla bağlayın.",
+   "DS3231 modülünü 3V3, GND, GPIO2 (SDA) ve GPIO3 (SCL) ile bağlayın. Aynı I2C hattına başka I2C cihazı eklemeyin; adres çakışması olmaz ama dahili EEPROM (0x57) bulunur.",
+   "CR2032 pil takmadan önce modülü kontrol edin: ZS-042 tipi kartlarda LIR2032 için 200 ohm direnç ve diyot bulunur; standart CR2032 şarj edilmemelidir, bu direnci/diyotu lehimleyip çıkarın.",
+   "Pi 5'i USB-C güç adaptörüne takmadan önce tüm bağlantıları kontrol edin. Kamera ve RTC bağlantıları yapılmadan açmayın.",
+   "İlk açılışta Pi 5 üzerinde I2C'yi etkinleştirin (raspi-config) ve DS3231 için RTC overlay'ini (ds3231) ekleyin; ardından saati sistemle senkronize edin.",
+   "Sürekli çekim sırasında Pi 5 ısınabilir; gerekirse resmi aktif soğutucu ekleyin.",
+   "GPIO0 ve GPIO1 pinlerini kullanmayın (HAT EEPROM için ayrılmıştır)."
+  ],
+  "safety_warnings": [
+   "USB-C güç adaptörünün şebeke tarafı 100-240 V AC'dir; bağlantısı yalnızca yetkili bir kişi tarafından yapılmalıdır. Adaptörün kablosu ve fişi hasarlıysa kullanmayın.",
+   "Pi 5 yaklaşık 5.1 V / 5 A ile beslenir; kablo 5 A taşıyabilmelidir. Yetersiz kablo gerilim düşümüne ve Pi'nin yeniden başlamasına yol açar.",
+   "Standart CR2032 pil şarj edilmemelidir; şarj devresi (direnç/diyot) varsa mutlaka çıkarılmalıdır. Pili yutmayın, pil yuvasını çocuklardan uzak tutun.",
+   "GPIO pinleri 3.3 V'tur ve 5 V'a dayanıklı değildir; 5 V ile doğrudan bağlamayın."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "POWER_BUDGET",
+     "message": "Typical draw is ~800 mA, above the ~500 mA a USB port provides; add an external supply.",
+     "instance_ids": [
+      "board",
+      "cam",
+      "rtc",
+      "psu"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 153,
+    "output_tokens": 1449,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8249,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4443,
+    "output_tokens": 2590,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 12654,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 34573,
+    "output_tokens": 11930,
+    "cache_read_tokens": 122248,
+    "cache_write_tokens": 0,
+    "latency_ms": 48782,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 22282,
+    "output_tokens": 3538,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 25847,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3107,
+    "output_tokens": 1792,
+    "cache_read_tokens": 5372,
+    "cache_write_tokens": 0,
+    "latency_ms": 8326,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6007,
+    "output_tokens": 3370,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 16317,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3981,
+    "output_tokens": 2181,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 11590,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 133309,
+  "est_cost_usd": 0.022302
+ },
+ "sourcing": [
+  {
+   "request": "Raspberry Pi 27W USB-C Power Supply, model SC1153 (official Pi 5 PSU, 5.1 V 5 A USB-C output)",
+   "status": "found",
+   "id": "raspberry_pi_27w_usb_c_psu",
+   "name": "Raspberry Pi 27W USB-C Power Supply (SC1153, 5.1V 5A PD)",
+   "urls": [
+    "https://www.pishop.us/product/raspberry-pi-27w-usb-c-power-supply-white-us"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "SanDisk High Endurance microSDXC 32GB UHS-I (A1, FAT32, Class 10)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe a SanDisk High Endurance microSD memory card (storage media). They give speed, capacity and format specs but no pinout, pins or electrical interface for a wirable module, and a memory card is not a sensor, actuator, display, communication or power part. Not added as a wirable part"
+  }
+ ]
+}

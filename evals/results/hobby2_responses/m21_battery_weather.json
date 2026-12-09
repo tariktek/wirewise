@@ -1,0 +1,1011 @@
+{
+ "spec": {
+  "product_type": "Outdoor garden weather station",
+  "summary": "A battery-powered station that measures air temperature, humidity, pressure and rainfall in the garden and shows the readings on a small OLED screen. It is charged over USB from an 18650 lithium cell.",
+  "use": "Placed in a garden, mounted outdoors on a post or wall, and read by a person standing nearby. It is checked by looking at the screen; it does not send data anywhere.",
+  "environment": "Outdoors, exposed to rain, dew, sun and temperatures from about -10 °C to +40 °C. The electronics need a weatherproof enclosure, and the rain sensor and air sensors must reach outside air without getting wet inside.</environment>\n<parameter name=\"inputs\">[\"Temperature and humidity sensor\", \"Barometric pressure sensor\", \"Rain sensor (rainfall measurement)\", \"USB charging input for the 18650 cell\"]",
+  "inputs": [
+   "Temperature and humidity sensor",
+   "Barometric pressure sensor",
+   "Rain sensor (rainfall measurement)"
+  ],
+  "outputs": [
+   "OLED display showing temperature, humidity, pressure and rainfall",
+   "Battery charge state shown on the display"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Powered by one 18650 lithium cell, recharged through a USB port on the enclosure",
+   "No wireless link: readings are only read on the OLED screen",
+   "Sensors are read periodically (for example every few seconds or minutes) to save battery, not continuously",
+   "Rainfall is accumulated since the last reset, with a reset button or automatic reset",
+   "Weatherproof enclosure with a vented sensor shield so the temperature reading is not affected by direct sun",
+   "Battery charge state is shown on the OLED, since a battery-powered device needs it to be usable",
+   "No solar panel; the cell is charged by USB"
+  ],
+  "clarifying_questions": [
+   "Do you want the readings sent to a phone, a computer or the internet (for example by Wi-Fi or Bluetooth), or is reading the OLED on site enough?",
+   "What kind of rain measurement do you want: a simple wet/dry detection, or a measured rainfall amount (for example a tipping-bucket gauge)?",
+   "Will the station stay in place for weeks or months at a time? If so, a small solar panel could keep the cell charged without USB."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "microcontroller board (e.g. ESP32) to read sensors and drive the display",
+    "why": "Something must read the sensors on a schedule and drive the OLED; DIY outdoor stations commonly use an ESP32 for this and its deep sleep mode saves battery.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station",
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "temperature and humidity sensor (e.g. BME280)",
+    "why": "Air temperature and humidity are core measurements the station must report.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station"
+    ]
+   },
+   {
+    "feature": "barometric pressure sensor",
+    "why": "Pressure is a required reading; the same BME280-type sensor often provides it alongside temperature and humidity.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station",
+     "https://www.youtube.com/watch?v=LnMHXKqGx60"
+    ]
+   },
+   {
+    "feature": "rain sensor (tipping-bucket gauge or wet/dry detection)",
+    "why": "Rainfall is a required measurement; garden stations use a rain gauge to measure accumulated rain.",
+    "sources": [
+     "https://www.propelrc.com/best-weather-stations-for-gardeners",
+     "https://www.youtube.com/watch?v=LnMHXKqGx60"
+    ]
+   },
+   {
+    "feature": "OLED display for readings",
+    "why": "The only output is the on-site screen, so the display is the sole way to read the data and must be present.",
+    "sources": []
+   },
+   {
+    "feature": "18650 lithium cell with charge and protection circuit (USB charging input)",
+    "why": "The battery powers the station, and a protected charger prevents overcharge, over-discharge and short-circuit damage to the cell.",
+    "sources": []
+   },
+   {
+    "feature": "battery charge state indicator shown on the OLED",
+    "why": "A battery-powered device needs a charge reading to be usable and to know when to recharge.",
+    "sources": []
+   },
+   {
+    "feature": "weatherproof enclosure with vented sensor shield",
+    "why": "Outdoor electronics need a weatherproof case, and a vented shield keeps the air sensors in outside air and away from direct sun so readings stay accurate.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "reset button for rainfall total",
+    "why": "Rain accumulates since the last reset, so a button (or automatic reset logic with a switch) lets the user clear the total.",
+    "sources": []
+   },
+   {
+    "feature": "light sensor (e.g. BH1750)",
+    "why": "A common extra in garden stations that adds sunlight readings for plant care.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station"
+    ]
+   },
+   {
+    "feature": "wind speed and direction sensors",
+    "why": "Common in garden weather stations and useful for plant protection, though not requested.",
+    "sources": [
+     "https://www.propelrc.com/best-weather-stations-for-gardeners"
+    ]
+   },
+   {
+    "feature": "small solar panel with charge controller",
+    "why": "Keeps the cell charged for long unattended periods without USB; the spec lists it as an option to consider.",
+    "sources": [
+     "https://roycreekranch.com/2026/05/11/diy-garden-weather-station"
+    ]
+   },
+   {
+    "feature": "wireless link (Wi-Fi, Bluetooth or LoRa radio)",
+    "why": "Sends readings to a phone or gateway; the spec currently excludes it, but many stations offer it.",
+    "sources": [
+     "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+    ]
+   },
+   {
+    "feature": "UV sensor",
+    "why": "Common outdoor station extra that measures sun exposure for gardening.",
+    "sources": [
+     "https://joinhomeshift.com/home-assistant-weather-station"
+    ]
+   },
+   {
+    "feature": "push button to wake the display on demand",
+    "why": "Lets the user check readings without the screen running continuously, saving battery.",
+    "sources": []
+   },
+   {
+    "feature": "battery backup or low-battery warning",
+    "why": "Warns the user before the cell runs flat so readings are not lost.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Weather in global",
+    "url": "https://www.weatherapi.com/"
+   },
+   {
+    "title": "5 Best Weather Stations of 2026: Precision Forecasting for Your Home & - Parentpicksreview",
+    "url": "https://parentpicksreview.com/products/5-best-weather-stations-of-2026-precision-forecasting-for-your-home-lifestyle-zephymote-v2"
+   },
+   {
+    "title": "DIY Weather Station with LoRaWAN for Large Acreage (2026 Guide) - About Agri",
+    "url": "https://aboutagri.com/diy-lorawan-weather-station-large-acreage"
+   },
+   {
+    "title": "Best Weather Stations for Gardeners 2026: Reviews & Guide",
+    "url": "https://www.propelrc.com/best-weather-stations-for-gardeners"
+   },
+   {
+    "title": "Home Assistant Weather Station: Best Options and Setup Guide (2026) | HomeShift",
+    "url": "https://joinhomeshift.com/home-assistant-weather-station"
+   },
+   {
+    "title": "Top 5 Best Smart Garden Weather Stations to Buy in 2026",
+    "url": "https://www.youtube.com/watch?v=LnMHXKqGx60"
+   },
+   {
+    "title": "DIY Garden Weather Station (3D Printed, Solar Powered Sensor Build) | Roy Creek Ranch",
+    "url": "https://roycreekranch.com/2026/05/11/diy-garden-weather-station"
+   },
+   {
+    "title": "10 Best Weather Stations (December 2026) Tested & Reviewed",
+    "url": "https://www.comstock-interactivedata.com/best-weather-stations"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature: the ESP32 board, a BME280 for temperature, humidity and pressure, a tipping-bucket rain gauge, an SSD1306 OLED, a protected 18650 charging chain, a battery charge reading on the OLED, and the enclosure, which the catalog cannot supply and which is listed as missing. The plan fits a battery-powered outdoor station that is read on site.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 1k/2k battery divider (voltage_divider) draws a constant current from the cell, even in deep sleep. Consider switching it through a MOSFET or sampling it only during a reading to save battery.",
+     "instance_ids": [
+      "batt_divider",
+      "cell"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The OLED must be readable from outside the enclosure. Plan a window or clear panel over the OLED in the enclosure, as part of the missing weatherproof enclosure.",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MT3608 boost runs all the time and adds quiescent drain. Confirm its no-load current is low enough for the multi-day runtime estimate, or consider a different power path for deep sleep.",
+     "instance_ids": [
+      "boost"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "microcontroller board (e.g. ESP32) to read sensors and drive the display",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "temperature and humidity sensor (e.g. BME280)",
+     "status": "covered",
+     "instance_ids": [
+      "bme280"
+     ]
+    },
+    {
+     "feature": "barometric pressure sensor",
+     "status": "covered",
+     "instance_ids": [
+      "bme280"
+     ]
+    },
+    {
+     "feature": "rain sensor (tipping-bucket gauge or wet/dry detection)",
+     "status": "covered",
+     "instance_ids": [
+      "rain_gauge"
+     ]
+    },
+    {
+     "feature": "OLED display for readings",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "18650 lithium cell with charge and protection circuit (USB charging input)",
+     "status": "covered",
+     "instance_ids": [
+      "cell",
+      "charger",
+      "usb_in"
+     ]
+    },
+    {
+     "feature": "battery charge state indicator shown on the OLED",
+     "status": "covered",
+     "instance_ids": [
+      "batt_divider",
+      "oled"
+     ]
+    },
+    {
+     "feature": "weatherproof enclosure with vented sensor shield",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for the spec: sensors, OLED, rain gauge, reset button, battery divider and the charge and boost chain all have a complete path, and the firmware pin map matches the wiring. The issues are minor: the USB-C D+ tie to GND and the unused D- on GPIO4 are unnecessary, and the \"several days\" battery claim is optimistic given the always-on divider and boost.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The power_plan's 'several days' battery estimate is optimistic. The 1k/2k divider on BAT+ draws about 1.4 mA continuously, and the MT3608 runs without shutdown. The DevKit's USB-UART chip and regulator also stay powered from the 5V rail in deep sleep, so the real idle drain is likely higher. State a range, or add a switch for the divider and the boost, before promising multi-day runtime.",
+     "instance_ids": [
+      "batt_divider",
+      "boost",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "USB-C D+ is tied to board GND. For a charge-only port this is harmless, but it is confusing for a beginner, since D+ is a data line on the USB side. Leave D+ unconnected and say so, or keep the tie only if the breakout requires it.",
+     "instance_ids": [
+      "usb_in"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "GPIO4 is wired to USB D- as a pull-down input with a note that it must never be driven. A floating pin here is safe, but beginners may read it as a sensor input. Leave D- unconnected, or mark GPIO4 as unused in the firmware pin map, so nobody mistakes it for a signal.",
+     "instance_ids": [
+      "usb_in",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The CC1/CC2 5.1k pull-downs are only a check on the breakout. Many USB-C breakouts omit them, and without them many chargers will not supply VBUS at 5 V. Confirm the breakout has them, or add two 5.1k resistors from CC1 and CC2 to GND as the wiring notes suggest.",
+     "instance_ids": [
+      "usb_in"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A battery-powered outdoor garden weather station that measures air temperature, humidity, pressure and rainfall, shows them and the battery charge on an OLED, and is charged over USB from one 18650 cell. No wireless link.",
+  "assumptions": [
+   "ESP32 DevKitC chosen: it reads sensors on a timer and can use deep sleep to save battery. Wi-Fi and Bluetooth stay off, since the spec has no wireless link.",
+   "BME280 gives temperature, humidity and pressure on one I2C breakout (address 0x76). The OLED uses address 0x3C, so there is no conflict. Both have onboard pull-ups.",
+   "Rainfall is measured with a tipping-bucket gauge on one GPIO with the internal pull-up enabled. Each tip adds a fixed rain depth (for example 0.2794 mm per tip) to the total.",
+   "A push button resets the rainfall total, as the spec's assumption asks. It uses an internal pull-up and needs no extra part.",
+   "Battery charge is read through a 1k/2k divider on an ADC1 pin (WiFi is off, so all ADC pins work). The 18650 is 3.0-4.2 V, so the divider brings it to about 2.0-2.8 V for the ADC.",
+   "The 18650 cell is charged through a TP4056 module with protection. A USB-C breakout provides the USB input. The MT3608 boost steps the cell up to 5 V for the DevKit's 5V pin, since a Li-ion cell cannot supply 3.3 V through an LDO.",
+   "Optional extras not included: a BH1750 light sensor, a UV sensor, a wake-on-button display, and a low-battery warning beyond the charge indicator. These are nice-to-have items from the research and can be added later.",
+   "The enclosure and the vented sensor shield are mechanical and are listed as missing from the catalog."
+  ],
+  "clarifying_questions": [
+   "Is a tipping-bucket gauge acceptable for rainfall, or do you only want wet/dry detection (which would be a simpler sensor)?",
+   "Should the station run for weeks outdoors without USB? If so, a small solar panel and charge controller would be needed."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the sensors on a schedule, drives the OLED, and sleeps between readings to save battery",
+    "interface": "i2c",
+    "why": "Cheap, widely supported, has deep sleep and enough ADC pins for battery sensing. The DevKit's 5V pin takes the boosted cell voltage.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bme280",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Measures air temperature, humidity and barometric pressure, placed in the vented shield",
+    "interface": "i2c",
+    "why": "One sensor covers the three air measurements the spec asks for, and it is easy to wire on I2C.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows temperature, humidity, pressure, rainfall and battery charge",
+    "interface": "i2c",
+    "why": "Small, low-power 128x64 OLED that is easy to read on site, as the spec requires.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rain_gauge",
+    "id": "rain_gauge_tipping_bucket",
+    "quantity": 1,
+    "role": "Counts rain tips to measure accumulated rainfall",
+    "interface": "gpio",
+    "why": "Gives a measured rainfall amount, not just wet/dry, which matches the spec's rainfall reading.",
+    "name": "Tipping-Bucket Rain Gauge (reed switch, 2-wire)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "reset_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Clears the accumulated rainfall total",
+    "interface": "gpio",
+    "why": "The spec asks for a way to reset rainfall, and this is the simplest option.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Scales the 18650 voltage down so the ADC can read the battery charge state",
+    "interface": "adc",
+    "why": "The cell reaches 4.2 V, which is above the 3.3 V ADC limit, so a divider is needed.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "cell",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Powers the station from one 18650 Li-ion cell",
+    "interface": "power",
+    "why": "Rechargeable, and the spec requires one 18650 cell.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 from USB and protects the cell from overcharge, over-discharge and short circuit",
+    "interface": "power",
+    "why": "Protected charger module, as the research recommends for an 18650 cell.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C input socket on the enclosure for charging",
+    "interface": "power",
+    "why": "Gives a modern USB charging port that feeds the TP4056 with 5 V.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Boosts the cell voltage (3.0-4.2 V) to 5 V for the DevKit's 5V pin",
+    "interface": "power",
+    "why": "The DevKit needs 5 V on its 5V pin, and a Li-ion cell alone is too low. Set its output to 5 V before connecting.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and better low-power options, at a higher price. The ESP32-S3 also has more ADC channels, but this design does not need them."
+   }
+  ],
+  "power_plan": "The USB-C input feeds the TP4056 (5 V in), which charges the 18650 at 1 A. The cell powers the MT3608 boost, which makes 5 V for the DevKit's 5V pin. The DevKit's onboard regulator makes 3.3 V for the BME280, OLED and rain-gauge pull-up. Set the boost output to 5 V with a multimeter before connecting the board. Running on deep sleep with periodic readings, a 2600 mAh cell should last several days. Battery charge is read from the divider on an ADC pin and shown on the OLED.",
+  "missing_from_catalog": [
+   "Weatherproof enclosure with a vented sensor shield for the BME280, plus a rain gauge mount that lets the gauge sit in open air.",
+   "Panel mounting hardware for the USB-C breakout on the enclosure."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to BME280 (address 0x76); onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to BME280"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Shared I2C data to OLED (address 0x3C); onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Shared I2C clock to OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "rain_gauge",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Rain tip input (RTC-capable GPIO), internal pull-up enabled; count falling edges with ~10 ms debounce"
+   },
+   {
+    "from": {
+     "instance_id": "rain_gauge",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Reed switch closes to GND on each tip"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "reset_button",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Reset rainfall total; internal pull-up enabled, debounce in software"
+   },
+   {
+    "from": {
+     "instance_id": "reset_button",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button pulls GPIO33 to GND when pressed"
+   },
+   {
+    "from": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "batt_divider",
+     "pin": "IN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Cell+ into the 1k/2k battery divider input; the divider is always across the cell and drains it slowly"
+   },
+   {
+    "from": {
+     "instance_id": "batt_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Divided battery voltage (about 2.0-2.8 V) to ADC1 GPIO35"
+   },
+   {
+    "from": {
+     "instance_id": "batt_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Divider ground to common GND"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "5 V USB input to TP4056 charger"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "USB ground to charger"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Not a data signal: charge-only, D+ tied to GND so the required pin has a defined net"
+   },
+   {
+    "from": {
+     "instance_id": "usb_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Not a data signal: charge-only; GPIO4 is an input with pull-down and must never be driven. Confirm the breakout's CC1/CC2 5.1k pull-downs are present."
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "to": {
+     "instance_id": "cell",
+     "pin": "BAT+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Charge path to 18650 positive"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "to": {
+     "instance_id": "cell",
+     "pin": "BAT-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Charge path to 18650 negative"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_main",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "bme280",
+     "oled"
+    ],
+    "pullups": "onboard pull-ups on the BME280 and OLED breakouts"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "note": "Protected cell voltage (3.0-4.2 V) to boost input"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Ground from protected output to boost input"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Boosted 5 V into DevKit 5V pin; set to 5.0 V with multimeter before connecting. The 5V pin is fed only by the MT3608 output; keep USB unplugged from the DevKit during power-up"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between boost output and DevKit"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "VIN"
+    },
+    "note": "3.3 V from DevKit LDO, about 1 mA"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "GND"
+    },
+    "note": "Ground for BME280"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "3.3 V to OLED, about 20 mA typical, 30 mA peak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Ground for OLED; check VCC/GND order on the module"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "RAIN_PIN": "GPIO26",
+   "RESET_PIN": "GPIO33",
+   "BATT_ADC_PIN": "GPIO35"
+  },
+  "wiring_notes": [
+   "Set the MT3608 output to 5.0 V with a multimeter before connecting it to the DevKit 5V pin. Keep USB unplugged from the DevKit during power-up; the 5V pin is fed only by the MT3608 output.",
+   "Assemble the power chain first: USB-C breakout to TP4056 IN, cell to TP4056 B+/B-, TP4056 OUT to MT3608 input, MT3608 output to DevKit 5V and GND. Check the cell voltage before the first power-up.",
+   "Deep sleep and rain counting conflict: a falling-edge interrupt does not run in deep sleep, so tips would be lost. Either use light sleep with the GPIO26 interrupt, or configure GPIO26 (RTC GPIO) as an ext1 wake source on falling edge and count tips on wake. Use the same ext1 approach for GPIO33 if the reset button should wake the OLED.",
+   "Battery life: the 1k/2k divider draws about 1.4 mA continuously at 4.2 V, and the MT3608 runs without shutdown and adds quiescent drain even in deep sleep. The several-day estimate must be checked against both. Consider 100k/200k resistors (same ratio) or a MOSFET-switched divider.",
+   "Sensors and OLED run from the DevKit 3V3 pin (500 mA max); total load is about 22 mA, well within the limit.",
+   "Use GPIO35 (ADC1, input only) for the battery divider. The divider's ground must share the common GND.",
+   "USB-C breakout D+ and D- are unused for charging and are not data signals. D+ is tied to GND and D- goes to GPIO4 as an input with pull-down so both required pins have a net; do not drive GPIO4. Confirm the breakout's CC1/CC2 5.1k pull-downs are present, or add two 5.1k resistors from CC1 and CC2 to GND.",
+   "Keep the BME280 inside the vented shield and the rain gauge in open air. Keep sensor wiring short and away from the boost converter.",
+   "Do not use GPIO6-11 (SPI flash) or the strapping pins for these signals."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 cell: never short, puncture, overcharge or solder directly to the cell. Use only the TP4056 protected charger and a proper holder.",
+   "The MT3608 must be set to 5.0 V with a multimeter before it is connected to the DevKit; a wrong output setting can destroy the board and sensors.",
+   "The USB-C input is 5 V at up to 3 A. Keep the cable-side current within the breakout rating.",
+   "The 5V pin is a USB passthrough: do not back-feed it from both USB and the boost at the same time."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~20 h (2600 mAh at ~102 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "cell"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 170,
+    "output_tokens": 1225,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6915,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3447,
+    "output_tokens": 2066,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9198,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2133,
+    "output_tokens": 4598,
+    "cache_read_tokens": 32945,
+    "cache_write_tokens": 0,
+    "latency_ms": 20807,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3627,
+    "output_tokens": 1938,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 8458,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 62839,
+    "output_tokens": 17659,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 63751,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "PIN_CONFLICT",
+     "SIGNAL_TYPE_MISMATCH",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 11937,
+    "output_tokens": 7601,
+    "cache_read_tokens": 2446,
+    "cache_write_tokens": 0,
+    "latency_ms": 37029,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 149555,
+  "est_cost_usd": 0.026496
+ },
+ "sourcing": []
+}

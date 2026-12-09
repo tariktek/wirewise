@@ -1,0 +1,660 @@
+{
+ "spec": {
+  "product_type": "Clap-activated on/off switch",
+  "summary": "A device that listens for two claps in quick succession and toggles an LED on or off. Two claps turn the LED on, two more turn it off.",
+  "use": "Placed in one room on a shelf or table. A person claps twice near it to switch the LED on or off. No app or computer is involved.",
+  "environment": "Indoor, normal room temperature and humidity, no water or vibration.",
+  "inputs": [
+   "Sound sensor (microphone module) that detects sharp claps",
+   "Clap detection threshold and double-clap timing window, set by the circuit or code"
+  ],
+  "outputs": [
+   "LED that turns on and off with each double clap"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Powered by USB (5 V) since it sits in one place on a shelf or desk",
+   "A double clap means two claps within about 1 second; a single clap or a slow pair is ignored",
+   "Each double clap toggles the LED, so the LED starts off after power-up",
+   "The LED itself shows the state, so no extra status light or display is added",
+   "Ambient noise such as speech or music should not trigger it; the threshold is set for sharp claps",
+   "The LED is a small indicator LED on the board, not a mains lamp"
+  ],
+  "clarifying_questions": [
+   "Do you want to switch a real lamp (mains power) instead of a small LED? That would need a relay and a safely enclosed mains connection, which changes the hardware a lot.",
+   "Should the device run from USB power or from batteries? Batteries would mean a different power circuit and a sleep mode to save energy.",
+   "Should the LED state be remembered after a power cut, or should it always start off?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "sound sensor (microphone module)",
+    "why": "Claps must be picked up acoustically, so a microphone is the only way the device can sense them.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029",
+     "https://www.wellpcb.com/blog/components/clap-switch",
+     "https://www.mfgrobots.com/Article/mfg/it/29608.html"
+    ]
+   },
+   {
+    "feature": "clap detection amplifier/comparator stage",
+    "why": "The raw microphone signal is weak, so an amplifier (such as a 741 op-amp) and threshold comparison are needed to reliably detect sharp claps and reject quiet noise.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029"
+    ]
+   },
+   {
+    "feature": "sensitivity adjustment (trimmer potentiometer)",
+    "why": "Rooms and microphones differ, so a trimmer lets the clap threshold be tuned so that ambient noise does not trigger the switch.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029",
+     "https://www.thomasdoit.com/shop/electrical/switches-outlets-and-wall-plates/auto-sensing-switches/clapper/the-clapper-sound-activated-switch?SKU=614044"
+    ]
+   },
+   {
+    "feature": "double-clap counting logic (timing window)",
+    "why": "Only a pair of claps within a short window should toggle the output; a counter or timer stage (decade counter, 555 timer, or microcontroller code) enforces this timing.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029",
+     "https://www.mfgrobots.com/Article/mfg/it/29608.html"
+    ]
+   },
+   {
+    "feature": "toggle latch (state memory between claps)",
+    "why": "Each double clap must flip the output and hold it, so a flip-flop, counter output, or software state is needed to remember on/off.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029"
+    ]
+   },
+   {
+    "feature": "output driver transistor with current-limiting resistor for the LED",
+    "why": "A logic or counter pin cannot drive an LED directly at full current, so a transistor stage and series resistor are needed to switch the LED safely.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029",
+     "https://www.mfgrobots.com/Article/mfg/it/29608.html"
+    ]
+   },
+   {
+    "feature": "indicator LED with series resistor",
+    "why": "The LED is the output and also shows the on/off state, so it needs a resistor to limit its current.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029",
+     "https://www.wellpcb.com/blog/components/clap-switch"
+    ]
+   },
+   {
+    "feature": "5 V USB power input with regulation/decoupling",
+    "why": "The spec is USB-powered, so the board needs a stable 5 V supply, and decoupling keeps the microphone and logic from being disturbed by the LED switching.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "power-on reset to a known LED state",
+    "why": "Starting from a defined off state after power-up avoids a random LED state when the device is plugged in.",
+    "sources": [
+     "https://www.youtube.com/watch?v=HnlHpUEe-h0"
+    ]
+   },
+   {
+    "feature": "manual push button for reset or toggle",
+    "why": "A button lets the user reset the circuit or toggle the LED without clapping, which many clap switches include.",
+    "sources": [
+     "https://www.youtube.com/watch?v=HnlHpUEe-h0"
+    ]
+   },
+   {
+    "feature": "clap detection indicator lights",
+    "why": "Small lights that show each detected clap help the user see whether the claps were registered, as on commercial clap switches.",
+    "sources": [
+     "https://www.thomasdoit.com/shop/electrical/switches-outlets-and-wall-plates/auto-sensing-switches/clapper/the-clapper-sound-activated-switch?SKU=614044",
+     "https://freakinreviews.com/the-clapper-reviews"
+    ]
+   },
+   {
+    "feature": "flyback diode and relay driver",
+    "why": "Only needed if the output switches a relay or larger load, which the spec does not require for a small LED.",
+    "sources": [
+     "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029"
+    ]
+   },
+   {
+    "feature": "non-volatile state memory after power loss",
+    "why": "Remembering the LED state across power cuts needs an EEPROM or similar memory, which is optional since the spec leaves it open.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "The Clapper Sound Activated Switch - Thomas Do it Center",
+    "url": "https://www.thomasdoit.com/shop/electrical/switches-outlets-and-wall-plates/auto-sensing-switches/clapper/the-clapper-sound-activated-switch?SKU=614044"
+   },
+   {
+    "title": "Clap Switch Circuits with Relay ON/OFF: [Tested] – Homemade Circuit Projects",
+    "url": "https://www.homemade-circuits.com/make-simple-electronic-clap-switch?replytocom=190029"
+   },
+   {
+    "title": "Amazon.com: The Official Clapper Sound Activated On/Off Switch, 1 Count : Tools & Home Improvement",
+    "url": "https://www.amazon.com/dp/B00NNZUNMY?tag=yogbar-20"
+   },
+   {
+    "title": "Build a Clap-Activated Switch – A Simple DIY Project for Beginners",
+    "url": "https://www.mfgrobots.com/Article/mfg/it/29608.html"
+   },
+   {
+    "title": "Family Hardware - The Clapper Sound Activated Switch",
+    "url": "https://www.familyhardware.com/product/the-clapper-sound-activated-switch/614044"
+   },
+   {
+    "title": "Turn ON Light With Clap | Sound Activated Switch DIY Circuit",
+    "url": "https://www.youtube.com/watch?v=HnlHpUEe-h0"
+   },
+   {
+    "title": "The Clapper Review: As Seen on TV Classic",
+    "url": "https://freakinreviews.com/the-clapper-reviews"
+   },
+   {
+    "title": "DIY Clap Switch | Sound Activated Circuit | PCB Design",
+    "url": "https://www.wellpcb.com/blog/components/clap-switch"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM is a workable USB-powered design: an INMP441 I2S microphone feeds an ESP32-DevKitC that does clap detection, double-clap counting and the toggle state in firmware, and drives a 5 mm LED through a 330 ohm resistor. The gaps are minor: no hardware trimmer or driver transistor, and the firmware-based clap stage and the decoupling capacitor are not recorded as catalog gaps.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The clap detection stage is done in firmware, not by a hardware amplifier or comparator. The catalog has no analog sound module. List 'clap detection amplifier/comparator stage' in missing_from_catalog so the substitution is explicit.",
+     "instance_ids": [
+      "board",
+      "mic"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The must-have 'sensitivity adjustment (trimmer potentiometer)' is not provided in hardware. The spec allows the threshold to be set by code, so this is acceptable. If a physical adjustment is wanted, add potentiometer_10k on an ADC pin of the board.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "The must-have 'output driver transistor' is not included. Driving the LED straight from a GPIO through 330 ohm works at 3.3 V. If the feature must be met literally, add 2n2222_npn_transistor_to92 with a base resistor (for example resistor_10k_pullup or a 1k resistor) as a low-side switch.",
+     "instance_ids": [
+      "led_r",
+      "led_out"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 100 nF decoupling capacitor next to the INMP441 VDD pin is recommended in the notes but is not in the BOM and is not listed in missing_from_catalog. Add it to missing_from_catalog or note it as a manual addition.",
+     "instance_ids": [
+      "mic"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "sound sensor (microphone module)",
+     "status": "covered",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "feature": "clap detection amplifier/comparator stage",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "mic"
+     ]
+    },
+    {
+     "feature": "sensitivity adjustment (trimmer potentiometer)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "double-clap counting logic (timing window)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "toggle latch (state memory between claps)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "output driver transistor with current-limiting resistor for the LED",
+     "status": "missing",
+     "instance_ids": [
+      "led_r"
+     ]
+    },
+    {
+     "feature": "indicator LED with series resistor",
+     "status": "covered",
+     "instance_ids": [
+      "led_out",
+      "led_r"
+     ]
+    },
+    {
+     "feature": "5 V USB power input with regulation/decoupling",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a beginner: the INMP441 gets 3V3, GND, SCK/WS/SD on GPIO26/25/32 with L/R tied to GND, and the LED runs GPIO27 through 330 ohm to ground. The firmware pin map matches the wiring. Only minor improvements are suggested.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 100 nF decoupling capacitor between the INMP441 VDD and GND is only mentioned in notes and is not in the BOM or connections. Either add it as a part with a connection, or state clearly that it is an optional extra the beginner should buy separately.",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "At 3.3 V through 330 ohm the LED will be dim. The wiring_notes already say this is fine for an indicator. Consider mentioning in wiring_notes that a 220 ohm resistor gives a brighter LED while staying within GPIO limits, so the beginner is not surprised by the dim light.",
+     "instance_ids": [
+      "led_r",
+      "led_out"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered desk device that listens with a digital microphone and toggles a small LED on or off each time it hears two claps within about one second. Clap detection, the double-clap timing window and the on/off state all run in the ESP32 firmware.",
+  "assumptions": [
+   "Used the INMP441 I2S digital microphone instead of an analog sound-sensor module, because the catalog has no analog one. The clap threshold is therefore a software setting, not a hardware trimmer. Any loudness peak above the threshold counts as a clap.",
+   "Clap detection is done in firmware: read I2S samples, measure short-window peak level, reject speech and music by requiring a sharp, short peak, then count two claps within about 1 s to toggle the state. The threshold and timing window are set in code.",
+   "The LED is driven directly from a GPIO through a 330 ohm resistor. At 3.3 V that gives a few mA, which is enough for an indicator LED, so no transistor is needed. A 2N2222 is only needed if you want a brighter LED.",
+   "Powered by USB 5 V through the DevKitC's USB port. The board's 3V3 rail powers the INMP441, so no separate regulator is needed. A 100 nF ceramic capacitor close to the microphone's VDD pin is recommended for clean audio, but it is not in the catalog.",
+   "The LED starts off after power-up, as the spec says. Power-on state is set in firmware.",
+   "Optional extras, left out: a push button for manual toggle or reset, a status LED or clap indicator, and non-volatile memory for the LED state after power loss. Add them if you want them."
+  ],
+  "clarifying_questions": [
+   "Do you want to switch a mains lamp instead of a small LED? That would need a relay and a safely enclosed mains connection, which changes the hardware a lot.",
+   "Should the device run from USB only, or from batteries? Batteries would need a charger, a regulator and sleep mode.",
+   "Should the LED state be remembered after a power cut, or should it always start off?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the microphone over I2S, detects claps, counts double claps and drives the LED",
+    "interface": "i2s",
+    "why": "Has I2S for the digital microphone, enough free GPIOs, USB power, and room for the clap algorithm. Wireless is not needed, but this is the simplest capable board in the catalog.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mic",
+    "id": "inmp441",
+    "quantity": 1,
+    "role": "Sound sensor that picks up claps (I2S digital output: SCK, WS, SD, L/R to GND)",
+    "interface": "i2s",
+    "why": "Digital I2S microphone that works directly with the ESP32 at 3.3 V, so no amplifier or comparator circuit is needed. Firmware does the clap detection.",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_out",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Indicator LED that shows the on/off state (the output the spec asks for)",
+    "interface": "gpio",
+    "why": "Simple, cheap indicator that matches the spec. Its state is the device's only output.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor that limits the LED current",
+    "interface": "gpio",
+    "why": "Required for any LED. 330 ohm keeps the current in a safe range from a 3.3 V GPIO.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W also has I2S (via PIO) and USB power, and is cheaper. It needs PIO-based I2S code, which is harder for a beginner than the ESP32's built-in I2S."
+   },
+   {
+    "replace_id": "resistor_330r",
+    "with_id": "resistor_330r",
+    "tradeoff": "Keep 330 ohm. For a brighter LED, a 2N2222 low-side switch with a 1k base resistor can be added, but it is not needed for a small indicator LED at 3.3 V."
+   }
+  ],
+  "power_plan": "USB 5 V from a computer or phone charger into the ESP32-DevKitC's USB port. The board's 3V3 regulator powers the INMP441 (about 1.4 mA) and the LED through its 330 ohm resistor (a few mA). Total draw is well under 100 mA, so USB is enough. Grounds are shared on the board.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "SCK"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S bit clock from ESP32 to INMP441 SCK"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "WS"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S word select (L/R clock) from ESP32 to INMP441 WS"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "i2s_data",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S serial data from mic to ESP32 (input only for the board, GPIO32 is an input-capable pin)"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "L/R"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "L/R tied to GND selects the left channel"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "led_out",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_r",
+      "note": "330 ohm series resistor limits LED current"
+     }
+    ],
+    "wire_color": "green",
+    "note": "GPIO27 drives the LED on or off through 330 ohm"
+   },
+   {
+    "from": {
+     "instance_id": "led_out",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode to ground"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2s",
+    "name": "MIC_I2S",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO26",
+    "members": [
+     "mic"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "VDD"
+    },
+    "note": "3.3 V from the board LDO to the INMP441 (about 1.4 mA). Add a 100 nF capacitor between VDD and GND close to the mic, if available."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "GND"
+    },
+    "note": "Common ground for the microphone"
+   }
+  ],
+  "firmware_pin_map": {
+   "MIC_I2S_SCK": "GPIO26",
+   "MIC_I2S_WS": "GPIO25",
+   "MIC_I2S_SD": "GPIO32",
+   "LED_OUT": "GPIO27"
+  },
+  "wiring_notes": [
+   "Power the ESP32-DevKitC from USB 5 V. Wire the microphone to 3V3 and GND first, then the I2S lines, then the LED branch.",
+   "The LED branch is GPIO27 -> 330 ohm -> LED anode, LED cathode -> GND. Long leg is the anode.",
+   "Firmware: configure I2S in standard mode, left channel, 16 bit, with the WS, SCK and SD pins above. Detect claps from the peak level in short windows. Count two claps within about 1 s to toggle the LED state. Start with the LED off.",
+   "GPIO25, GPIO26 and GPIO32 are not strapping pins and are safe to use. Avoid GPIO6-11 (SPI flash) and strapping pins GPIO0, 2, 5, 12, 15.",
+   "Keep the mic away from the LED and from the USB cable if possible, to reduce electrical noise on the audio."
+  ],
+  "safety_warnings": [
+   "USB powered only, 5 V and well under 100 mA. No mains voltage is involved in this design. If you later switch a mains lamp, use a relay module in an enclosure and follow mains safety rules."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 146,
+    "output_tokens": 1073,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6285,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3254,
+    "output_tokens": 1632,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 7024,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1743,
+    "output_tokens": 2796,
+    "cache_read_tokens": 30562,
+    "cache_write_tokens": 0,
+    "latency_ms": 13624,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2487,
+    "output_tokens": 2392,
+    "cache_read_tokens": 5267,
+    "cache_write_tokens": 0,
+    "latency_ms": 10708,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4922,
+    "output_tokens": 2717,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 11982,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3104,
+    "output_tokens": 1343,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 6834,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 59078,
+  "est_cost_usd": 0.007966
+ },
+ "sourcing": []
+}

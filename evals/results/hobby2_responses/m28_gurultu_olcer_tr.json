@@ -1,0 +1,809 @@
+{
+ "spec": {
+  "product_type": "Masaüstü ofis gürültü göstergesi",
+  "summary": "Mikrofonla ortamın ses seviyesini ölçer ve seviyeyi 8 LED'lik WS2812B çubukta yeşilden kırmızıya doğru gösterir. Ofiste bakıldığında sessiz mi yoksa gürültülü mü olduğunu anlık olarak gösterir.",
+  "use": "Ofiste masaya ya da duvara yakın bir yere konulur. Çalışanlar LED çubuğa bakarak ortamın ne kadar gürültülü olduğunu anlar. Kullanıcı bir şey yapmaz, cihaz sürekli çalışır.",
+  "environment": "Kapalı ofis ortamı; sıcaklık normal oda sıcaklığı, nem ve toz beklenmiyor.",
+  "inputs": [
+   "Mikrofon (ortam ses seviyesini ölçmek için)"
+  ],
+  "outputs": [
+   "8 adet WS2812B adreslenebilir LED'den oluşan çubuk (yeşilden kırmızıya renk geçişi ile ses seviyesini gösterir)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz masaüstünde ya da bir raf üzerinde sabit durur; bu yüzden güç USB ile sağlanır ve pil gerekmez.",
+   "Ölçüm kalibre edilmiş bir dB ölçer değil, göreli bir ses seviyesi göstergesidir; ekranda sayısal değer yoktur.",
+   "Sadece LED çubuk çıkış olarak kullanılır; ekran, buzzer ya da kayıt (log) özelliği eklenmez.",
+   "Kablosuz bağlantı (Wi-Fi, Bluetooth) yoktur; cihaz tek başına çalışır.",
+   "Seviye eşikleri (hangi ses seviyesinde kaç LED yanacağı) yazılımda sabit ayarlanır ve ofise göre değiştirilebilir.",
+   "LED çubuk, mikrofon sesini bozmayacak şekilde cihazın ön yüzüne yerleştirilir ve cihaz açık bir yere konur."
+  ],
+  "clarifying_questions": [
+   "Ekranda dB gibi sayısal bir değer görmek ister misiniz, yoksa yalnızca renkli LED çubuk yeterli mi? Sayısal değer için kalibre edilmiş bir mikrofon ve ekran gerekir.",
+   "Ölçülen değerleri kaydetmek ya da bilgisayara/telefona göndermek (USB seri, Wi-Fi veya Bluetooth) ister misiniz?",
+   "Cihaz masaya mı konacak yoksa duvara mı monte edilecek? Duvara monte edilecekse güç için bir adaptör ve kablo düzeni gerekir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Ses mikrofonu",
+    "why": "Ortam ses seviyesini ölçmek için giriş sensörü gerekir; kaynaklar ortam gürültü seviyesini izleyen cihazların mikrofon kullandığını gösteriyor.",
+    "sources": [
+     "https://www.draeger.com/tr_tr/Products/Noise-Display"
+    ]
+   },
+   {
+    "feature": "Mikrofon sinyal koşullandırma (yükseltme, filtreleme, RMS/tepe değer ölçümü)",
+    "why": "Mikrofonun zayıf çıkışı ham haliyle okunamaz; mikrodenetleyicinin güvenilir bir seviye değeri elde etmesi için yükseltme ve filtreleme gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Mikrodenetleyici (seviye hesaplama ve LED sürme)",
+    "why": "Ölçülen seviyeyi işleyip 8 LED'in hangi renkte ve kaç adet yanacağına karar veren bir beyin gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "8 adet WS2812B adreslenebilir LED çubuk",
+    "why": "Yeşilden kırmızıya renk geçişiyle seviyeyi görsel olarak gösteren çıkış bu cihazın ana çıktısıdır; renkli ışıklarla gürültü seviyesi gösteren ürünler de bu yaklaşımı kullanıyor.",
+    "sources": [
+     "https://www.draeger.com/tr_tr/Products/Noise-Display"
+    ]
+   },
+   {
+    "feature": "WS2812B veri hattı seviye dönüşümü ve veri pini koruması",
+    "why": "WS2812B tipik olarak 5V mantık seviyesi bekler; 3.3V'lu bir mikrodenetleyici kullanılırsa veri hattında seviye dönüşümü ve seri direnç olmadan LED'ler güvenilir çalışmaz.",
+    "sources": []
+   },
+   {
+    "feature": "USB 5V güç girişi ve regülatör",
+    "why": "Cihaz pil kullanmadan USB ile çalışır; mikrodenetleyici, mikrofon ve LED'ler için kararlı 5V/3.3V besleme gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "LED güç bütçesi, akım sınırlama ve besleme kondansatörü",
+    "why": "8 WS2812B tam parlaklıkta USB'den yüksek akım çeker; parlaklık sınırı ve besleme kondansatörü olmadan USB kaynağı aşırı yüklenebilir ve LED'ler hatalı çalışabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Seviye eşikleri ve yeşilden kırmızıya renk eşlemesi",
+    "why": "Sessiz ve gürültülü durumları ayırt edilebilmesi için hangi seviyede kaç LED'in hangi renkte yanacağının tanımlanması gerekir; bu, göstergenin temel işlevidir.",
+    "sources": [
+     "https://www.draeger.com/tr_tr/Products/Noise-Display"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Kalibrasyon/hassasiyet ayar potansiyometresi",
+    "why": "Farklı ofis ortamlarına göre eşik ve hassasiyeti donanımdan ayarlamak, sabit yazılım eşiklerine göre daha esnek bir kullanım sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Mikrofon için ön yüz akustik açıklığı ve titreşim izolasyonu",
+    "why": "Mikrofonun gövde içinde kalmadan sesi alması ve masadan gelen titreşimlerden etkilenmemesi ölçüm doğruluğunu artırır.",
+    "sources": []
+   },
+   {
+    "feature": "LED difüzör (ışık dağıtıcı)",
+    "why": "Tek tek LED'lerin parlak noktalar olarak görünmesini önleyip çubuğun düzgün bir renk şeridi gibi okunmasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Seviye yumuşatma (zaman sabiti) için filtreleme",
+    "why": "Anlık ses sıçramalarında LED'lerin çok hızlı titremesini önleyerek göstergenin okunabilir kalmasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Güç göstergesi LED'i",
+    "why": "Cihazın açık ve çalıştığını hızlıca görmek için basit bir durum göstergesi işe yarar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "ASUS S500TE｜Masaüstü Bilgisayarlar｜ASUS Türkiye",
+    "url": "https://www.asus.com/tr/displays-desktops/tower-pcs/asus-desktop/asus-s500te"
+   },
+   {
+    "title": "I Built my Electronics Desk from Scratch",
+    "url": "https://www.youtube.com/watch?v=ni9tT5HS2lE"
+   },
+   {
+    "title": "Ofislerde Akustik Konfor - Yayınlar - PRO-PLAN Proje ve Mühendislik",
+    "url": "https://www.proplan.com.tr/Yayinlar/ofislerde-akustik-konfor"
+   },
+   {
+    "title": "DIY home office electronics workspace · cdwilson.dev",
+    "url": "https://cdwilson.dev/articles/diy-home-office-electronics-workspace"
+   },
+   {
+    "title": "Ofislerde Gürültü Kontrolü: Sessiz Çalışma Alanları - Kale Ofis",
+    "url": "https://kaleofis.com/ofislerde-gurultu-kontrolu-saglamak-verimli-ve-sessiz-calisma-alanlari-icin-cozumler"
+   },
+   {
+    "title": "Gürültü Seviyesi Göstergesi SoundEar® | Draeger",
+    "url": "https://www.draeger.com/tr_tr/Products/Noise-Display"
+   },
+   {
+    "title": "Ofis çalışmaları için ideal gürültü önleyici kulaklıklar.",
+    "url": "https://tr.windowsnoticias.com/Ofiste-%C3%A7al%C4%B1%C5%9Fmak-i%C3%A7in-ideal-g%C3%BCr%C3%BClt%C3%BC-%C3%B6nleyici-kulakl%C4%B1klar."
+   },
+   {
+    "title": "Elektronikte RMS Gürültüsü, Standart Sapma ve Sinyal-Gürültü Oranı Nedir ve Neden Önemlidir?",
+    "url": "https://www.wonderfulpcb.com/tr/blog/rms-noise-and-standard-deviation-in-electronics-snr-guide"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the noise-meter design: an INMP441 I2S microphone, an ESP32-DevKitC doing the level calculation and LED drive, an 8-LED WS2812B bar with level shifting, a series resistor and decoupling, all on USB 5V. The main remaining point is that LED current is limited only in firmware, so the brightness cap must be enforced.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The validator flags the 60-LED, 1 m strip (up to ~3.6 A) as a high-current load. The plan keeps it on USB by capping brightness at about 20% in firmware (~100 mA for 8 LEDs). That cap is the only current protection, so firmware must enforce it, and a 5V 2A adapter is the fallback if brighter output is wanted.",
+     "instance_ids": [
+      "led_bar",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 8-LED bar is made by cutting a 60-LED strip, since the catalog has no 8-LED bar. Cut only along the marked lines and check the cut ends are soldered or connected correctly. A pre-made short addressable bar is preferable if one is found.",
+     "instance_ids": [
+      "led_bar"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BSS138 is a general-purpose bidirectional shifter, not a dedicated WS2812 level shifter. It usually works at this short 8-LED length, but check the signal at the first LED. The 330 ohm resistor sits after the shifter, which is a valid placement.",
+     "instance_ids": [
+      "lvl_shift",
+      "data_r"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Ses mikrofonu",
+     "status": "covered",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "feature": "Mikrofon sinyal koşullandırma (yükseltme, filtreleme, RMS/tepe değer ölçümü)",
+     "status": "covered",
+     "instance_ids": [
+      "mic",
+      "board"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (seviye hesaplama ve LED sürme)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "8 adet WS2812B adreslenebilir LED çubuk",
+     "status": "covered",
+     "instance_ids": [
+      "led_bar"
+     ]
+    },
+    {
+     "feature": "WS2812B veri hattı seviye dönüşümü ve veri pini koruması",
+     "status": "covered",
+     "instance_ids": [
+      "lvl_shift",
+      "data_r"
+     ]
+    },
+    {
+     "feature": "USB 5V güç girişi ve regülatör",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "LED güç bütçesi, akım sınırlama ve besleme kondansatörü",
+     "status": "covered",
+     "instance_ids": [
+      "bulk_cap",
+      "board"
+     ]
+    },
+    {
+     "feature": "Seviye eşikleri ve yeşilden kırmızıya renk eşlemesi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 2,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Pin-level plan works for a beginner: the INMP441 I2S pins, the GPIO27 LED data path through the BSS138 level shifter and 330 ohm resistor, the shared ground and the firmware pin map all match the wiring. Remaining issues are documentation clarity, not function.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 1000 uF capacitor is wired to board 5V/GND pins, but the BOM role and wiring notes say it should sit at the LED strip's 5V and GND inputs. Add a note that the capacitor's legs should be run to the strip's 5V/GND pads (or the nearest strip pads), keeping the wire short.",
+     "instance_ids": [
+      "bulk_cap",
+      "board",
+      "led_bar"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring notes say to connect USB 5V and GND first, which is confusing for a beginner. Suggest: finish and check all wiring against the plan first, then connect USB last.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 60-LED strip is cut to 8 LEDs, but the notes do not say what to do with the remaining 52 LEDs. Add a note to leave the uncut remainder unconnected and not power it, so it does not draw current from the 5V rail.",
+     "instance_ids": [
+      "led_bar"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note 'GPIO32 ADC1 girişi olarak Wi-Fi ile uyumludur' is unclear and not needed for this build, since the mic uses I2S on GPIO32. Replace it with a plain statement that GPIO32 is the I2S data input.",
+     "instance_ids": [
+      "board",
+      "mic"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Ofis için masaüstü gürültü göstergesi: INMP441 I2S mikrofonla ortam sesini ölçer ve 8 LED'lik WS2812B çubukta sessizden gürültülüye yeşilden kırmızıya doğru gösterir. Tüm sistem tek USB 5V kaynağından çalışır.",
+  "assumptions": [
+   "ESP32-DevKitC, I2S dijital mikrofon okuyabildiği ve WS2812B'yi sürebildiği için seçildi; Arduino Nano'da I2S yok, bu yüzden kullanılmadı.",
+   "Katalogda 8 LED'lik çubuk yok; 1 m, 60 LED'lik WS2812B şerit alınıp yalnızca 8 LED kesilerek çubuk yapılır (kesim sadece işaretli çizgilerden). Hazır, kısa bir adreslenebilir çubuk bulunursa o tercih edilmeli.",
+   "Sistem tek USB 5V kaynağından (spec'e uygun) çalışır; ayrı adaptör eklenmedi. LED parlaklığı yazılımda çok düşük tutulur (en fazla ~%20 beyaz): bu durumda 8 LED yaklaşık 100 mA çeker, USB sınırının altında kalır. Daha parlak gösterim gerekirse 5V 2A ayrı bir adaptör eklenmelidir.",
+   "Mikrofon kazancı, filtreleme ve RMS hesabı yazılımda yapılır (INMP441 dijital I2S mikrofondur, analog yükselteç gerekmez).",
+   "Seviye eşikleri ve yeşilden kırmızıya renk eşlemesi yazılımda sabittir; sonuç göreli bir seviyedir, dB değeri yoktur.",
+   "İsteğe bağlı (eklenmedi): LED difüzör, zaman sabiti ile yumuşatma (yazılım), hassasiyet potansiyometresi, güç LED'i.",
+   "Kablosuz bağlantı yok; cihaz tek başına çalışır."
+  ],
+  "clarifying_questions": [
+   "LED çubuğun önüne difüzör (ışık dağıtıcı) eklensin mi? Tek tek LED'lerin parlak nokta gibi görünmesini önler.",
+   "LED'ler yazılımda düşük parlaklıkta (USB akımı için) çalışacak; daha parlak görüntü isterseniz 5V 2A ayrı bir adaptör eklenebilir. Ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: mikrofon verisini okur, RMS seviyesini hesaplar, LED çubuğu sürer, USB ile beslenir",
+    "interface": "i2s",
+    "why": "I2S ve 3.3V mantık ile INMP441 ve WS2812B için uygun; USB'den 5V besleme. Kablosuz özellikler kullanılmasa da kart uygun ve ucuz.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mic",
+    "id": "inmp441",
+    "quantity": 1,
+    "role": "Ortam sesini ölçen dijital I2S mikrofon",
+    "interface": "i2s",
+    "why": "3.3V ile çalışır, ESP32 I2S ile doğrudan bağlanır; analog mikrofona göre ek yükselteç ve ADC gürültüsü sorunu olmaz. Seviye yazılımda RMS ile hesaplanır.",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_bar",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "8 LED'lik gösterge çubuğu (60 LED'lik şeritten 8 LED kesilir): yeşilden kırmızıya seviye gösterir",
+    "interface": "gpio",
+    "why": "Adreslenebilir WS2812B; tek veri hattıyla her LED ayrı renk alır, yeşilden kırmızıya geçiş yazılımla yapılır.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "lvl_shift",
+    "id": "level_shifter_bss138",
+    "quantity": 1,
+    "role": "ESP32 3.3V veri çıkışını WS2812B'nin 5V veri girişine yükseltir",
+    "interface": "gpio",
+    "why": "WS2812B 5V mantık bekler; 3.3V sinyal tek başına marjinal.",
+    "name": "BSS138 4-Channel Bidirectional Level Shifter",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "data_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "WS2812B veri hattında seri direnç (sinyal bütünlüğü ve koruma)",
+    "interface": "gpio",
+    "why": "Katalog notuna göre WS2812B veri hattı için 330 ohm önerilir.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LED çubuğun 5V girişinde ani akım darbelerini yumuşatır",
+    "interface": "power",
+    "why": "WS2812B ani akım çeker; kondansatör gerilim düşüşünü ve hatalı LED davranışını önler. Çubuğun 5V ve GND'sine yakın takılır.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W de USB ve I2S (PIO) destekler, daha ucuz; ancak I2S kurulumu PIO gerektirir, kablosuz özellik kullanılmadığı için ESP32 ile aynı işi görür."
+   },
+   {
+    "replace_id": "level_shifter_bss138",
+    "with_id": "resistor_330r",
+    "tradeoff": "Seviye dönüştürücü olmadan 3.3V veri çoğu WS2812B'de çalışabilir ama güvenilirlik düşer; kısa hatta denenebilir."
+   }
+  ],
+  "power_plan": "Tek USB 5V kayna\\u011f\\u0131: ESP32 DevKit'in 5V pinine girer; kart 3.3V regilat\\u00f6r\\u00fcyle INMP441 mikrofonu besler. WS2812B \\u00e7ubuk de USB 5V hatt\\u0131ndan beslenir; 1000 uF kondansat\\u00f6r \\u00e7ubu\\u011fun 5V giri\\u015fine tak\\u0131l\\u0131r. LED parlakl\\u0131\\u011f\\u0131 yaz\\u0131l\\u0131mda en fazla ~%20 ile s\\u0131n\\u0131rlan\\u0131r; 8 LED yakla\\u015f\\u0131k 100 mA \\u00e7eker. Pil yoktur.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "WS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S kelime seçimi (WS) hattı"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SCK"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S bit saat (SCK) hattı"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "i2s_sd",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S veri (SD) girişi, ESP32 okur"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "L/R"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "L/R GND'ye bağlı: sol kanal seçildi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "lvl_shift",
+     "pin": "LV1"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "lvl_shift",
+      "note": "BSS138 3.3V -> 5V seviye dönüştürücü (LV1 kanalı)"
+     }
+    ],
+    "wire_color": "green",
+    "note": "LED veri çıkışı 3.3V tarafına"
+   },
+   {
+    "from": {
+     "instance_id": "lvl_shift",
+     "pin": "HV1"
+    },
+    "to": {
+     "instance_id": "data_r",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "5V tarafındaki yükseltilmiş veri, seri dirence"
+   },
+   {
+    "from": {
+     "instance_id": "data_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_bar",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "data_r",
+      "note": "330 ohm seri direnç veri hattında"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Çubuk veri girişi (DIN); direnç çubuğa yakın olmalı"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2s",
+    "name": "mic_i2s",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO26",
+    "members": [
+     "mic"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "VDD"
+    },
+    "note": "INMP441 3.3V besleme (kırmızı kablo)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "GND"
+    },
+    "note": "Mikrofon GND (siyah kablo)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "led_bar",
+     "pin": "5V"
+    },
+    "note": "USB 5V çubuğa; yazılımda ~%20 parlaklıkla ~100 mA"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "led_bar",
+     "pin": "GND"
+    },
+    "note": "Çubuk GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "note": "1000 uF kondansatörün uzun bacağı (+) 5V'a; çubuğun 5V girişine yakın"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "note": "Kondansatör çizgili uç (-) GND'ye; kutupluluğa dikkat"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "lvl_shift",
+     "pin": "LV"
+    },
+    "note": "Seviye dönüştürücü düşük taraf 3.3V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "lvl_shift",
+     "pin": "HV"
+    },
+    "note": "Seviye dönüştürücü yüksek taraf 5V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "lvl_shift",
+     "pin": "GND"
+    },
+    "note": "Seviye dönüştürücü ortak GND"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2S_WS_PIN": "GPIO25",
+   "I2S_SCK_PIN": "GPIO26",
+   "I2S_SD_PIN": "GPIO32",
+   "LED_DATA_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Önce USB 5V ve GND bağlantılarını yapın; ortak GND tüm parçalarda aynı olmalı.",
+   "1000 uF kondansatörü çubuğun 5V ve GND girişine mümkün olduğunca yakın takın; (+) bacağı 5V'a, (-) GND'ye. Ters takmayın.",
+   "330 ohm direnç veri hattında çubuğun DIN girişine yakın olmalı.",
+   "INMP441 L/R pini GND'ye bağlı: sol kanal. Yazılımda I2S sol kanal olarak okunmalı.",
+   "Çubuk: 8 LED'lik çubuk yoksa 60 LED'lik 1 m WS2812B şeritten yalnızca 8 LED kesilir; kesim yalnızca işaretli çizgilerden yapılır. Veri yönü (DIN oku) kesilen parçada korunmalı.",
+   "Yazılımda LED parlaklığı en fazla ~%20 ile sınırlandırılmalı; aksi halde USB akım sınırı aşılabilir.",
+   "GPIO6-11 flash pinleri ve strapping pinler kullanılmadı; GPIO32 ADC1 girişi olarak Wi-Fi ile uyumludur.",
+   "Yazılım I2S'yi başlatmadan önce mikrofon besleme gerilimini (3.3V) doğrulayın."
+  ],
+  "safety_warnings": [
+   "USB 5V kaynağı tüm sistemi besler; yüksek akım çekmeyin. LED parlaklığı yazılımda sınırlandırılmalı (en fazla ~%20).",
+   "Elektrolitik kondansatörü ters takmayın; (-) çizgili uç GND'ye bağlanmalı.",
+   "Şebeke gerilimi veya pil kullanılmıyor; ayrı adaptör eklenirse GND ortak olmalı."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "led_bar"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "RAIL_OVERCURRENT",
+     "message": "Parts on board.5V can draw ~3600 mA at peak, above its ~500 mA limit; use an external supply.",
+     "instance_ids": [
+      "led_bar",
+      "lvl_shift",
+      "board"
+     ],
+     "pins": [
+      "board.5V"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 182,
+    "output_tokens": 1345,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7647,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4739,
+    "output_tokens": 2600,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13433,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 23668,
+    "output_tokens": 10697,
+    "cache_read_tokens": 98835,
+    "cache_write_tokens": 0,
+    "latency_ms": 46812,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 11880,
+    "output_tokens": 8092,
+    "cache_read_tokens": 16650,
+    "cache_write_tokens": 0,
+    "latency_ms": 37893,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 18049,
+    "output_tokens": 7074,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 26746,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "MISSING_POWER",
+     "MISSING_GROUND",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5041,
+    "output_tokens": 2573,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 12336,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 147270,
+  "est_cost_usd": 0.023791
+ },
+ "sourcing": []
+}

@@ -1,0 +1,1235 @@
+{
+ "spec": {
+  "product_type": "3D yazıcı filament kurutucu (masaüstü, sabit kutu)",
+  "summary": "Kapalı bir kutunun içini PID kontrollü 12V PTC ısıtıcı ve fan ile ayarlı sıcaklığa ve düşük neme getirir. Kutu içi ve dışı sıcaklık-nem değerlerini OLED ekranda gösterir, hedef sıcaklık ve süre döner enkoder ile menüden ayarlanır.</product_type>\n<parameter name=\"use\">3D yazıcı kullanan biri, filament makarasını kurutma kutusunun içine koyar, enkoder ile hedef sıcaklık ve süreyi seçip başlatır. Cihaz masa üstünde veya raf üstünde, sabit bir yerde çalışır; kullanıcı yalnızca ekranı okur ve enkoderi çevirir/basar.</product_type>\n<parameter name=\"environment\">Kapalı ev/atölye ortamı, sıcak yüzeyli kutu. İçeride 40-70 °C'ye kadar ısınma olur; ısıtıcı yanıcı malzemelerden uzak ve yalıtımlı olmalı. Nemli ortamda yoğuşma olabilir, sensörler buna uygun olmalı.</environment>\n<inputs>[\"Kutu içi sıcaklık-nem sensörü (filament bölmesinin içinde)\", \"Kutu dışı sıcaklık-nem sensörü (ortam referansı)\", \"Döner enkoder (çevirme ve basma ile menü)\"]</inputs>\n<outputs>[\"12V PTC ısıtıcı (MOSFET ile PWM sürülür, PID kontrollü)\", \"Fan (kutu içi hava dolaşımı)\", \"OLED ekran (kutu içi/dışı sıcaklık-nem, hedef değer, süre, menü)\"]</outputs>\n<link>[]</link>\n<power>adapter</power>\n<assumptions>[\"Güç 12V DC adaptör ile sağlanır; ısıtıcı 12V olduğu için pil kullanılmaz.\", \"Cihaz kendi başına çalışır; telefon uygulaması, Wi-Fi, Bluetooth veya PC bağlantısı yoktur.\", \"Hedef sıcaklık aralığı yaklaşık 35-70 °C olarak kabul edildi; PLA/PETG gibi yaygın filamentler için yeterlidir.\", \"Menüde hedef sıcaklık, kurutma süresi ve başlat/durdur seçenekleri bulunur.\", \"Kutu içi sıcaklığı ısıtıcıyı kontrol eder; kutu dışı sensör yalnızca karşılaştırma ve bilgi amaçlıdır.\", \"Güvenlik için bağımsız bir aşırı sıcaklık kesici (termal sigorta veya termostat) ısıtıcı devresine eklenir; yazılım arızasında ısıtıcıyı keser.\", \"Fan, ısıtma sırasında nemi dışarı atmak ve sıcaklığı homojenleştirmek için çalışır; açık/kapalı kontrolü PID ile birlikte yapılır.\", \"Süre dolduğunda veya kapatıldığında ısıtıcı ve fan durur; ayrı buzzer veya durum LED'i eklenmedi, ekran bilgisi yeterli kabul edildi.\", \"Kutu malzemesi ısıya dayanıklı varsayıldı (ör. ısıya dayanıklı plastik veya metal sac).\"]</assumptions>\n<clarifying_questions>[\"Kutu içi nem hedefi (ör. %15-20) menüde ayarlanacak mı, yoksa sadece izlenecek mi?\", \"Kutu hacmi ve en fazla kaç makara kurutulacak? Bu, ısıtıcı gücünü ve fan boyutunu belirler.\", \"Telefon veya bilgisayardan uzaktan izleme/kayıt istiyor musunuz? İstenirse Wi-Fi veya USB bağlantısı eklenir.\"]</clarifying_questions>\n",
+  "use": "3D yazıcı kullanan biri, filament makarasını kurutma kutusunun içine koyar, enkoder ile hedef sıcaklık ve süreyi seçip başlatır. Cihaz masa üstünde veya raf üstünde, sabit bir yerde çalışır; kullanıcı yalnızca ekranı okur ve enkoderi çevirir/basar.",
+  "environment": "Kapalı ev/atölye ortamı, sıcak yüzeyli kutu. İçeride 40-70 °C'ye kadar ısınma olur; ısıtıcı yanıcı malzemelerden uzak ve yalıtımlı olmalı. Nemli ortamda yoğuşma olabilir, sensörler buna uygun olmalı.</environment>\n",
+  "inputs": [
+   "Kutu içi sıcaklık-nem sensörü (filament bölmesinin içinde)",
+   "Kutu dışı sıcaklık-nem sensörü (ortam referansı)",
+   "Döner enkoder (çevirme ve basma ile menü)"
+  ],
+  "outputs": [
+   "12V PTC ısıtıcı (MOSFET ile PWM sürülür, PID kontrollü)",
+   "Fan (kutu içi hava dolaşımı)",
+   "OLED ekran (kutu içi/dışı sıcaklık-nem, hedef değer, süre, menü)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Güç 12V DC adaptör ile sağlanır; ısıtıcı 12V olduğu için pil kullanılmaz.",
+   "Cihaz kendi başına çalışır; telefon uygulaması, Wi-Fi, Bluetooth veya PC bağlantısı yoktur.",
+   "Hedef sıcaklık aralığı yaklaşık 35-70 °C olarak kabul edildi; PLA/PETG gibi yaygın filamentler için yeterlidir.",
+   "Menüde hedef sıcaklık, kurutma süresi ve başlat/durdur seçenekleri bulunur.",
+   "Kutu içi sıcaklığı ısıtıcıyı kontrol eder; kutu dışı sensör yalnızca karşılaştırma ve bilgi amaçlıdır.",
+   "Güvenlik için bağımsız bir aşırı sıcaklık kesici (termal sigorta veya termostat) ısıtıcı devresine eklenir; yazılım arızasında ısıtıcıyı keser.",
+   "Fan, ısıtma sırasında nemi dışarı atmak ve sıcaklığı homojenleştirmek için çalışır; açık/kapalı kontrolü PID ile birlikte yapılır.",
+   "Süre dolduğunda veya kapatıldığında ısıtıcı ve fan durur; ayrı buzzer veya durum LED'i eklenmedi, ekran bilgisi yeterli kabul edildi.",
+   "Kutu malzemesi ısıya dayanıklı varsayıldı (ör. ısıya dayanıklı plastik veya metal sac)."
+  ],
+  "clarifying_questions": [
+   "Kutu içi nem hedefi (ör. %15-20) menüde ayarlanacak mı, yoksa sadece izlenecek mi?",
+   "Kutu hacmi ve en fazla kaç makara kurutulacak? Bu, ısıtıcı gücünü ve fan boyutunu belirler.",
+   "Telefon veya bilgisayardan uzaktan izleme/kayıt istiyor musunuz? İstenirse Wi-Fi veya USB bağlantısı eklenir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "12V PTC ısıtıcı ve MOSFET sürücü (PWM)",
+    "why": "Kutunun içini hedef sıcaklığa getiren ana ısıtma elemanıdır; MOSFET ile PWM sürülerek PID kontrolü yapılır.",
+    "sources": [
+     "https://tr.dhgate.com/product/creality-filament-dryer-box-pro-for-3d-printer/982785183.html",
+     "https://www.esun3d.com/tr/ebox_lite-product"
+    ]
+   },
+   {
+    "feature": "Kutu içi sıcaklık-nem sensörü",
+    "why": "PID kontrolü ve kurutma durumunun izlenmesi için filament bölmesindeki gerçek sıcaklık ve nem okunmalıdır.",
+    "sources": [
+     "https://www.esun3d.com/tr/ebox_lite-product",
+     "https://www.amazon.com.tr/SUNLU-S4-Filament-Kurutucu-Makinesi/dp/B0CXTD88X2"
+    ]
+   },
+   {
+    "feature": "Bağımsız aşırı sıcaklık kesici (termal sigorta veya termostat)",
+    "why": "Yazılım arızasında ısıtıcının kontrolsüz ısınmasını engelleyen donanımsal güvenlik katmanıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Fan (kutu içi hava dolaşımı)",
+    "why": "Nemi dışarı atmak ve bölmedeki sıcaklığı homojenleştirmek için hava dolaşımı sağlar.",
+    "sources": [
+     "https://tr.dhgate.com/product/creality-filament-dryer-box-pro-for-3d-printer/982785183.html",
+     "https://www.esun3d.com/tr/ebox_lite-product"
+    ]
+   },
+   {
+    "feature": "OLED ekran",
+    "why": "Uygulama veya bilgisayar bağlantısı olmadığı için sıcaklık, nem, hedef değer, süre ve menü yalnızca ekrandan okunur.",
+    "sources": []
+   },
+   {
+    "feature": "Döner enkoder (çevirme ve basma)",
+    "why": "Hedef sıcaklık, süre ve başlat/durdur seçimleri tek giriş elemanıyla yapılır.",
+    "sources": []
+   },
+   {
+    "feature": "12V DC adaptör girişi ve güç koruması",
+    "why": "Cihaz 12V adaptörle çalışır; ısıtıcı ve elektronik için kararlı besleme ve sigorta/koruma gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Isıya dayanıklı, yalıtımlı kutu ve sızdırmaz kapak",
+    "why": "İçeride 40-70 °C oluşur; ısı kaybını azaltmak, yanıcı malzemelerden korunmak ve nemi dışarıda tutmak için gerekir.",
+    "sources": [
+     "https://www.esun3d.com/tr/ebox_lite-product",
+     "https://tr.dhgate.com/product/creality-filament-dryer-box-pro-for-3d-printer/982785183.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Kutu dışı sıcaklık-nem sensörü",
+    "why": "Ortam referansı için karşılaştırma ve bilgi amaçlı okuma sağlar; kontrol için zorunlu değildir.",
+    "sources": [
+     "https://www.amazon.com.tr/SUNLU-S4-Filament-Kurutucu-Makinesi/dp/B0CXTD88X2"
+    ]
+   },
+   {
+    "feature": "Şeffaf üst kapak",
+    "why": "Kullanıcının kutuyu açmadan filamentin durumunu gözlemlemesini sağlar.",
+    "sources": [
+     "https://www.esun3d.com/tr/ebox_lite-product"
+    ]
+   },
+   {
+    "feature": "Elektrik kesintisinde ayarları hatırlama (kalıcı hafıza)",
+    "why": "Kesinti sonrası hedef sıcaklık ve süre ayarlarını geri yükler; EEPROM gibi kalıcı bellek gerektirir.",
+    "sources": [
+     "https://www.robo90.com/creality-space-pi-filament-kurutucu"
+    ]
+   },
+   {
+    "feature": "Isıtma bölmesi için homojen ısıtma plakası / ısı iletim plakası",
+    "why": "Isıtıcıdan gelen ısıyı yayarak filament makarasında sıcak nokta oluşmasını azaltır.",
+    "sources": [
+     "https://www.esun3d.com/tr/ebox_lite-product"
+    ]
+   },
+   {
+    "feature": "Ek nem kontrol yöntemi (ör. Peltier veya kurutucu paket)",
+    "why": "Bazı ürünler ısıtmaya ek olarak nemi azaltmak için ek bir yöntem kullanır.",
+    "sources": [
+     "https://tr.dhgate.com/product/creality-filament-dryer-box-pro-for-3d-printer/982785183.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "3D Yazıcılar İçin Kırmızılık Filament Kurutucu Kutusu... Yi $59.56 | DHgate",
+    "url": "https://tr.dhgate.com/product/creality-filament-dryer-box-pro-for-3d-printer/982785183.html"
+   },
+   {
+    "title": "SUNLU S4 Filament Kurutucu, 2024 Yeni Nesil 3D Yazıcı Filament Kuru Kutu, Geniş Alan Filament Kurutma Makinesi, Otomatik Nem Kontrolü, Hızlı Isıtma, Beyaz : Amazon.com.tr: Bilgisayar",
+    "url": "https://www.amazon.com.tr/SUNLU-S4-Filament-Kurutucu-Makinesi/dp/B0CXTD88X2"
+   },
+   {
+    "title": "Dayanıklı, Düşük Sesli eSUN Filament Kurutma Kutusu",
+    "url": "https://www.esun3d.com/tr/ebox_lite-product"
+   },
+   {
+    "title": "bamboo 3d printer: AliExpress'te ücretsiz gönderimle bamboo 3d printer satın alın version",
+    "url": "https://pt.aliexpress.com/w/wholesale-bamboo-3d-printer.html"
+   },
+   {
+    "title": "Creality'den SPARKX i7 Combo: 369 Euro'dan başlayan fiyatlarla çok renkli masaüstü 3D yazıcı",
+    "url": "https://3druck.com/tr/yazicilar-ve-ueruenler/crealityden-sparkx-i7-combo-cok-renkli%CC%87-masauestue-3d-yazici-369-eurodan-baslayan-fi%CC%87yatlarla-52154625"
+   },
+   {
+    "title": "Filament Kurutucu – Nemli Filamenti Kurutma | Pusula3D",
+    "url": "https://www.pusula3d.com/filament-kurutucu"
+   },
+   {
+    "title": "Creality Space Pi Filament Kurutucu Satın Al | Robo90",
+    "url": "https://www.robo90.com/creality-space-pi-filament-kurutucu"
+   },
+   {
+    "title": "Filament kutusu: 3D yazıcı için ideal koruma",
+    "url": "https://www.accio.com/plp/tr/filament-kutusu"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, filament kurutucu isteğini ve must-have özelliklerin çoğunu karşılıyor: PID kontrollü ESP32, kutu içi SHT31 ve kutu dışı BME280, OLED, enkoder, MOSFET ile sürülen ısıtıcı ve fan, 12V adaptör girişi ters polarite koruması ile. Eksikler katalogda olmayan parçalar (PTC ısıtıcı elemanı, KSD301 termostat, sigorta, yalıtımlı kutu ve kapak) ve bunlar missing_from_catalog listesinde; yalnızca küçük iyileştirmeler öneriliyor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Fan 'fan_12v' 2 telli fırçasız bir fan olarak tanımlı. Bu tip fanlar iç elektronik ile çalışır ve düşük taraf MOSFET ile PWM hız kontrolüne güvenilir biçimde cevap vermeyebilir. Ya 3 telli (PWM girişli) bir fan seçin ya da fanı açık/kapalı çalıştırıp hız kontrolünü kaldırın. Ayrıca 2 telli fırçasız fanda flyback diyotu gerekmez; yine de tutulacaksa 1N4007 yerine hızlı bir 1N5822 daha uygun olur.",
+     "instance_ids": [
+      "fan",
+      "fan_flyback",
+      "mosfet_fan"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Ters polarite koruması 1N5822 Schottky ile yapılıyor; 3 A'de yaklaşık 1.5 W ısınır ve kapalı kutuda 70 °C civarında bu ısı ciddi bir yük. Katalogdaki ao3401a_p_mosfet (P-kanal MOSFET) ile düşük kayıplı ters polarite koruması yapılabilir; alternatif olarak mevcut kurulumda diyotun kutu dışına yakın ve havalandırmalı yerleştirilmesi gerekir.",
+     "instance_ids": [
+      "rev_pol"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Isıtıcı MOSFET'i IRLZ44N, 3.3 V PWM ile tam açılmayabilir; BOM bunu zaten belirtiyor. Ayrıca KSD301 termostatın ısıtıcı elemanına termal olarak bağlanması (ısıtıcıya yakın montaj) güvenlik için gereklidir; montaj notu eklenmeli.",
+     "instance_ids": [
+      "mosfet_heater",
+      "gate_r_heater",
+      "buck_5v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kutu, kapak, ısıtıcı montaj plakası, fan ızgarası ve 5 A sigorta katalogda yok; bunlar missing_from_catalog içinde listelendi. Sigorta ve termostat için sipariş öncesi uygun parça bulunmalı.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "12V PTC ısıtıcı ve MOSFET sürücü (PWM)",
+     "status": "covered",
+     "instance_ids": [
+      "mosfet_heater",
+      "gate_r_heater",
+      "pulldown_heater"
+     ]
+    },
+    {
+     "feature": "Kutu içi sıcaklık-nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "sht31_in"
+     ]
+    },
+    {
+     "feature": "Bağımsız aşırı sıcaklık kesici (termal sigorta veya termostat)",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "Fan (kutu içi hava dolaşımı)",
+     "status": "covered",
+     "instance_ids": [
+      "fan",
+      "mosfet_fan"
+     ]
+    },
+    {
+     "feature": "OLED ekran",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Döner enkoder (çevirme ve basma)",
+     "status": "covered",
+     "instance_ids": [
+      "encoder"
+     ]
+    },
+    {
+     "feature": "12V DC adaptör girişi ve güç koruması",
+     "status": "covered",
+     "instance_ids": [
+      "psu",
+      "rev_pol"
+     ]
+    },
+    {
+     "feature": "Isıya dayanıklı, yalıtımlı kutu ve sızdırmaz kapak",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "PID kontrollü 12V PTC ısıtıcılı, fanlı, OLED ekranlı ve döner enkoderli 3D yazıcı filament kurutma kutusu. Kutu içi sıcaklık-nem ısıtıcıyı kontrol eder, kutu dışı sensör karşılaştırma için okunur.",
+  "assumptions": [
+   "ESP32-DevKitC, PID kontrolcü ve arayüz olarak seçildi; Wi-Fi/Bluetooth kullanılmıyor, bağlantı yok (connectivity boş).",
+   "Isıtıcı 12V PTC, yaklaşık 30 W ve 2.5 A varsayıldı; 12V 3A adaptör bu yük ve fan için yeterli. Kutu hacmi bilinmediği için daha büyük bir ısıtıcı gerekirse adaptör ve MOSFET yeniden boyutlandırılmalı.",
+   "Isıtıcı MOSFET'i IRLZ44N, düşük taraf anahtar olarak kullanıldı. Kapı, ESP32'nin 3.3 V PWM çıkışıyla tam açılmayabilir; ısınma fazla olursa 5 V kapı sürücüsü eklenmeli.",
+   "Kutu içi sensör SHT31 (0x44), kutu dışı sensör BME280 (0x76); I2C adresleri çakışmıyor ve ikisi de OLED ile aynı hatta 3.3 V'ta çalışır.",
+   "Bağımsız aşırı sıcaklık kesici olarak 90 °C KSD301 tipi normalde kapalı termostat, ısıtıcı devresinin + hattına seri eklendi (istek üzerine part_request).",
+   "Güvenlik için 5 A sigorta ve ters polarite koruması için 1N5822 Schottky diyot eklendi; diyot yaklaşık 0.5 V düşüş ve 3 A'de yaklaşık 1.5 W ısınma yapar.",
+   "Fan 12V'ta çalışır, fan için ayrı düşük taraf MOSFET ve flyback diyot kullanıldı. Isıtıcı rezistif olduğu için ayrı diyot gerekmiyor.",
+   "Enkoder pull-up'ları ESP32 iç pull-up'ları ile sağlanır; ek direnç eklenmedi.",
+   "Opsiyonel: ayrı buzzer, durum LED'i ve güç anahtarı eklenmedi."
+  ],
+  "clarifying_questions": [
+   "Kutu hacmi ve aynı anda kaç makara kurutulacak? Bu, ısıtıcı gücünü (30 W varsayıldı) ve fan boyutunu belirler.",
+   "Nem hedefi (ör. %15-20) menüden ayarlanacak mı, yoksa sadece izlenecek mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "PID kontrolcü, menü ve OLED/sensör yönetimi; ısıtıcı ve fan MOSFET'lerini PWM ile sürer",
+    "interface": "pwm",
+    "why": "Ucuz, bol GPIO'lu ve 5V girişli; PID ve menü için yeterli. Wi-Fi gerekmediği için en basit seçim.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sht31_in",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Kutu içi sıcaklık ve nem (kontrol girişi, adres 0x44)",
+    "interface": "i2c",
+    "why": "Nem ölçümü için doğru sensör; -40..125 °C aralığında 70 °C'lik kutu içini ve yoğuşmayı kaldırır.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bme280_out",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Kutu dışı ortam sıcaklık ve nem referansı (adres 0x76)",
+    "interface": "i2c",
+    "why": "Ortam referansı için yeterli; aynı I2C hattında SHT31 ile adres çakışması yok.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Kutu içi/dışı değerler, hedef sıcaklık, süre ve menüyü gösterir (adres 0x3C)",
+    "interface": "i2c",
+    "why": "Uygulama olmadığı için tek bilgi ekranı; I2C ile iki pin kullanır.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "encoder",
+    "id": "ec11e09_rotary_encoder",
+    "quantity": 1,
+    "role": "Menüde çevirme ile değer seçimi, basma ile onay ve başlat/durdur",
+    "interface": "gpio",
+    "why": "Basma anahtarı ve çevirme tek parçada; ESP32 pull-up'ları ile doğrudan bağlanır.",
+    "name": "EC11E09 Rotary Encoder with Push Switch (EC11, 20 detents, 5-pin)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://keszoox.com/collections/potentiometers-encoders/products/ec11-rotary-encoder-push-switch-5pin-15mm-20mm-shaft-20-pulses-rev"
+   },
+   {
+    "instance_id": "mosfet_heater",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "12V PTC ısıtıcının düşük taraf PWM anahtarı",
+    "interface": "pwm",
+    "why": "Logic-level MOSFET; 2.5 A yük için yeterli. Kapı sürücüsü 3.3 V'ta tam açılmayabilir (assumption'a bak).",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "mosfet_fan",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "12V fanın düşük taraf anahtarı / PWM hızı",
+    "interface": "pwm",
+    "why": "Fan akımı için yeterli ve ısıtıcı ile aynı sürücü türü.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   },
+   {
+    "instance_id": "gate_r_heater",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Isıtıcı MOSFET kapı seri direnci",
+    "interface": "gpio",
+    "why": "Kapı salınımını ve ani akımı sınırlar; ısıtıcı MOSFET'i için ayrı.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gate_r_fan",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Fan MOSFET kapı seri direnci",
+    "interface": "gpio",
+    "why": "Fan MOSFET'ini kapı salınımına karşı sınırlar.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pulldown_heater",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Isıtıcı MOSFET kapı-kaynak pull-down (açılışta kapalı tutar)",
+    "interface": "gpio",
+    "why": "Önyükleme sırasında ısıtıcının yanlışlıkla açılmasını engeller.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pulldown_fan",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Fan MOSFET kapı-kaynak pull-down",
+    "interface": "gpio",
+    "why": "Önyükleme sırasında fanın yanlışlıkla dönmesini engeller.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan",
+    "id": "fan_12v",
+    "quantity": 1,
+    "role": "Kutu içi hava dolaşımı ve nem tahliyesi",
+    "interface": "power",
+    "why": "12V DC fan; düşük taraf MOSFET ile PWM sürülür.",
+    "name": "12V DC Brushless Fan (2-wire, 40-80 mm)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_flyback",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "Fan bobin geri EMK koruması",
+    "interface": "power",
+    "why": "Fan bobini indüktif yük olduğu için flyback diyot gerekli.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "lm2596_buck_module",
+    "quantity": 1,
+    "role": "12V'tan ESP32 5V girişi için 5V üretir",
+    "interface": "power",
+    "why": "12V'tan 5V'a verimli dönüşüm; ESP32 5V pininden beslenir (trimmer ile 5 V'a ayarlanmalı).",
+    "name": "LM2596 Adjustable DC-DC Buck Converter Module (3A, trimmer)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/lm2596-buck-module"
+   },
+   {
+    "instance_id": "rev_pol",
+    "id": "1n5822_schottky_diode",
+    "quantity": 1,
+    "role": "12V girişinde ters polarite koruması",
+    "interface": "power",
+    "why": "Adaptör ters takılırsa elektroniği ve ısıtıcıyı korur.",
+    "name": "1N5822 Schottky Diode 40V 3A (DO-201AD)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.halltronics.com/product/schottky-diodes-rectifiers/HT299817/1n5822-ht"
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "Ana 12V besleme: ısıtıcı, fan ve 5V regülatörü",
+    "interface": "power",
+    "why": "3A, 30 W ısıtıcı ve fan için yeterli; 1A adaptör yetmez.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "lm2596_buck_module",
+    "with_id": "mp1584_buck",
+    "tradeoff": "Daha küçük ve ucuz; 2 A sürekli akım ve daha az ısı kapasitesi. ESP32 ve ekran için yeterli."
+   },
+   {
+    "replace_id": "bme280_out",
+    "with_id": "sht31",
+    "tradeoff": "Dış sensör de SHT31 olur (adres 0x45 ile aynı hatta); daha doğru nem, ama basınç ölçümü yok (gerekmiyor)."
+   },
+   {
+    "replace_id": "irlz44n_mosfet",
+    "with_id": "2n2222_npn_transistor_to92",
+    "tradeoff": "Ucuz ama 600 mA sınırlı; 2.5 A ısıtıcı için uygun değil, yalnızca küçük fan için."
+   }
+  ],
+  "power_plan": "12V DC adaptör (3A, barrel jack) → 5A sigorta → 1N5822 Schottky ters polarite koruması → 12V hattı: KSD301 90 °C termostat seri, PTC ısıtıcı (düşük taraf IRLZ44N PWM), fan (düşük taraf IRLZ44N PWM + flyback diyot). Aynı 12V hattından LM2596 buck ile 5V üretilir ve ESP32 5V pinine verilir; OLED, SHT31 ve BME280 ESP32 3V3 pininden beslenir. Tüm GND'ler ortak. Tahmini tepe yük: ısıtıcı ~2.5 A + fan ~0.3 A; adaptör 3 A ile sınırlı, yazılım ısıtmayı PWM ile sınırlamalı.",
+  "missing_from_catalog": [
+   "Isıya dayanıklı, yalıtımlı kutu ve contalı sızdırmaz kapak (kutu içi 40-70 °C, yoğuşma)",
+   "Isıtıcı montaj plakası / ısı yayıcı ve fan ızgarası (mekanik parçalar)",
+   "12V 30W PTC ceramic air heater element (50x50 mm aluminium-finned self-limiting PTC heater, about 2.5 A at 12 V) (The pages do not describe the requested part. The request is a 50x50 mm aluminium-finned 12V 30W PTC air heater at about 2.5 A. The closest pages ([2], [3]) describe a 12V 30W PTC heater measuring 35x21x5 mm, and the page [1] product is a 300W-2000W mains-type core with no 50x50 size. None of the pa)",
+   "KSD301 90 °C normally-closed snap-action thermostat (thermal cutoff, 10 A 250 V, bimetal) (The pages describe the KSD301 snap-disc thermostat family, but not a pinout. The two 6.3*0.8 terminals are never labelled. The 90°C option appears only in the RAM listing, and that listing gives 250V AC rating, above the 60 V low-voltage scope. This is a mains-rated safety cutout, so it cannot be en)",
+   "5 A 5x20 mm fast-blow glass fuse (The pages describe a 5A 5x20mm fast-blow glass fuse, which is a passive two-end component. They give no pin or terminal labels, so there is no pinout to catalog.)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "sht31_in",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; SHT31 kutu içi sensör (0x44)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "sht31_in",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C saat hattı; SHT31"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "bme280_out",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Aynı SDA hattı; BME280 dış sensör (0x76)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "bme280_out",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Aynı SCL hattı; BME280"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Aynı SDA hattı; OLED (0x3C)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Aynı SCL hattı; OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "encoder",
+     "pin": "CLK/A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Enkoder faz A; ESP32 dahili pull-up etkin, yazılımda debounce"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "encoder",
+     "pin": "DT/B"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Enkoder faz B; ESP32 dahili pull-up etkin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "encoder",
+     "pin": "SW"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Enkoder basma anahtarı; GND'ye kapanır, dahili pull-up etkin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "mosfet_heater",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "gate_r_heater",
+      "note": "330 ohm kapı seri direnci"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "Isıtıcı PWM; 3.3V kapı sürüşü tam açmayabilir, 5V sürücü önerilir"
+   },
+   {
+    "from": {
+     "instance_id": "pulldown_heater",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "mosfet_heater",
+     "pin": "Gate (G)"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "Isıtıcı MOSFET kapı pull-down uç 1"
+   },
+   {
+    "from": {
+     "instance_id": "pulldown_heater",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "Isıtıcı MOSFET kapı pull-down uç 2, kaynak/GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "mosfet_fan",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "gate_r_fan",
+      "note": "330 ohm kapı seri direnci"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "Fan PWM hız kontrolü; %30 altında durabilir"
+   },
+   {
+    "from": {
+     "instance_id": "pulldown_fan",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "mosfet_fan",
+     "pin": "Gate (G)"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "Fan MOSFET kapı pull-down uç 1"
+   },
+   {
+    "from": {
+     "instance_id": "pulldown_fan",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "gate_pulldown",
+    "via": [],
+    "wire_color": "black",
+    "note": "Fan MOSFET kapı pull-down uç 2, kaynak/GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "rev_pol",
+     "pin": "Anode"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "12V adaptör pozitifi ters polarite diyotunun anoduna (5A sigorta eklenmeli)"
+   },
+   {
+    "from": {
+     "instance_id": "rev_pol",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "fan",
+     "pin": "FAN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı 12V fan pozitifine"
+   },
+   {
+    "from": {
+     "instance_id": "rev_pol",
+     "pin": "Cathode"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Korumalı 12V buck girişine"
+   },
+   {
+    "from": {
+     "instance_id": "fan",
+     "pin": "FAN-"
+    },
+    "to": {
+     "instance_id": "mosfet_fan",
+     "pin": "Drain (D)"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Fan negatifi düşük taraf MOSFET drain'ine"
+   },
+   {
+    "from": {
+     "instance_id": "fan_flyback",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "fan",
+     "pin": "FAN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Flyback diyot katodu 12V (+) tarafında"
+   },
+   {
+    "from": {
+     "instance_id": "fan_flyback",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "mosfet_fan",
+     "pin": "Drain (D)"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Flyback diyot anodu fan negatifinde"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "5V ESP32 5V pinine; trimmer ile 5.0 V'a ayarlanmalı (4.75-5.25 V aralığı)"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "sht31_in",
+     "bme280_out",
+     "oled"
+    ],
+    "pullups": "Breakout modüllerinin üzerindeki pull-up dirençleri (ek direnç eklenmedi)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sht31_in",
+     "pin": "VIN"
+    },
+    "note": "SHT31 3.3V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280_out",
+     "pin": "VIN"
+    },
+    "note": "BME280 3.3V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3.3V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND (adaptör, ESP32, sensörler, MOSFET source)"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "to": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "note": "Buck giriş GND'si adaptör GND'sine"
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck çıkış GND'si ESP32 GND'sine"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sht31_in",
+     "pin": "GND"
+    },
+    "note": "Sensör GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280_out",
+     "pin": "GND"
+    },
+    "note": "Sensör GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "encoder",
+     "pin": "GND"
+    },
+    "note": "Enkoder ortak ve basma anahtarı dönüşü"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_fan",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Fan MOSFET source ortak GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "mosfet_heater",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Isıtıcı MOSFET source ortak GND'ye"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "ENC_A": "GPIO25",
+   "ENC_B": "GPIO26",
+   "ENC_SW": "GPIO27",
+   "HEATER_PWM": "GPIO32",
+   "FAN_PWM": "GPIO33"
+  },
+  "wiring_notes": [
+   "KRITIK EKSIK: Isıtıcı (12V PTC), KSD301 90 °C termostat ve 5A sigorta BOM'da instance olarak yok. Heater MOSFET'inin Drain ucu bu yüzden henüz bağlanamadı; ısıtıcı eksi uç Drain'e, art uç termostat üzerinden korumalı 12V hattina (rev_pol Cathode) bağlanmalı. Bu parçalar BOM'a eklenmeden ısıtıcı devresi kurulmamalıdır.",
+   "1N5822 diyotun gümüş bandı katot tarafındadır; anot adaptöre, katot 12V hattına bakmalı. Yönü bağlamadan önce kontrol edin.",
+   "LM2596 modülünü ESP32 ve sensörlere bağlamadan önce girişe 12V verip OUT+ / OUT- arasını multimetre ile 5.0 V'a ayarlayın; ESP32 5V pinine yalnızca bu ölçümden sonra bağlayın.",
+   "IRLZ44N kapıları 3.3V PWM ile tam açılmayabilir; ısıtıcı MOSFET'i sıcak kalırsa 5V kapı sürücü ekleyin. Yazılımda ısıtıcı PWM'i sınırlayın.",
+   "GPIO32 ve GPIO33 boot sırasında düşük kalır (pull-down ile kapalı); GPIO12, GPIO5, GPIO14, GPIO15 kullanılmadı.",
+   "Enkoder pinleri dahili pull-up ile çalışır; A, B ve SW için yazılımda 2 ms üzeri debounce uygulayın.",
+   "Sensör ve OLED adreslerini (0x44, 0x76, 0x3C) açılışta I2C tarama ile doğrulayın.",
+   "Montajdan önce tüm GND bağlantılarını ve 12V ile 3V3 arasında kısa devre olmadığını multimetre ile kontrol edin."
+  ],
+  "safety_warnings": [
+   "Isıtıcı 60-70 °C'ye çıkar ve yangın riski taşır; KSD301 90 °C termostat eklenmeden ve kurulmadan ısıtıcı çalıştırılmamalı. Yazılım kesmesine güvenilmemeli; bağımsız donanım termostatı zorunludur.",
+   "KSD301 termostat katalogda 250 V AC (şebeke sınıfı) olarak listelenmiş; 12V devrede kullanımı doğrulanmamıştır. Uygun düşük gerilim kesici seçilmeli.",
+   "5A sigorta eklenmeden 12V hattı korumasızdır; adaptörün kısa devre akımı ısıtıcı ve kablolarda aşırı ısınmaya yol açabilir.",
+   "12V adaptör 3A ile sınırlıdır; ısıtıcı 2.5A + fan 0.3A tepe akımı yakın sınırda. Kablo kesiti ve konektörler buna göre seçilmeli.",
+   "Kutu içi sıcaklık ve yoğuşma nedeniyle elektronik kartlar kutunun dışında veya ısıya dayanıklı bölümde tutulmalı; ısıtıcı yakınında kablo yalıtımı yüksek sıcaklığa dayanıklı olmalı.",
+   "Şebeke gerilimi bu projede yoktur; adaptör harici ve düşük gerilimlidir. Li-ion hücre kullanılmıyor."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "buck_5v.OUT+ supplies 1.23-37V but board.5V accepts 4.75-5.25V.",
+     "instance_ids": [
+      "buck_5v",
+      "board"
+     ],
+     "pins": [
+      "buck_5v.OUT+",
+      "board.5V"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "mosfet_heater.Drain (D) must be connected.",
+     "instance_ids": [
+      "mosfet_heater"
+     ],
+     "pins": [
+      "mosfet_heater.Drain (D)"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "buck_5v power pin is wired but never reaches a supply. Supplies in this plan that fit: psu.+12V (12V). Wire buck_5v's power pin to one of them (directly or through a switch's COM -> NO).",
+     "instance_ids": [
+      "buck_5v"
+     ],
+     "pins": [
+      "buck_5v.IN+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 212,
+    "output_tokens": 3208,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 13837,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6858,
+    "output_tokens": 2354,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11319,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 18724,
+    "output_tokens": 12278,
+    "cache_read_tokens": 69640,
+    "cache_write_tokens": 0,
+    "latency_ms": 51307,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 42016,
+    "output_tokens": 5753,
+    "cache_read_tokens": 12180,
+    "cache_write_tokens": 0,
+    "latency_ms": 39836,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7612,
+    "output_tokens": 3251,
+    "cache_read_tokens": 5753,
+    "cache_write_tokens": 0,
+    "latency_ms": 15231,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 61957,
+    "output_tokens": 22859,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 84959,
+    "initial_error_codes": [
+     "SIGNAL_TYPE_MISMATCH",
+     "SIGNAL_TYPE_MISMATCH",
+     "VOLTAGE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 218122,
+  "est_cost_usd": 0.039568
+ },
+ "sourcing": [
+  {
+   "request": "12V 30W PTC ceramic air heater element (50x50 mm aluminium-finned self-limiting PTC heater, about 2.5 A at 12 V)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not describe the requested part. The request is a 50x50 mm aluminium-finned 12V 30W PTC air heater at about 2.5 A. The closest pages ([2], [3]) describe a 12V 30W PTC heater measuring 35x21x5 mm, and the page [1] product is a 300W-2000W mains-type core with no 50x50 size. None of the pa"
+  },
+  {
+   "request": "KSD301 90 °C normally-closed snap-action thermostat (thermal cutoff, 10 A 250 V, bimetal)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe the KSD301 snap-disc thermostat family, but not a pinout. The two 6.3*0.8 terminals are never labelled. The 90°C option appears only in the RAM listing, and that listing gives 250V AC rating, above the 60 V low-voltage scope. This is a mains-rated safety cutout, so it cannot be en"
+  },
+  {
+   "request": "5 A 5x20 mm fast-blow glass fuse",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe a 5A 5x20mm fast-blow glass fuse, which is a passive two-end component. They give no pin or terminal labels, so there is no pinout to catalog."
+  }
+ ]
+}

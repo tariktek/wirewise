@@ -1,0 +1,633 @@
+{
+ "spec": {
+  "product_type": "Otomatik çöp kutusu (sensörlü kapak)",
+  "summary": "Bir kişi elini veya nesnesini kutuya yaklaştırdığında mesafe sensörü algılar ve servo motor kapağı otomatik olarak açar. Bir süre sonra kapağı tekrar kapatır.",
+  "use": "Ev mutfağı veya banyoda, bir noktaya sabitlenmiş çöp kutusu olarak kullanılır. Kullanıcı eli kapağa yaklaştırır, kapak açılır, atığını atıp çekilir.",
+  "environment": "İç mekân, kuru ortam, oda sıcaklığı. Mutfakta sıçrama olabileceği için elektronik kısım çöp kutusunun içine ve doğrudan suya değmeyecek şekilde yerleştirilmeli.</environment>\n<parameter name=\"inputs\">[\"Yaklaşma algılayıcı (ultrasonik mesafe sensörü, yaklaşık 10-30 cm algılama mesafesi)\"]",
+  "inputs": [
+   "Yaklaşma algılayıcı (ultrasonik mesafe sensörü, yaklaşık 10-30 cm algılama mesafesi)"
+  ],
+  "outputs": [
+   "Servo motor ile kapak açma ve kapatma hareketi"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Çöp kutusu sabit bir yerde durur, bu yüzden priz adaptörü ile çalışır (servo motor sabit kurulumda adaptörle beslenir).",
+   "Kapak hafif bir plastik kapaktır; servo bunu kaldırabilecek torka sahip olmalıdır.",
+   "Kapak açıldıktan birkaç saniye sonra (yaklaşık 3-5 sn) otomatik kapanır; el hâlâ yakındaysa açık kalır.",
+   "Kablosuz bağlantı, uygulama veya ekran yoktur; cihaz tek başına çalışır.",
+   "Durum LED'i ya da buzzer eklenmez; cihaz geri bildirim olmadan da kullanılabilir.",
+   "Kutu, kapak ve kasa boyutları standart bir ev çöp kutusuna uygun varsayılmıştır."
+  ],
+  "clarifying_questions": [
+   "Cihaz priz adaptörü ile mi çalışsın, yoksa pil (ör. şarjlı pil) ile mi? Pil seçilirse kutu taşınabilir olur ve pil ömrü için kapak kullanım sıklığı önemli olur.",
+   "Kapak ne kadar ağır ve büyük? Kapağın boyutu ve malzemesi servo seçimini doğrudan etkiler.",
+   "Algılama mesafesi ne olsun (ör. yaklaşık 10 cm mi, 30 cm mi)? Ayrıca kapağın açık kalma süresi kaç saniye olsun?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Yaklaşma algılayıcı (mesafe/hareket sensörü)",
+    "why": "Kapağın elle temas gerektirmeden açılması için el veya nesnenin yaklaştığını algılayan sensör şarttır; ürünler hareket veya kızılötesi sensör kullanır.",
+    "sources": [
+     "https://www.schnelle.com.tr/akilli-sensorlu-cop-kovasi-rehberi",
+     "https://www.amazon.com.tr/Ninestars-Otomatik-hareket-sens%C3%B6rl%C3%BC-kutusu/dp/B0F67RSTR7"
+    ]
+   },
+   {
+    "feature": "Servo motor ile kapak açma/kapama mekanizması",
+    "why": "Kapağı döndürüp açıp kapatmak için bir motor gerekir; ürünlerde sessiz çalışan motor mekanizması kullanılır.",
+    "sources": [
+     "https://onedio.com/haber/sizi-uzay-ussundeymissiniz-gibi-hissettirecek-21-akilli-cop-kovasi-992865"
+    ]
+   },
+   {
+    "feature": "Otomatik kapanma zamanlaması (kontrol devresi)",
+    "why": "Kapak birkaç saniye açık kaldıktan sonra kendiliğinden kapanmalıdır; bu süreyi kontrol eden bir devre gerekir.",
+    "sources": [
+     "https://www.schnelle.com.tr/akilli-sensorlu-cop-kovasi-rehberi"
+    ]
+   },
+   {
+    "feature": "Sabit güç kaynağı (priz adaptörü ile düzenli besleme)",
+    "why": "Servo ve sensör sürekli ve yeterli akım ister; sabit kurulumda adaptör ile beslenmesi pil tüketimini ve kesintileri önler. Kaynak sonuçlarında adaptör yoktur, pil tabanlı örnekler bulunmuştur.",
+    "sources": []
+   },
+   {
+    "feature": "Elektronik için sıçramaya karşı koruma (kapalı kutu, su almayan yerleşim)",
+    "why": "Mutfakta sıçrama olabileceğinden sensör ve kart kutunun içinde korunmalı; sıçrama korumalı tasarımlar bu ihtiyacı karşılar.",
+    "sources": [
+     "https://www.amazon.com.tr/Ninestars-Otomatik-hareket-sens%C3%B6rl%C3%BC-kutusu/dp/B0F67RSTR7"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Manuel açma (elektrik yokken kapağı elle açma)",
+    "why": "Elektrik kesildiğinde ya da kapak uzun süre açık tutulmak istendiğinde kullanıcının kapağa elle erişmesini sağlar.",
+    "sources": [
+     "https://mavigadget.com/pl-pl/products/inteligentny-automatyczny-kosz-na-smieci-z-czujnikiem",
+     "https://www.amazon.com.tr/Ninestars-Otomatik-hareket-sens%C3%B6rl%C3%BC-kutusu/dp/B0F67RSTR7"
+    ]
+   },
+   {
+    "feature": "Koku sızdırmaz kapak contası",
+    "why": "Kapak kapalıyken kokunun dışarı sızmasını önlemek için hava geçirmez yalıtım veya conta kullanılır.",
+    "sources": [
+     "https://onedio.com/haber/sizi-uzay-ussundeymissiniz-gibi-hissettirecek-21-akilli-cop-kovasi-992865",
+     "https://mavigadget.com/pl-pl/products/inteligentny-automatyczny-kosz-na-smieci-z-czujnikiem"
+    ]
+   },
+   {
+    "feature": "Yedek pil yuvası",
+    "why": "Priz kesildiğinde cihazın çalışmaya devam etmesi için pil yedeği sunulabilir; birçok modelde AA pil kullanılır.",
+    "sources": [
+     "https://www.schnelle.com.tr/akilli-sensorlu-cop-kovasi-rehberi",
+     "https://www.amazon.com.tr/Ninestars-Otomatik-hareket-sens%C3%B6rl%C3%BC-kutusu/dp/B0F67RSTR7"
+    ]
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Kapağın açılma veya güç durumunu kullanıcıya göstermek için bir LED eklenebilir; spec'te istenmediği için isteğe bağlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Kapak açık kalma süresi ayarı",
+    "why": "Kullanıcının farklı ihtiyaçlar için açık kalma süresini ayarlayabilmesi için bir ayar düğmesi veya potansiyometre eklenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Algılama mesafesi ayarı",
+    "why": "Farklı kullanımlar için algılama mesafesini (10-30 cm) değiştirebilmek amacıyla ayar elemanı eklenebilir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Akıllı Otomatik Poşetleyen Sensörlü Çöp Kutusu · Mavigadget",
+    "url": "https://mavigadget.com/pl-pl/products/inteligentny-automatyczny-kosz-na-smieci-z-czujnikiem"
+   },
+   {
+    "title": "Akıllı Elektronik Ev Indüksiyon Çöp Kutusu Akıllı Çöp Kutusu Otomatik Sensörlü Çöp Kutusu Atık Kutusu nedir hakkında videolar",
+    "url": "https://tr.made-in-china.com/video-channel/youyuangd_WFhADiRZLBTj_Smart-Electronic-Household-Induction-Bote-De-Basura-Inteligente-Lixeira-Inteligente-Automatic-Sensor-Trash-Can-Waste-Bin.html"
+   },
+   {
+    "title": "Sensörlü Çöp Kovası Modelleri ve Fiyatları | Hijyenik Otomatik Çöp Kutuları",
+    "url": "https://www.schnelle.com.tr/akilli-sensorlu-cop-kovasi-rehberi"
+   },
+   {
+    "title": "Ninestars Otomatik hareket sensörlü banyo çöp kutusu, banyo, yatak odası, mutfak, ofis için 1,8 galon akıllı açılır çöp kutusu : Amazon.com.tr: Ev ve Yaşam",
+    "url": "https://www.amazon.com.tr/Ninestars-Otomatik-hareket-sens%C3%B6rl%C3%BC-kutusu/dp/B0F67RSTR7"
+   },
+   {
+    "title": "SENSÖRLÜ ÇÖP KUTUSU - ERLAU Türkiye",
+    "url": "https://erlau.com.tr/tr/urun/sensorlu-cop-kutusu"
+   },
+   {
+    "title": "Build an Arduino Automatic Trash Can! | QE206 Smart DIY Electronics Project",
+    "url": "https://www.youtube.com/watch?v=sztco-Wqgzc"
+   },
+   {
+    "title": "simplehuman çöp kovası",
+    "url": "https://www.instagram.com/popular/simplehuman-%C3%A7%C3%B6p-kovas%C4%B1"
+   },
+   {
+    "title": "Sizi Uzay Üssündeymişsiniz Gibi Hissettirecek 21 Akıllı Çöp Kovası - Onedio",
+    "url": "https://onedio.com/haber/sizi-uzay-ussundeymissiniz-gibi-hissettirecek-21-akilli-cop-kovasi-992865"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, sensörlü kapak, servo, zamanlama, priz adaptörü ve sıçramaya karşı kapalı yerleşim gereksinimlerinin tümünü karşılıyor. Sıçramaya karşı kasa katalogda olmadığı için eksik olarak işaretlendi ve BOM'da mekanik parça olarak not edildi; bu bir sorun değil. Kalan öneriler küçük.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "SG90 servo, kapak hareketinde anlık akım sıçramaları yapabilir. 5V hattına yakın bir kapasitör (ör. capacitor_1000uf) eklemek kart reset riskini azaltır. Zorunlu değil.",
+     "instance_ids": [
+      "servo_kapak",
+      "adaptor",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Kasa, kapak, menteşe ve servo kolu katalogda yok; bunlar fiziksel olarak ayrıca temin edilmeli. Elektronik kapalı kutuda tutulmalı ve HC-SR04 ses yolu açık kalmalı.",
+     "instance_ids": [
+      "sensor_mesafe"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Yaklaşma algılayıcı (mesafe/hareket sensörü)",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_mesafe",
+      "ecbo_bolucu"
+     ]
+    },
+    {
+     "feature": "Servo motor ile kapak açma/kapama mekanizması",
+     "status": "covered",
+     "instance_ids": [
+      "servo_kapak"
+     ]
+    },
+    {
+     "feature": "Otomatik kapanma zamanlaması (kontrol devresi)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Sabit güç kaynağı (priz adaptörü ile düzenli besleme)",
+     "status": "covered",
+     "instance_ids": [
+      "adaptor"
+     ]
+    },
+    {
+     "feature": "Elektronik için sıçramaya karşı koruma (kapalı kutu, su almayan yerleşim)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: TRIG GPIO26'ya, ECHO 1k/2k bölücüden GPIO34'e (input-only, uygun), servo PWM GPIO25'e gidiyor; 5V ve GND hatları tamamdır. Firmware pin haritası bağlantılarla eşleşiyor ve güvenlik uyarıları (şebeke gerilimi, servo akımı, sıkışma riski) mevcut.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "ecbo_bolucu için direnç değerlerinin hangi uca bağlanacağı belirtilmemiş. Yeni başlayan biri 1k'yı ECHO ile bölücü çıkışı arasına, 2k'yı çıkıştan GND'ye bağlamalı; bunu wiring_notes içinde açıkça yazın.",
+     "instance_ids": [
+      "ecbo_bolucu"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "wiring_notes içinde 'ses dalgasını engellemeyecek' uyarısı var ama sensörün kapak önünde nereye konacağı ve kasa deliklerinin nasıl açılacağı net değil; kasada sensör penceresi için bir not eklenebilir.",
+     "instance_ids": [
+      "sensor_mesafe"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Elin yaklaştığını ultrasonik mesafe sensörüyle algılayıp servo motorla kapağı açan, birkaç saniye sonra kapatan sensörlü çöp kutusu. Priz adaptörüyle beslenir.",
+  "assumptions": [
+   "Kontrol kartı olarak ESP32-DevKitC kullanıldı; kapak açma zamanlaması ve sensör okuma yazılımı bu kartta çalışır.",
+   "Yaklaşma algılayıcı olarak HC-SR04 ultrasonik sensör seçildi (spec'teki 10-30 cm algılama için uygun). HC-SR04 ECHO çıkışı 5V olduğu için ESP32'ye 1k/2k gerilim bölücü ile bağlanır.",
+   "Servo olarak SG90 mikro servo seçildi: hafif plastik kapak için yeterli. Kapak ağırsa daha güçlü bir servo gerekebilir.",
+   "Güç: 5V 2A adaptör. Hem ESP32 (5V pini), hem servo, hem HC-SR04 bu hattan beslenir; GND ortaktır. Tepe yük yaklaşık 0,9 A olduğu için 2 A yeterlidir.",
+   "Kablosuz bağlantı, uygulama, ekran, durum LED'i ve buzzer eklenmedi (spec'te istenmediği için).",
+   "Opsiyonel: manuel açma, koku contası, yedek pil yuvası, açık kalma süresi / algılama mesafesi ayar potansiyometresi bu BOM'da yok; istenirse eklenebilir.",
+   "Elektronik, sıçramaya karşı kapalı bir kasanın içinde tutulmalı; sensör kapağın önünde, elin görebileceği yerde konumlanmalı (ses dalgasını engellemeyecek şekilde)."
+  ],
+  "clarifying_questions": [
+   "Kapak ne kadar ağır ve büyük? Ağırsa SG90 yerine daha güçlü bir servo gerekebilir.",
+   "Algılama mesafesi kaç cm olsun (yaklaşık 10 cm mi, 30 cm mi) ve kapak kaç saniye açık kalsın?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: sensörü okur, servoyu sürer, açık kalma süresini zamanlar",
+    "interface": "gpio",
+    "why": "Kolay bulunur, bol GPIO'lu ve 5V girişle doğrudan adaptörden beslenebilir. Wi-Fi gerekmediği için en basit seçenek.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_mesafe",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Yaklaşma algılayıcı (ultrasonik mesafe, yaklaşık 2-400 cm)",
+    "interface": "gpio",
+    "why": "Spec'teki 10-30 cm algılama için ucuz ve yaygın bir çözüm. 5V gerektirdiği için adaptörün 5V hattından beslenir.",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ecbo_bolucu",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "HC-SR04 ECHO çıkışını (5V) ESP32'nin 3.3V girişine indirir",
+    "interface": "gpio",
+    "why": "ESP32 pinleri 5V toleranslı değildir; ECHO hattı bölücü olmadan kartı bozabilir.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_kapak",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Kapağı açıp kapatan servo motor",
+    "interface": "pwm",
+    "why": "Hafif plastik kapak için yeterli tork, ucuz ve yaygın. Kendi 5V hattından beslenir, kart pinine yüklenmez.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adaptor",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5V güç kaynağı: kart, servo ve sensörü besler",
+    "interface": "power",
+    "why": "Sabit kurulum için priz adaptörü; servo ve kart için yeterli akım (2 A) sağlar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adapter_5v_2a",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Daha fazla akım payı (4 A) ve UL onaylı; ancak daha büyük bir şebeke adaptörü ve gereksiz kapasite. Küçük kurulum için 5V 2A yeterlidir."
+   }
+  ],
+  "power_plan": "Priz adaptörü 5V 2A, barrel jack-vidalı terminal adaptörü üzerinden: 5V hattı ESP32 5V pinine, SG90 kırmızı hattına ve HC-SR04 VCC'ye gider. Tüm GND'ler ortaktır. Tepe yük yaklaşık 0,9 A (kart ~250 mA, servo ~650 mA tepe, sensör ~15 mA), 2 A adaptörün içinde kalır. Pil yoktur.",
+  "missing_from_catalog": [
+   "Kasa ve kapak mekaniği: çöp kutusu gövdesi, kapak, menteşe, servo kolu ile kapak bağlantısı ve elektroniğin sıçramaya karşı kapalı tutulacağı kutu (mekanik ve yapısal parçalar)."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "sensor_mesafe",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HC-SR04 tetik çıkışı; 3.3V tetik sinyali kabul edilir."
+   },
+   {
+    "from": {
+     "instance_id": "sensor_mesafe",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "ecbo_bolucu",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "5V ECHO sinyali bölücünün giriş ucuna gelir."
+   },
+   {
+    "from": {
+     "instance_id": "ecbo_bolucu",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "ecbo_bolucu",
+      "note": "1k/2k bölücü ECHO sinyalini 3.3V'a indirir; GPIO34 yalnızca giriş, ECHO girişi için uygundur."
+     }
+    ],
+    "wire_color": "green",
+    "note": "Bölücünün çıkış ucu GPIO34'e bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "servo_kapak",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "SG90 kontrol sinyali 50 Hz; 3.3V sinyal çalışır. Servo gücü kartın 3V3 pininden alınmaz."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adaptor",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5V çıkışı kartın 5V pinine (kart beslemesi)."
+   },
+   {
+    "from": {
+     "instance_id": "adaptor",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "sensor_mesafe",
+     "pin": "VCC"
+    },
+    "note": "HC-SR04 5V hattından beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "adaptor",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "servo_kapak",
+     "pin": "VCC"
+    },
+    "note": "Servo tepe akımı (~650 mA) doğrudan adaptörden çekilir, kart pininden değil."
+   },
+   {
+    "from": {
+     "instance_id": "adaptor",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND: adaptör ve kart aynı toprakta."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_mesafe",
+     "pin": "GND"
+    },
+    "note": "Sensör GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_kapak",
+     "pin": "GND"
+    },
+    "note": "Servo GND (kahverengi tel)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ecbo_bolucu",
+     "pin": "GND"
+    },
+    "note": "Bölücü GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "TRIG_PIN": "GPIO26",
+   "ECHO_PIN": "GPIO34",
+   "SERVO_PIN": "GPIO25"
+  },
+  "wiring_notes": [
+   "Önce adaptörün barrel jack-vidalı terminal dönüştürücüsünü bağlayın ve çıkışı multimetreyle ölçüp 5V olduğunu doğrulayın; bağlantıdan önce kutupları kontrol edin.",
+   "Tüm GND'leri ortak bağlayın (adaptör, kart, sensör, servo, bölücü). Ortak GND olmadan ECHO ve servo sinyalleri güvenilir çalışmaz.",
+   "HC-SR04 ECHO hattı mutlaka 1k/2k bölücüden geçmelidir; doğrudan GPIO34'e bağlamayın.",
+   "Servo kablolarını (kırmızı 5V, kahverengi GND, turuncu PWM) kart pinlerinden değil adaptörden besleyin.",
+   "Yazılımda servo ve sensör testlerini kapak takılmadan önce yapın; kapak menteşesi takılmadan servo kolunun serbestçe dönebildiğinden emin olun.",
+   "Sensörü kapağın önünde, ses dalgasını engellemeyecek şekilde ve elin görebileceği yerde konumlandırın.",
+   "GPIO25/26/34 strapping veya flash pinleri değildir; boot sırasında sorun çıkarmazlar."
+  ],
+  "safety_warnings": [
+   "Priz adaptörü şebeke gerilimi (110/230V) taşır: adaptörü kapalı, kuru bir yerde kullanın; açık terminal ve kablo uçlarına dokunmayın.",
+   "Servo tıkanma anında yaklaşık 650 mA çekebilir; ince kablolar ısınabilir, uygun kesitte kablo kullanın ve adaptörün korumalı olduğundan emin olun.",
+   "Elektronik çöp ve sıvı sıçramasına karşı kapalı bir kasa içinde tutulmalıdır; nemli ortamda kısa devre riski vardır.",
+   "Kapak kapanırken parmak sıkışma riski vardır; menteşe ve servo kolunun kapanma yolunu kontrol edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 152,
+    "output_tokens": 1506,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8928,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4727,
+    "output_tokens": 2358,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11328,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 32966,
+    "output_tokens": 3166,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 15124,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3408,
+    "output_tokens": 1410,
+    "cache_read_tokens": 5267,
+    "cache_write_tokens": 0,
+    "latency_ms": 7052,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 15905,
+    "output_tokens": 5682,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 24370,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4084,
+    "output_tokens": 1464,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 8102,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 77251,
+  "est_cost_usd": 0.01406
+ },
+ "sourcing": []
+}

@@ -1,0 +1,649 @@
+{
+ "spec": {
+  "product_type": "Bluetooth ile renk kontrollü LED şerit denetleyicisi",
+  "summary": "Telefondan Bluetooth üzerinden gönderilen komutla 60 LED'lik WS2812B adresli LED şeridin rengini seçer ve değiştirir. ESP32 kartı, şeridi 5V adaptörle besleyerek çalışır.",
+  "use": "Ev içinde, sabit bir yere monte edilmiş LED şerit (ör. dolap altı, duvar veya tavan aydınlatması). Kullanıcı telefonundan renk seçer; cihaz prize takılı kalır.",
+  "environment": "İç mekân, kuru ortam; normal oda sıcaklığı. Titreşim veya su yok.",
+  "inputs": [
+   "Telefondan Bluetooth ile gelen renk seçimi komutu"
+  ],
+  "outputs": [
+   "60 adet WS2812B LED'den oluşan şerit (tek veri hattıyla sürülür)"
+  ],
+  "link": [
+   "ble"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Güç, 5V adaptörden alınır. 60 LED tam beyazda yaklaşık 3,6 A çekebilir; adaptör en az 4 A olmalıdır. Şerit sürekli tam parlaklıkta değil, yazılımla parlaklık sınırlanır (ör. %50 veya altı) ve akım bu şekilde düşük tutulur.",
+   "Şerit tek renk değil, tam RGB renk seçilebilir; telefon tarafında renk seçici bir arayüz kullanılır.",
+   "Telefon uygulaması hazır bir BLE uygulaması (ör. genel amaçlı BLE terminal uygulaması) veya basit bir özel uygulama olabilir; bu seçim donanımı değiştirmez ama yazılım çalışmasını etkiler.",
+   "Şerit tek parça 60 LED olarak kullanılır, kesilip uzatılmaz.",
+   "Güç kesilip geri geldiğinde son seçilen renk hafızada tutulmaz; açılışta varsayılan bir renk (ör. beyaz) yanar.",
+   "Cihaz için ek bir durum LED'i, ekran veya buton eklenmez; kullanım telefon üzerinden yapılır.",
+   "Veri hattı için ESP32 ile şerit arasına koruyucu direnç ve besleme girişine kondansatör konulması önerilir (donanım detayı, uygulama aşamasında netleşir)."
+  ],
+  "clarifying_questions": [
+   "Telefon tarafında hazır bir BLE uygulaması mı kullanacaksın, yoksa renk seçimi için kendi basit uygulamanı mı yapmak istiyorsun?",
+   "Şerit nerede ve nasıl monte edilecek? Bu, kutu/kılıf boyutunu ve kablo uzunluğunu belirler.",
+   "Sadece renk mi değişecek, yoksa parlaklık ayarı, yanıp sönme veya efekt (ör. gökkuşağı) da istiyor musun?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ESP32 kartı ve BLE haberleşme modülü",
+    "why": "Telefondan gelen renk komutunu almak için kartın Bluetooth (BLE) bağlantısı olmalıdır; Bluetooth ile renk kontrolü yapan ürünlerin temeli budur.",
+    "sources": [
+     "https://onesmartlighting.net/bluetooth-led-controller",
+     "https://www.hepsiburada.com/triline-tv-arkasi-bluetooth-rgb-usb-led-serit-aydinlatma-16-renk-1-m-p-HBV00000QWESU"
+    ]
+   },
+   {
+    "feature": "5V güç adaptörü (en az 4 A)",
+    "why": "60 WS2812B LED tam beyazda yaklaşık 3,6 A çeker; yetersiz akım adaptörde ısınmaya ve yanlış çalışmaya yol açar. Ürünler de adaptör akımına dikkat ister.",
+    "sources": [
+     "https://www.hepsiburada.com/triline-tv-arkasi-bluetooth-rgb-usb-led-serit-aydinlatma-16-renk-1-m-p-HBV00000QWESU"
+    ]
+   },
+   {
+    "feature": "WS2812B tek veri hattı sürücüsü (ESP32 veri pini)",
+    "why": "WS2812B adresli LED'ler her pikseli tek veri hattıyla, zamanlamalı sinyalle sürer; denetleyici bu sinyali üretmelidir.",
+    "sources": [
+     "https://github.com/topics/led-strip-controller"
+    ]
+   },
+   {
+    "feature": "Veri hattı seri koruma direnci (ör. 330–470 Ω)",
+    "why": "Veri hattındaki ani kenarları ve yansımaları sınırlayarak ilk LED'i ve ESP32 pinini korur.",
+    "sources": []
+   },
+   {
+    "feature": "Besleme girişi kondansatörü (ör. 1000 µF, 5V hattı)",
+    "why": "Ani akım yüklenmelerinde gerilim dalgalanmasını ve LED'lerin hatalı yanmasını önler.",
+    "sources": []
+   },
+   {
+    "feature": "Ortak GND bağlantısı (ESP32, şerit ve adaptör)",
+    "why": "Veri sinyalinin doğru referansla okunması için ESP32 ile şeridin toprağı ortak olmalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Telefon renk seçim arayüzü ile BLE komut alımı",
+    "why": "Kullanıcı renk seçebilmek için telefondan BLE üzerinden komut gönderebilen bir uygulama ya da terminal gerekir.",
+    "sources": [
+     "https://onesmartlighting.net/bluetooth-led-controller",
+     "https://www.instructables.com/Arduino-DIY-Bluetooth-Controller-LED-RGB-Strip"
+    ]
+   },
+   {
+    "feature": "5V hattında sigorta veya akım korumalı çıkış",
+    "why": "Şerit kısa devre veya kablo hatasında adaptörün ve kablonun zarar görmesini engeller; prize takılı kalan cihazda güvenlik için gereklidir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "3,3V→5V seviye çevirici (level shifter)",
+    "why": "ESP32'nin 3,3V veri sinyali bazı WS2812B şeritlerde güvenilmez olabilir; seviye çevirici veri bütünlüğünü artırır.",
+    "sources": []
+   },
+   {
+    "feature": "Kablo gerginlik koruması ve konnektör",
+    "why": "Sabit montajda kablo çekilmesini ve gevşemesini önler, bağlantıyı güvenli tutar.",
+    "sources": []
+   },
+   {
+    "feature": "Muhafaza kutusu veya kılıf",
+    "why": "Dolap altı ya da duvar montajında elektronik kartı ve bağlantıları toz ve temas riskinden korur.",
+    "sources": []
+   },
+   {
+    "feature": "Adaptör ile ESP32 arasında ayrı 5V besleme yolu",
+    "why": "ESP32'nin besleme hattını şerit akımından ayırmak, mikrodenetleyicinin gerilim düşmelerinden etkilenmesini azaltır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bluetooth LED Controller - LED Light Manufacturer",
+    "url": "https://onesmartlighting.net/bluetooth-led-controller"
+   },
+   {
+    "title": "DIY Control RGB LED Color Via Bluetooth",
+    "url": "https://www.instructables.com/DIY-Control-RGB-LED-Color-Via-Bluetooth"
+   },
+   {
+    "title": "Triline Tv Arkası Bluetooth Rgb Usb Led Şerit Aydınlatma 16 Fiyatı",
+    "url": "https://www.hepsiburada.com/triline-tv-arkasi-bluetooth-rgb-usb-led-serit-aydinlatma-16-renk-1-m-p-HBV00000QWESU"
+   },
+   {
+    "title": "RGB LED Strip Light Color Control with Bluetooth & Arduino",
+    "url": "https://www.youtube.com/watch?v=V-MeHbHoloA"
+   },
+   {
+    "title": "Ucuz fiyatlarla toptan Bluetooth Renk Işık Denetleyicisi | DHgate | %70'e varan indirim",
+    "url": "https://tr.dhgate.com/wholesale/bluetooth+color+light+controller.html"
+   },
+   {
+    "title": "led-strip-controller · GitHub Topics · GitHub",
+    "url": "https://github.com/topics/led-strip-controller"
+   },
+   {
+    "title": "SP107E RGB Pixel LED Kontrol Cihazı – Müzik ve Ses Duyarlı, Mobil Uyumlu LED Denetleyici Fiyatı",
+    "url": "https://www.ledurunleri.com/sp107e-rgb-pixel-led-kontrol-cihazi-muzik-ve-ses-duyarli-mobil-uyumlu-led-denetleyici"
+   },
+   {
+    "title": "Arduino DIY Bluetooth Controller LED RGB Strip - Instructables",
+    "url": "https://www.instructables.com/Arduino-DIY-Bluetooth-Controller-LED-RGB-Strip"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM covers the requested 60-LED WS2812B strip driven from an ESP32 over BLE, powered by a 5V 4A adapter with a series resistor, bulk capacitor and fuse in the plan. The only gap is the 5V fuse, which the catalog cannot supply and is already listed as missing. Remaining points are minor.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The chosen 5V 4A adapter is a US-plug unit, and the user is in Turkey. The BOM already flags this, but a 230V-plug 5V 4A supply (or an adapter with a suitable plug) should be selected before ordering.",
+     "instance_ids": [
+      "psu_5v_4a"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 5A fuse is not in the catalog. It is listed in missing_from_catalog, so it must be sourced separately and placed between the adapter output and the 5V distribution line as the power plan describes.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "The common GND and the BLE colour-selection app are wiring and software items with no catalog part. They are covered by the plan and the ESP32 board, not by a separate BOM line.",
+     "instance_ids": [
+      "board",
+      "led_strip",
+      "psu_5v_4a"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ESP32 kartı ve BLE haberleşme modülü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5V güç adaptörü (en az 4 A)",
+     "status": "covered",
+     "instance_ids": [
+      "psu_5v_4a"
+     ]
+    },
+    {
+     "feature": "WS2812B tek veri hattı sürücüsü (ESP32 veri pini)",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "led_strip"
+     ]
+    },
+    {
+     "feature": "Veri hattı seri koruma direnci (ör. 330–470 Ω)",
+     "status": "covered",
+     "instance_ids": [
+      "data_resistor"
+     ]
+    },
+    {
+     "feature": "Besleme girişi kondansatörü (ör. 1000 µF, 5V hattı)",
+     "status": "covered",
+     "instance_ids": [
+      "bulk_cap"
+     ]
+    },
+    {
+     "feature": "Ortak GND bağlantısı (ESP32, şerit ve adaptör)",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "led_strip",
+      "psu_5v_4a"
+     ]
+    },
+    {
+     "feature": "Telefon renk seçim arayüzü ile BLE komut alımı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5V hattında sigorta veya akım korumalı çıkış",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Veri hattı (GPIO26 → 330 Ω → DIN), 5V dağıtımı, kondansatör ve GND bağlantıları çalışacak biçimde kurulmuş; firmware_pin_map ile eşleşiyor ve şebeke/akım uyarıları mevcut. Aşağıdaki iki noktayı montajdan önce netleştirmek yeterli.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Adaptörün negatif (-) dönüş hattı wiring listesinde yer almıyor; yalnızca notlarda 'elle yapılmalı' deniyor. Pin katalogda tanımlı olmasa da bu bağlantı şerit akımının dönüş yolu olduğu için, bağlantı listesine ayrı bir not/kayıt olarak eklenmesi (ör. 'psu_5v_4a GND/dönüş → board GND ve led_strip GND') acemi kullanıcının bunu atlamasını önler.",
+     "instance_ids": [
+      "psu_5v_4a",
+      "board",
+      "led_strip"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "5A sigorta bağlantı listesinde yok; güç bağlantıları doğrudan psu_5v_4a 5V → board 5V ve led_strip 5V olarak gösterilmiş, sigorta yalnızca notlarda geçiyor. Sigortanın adaptör çıkışı ile dağıtım hattı arasında seri olduğu wiring'e veya BOM'a açıkça yazılmalı (katalogda uçları tanımlı değilse en azından bir not olarak).",
+     "instance_ids": [
+      "psu_5v_4a",
+      "led_strip",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "ESP32 DevKitC'nin 5V pini şerit hattıyla aynı 5V hattına bağlı; kart USB ile bilgisayara da takılırsa iki güç kaynağı arasında geri besleme riski oluşabilir. Notlara 'geliştirme sırasında USB ile birlikte adaptörü takmayın' uyarısı eklenmesi faydalı olur.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Telefondan Bluetooth (BLE) ile renk seçilen, 60 LED'lik WS2812B adresli LED şeridi süren bir denetleyici. ESP32 kartı komutu alır, şerit 5V adaptörden beslenir.",
+  "assumptions": [
+   "Kart olarak BLE özellikli ESP32-DevKitC kullanıldı; telefon tarafı hazır bir BLE terminal/renk uygulaması veya basit bir özel uygulama olabilir (yazılım seçimi donanımı değiştirmez).",
+   "Adaptör 5V 4A olarak seçildi (60 LED tam beyazda ~3,6 A). Yazılımda parlaklık en fazla %50 civarına sınırlanmalı. Seçilen ürün ABD fişli; Türkiye'de kullanmak için uygun fişli (ya da eşdeğer 5V 4A) bir adaptör gerekebilir. Şebeke tarafı yetkili kişi tarafından bağlanmalıdır.",
+   "Adaptörün 5V çıkışı hem şeride hem ESP32'nin 5V pinine ortak bir hat üzerinden verilir; GND'ler ortaktır. Sigorta, adaptör çıkışı ile bu dağıtım hattı arasına konur.",
+   "Güç kesilip geri geldiğinde açılışta varsayılan beyaz renk yanar (son renk hafızada tutulmaz).",
+   "Ek durum LED'i, ekran, buton ve kutu eklenmedi. Opsiyonel: dolap altı montajı için muhafaza kutusu veya kılıf; kablo gerginlik koruması ve konnektör.",
+   "Opsiyonel: veri hattı için 3,3V→5V seviye çevirici (BSS138 gibi) WS2812B'de her zaman gerekmez; sorun yaşanırsa eklenebilir. Ana tasarımda 330 ohm direnç yeterli kabul edildi.",
+   "Şerit tek parça 60 LED olarak kullanılır ve kesilmez."
+  ],
+  "clarifying_questions": [
+   "Adaptörün fişi hangi bölgede kullanılacak (Türkiye/AB için 230V fişli bir 5V 4A adaptöre geçilsin mi)?",
+   "Telefon tarafında hazır bir BLE uygulaması mı kullanılacak, yoksa renk seçimi için basit bir özel uygulama mı yazılacak?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: BLE üzerinden renk komutunu alır ve WS2812B veri sinyalini üretir",
+    "interface": "gpio",
+    "why": "BLE desteği olan, bol GPIO'lu ve 5V pinli yaygın bir karttır; telefondan komut alıp şeridi sürmek için yeterlidir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "60 adet adresli RGB LED'den oluşan şerit; tek veri hattıyla sürülür",
+    "interface": "gpio",
+    "why": "İstenen 60 LED'lik WS2812B şerit; tam RGB renk seçimi sağlar.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu_5v_4a",
+    "id": "adafruit_5v_4a_psu_1466",
+    "quantity": 1,
+    "role": "Şerit ve ESP32 için 5V 4A ana güç kaynağı",
+    "interface": "power",
+    "why": "60 LED tam beyazda ~3,6 A çeker; 4A adaptör bu yükü karşılar. 2A'lık adaptör yetersizdir.",
+    "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.adafruit.com/product/1466"
+   },
+   {
+    "instance_id": "data_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "ESP32 veri pini ile şeridin DIN girişi arasında seri koruma direnci",
+    "interface": "gpio",
+    "why": "Veri hattındaki ani kenarları sınırlar, ilk LED'i ve ESP32 pinini korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Şerit besleme girişinde (5V-GND) tampon kondansatör",
+    "interface": "power",
+    "why": "Ani akım yüklenmelerinde gerilim dalgalanmasını azaltır, LED'lerin hatalı yanmasını önler.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "5V 4A adaptör (şebekeden) -> 5V dağıtım hattı. Bu hat üzerinde 5A sigorta, ardından şeridin 5V girişine ve 1000 µF kondansatöre (+/-) bağlanır; ESP32'nin 5V pinine de aynı hat verilir. Tüm GND'ler (adaptör, şerit, ESP32) birbirine bağlanır. Veri: ESP32 GPIO -> 330 ohm -> şerit DIN. Tam beyazda ~3,6 A çeker; yazılımla parlaklık %50 civarına sınırlanarak akım düşük tutulur. Pil kullanılmaz; cihaz prizde sürekli çalışır.",
+  "missing_from_catalog": [
+   "5A 5x20 mm cam sigorta (fast-blow, 250V) (The pages describe a 5A 5x20 mm fast/quick-blow fuse, which is a passive two-end component. None of the pages name its terminals or give a pinout, so no pin entries can be sourced. Catalog pin types do not describe fuse ends.)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "data_resistor",
+      "note": "330 ohm seri koruma direnci; ESP32 pininden şerit DIN girişine"
+     }
+    ],
+    "wire_color": "green",
+    "note": "WS2812B veri hattı. Şerit tek yönlü (ok yönü) takılmalı; DIN, şeridin veri giriş ucudur."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND noktası: ESP32 GND ile şerit GND doğrudan bağlanır. Adaptörün negatif (-) dönüş hattı da bu ortak GND'ye bağlanmalı (adaptör GND pini katalogda tanımlı olmadığı için pin tablosunda yer almaz)."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v_4a",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5V çıkışı, 5A sigortadan sonra dağıtım hattı üzerinden ESP32'nin 5V pinine gider."
+   },
+   {
+    "from": {
+     "instance_id": "psu_5v_4a",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5V çıkışı, 5A sigortadan sonra dağıtım hattı üzerinden şeridin 5V girişine gider. Sigorta adaptör çıkışı ile bu hat arasına seri bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "1000 uF kondansatörün artı (uzun bacak) ucu şeridin 5V girişine, şeride mümkün olduğunca yakın."
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "note": "Kondansatörün eksi (şeritli bacak) ucu şeridin GND girişine. Kutupluluğa dikkat edilmeli."
+   }
+  ],
+  "firmware_pin_map": {
+   "LED_DATA_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Önce 5V ve GND dağıtım hattını kurun; adaptörü takmadan önce tüm bağlantıları kontrol edin.",
+   "5A 5x20 mm cam sigorta, adaptörün 5V çıkışı ile dağıtım hattı arasına seri bağlanmalıdır. Sigortanın uçları katalogda tanımlı olmadığı için pin tablosunda yer almaz; sigorta bu hattın ilk elemanı olmalıdır.",
+   "Adaptörün negatif (-) dönüş hattı (DC fişin dış kılıfı) ESP32 GND ve şerit GND ile ortak olmalıdır; bu hat, şeridin tam beyazda çekeceği ~3,6 A akımın dönüş yoludur, kalın kablo kullanın. Adaptör GND pini katalogda tanımlı olmadığı için bu bağlantı pin tablosunda gösterilemez, montajda elle yapılmalıdır.",
+   "Tüm GND'ler tek ortak noktada toplanmalıdır (ESP32 GND, şerit GND, kondansatör eksi, adaptör dönüş hattı).",
+   "1000 uF kondansatör şerit girişinde (5V-GND) ve şeride yakın takılmalı; (+) ucu 5V'a, (-) ucu GND'ye gider.",
+   "Veri hattı: GPIO26 -> 330 ohm direnç -> şerit DIN. Direnç veri ucuna şeride yakın takılabilir.",
+   "Adaptörün DC çıkışı merkezi pozitif 2,1x5,5 mm fiş ile bağlanır (dış kılıf negatif).",
+   "Yazılımda parlaklığı %50 civarına sınırlayın; tam beyaz yaklaşık 3,6 A çeker ve adaptör 4 A sınırındadır.",
+   "Açılışta varsayılan beyaz renk yanar; son renk hafızada tutulmaz.",
+   "Şerit tek parça 60 LED olarak kullanılır, kesilmez.",
+   "Veri pini olarak GPIO26 kullanıldı; strapping ve boot-hassas pinlerden kaçınıldı."
+  ],
+  "safety_warnings": [
+   "Adaptörün AC (şebeke) tarafı 100-240 V'tur; fiş ve kablolama yalnızca yetkili bir kişi tarafından yapılmalıdır. Açıkta şebeke bağlantısı bırakmayın.",
+   "ABD tipi 2 kutuplu fiş; Türkiye'de kullanmak için uygun fişli veya eşdeğer 5V 4A adaptör gerekir.",
+   "Adaptör yük altında ısınır; havalandırmalı bir yere yerleştirin, kapalı kutu içinde tam yükte çalıştırmayın.",
+   "Tam beyazda şerit yaklaşık 3,6 A çeker; 5A sigorta ve uygun kesitli kablo kullanın, kısa devreye karşı koruma sağlayın.",
+   "Kondansatörün kutupluluğu ters takılırsa patlayabilir; (+) ve (-) uçlarını kontrol edin.",
+   "Pil kullanılmaz; cihaz prizden beslenir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs) can draw ~3600 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "led_strip"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 173,
+    "output_tokens": 1650,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 11804,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4188,
+    "output_tokens": 2685,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 13670,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9380,
+    "output_tokens": 5530,
+    "cache_read_tokens": 65890,
+    "cache_write_tokens": 0,
+    "latency_ms": 24467,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 20096,
+    "output_tokens": 1492,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 9829,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3673,
+    "output_tokens": 2030,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 9570,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 16226,
+    "output_tokens": 5617,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 25703,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8259,
+    "output_tokens": 4566,
+    "cache_read_tokens": 2446,
+    "cache_write_tokens": 0,
+    "latency_ms": 24234,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 122141,
+  "est_cost_usd": 0.018842
+ },
+ "sourcing": [
+  {
+   "request": "5A 5x20 mm cam sigorta (fast-blow, 250V)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe a 5A 5x20 mm fast/quick-blow fuse, which is a passive two-end component. None of the pages name its terminals or give a pinout, so no pin entries can be sourced. Catalog pin types do not describe fuse ends."
+  }
+ ]
+}

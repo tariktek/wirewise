@@ -1,0 +1,608 @@
+{
+ "spec": {
+  "product_type": "Desk knock detector with LED flash indicator",
+  "summary": "Detects a knock on the desk it sits on and responds by flashing an LED three times. It works on its own, with no computer or phone needed.",
+  "use": "Placed on or fixed to a desk. When someone knocks on the desk, the LED flashes three times so the user notices, even if they are not looking at the desk or cannot hear the knock.",
+  "environment": "Indoor office or home desk. Normal room temperature, dry, no vibration beyond ordinary desk use.",
+  "inputs": [
+   "1 vibration/knock sensor mounted on the desk surface (piezo element or accelerometer), to pick up knocks"
+  ],
+  "outputs": [
+   "1 LED that flashes three times after each detected knock"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Powered by USB from a computer, power bank or USB adapter, since it sits on a desk",
+   "The knock sensor is attached to the desk surface so that knocks transmit well into it",
+   "Knock detection uses a sensitivity threshold plus a short lockout (debounce) so one knock gives exactly one three-flash sequence and light taps or the flashes themselves do not retrigger it",
+   "Any knock counts; no special knock pattern is required",
+   "Flash timing is about 200 ms on and 200 ms off per flash, with the device ignoring new knocks until the sequence finishes",
+   "No sound, display, or wireless alert is included; the LED is the only feedback",
+   "Sensitivity is fixed in firmware and not adjustable by the user"
+  ],
+  "clarifying_questions": [
+   "Should the LED be on the device itself, or should the alert reach a separate place (for example a lamp across the room or a phone)? A remote alert would need a wireless link.",
+   "Should any knock trigger it, or only a specific knock pattern (for example two quick knocks)? A pattern needs more logic and possibly a sensitivity setting.",
+   "Will the device be powered from USB at a desk, or does it need to run on batteries for portable use?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "knock/vibration sensor (piezo element or accelerometer)",
+    "why": "The device must detect knocks transmitted through the desk surface, so a vibration sensor is required.",
+    "sources": [
+     "http://www.learningaboutelectronics.com/Articles/Piezo-knock-sensor-circuit.php",
+     "https://www.codrey.com?p=8168",
+     "https://www.programmingelectronics.com/how-to-make-a-secret-knock-detector-to-trigger-anything-with-only-an-arduino-and-a-few-cheap-components"
+    ]
+   },
+   {
+    "feature": "microcontroller with sensor input and LED output",
+    "why": "Knock thresholding, debounce, and the timed three-flash sequence need a controller that reads the sensor and drives the LED.",
+    "sources": [
+     "http://www.learningaboutelectronics.com/Articles/Piezo-knock-sensor-circuit.php",
+     "https://www.programmingelectronics.com/how-to-make-a-secret-knock-detector-to-trigger-anything-with-only-an-arduino-and-a-few-cheap-components"
+    ]
+   },
+   {
+    "feature": "indicator LED with current-limiting resistor",
+    "why": "The LED is the only output and needs a series resistor to limit current from the microcontroller pin or supply.",
+    "sources": [
+     "http://www.learningaboutelectronics.com/Articles/Piezo-knock-sensor-circuit.php",
+     "https://www.programmingelectronics.com/how-to-make-a-secret-knock-detector-to-trigger-anything-with-only-an-arduino-and-a-few-cheap-components"
+    ]
+   },
+   {
+    "feature": "USB power input with regulation to logic voltage",
+    "why": "The device is USB powered at a desk, so it needs a USB connector and a stable 5 V or 3.3 V supply for the controller and sensor.",
+    "sources": [
+     "https://www.codrey.com?p=8168"
+    ]
+   },
+   {
+    "feature": "sensor pull-up or signal conditioning resistor",
+    "why": "The knock sensor output is a short pulse that needs a pull-up or bias resistor so the controller reads a clean signal.",
+    "sources": [
+     "https://www.codrey.com?p=8168"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "sensor mounting pad or adhesive for desk attachment",
+    "why": "The sensor must couple well to the desk surface so knocks transmit reliably, which adhesive or a mount helps achieve.",
+    "sources": [
+     "https://krownmfg.com/products/krown-visual-door-knock-notification-by-computty-inc-1",
+     "https://www.allegromedical.com/products/door-knock-signaler-each"
+    ]
+   },
+   {
+    "feature": "sensitivity adjustment potentiometer",
+    "why": "Knock sensors vary in sensitivity and a trim pot lets the threshold be tuned to the desk, though the spec fixes it in firmware.",
+    "sources": [
+     "https://www.codrey.com?p=8168"
+    ]
+   },
+   {
+    "feature": "power indicator LED",
+    "why": "A separate power LED shows the board is powered, distinct from the alert LED.",
+    "sources": []
+   },
+   {
+    "feature": "high-brightness LED for visibility",
+    "why": "Commercial visual knock alerts use ultra-bright LEDs so the flash is noticed even when not looking at the source.",
+    "sources": [
+     "https://krownmfg.com/products/krown-visual-door-knock-notification-by-computty-inc-1",
+     "https://www.allegromedical.com/products/door-knock-signaler-each"
+    ]
+   },
+   {
+    "feature": "reset button",
+    "why": "A reset control lets the user restart the controller without unplugging USB.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Visual Door Knock Notification",
+    "url": "https://krownmfg.com/products/krown-visual-door-knock-notification-by-computty-inc-1"
+   },
+   {
+    "title": "How to Build a Piezo Knock Sensor Circuit",
+    "url": "http://www.learningaboutelectronics.com/Articles/Piezo-knock-sensor-circuit.php"
+   },
+   {
+    "title": "Flashing LED Door Knock Signaler",
+    "url": "https://www.allegromedical.com/products/door-knock-signaler-each"
+   },
+   {
+    "title": "Door/Window Knock Sensor – Simple DIY Project Ideas - Codrey Electronics",
+    "url": "https://www.codrey.com?p=8168"
+   },
+   {
+    "title": "Motion Detector",
+    "url": "http://www.homedepot.com/catalog/pdfImages/b1/b1ddaa53-7fc7-4468-b18d-feb5c3886056.pdf"
+   },
+   {
+    "title": "How to make a Knock Switch for the Bulb",
+    "url": "https://www.circuits-diy.com/how-to-make-a-knock-switch-for-the-bulb"
+   },
+   {
+    "title": "PLEX KNOCK MONITOR® V3 - Pro-level Knock Detection System",
+    "url": "https://www.plex-tuning.com/product/knock-detection"
+   },
+   {
+    "title": "How to make a secret knock detector with Arduino",
+    "url": "https://www.programmingelectronics.com/how-to-make-a-secret-knock-detector-to-trigger-anything-with-only-an-arduino-and-a-few-cheap-components"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for a USB-powered desk knock detector with an ADXL345 knock sensor, an ESP32 DevKit controller, and an LED with a 330 ohm resistor. The remaining points are minor: confirm the pull-ups on the ADXL345 module, and fix one meaningless alternative.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The sensor pull-up requirement is met only by the claim that the ADXL345 module has on-board pull-ups. Confirm this on the chosen module. If it has none, add resistor_4k7_pullup on SDA and SCL, which is the usual I2C value.",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The alternative for led_5mm is listed as led_5mm, which is the same part and not an alternative. Remove it, or name a real brighter LED if one is wanted.",
+     "instance_ids": [
+      "alert_led"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The MPU6050 alternative says the part is end-of-life. This is unverified and should be checked or dropped from the tradeoff text.",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "knock/vibration sensor (piezo element or accelerometer)",
+     "status": "covered",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    },
+    {
+     "feature": "microcontroller with sensor input and LED output",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "indicator LED with current-limiting resistor",
+     "status": "covered",
+     "instance_ids": [
+      "alert_led",
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "USB power input with regulation to logic voltage",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "sensor pull-up or signal conditioning resistor",
+     "status": "covered",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for the knock detector: the ADXL345 is on I2C with 3V3 and GND, the alert LED has a series resistor from GPIO26 to ground, and the firmware pin map matches the connections. The main thing to fix is the SDO and address note, which could leave a beginner with a sensor that is not found.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "wiring_notes says to leave SDO unconnected and that this gives address 0x53. Many ADXL345 breakout boards pull SDO high on the board, which gives 0x1D, so the sensor may not be found. To get 0x53 reliably, tie SDO to GND explicitly and note this, or tell the beginner to check the address with an I2C scan.",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note about uploading firmware before connecting the sensor because of the USB serial console on GPIO1/GPIO3 is unclear and not needed for this build. It could make a beginner think the sensor wiring affects flashing. Remove it or reword it to say that GPIO1 and GPIO3 are not used.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The CS-to-3V3 wire is listed under connections with signal 'power', but it is a mode-select tie, not a power supply. Label it as a mode select so the beginner does not wonder whether it draws current.",
+     "instance_ids": [
+      "knock_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk knock detector: an accelerometer mounted on the desk picks up knocks, and the controller flashes an LED three times after each knock, with a lockout so one knock gives one sequence. Powered from USB.",
+  "assumptions": [
+   "The knock sensor is an ADXL345 accelerometer module, since the catalog has no piezo knock sensor. It is stuck to the desk so knocks couple into it.",
+   "Any knock counts. Sensitivity threshold and a lockout of about 1 s are set in firmware, as the spec says.",
+   "The LED is a standard 5 mm LED with a 330 ohm resistor. A brighter LED is optional.",
+   "The board is powered from USB (computer, power bank or adapter). No battery is needed because the device sits on a desk.",
+   "Optional extras left out: a power indicator LED, a reset button and a sensitivity potentiometer."
+  ],
+  "clarifying_questions": [
+   "Should the LED sit on the device itself, or should the alert reach a separate place such as a lamp or phone? A remote alert would need a wireless link.",
+   "Should any knock trigger it, or only a specific pattern such as two quick knocks?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Reads the accelerometer over I2C, detects knocks with a threshold and lockout, and drives the flash sequence. Powered from USB.",
+    "interface": "i2c",
+    "why": "Cheap, USB-powered, 3.3V logic that matches the ADXL345 directly, with plenty of free pins.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "knock_sensor",
+    "id": "adxl345",
+    "quantity": 1,
+    "role": "Vibration/knock sensor glued to the desk surface. Its acceleration output shows the knock spikes.",
+    "interface": "i2c",
+    "why": "Picks up desk vibration well, low power, and runs at 3.3V on the ESP32's I2C bus. Its module has on-board pull-ups.",
+    "name": "ADXL345 3-Axis Accelerometer (GY-291)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "alert_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Flashes three times after each detected knock.",
+    "interface": "gpio",
+    "why": "The only output the spec asks for. A standard 5 mm LED is simple and cheap.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current limit for the alert LED.",
+    "interface": "gpio",
+    "why": "Protects the LED and the GPIO pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "adxl345",
+    "with_id": "mpu6050",
+    "tradeoff": "Also a 3.3V I2C accelerometer with gyro. It is cheaper, but the part is end-of-life and has many clones."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Also USB-powered with 3.3V logic and I2C, and it has wireless if you want a remote alert later. It is less common in some regions and needs MicroPython or C."
+   },
+   {
+    "replace_id": "led_5mm",
+    "with_id": "led_5mm",
+    "tradeoff": "A brighter LED can be used in place of this 5 mm LED, but the catalog has only the standard one."
+   }
+  ],
+  "power_plan": "USB 5V from a computer, power bank or adapter powers the ESP32 DevKit. Its 3V3 rail powers the ADXL345 and the LED is driven from a GPIO through the 330 ohm resistor. Total draw is under 100 mA. Grounds are shared.",
+  "missing_from_catalog": [
+   "Piezo knock/vibration element with adhesive mount, if you want a cheaper or more sensitive pickup than the accelerometer."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "knock_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on the default SDA pin. The ADXL345 module's on-board pull-ups are used."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "knock_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on the default SCL pin."
+   },
+   {
+    "from": {
+     "instance_id": "knock_sensor",
+     "pin": "CS"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Tie CS high to select I2C mode. Address is 0x53 with SDO low."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "alert_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm series current limit between the GPIO and the LED anode"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Drives the alert LED. Not a strapping or boot-sensitive pin."
+   },
+   {
+    "from": {
+     "instance_id": "alert_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode to ground."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "knock_i2c",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "knock_sensor"
+    ],
+    "pullups": "On-board pull-ups on the ADXL345 module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "knock_sensor",
+     "pin": "VCC"
+    },
+    "note": "ADXL345 runs at 3.3V from the ESP32 3V3 rail (about 0.2 mA)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "knock_sensor",
+     "pin": "GND"
+    },
+    "note": "Shared ground for the sensor."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "ALERT_LED_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Stick the ADXL345 module flat to the desk with adhesive so knocks couple into it.",
+   "Wire the ADXL345 to 3V3 and GND, with CS tied to 3V3. Leave SDO and INT1 unconnected; the address is then 0x53.",
+   "Wire the LED: GPIO26 to the 330 ohm resistor, the resistor to the LED anode (long leg), and the cathode to GND.",
+   "Firmware: read the ADXL345 over I2C, detect a knock above a threshold, apply a lockout of about 1 s, then flash the LED three times.",
+   "Power the board from USB. Upload firmware before connecting the sensor if you plan to use the USB serial console on GPIO1/GPIO3, which are not used here."
+  ],
+  "safety_warnings": [
+   "USB-powered low-voltage build only. No mains voltage is involved.",
+   "Total draw is well under 100 mA, so a standard USB port or power bank is sufficient. Keep GPIO output under about 12 mA; the LED resistor limits current."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 143,
+    "output_tokens": 1060,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 6098,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3331,
+    "output_tokens": 1264,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 5720,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 31311,
+    "output_tokens": 2147,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 12915,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2304,
+    "output_tokens": 1566,
+    "cache_read_tokens": 5180,
+    "cache_write_tokens": 0,
+    "latency_ms": 7216,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4729,
+    "output_tokens": 2160,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 9235,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2713,
+    "output_tokens": 1542,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 8021,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 53284,
+  "est_cost_usd": 0.00944
+ },
+ "sourcing": []
+}

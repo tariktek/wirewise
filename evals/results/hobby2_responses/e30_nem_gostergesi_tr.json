@@ -1,0 +1,726 @@
+{
+ "spec": {
+  "product_type": "Toprak nem göstergesi (LED'li)",
+  "summary": "Bitki saksısına batırılan bir toprak nem sensörü, toprağın nemini ölçüp üç LED ile gösterir: kuruysa kırmızı, orta nemdeyse sarı, ıslaksa yeşil. Cihaz bağımsız çalışır, bilgisayara veya uygulamaya bağlanmaz.",
+  "use": "Ev içinde saksı bitkisi sahibi, bitkinin sulanma ihtiyacını bir bakışta görmek için kullanır. Sensör toprağa batırılır, gövde saksının yanında bir raf veya masada durur.",
+  "environment": "İç mekân, oda sıcaklığı. Sensör ucu toprakta nemli ortamda çalışır; gövde kuru tutulmalı, sulama suyuna maruz kalmamalı.</environment>\n<parameter name=\"inputs\">[\"Toprak nem sensörü (saksıya batırılan prob)\"]",
+  "inputs": [
+   "Toprak nem sensörü (saksıya batırılan prob)"
+  ],
+  "outputs": [
+   "Kırmızı LED: toprak kuru",
+   "Sarı LED: toprak orta nemde",
+   "Yeşil LED: toprak ıslak"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz masa, raf veya saksı yanında sabit durduğu için USB ile güçlendirilir (pil gerekmez).",
+   "Üç LED'in yanması dışında ekran, buzzer veya başka geri bildirim eklenmez.",
+   "Nem eşikleri (kuru / orta / ıslak sınırları) sabit ve önceden ayarlı kabul edilir; kullanıcı ayarlamaz.",
+   "Aynı anda yalnızca bir LED yanar.",
+   "Sensör, kablo ile gövdeye bağlı ayrı bir prob olarak düşünülür.",
+   "Cihaz çok saksıya değil tek bir saksıya hizmet eder.",
+   "Sensör toprağı zamanla aşındırabileceği için korozyona dayanıklı prob tercih edilir."
+  ],
+  "clarifying_questions": [
+   "Cihaz USB ile mi (priz/bilgisayar) yoksa pilli mi çalışsın? Bitki balkonda veya bahçede ise pil/güneş enerjisi gerekebilir.",
+   "Birden fazla saksı izlenecek mi? Her saksı için ayrı sensör ve LED seti mi isteniyor?",
+   "Nem eşiklerini kullanıcı değiştirebilsin mi (örneğin bir ayar düğmesi ile), yoksa sabit mi kalsın?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Kapasitif toprak nem probu (korozyona dayanıklı kaplama)",
+    "why": "Kapasitif prob toprak nemini ölçer ve kaplaması toprakta zamanla aşınmayı önler; ölçüm için temel parçadır.",
+    "sources": [
+     "https://www.devremarkt.com/kapasitif-toprak-nem-sensoru-P703"
+    ]
+   },
+   {
+    "feature": "Probdan ayrı, kabloyla bağlı elektronik gövde",
+    "why": "Elektronik devrenin toprak ve suyla temas etmemesi gerektiği için prob ile kontrol gövdesi ayrılır.",
+    "sources": [
+     "https://www.devremarkt.com/kapasitif-toprak-nem-sensoru-P703"
+    ]
+   },
+   {
+    "feature": "Üç renkli LED göstergesi (kırmızı kuru, sarı orta, yeşil ıslak)",
+    "why": "Toprak durumunu üç kademede göstermek için her durum ayrı bir LED ile işaretlenir.",
+    "sources": [
+     "https://robomux.com/tutorials/proj-soil-rgb-classify-nano",
+     "https://bluegrays.com/tr/projeler/bitkim-susadi-gostergesi-toprak-kuruyunca-yanan-led-d8468"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici (ör. Arduino Nano) ile analog okuma ve LED sürme",
+    "why": "Sensörün analog çıkışını okuyup eşik değerlerine göre hangi LED'in yanacağına karar vermek için kontrol kartı gerekir.",
+    "sources": [
+     "https://robomux.com/tutorials/proj-soil-rgb-classify-nano",
+     "https://www.inkatechmarket.com/kategori/toprak-nem-olcer"
+    ]
+   },
+   {
+    "feature": "Her LED için akım sınırlama direnci",
+    "why": "LED'leri aşırı akımdan korumak ve sürekli yanmasını sağlamak için her LED seri dirençle bağlanır.",
+    "sources": []
+   },
+   {
+    "feature": "USB 5V güç girişi ve gerilim uyumu",
+    "why": "Cihaz sabit kullanıldığı için USB ile beslenir; sensör 3.3–5.5V aralığında çalışır.",
+    "sources": [
+     "https://robocombo.com/kapasitif-toprak-nem-sensoru-higrometre-3237"
+    ]
+   },
+   {
+    "feature": "Sabit nem eşikleri (kuru/orta/ıslak sınırları)",
+    "why": "Her LED durumu belirli bir nem yüzdesine bağlanır; bu eşikler kalibre edilerek sabitlenir.",
+    "sources": [
+     "https://www.reddit.com/r/arduino/comments/fqmvh7/soil_moisture_sensor_for_plants_v12_v20_arduino?tl=tr"
+    ]
+   },
+   {
+    "feature": "Nem ve su sıçramasına karşı koruyucu gövde",
+    "why": "Gövde saksının yanında durduğu ve sulama suyuna maruz kalabileceği için elektronik kuru tutulmalıdır.",
+    "sources": [
+     "https://www.devremarkt.com/kapasitif-toprak-nem-sensoru-P703"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Güç LED'i (cihaz açık göstergesi)",
+    "why": "Cihazın çalıştığını ve gücün geldiğini göstermek için küçük bir güç LED'i eklenir.",
+    "sources": [
+     "https://store.esular.com/toprak-nem-sensoru"
+    ]
+   },
+   {
+    "feature": "Eşik ayar potansiyometresi veya düğmesi",
+    "why": "Kullanıcının kuru/ıslak sınırlarını değiştirebilmesi için ayar elemanı eklenebilir.",
+    "sources": []
+   },
+   {
+    "feature": "Yedek pil veya pil girişi",
+    "why": "Cihazın bahçe veya balkonda USB'siz kullanılabilmesi için pil seçeneği eklenebilir.",
+    "sources": [
+     "https://www.reddit.com/r/arduino/comments/fqmvh7/soil_moisture_sensor_for_plants_v12_v20_arduino?tl=tr"
+    ]
+   },
+   {
+    "feature": "Ters kutup koruma diyodu",
+    "why": "USB ve sensör bağlantısında yanlış kutup takılmasına karşı kartı korur.",
+    "sources": []
+   },
+   {
+    "feature": "Breadboard yerine kalıcı devre kartı (PCB)",
+    "why": "Bağlantıların sağlam kalması ve gövdeye sabitlenmesi için kalıcı bir kart kullanılabilir.",
+    "sources": [
+     "https://robomux.com/tutorials/proj-soil-rgb-classify-nano"
+    ]
+   },
+   {
+    "feature": "Sensör bağlantı konnektörü",
+    "why": "Prob kablosunun gövdeye hızlı ve sağlam takılması için konnektör kullanılır.",
+    "sources": [
+     "https://robocombo.com/kapasitif-toprak-nem-sensoru-higrometre-3237"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Toprak nemi için üç kademeli durum göstergesi: toprak nemi ...",
+    "url": "https://robomux.com/tutorials/proj-soil-rgb-classify-nano"
+   },
+   {
+    "title": "Kapasitif Toprak Nem Sensörü - Elektronik Komponent ve Geliştirme Kartları | Devremarkt",
+    "url": "https://www.devremarkt.com/kapasitif-toprak-nem-sensoru-P703"
+   },
+   {
+    "title": "Toprak Nem Sensörü - Esular Blog | Esular",
+    "url": "https://store.esular.com/toprak-nem-sensoru"
+   },
+   {
+    "title": "Kapasitif Toprak Nem Sensörü - Higrometre | Robocombo",
+    "url": "https://robocombo.com/kapasitif-toprak-nem-sensoru-higrometre-3237"
+   },
+   {
+    "title": "Bitkim Susadı Devresi: 2 BC547 ile Toprak Nem Göstergesi",
+    "url": "https://bluegrays.com/tr/projeler/bitkim-susadi-gostergesi-toprak-kuruyunca-yanan-led-d8468"
+   },
+   {
+    "title": "BİTKİLER İÇİN TOPRAK NEM SENSÖRÜ (V1.2 / V2.0)",
+    "url": "https://www.reddit.com/r/arduino/comments/fqmvh7/soil_moisture_sensor_for_plants_v12_v20_arduino?tl=tr"
+   },
+   {
+    "title": "Nem Ölçer Nedir? Bitkiler İçin Nem Ölçer Nasıl Kullanılır? | Growsanat",
+    "url": "https://www.growsanat.com/blog/icerik/nem-olcer-nedir"
+   },
+   {
+    "title": "Toprak Nem Ölçer Modelleri ve Fiyatları",
+    "url": "https://www.inkatechmarket.com/kategori/toprak-nem-olcer"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, USB ile çalışan, Arduino Nano tabanlı ve kapasitif problu tasarımla isteği karşılıyor. Üç LED, her biri için 330 Ω direnç ve ayrı prob-gövde bağlantısı mevcut. Su geçirmez gövde katalogda olmadığı için eksik kalıyor, ancak bu `missing_from_catalog` içinde belirtilmiş.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Su geçirmez gövde (nem ve sıçramaya karşı koruma) katalogda yok. Plan bunu missing_from_catalog'a yazmış; sipariş öncesi ayrı bir plastik kutu bulunup kablo rakoruyla temin edilmeli.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "led_red rolündeki 'Kırmızı yerine 5 mm LED' ifadesi anlamsız; 'Kırmızı LED: toprak kuru göstergesi' gibi düzeltilmeli.",
+     "instance_ids": [
+      "led_red"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Sabit nem eşikleri bir parça değil, Nano firmware'inde uygulanacak. Kalibrasyon için kuru ve ıslak ham ADC değerleri ölçülmeli.",
+     "instance_ids": [
+      "board",
+      "soil_probe"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Alternatif ESP32 notu bu tasarım için gereksiz; ayrıca 5V probun 3.3V'a bölünmesi gerektiği notu bu yüzden uygulanmayacak.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Kapasitif toprak nem probu (korozyona dayanıklı kaplama)",
+     "status": "covered",
+     "instance_ids": [
+      "soil_probe"
+     ]
+    },
+    {
+     "feature": "Probdan ayrı, kabloyla bağlı elektronik gövde",
+     "status": "covered",
+     "instance_ids": [
+      "soil_probe",
+      "board"
+     ]
+    },
+    {
+     "feature": "Üç renkli LED göstergesi (kırmızı kuru, sarı orta, yeşil ıslak)",
+     "status": "covered",
+     "instance_ids": [
+      "led_red",
+      "led_yellow",
+      "led_green"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici (ör. Arduino Nano) ile analog okuma ve LED sürme",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Her LED için akım sınırlama direnci",
+     "status": "covered",
+     "instance_ids": [
+      "res_red",
+      "res_yellow",
+      "res_green"
+     ]
+    },
+    {
+     "feature": "USB 5V güç girişi ve gerilim uyumu",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Sabit nem eşikleri (kuru/orta/ıslak sınırları)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Nem ve su sıçramasına karşı koruyucu gövde",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır durumda: prob A0'a analog olarak bağlı, her LED D pininden 330 Ω dirençle sürülüp GND'ye dönüyor, firmware pin haritası bağlantılarla eşleşiyor. Sadece küçük bir not var: prob kablosunun gövde girişindeki su yalıtımı ve kullanıcı için kısa bir bilgi eklenebilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Prob kablosunun gövdeye girdiği rakor noktası ve kablo-konnektör bağlantısı nem almamalı; wiring_notes'a bu bağlantının suya karşı nasıl yalıtılacağı (örneğin silikon ile mühürleme veya kablo ucunu kapatma) kısa bir adım olarak eklenebilir. Prob uçları toprağa girerken kablo bağlantısının ıslanması kısa devre ve ölçüm sapması yapabilir.",
+     "instance_ids": [
+      "soil_probe"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Üç LED aynı anda yanmaz ve her biri 330 Ω ile sürülür; bu yeterli. Yine de wiring_notes'ta LED bacaklarının hangi ucunun uzun olduğu (anot) belirtildiği gibi, kullanıcının breadboard'da ters takmaması için bir kontrol adımı (ters takılırsa LED yanmaz) eklenebilir.",
+     "instance_ids": [
+      "led_red",
+      "led_yellow",
+      "led_green"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Saksıya batırılan kapasitif toprak nem probu, toprağın nemini ölçüp kırmızı (kuru), sarı (orta) ve yeşil (ıslak) LED'lerle gösteren, USB ile çalışan bağımsız bir gösterge.",
+  "assumptions": [
+   "Kontrol kartı olarak Arduino Nano seçildi: 5V mantık ve 5V ADC referansı, toprak probunun 1.2-2.5V çıkışını 10-bit çözünürlükle okumak için yeterli; kablosuz bağlantı istenmediği için WiFi/BLE gerekmiyor.",
+   "Güç, Nano'nun USB girişinden sağlanır (masa veya raf üzerinde sabit kullanım). Ayrı adaptör veya pil eklenmedi.",
+   "Prob, Nano'nun 5V pininden beslenir (akımı yaklaşık 5 mA); GND ortaktır.",
+   "Nem eşikleri (kuru/orta/ıslak) firmware'de sabit ve kalibre edilmiş kabul edildi; ayar düğmesi veya potansiyometre eklenmedi.",
+   "Aynı anda yalnızca bir LED yanar; her LED 330 Ω seri direnç ile D pinlerinden sürülür (LED başına ~9 mA).",
+   "Opsiyonel (eklenmedi): güç LED'i, buzzer, pil girişi, ters kutup diyodu, konnektör ve PCB. İstenirse ayrıca eklenebilir.",
+   "Sensör kablosu ve gövde kablo rakoru mekanik/aksesuar kısmıdır; gövde dışarıda belirtildi."
+  ],
+  "clarifying_questions": [
+   "Prob kablosu gövdeden ne kadar uzun olacak? Uzun kablo (birkaç metre) ölçümü etkileyebilir; bunu bilmek kablo ve ölçüm ayarını belirler.",
+   "Eşik değerlerini kendi toprağınız ve saksınız için kalibre etmek ister misiniz? Firmware'de kuru/ıslak ham ADC değerlerini ölçüp sabitlemek gerekir."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Toprak nem probunu okuyup üç LED'in hangisinin yanacağına karar veren kontrol kartı",
+    "interface": "adc",
+    "why": "5V mantık ve 5V ADC referansı ile kapasitif prob çıkışını doğrudan okur; USB ile hem programlanır hem beslenir; küçük ve ucuzdur. Kablosuz gerekmediği için ESP32'ye gerek yok.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_probe",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Saksıdaki toprağın nemini ölçen kapasitif prob (kablo ile gövdeye bağlı)",
+    "interface": "adc",
+    "why": "Korozyona dayanıklı kapasitif tasarım; resistif problerden daha uzun ömürlüdür. Çıkışı analog olarak A0'a verilir.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_red",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Kırmızı yerine 5 mm LED: toprak kuru göstergesi (kırmızı LED)",
+    "interface": "gpio",
+    "why": "Basit ve ucuz 5 mm LED; üç durumu ayırt etmek için her biri ayrı pinde.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_yellow",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Sarı LED: toprak orta nemde göstergesi",
+    "interface": "gpio",
+    "why": "Aynı tip 5 mm LED; ayrı pin ile sürülür.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_green",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Yeşil LED: toprak ıslak göstergesi",
+    "interface": "gpio",
+    "why": "Aynı tip 5 mm LED; ayrı pin ile sürülür.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_red",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kırmızı LED'in akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur; her LED için ayrı direnç gerekir.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_yellow",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Sarı LED'in akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_green",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Yeşil LED'in akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "board",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "WiFi/BLE ile uzaktan izleme eklenebilir, ancak ESP32 3.3V mantıklıdır; ADC için ADC1 pinleri kullanılmalı ve 5V probun çıkışı 3.3V'a bölünmelidir. Bu tasarım için gereksiz karmaşıklık."
+   }
+  ],
+  "power_plan": "USB 5V (Nano'nun USB girişi, bilgisayar veya USB şarj adaptörü, yaklaşık 100 mA'den az çeker). Nano'nun 5V pini toprak probunu besler; her LED D pinlerinden 330 Ω dirençle sürülür. Pil gerekmez; GND ortaktır.",
+  "missing_from_catalog": [
+   "Su geçirmez plastik gövde (kablo rakoru ile, prob kablosu girişi ve havalandırmasız kapak; elektronik gövdeyi sulama suyundan korur)",
+   "LED'leri gövde yüzeyine yerleştirmek için delik veya LED tutucu (mekanik)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "soil_probe",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Prob analog çıkışı (yaklaşık 1,2-2,5 V) A0 ADC girişine. Daha ıslak toprak daha düşük gerilim verir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "led_red",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_red",
+      "note": "330 Ω seri direnç, LED akımını sınırlar"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Kırmızı LED (kuru) D2 üzerinden, 330 Ω direnç ile sürülür."
+   },
+   {
+    "from": {
+     "instance_id": "led_red",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kırmızı LED katodu GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "led_yellow",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_yellow",
+      "note": "330 Ω seri direnç"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sarı LED (orta) D3 üzerinden, 330 Ω direnç ile sürülür."
+   },
+   {
+    "from": {
+     "instance_id": "led_yellow",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sarı LED katodu GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "led_green",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_green",
+      "note": "330 Ω seri direnç"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Yeşil LED (ıslak) D4 üzerinden, 330 Ω direnç ile sürülür."
+   },
+   {
+    "from": {
+     "instance_id": "led_green",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Yeşil LED katodu GND'ye."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "VCC"
+    },
+    "note": "Prob 5V'tan beslenir (yaklaşık 5 mA). Kırmızı kablo."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "GND"
+    },
+    "note": "Prob GND ortak toprağa bağlanır. Siyah kablo."
+   }
+  ],
+  "firmware_pin_map": {
+   "SOIL_ADC_PIN": "A0",
+   "LED_RED_PIN": "D2",
+   "LED_YELLOW_PIN": "D3",
+   "LED_GREEN_PIN": "D4"
+  },
+  "wiring_notes": [
+   "Önce LED'leri ve dirençleri breadboard'da seri bağlayın: D pini → 330 Ω → LED anodu (uzun bacak), katot (kısa bacak, düz taraf) → GND.",
+   "Prob VCC'yi 5V'a, GND'yi GND'ye, AOUT'u A0'a bağlayın. Kablo gövdeye rakorla girsin.",
+   "Firmware'de kuru (hava) ve tam ıslak (su) ham ADC değerlerini ölçüp eşikleri sabitleyin; ardından üç LED'den yalnızca birini yakın.",
+   "Prob kablosu uzunsa ölçüm gürültüsü artabilir; kablo uzunluğunu bildirin, ayar gerekebilir.",
+   "Üst elektronik kısmı suya karşı mühürleyin; yalnızca prob toprakta olsun."
+  ],
+  "safety_warnings": [
+   "Sistem USB'den 5 V ile çalışır; şebeke gerilimi yoktur. Ayrı adaptör kullanılırsa uygun ve izoleli bir adaptör seçin.",
+   "Elektronik kısmı ıslatmayın; prob dışında kalan kart ve bağlantılar kuru tutulmalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 169,
+    "output_tokens": 1313,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 11378,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4144,
+    "output_tokens": 2311,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11032,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2448,
+    "output_tokens": 3638,
+    "cache_read_tokens": 30562,
+    "cache_write_tokens": 0,
+    "latency_ms": 17960,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3685,
+    "output_tokens": 1942,
+    "cache_read_tokens": 5267,
+    "cache_write_tokens": 0,
+    "latency_ms": 10629,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4496,
+    "output_tokens": 2489,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 11249,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3959,
+    "output_tokens": 1287,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 7267,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 72473,
+  "est_cost_usd": 0.008804
+ },
+ "sourcing": []
+}

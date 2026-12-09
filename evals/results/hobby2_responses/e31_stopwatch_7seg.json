@@ -1,0 +1,606 @@
+{
+ "spec": {
+  "product_type": "Standalone stopwatch with 4-digit 7-segment display",
+  "summary": "A stopwatch that counts elapsed time and shows it on a 4-digit 7-segment display. One button starts and stops the count, and a second button resets it to zero.",
+  "use": "Used on a desk or table to time events, exercises or tasks. The user presses start/stop to begin and pause timing, and reset to clear the display.",
+  "environment": "Indoor, dry, room temperature. No special protection needed.",
+  "inputs": [
+   "Start/stop push button",
+   "Reset push button"
+  ],
+  "outputs": [
+   "4-digit 7-segment display showing elapsed time"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Works on its own with no PC or phone connection, so no link.",
+   "Powered from USB (a 5 V supply on a desk), not a battery.",
+   "Display shows time as minutes:seconds (for example 01:23 or 12.34 with a decimal point), with a resolution of 0.01 s or 1 s.",
+   "Start/stop toggles between running and paused; reset only works while stopped and sets the display back to 0000.",
+   "No extra status LED, buzzer or lap function, since the two buttons and the display make the device usable."
+  ],
+  "clarifying_questions": [
+   "Should it run from batteries so you can carry it, or stay plugged into USB on a desk?",
+   "Which display format do you want: minutes:seconds (01:23), seconds with hundredths (12.34), or something else?",
+   "Do you want a lap/split button or a buzzer when time is up?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "start/stop push button",
+    "why": "A tactile button is needed to toggle the count between running and paused.",
+    "sources": [
+     "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf",
+     "https://atrivatech.com/learn/picuno/Digital_Stopwatch_Using_4_Digit_7_Segment_Display"
+    ]
+   },
+   {
+    "feature": "reset push button",
+    "why": "A separate button is needed to clear the elapsed time back to zero.",
+    "sources": [
+     "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf",
+     "https://atrivatech.com/learn/picuno/Digital_Stopwatch_Using_4_Digit_7_Segment_Display"
+    ]
+   },
+   {
+    "feature": "4-digit 7-segment display with current-limiting resistors and multiplexing drive",
+    "why": "Four digits must be driven in turn (multiplexing) and each segment needs a current-limiting resistor to avoid burning out the LEDs.",
+    "sources": [
+     "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf",
+     "https://atrivatech.com/learn/picuno/Digital_Stopwatch_Using_4_Digit_7_Segment_Display",
+     "https://www.utsource.us/latestnews/nid/162850"
+    ]
+   },
+   {
+    "feature": "microcontroller with timer for 1 Hz / time base",
+    "why": "An accurate time base is needed to count seconds and hundredths while driving the display and reading buttons.",
+    "sources": [
+     "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf",
+     "https://tinytapeout.com/chips/ttsky25a/943"
+    ]
+   },
+   {
+    "feature": "5 V USB power input with regulation",
+    "why": "The circuit runs from a 5 V USB supply, so it needs a stable supply connection for the logic and display.",
+    "sources": [
+     "https://www.homemade-circuits.com/digital-stop-watch-circuit?replytocom=29096"
+    ]
+   },
+   {
+    "feature": "decimal point / colon separator on display",
+    "why": "The minutes:seconds format needs a colon or decimal point to be readable as time.",
+    "sources": [
+     "https://atrivatech.com/learn/picuno/Digital_Stopwatch_Using_4_Digit_7_Segment_Display",
+     "https://www.theengineerstore.in/products/tm1637-4-digit-7-segment-led-display"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "debounce for start/stop and reset buttons",
+    "why": "Mechanical buttons bounce, so debouncing (hardware or software) prevents double counts on a single press.",
+    "sources": []
+   },
+   {
+    "feature": "pull-up or pull-down resistors on button inputs",
+    "why": "Defined logic levels are needed so the button inputs do not float.",
+    "sources": []
+   },
+   {
+    "feature": "decoupling capacitors on the supply",
+    "why": "Capacitors near the IC and display smooth USB supply noise and keep multiplexing stable.",
+    "sources": [
+     "https://how2electronics.com/stopwatch-using-4-digit-7-segment-display-arduino"
+    ]
+   },
+   {
+    "feature": "display driver IC (e.g. MAX7219 or TM1637)",
+    "why": "A dedicated driver chip offloads multiplexing from the microcontroller and reduces wiring.",
+    "sources": [
+     "https://how2electronics.com/stopwatch-using-4-digit-7-segment-display-arduino",
+     "https://www.theengineerstore.in/products/tm1637-4-digit-7-segment-led-display"
+    ]
+   },
+   {
+    "feature": "metal or enclosure for the circuit",
+    "why": "An enclosure protects the exposed board and keeps the device tidy on a desk.",
+    "sources": [
+     "https://www.homemade-circuits.com/digital-stop-watch-circuit?replytocom=29096"
+    ]
+   },
+   {
+    "feature": "lap/split button",
+    "why": "A lap button records intermediate times, a common extra on stopwatches.",
+    "sources": [
+     "https://how2electronics.com/stopwatch-using-4-digit-7-segment-display-arduino"
+    ]
+   },
+   {
+    "feature": "buzzer for time-up alert",
+    "why": "A buzzer signals when a set time has elapsed, useful for timed exercises.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf",
+    "url": "https://multiarticlesjournal.com/counter/d/4-4-33/IJCRM20254433.pdf"
+   },
+   {
+    "title": "DIY Stopwatch made out of Digital IC 4026 and 4017 - Gadgetronicx",
+    "url": "https://www.gadgetronicx.com/diy-stopwatch-digital-ic-4026-4017"
+   },
+   {
+    "title": "943 Stopwatch with 7-seg Display :: Quicker, easier and cheaper to make your own chip!",
+    "url": "https://tinytapeout.com/chips/ttsky25a/943"
+   },
+   {
+    "title": "Stopwatch Using 4 Digit 7 Segment Display & Arduino",
+    "url": "https://how2electronics.com/stopwatch-using-4-digit-7-segment-display-arduino"
+   },
+   {
+    "title": "Digital Stopwatch Using 4-Digit 7-Segment Display | AtrivaTECH",
+    "url": "https://atrivatech.com/learn/picuno/Digital_Stopwatch_Using_4_Digit_7_Segment_Display"
+   },
+   {
+    "title": "DIY Digital Stopwatch Using TC74HC175AP – A 2000-Word Project Walkthrough",
+    "url": "https://www.utsource.us/latestnews/nid/162850"
+   },
+   {
+    "title": "Buy TM1637 4 Digit 7 Segment LED Display Online in India | The Engineer Store",
+    "url": "https://www.theengineerstore.in/products/tm1637-4-digit-7-segment-led-display"
+   },
+   {
+    "title": "Simple Digital Stopwatch Circuit (4-Digit) – Homemade Circuit Projects",
+    "url": "https://www.homemade-circuits.com/digital-stop-watch-circuit?replytocom=29096"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers every must-have feature for a USB-powered desk stopwatch: an Arduino Nano for timing and control, a TM1637 4-digit display with colon, and two tactile buttons. The display's integrated driver handles multiplexing and segment current limiting, so no extra resistors or driver parts are needed.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The must-have 'current-limiting resistors and multiplexing drive' is met by the TM1637 module's built-in driver chip rather than discrete parts. This is fine for this device, but the BOM notes should say so explicitly so nobody adds resistors they don't need.",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 5 V USB input is taken directly from the Nano's USB connection. The Nano's onboard regulator is not in the power path for USB, so the 'regulation' part of the must-have is only met by the Nano's own onboard circuitry. This is acceptable for a 5 V USB desk device.",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "start/stop push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_start_stop"
+     ]
+    },
+    {
+     "feature": "reset push button",
+     "status": "covered",
+     "instance_ids": [
+      "btn_reset"
+     ]
+    },
+    {
+     "feature": "4-digit 7-segment display with current-limiting resistors and multiplexing drive",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "feature": "microcontroller with timer for 1 Hz / time base",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5 V USB power input with regulation",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "decimal point / colon separator on display",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a USB-powered stopwatch: the display gets 5 V and ground, CLK and DIO go to D2 and D3, and both buttons run from D4 and D5 to GND with firmware INPUT_PULLUP. The firmware pin map matches the wiring, and the safety warnings cover the USB-only power.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The notes say the TM1637 module has an onboard pull-up on CLK and DIO. Many TM1637 modules do, but not every board does. Tell the builder to confirm the module has pull-ups, or to add 4.7k-10k pull-ups to 5 V on CLK and DIO if the display does not respond.",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Pin names '1' and '2' on the push buttons are generic. Tell the builder which two legs of the tactile switch are internally connected, since a 4-leg switch wired across the wrong pair will never close.",
+     "instance_ids": [
+      "btn_start_stop",
+      "btn_reset"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A USB-powered desk stopwatch that counts elapsed time on a 4-digit 7-segment display, with one button to start/stop and one to reset to 0000.",
+  "assumptions": [
+   "Powered only from USB (5 V from the Nano's USB connection), no battery, as the spec says. The display and buttons draw little enough for USB.",
+   "Uses a TM1637 4-digit display, which drives its own segments, so the microcontroller needs only two wires (CLK, DIO) and no multiplexing code.",
+   "The Arduino Nano was chosen because it runs at 5 V logic, matching the TM1637 inputs directly, with no level shifter needed. The ATmega328P timer provides the time base.",
+   "The two buttons use the Nano's internal pull-ups, so no external pull-up resistors are added. Debounce in software.",
+   "The display format is minutes:seconds (for example 01:23) using the colon. Hundredths (12.34) would use the decimal point instead.",
+   "Optional, not in the BOM: an enclosure or case to keep the board tidy on a desk, and a lap button or buzzer if wanted. The spec left these out."
+  ],
+  "clarifying_questions": [
+   "Should the display show minutes:seconds (01:23) or seconds with hundredths (12.34)? The colon or decimal point is set in software either way.",
+   "Should it run from batteries so you can carry it, or stay plugged into USB on a desk?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Main controller: counts time, reads the two buttons, and drives the TM1637 display over two GPIO pins",
+    "interface": "gpio",
+    "why": "Runs at 5 V logic like the TM1637 and is powered from USB, so there is no level shifter or extra supply. Simple and cheap for a stopwatch.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "display",
+    "id": "tm1637_4digit_display_red",
+    "quantity": 1,
+    "role": "4-digit 7-segment display showing elapsed time, with the colon/decimal point",
+    "interface": "gpio",
+    "why": "Has its own driver chip, so the Nano only needs CLK and DIO. Its colon is set in software for mm:ss display. Powered at 5 V from the Nano, which is within its spec.",
+    "name": "DIYables 4 Digit 7 Segment Display Module TM1637 0.56 Inch Red",
+    "category": "display",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://diyables.io/products/4-digit-7-segment-display-module-tm1637-0.56-inch-red-for-arduino"
+   },
+   {
+    "instance_id": "btn_start_stop",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Starts and pauses the count",
+    "interface": "gpio",
+    "why": "Simple tactile switch wired to a GPIO with the internal pull-up, as the spec asks for a toggle start/stop.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_reset",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Resets the display to 0000 while stopped",
+    "interface": "gpio",
+    "why": "Separate tactile switch on its own GPIO, as the spec asks for a dedicated reset.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Also 5 V logic and USB-powered, with more flash, a faster MCU and a larger, more beginner-friendly board, but more expensive and bigger on the desk. Wi-Fi is not needed for this device."
+   }
+  ],
+  "power_plan": "Single supply: the 5 V USB connection powers the Nano, which feeds 5 V to the TM1637 display (about 80 mA at full brightness). The total stays well within what a USB port supplies. No battery or regulator is needed, as the spec asks for USB power.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CLK"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "TM1637 clock line. Onboard pull-up on the module, so no series resistor."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D3"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DIO"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "blue",
+    "note": "TM1637 bidirectional data line. Onboard pull-up, no series resistor."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D4"
+    },
+    "to": {
+     "instance_id": "btn_start_stop",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Start/stop button. Use INPUT_PULLUP in firmware; no external resistor."
+   },
+   {
+    "from": {
+     "instance_id": "btn_start_stop",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Start/stop button returns to ground."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "to": {
+     "instance_id": "btn_reset",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Reset button. Use INPUT_PULLUP in firmware; no external resistor."
+   },
+   {
+    "from": {
+     "instance_id": "btn_reset",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Reset button returns to ground."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "5 V from the Nano's USB supply to the display (about 80 mA at full brightness, well within the 500 mA USB limit)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "note": "Common ground for the display."
+   }
+  ],
+  "firmware_pin_map": {
+   "TM1637_CLK_PIN": "D2",
+   "TM1637_DIO_PIN": "D3",
+   "BTN_START_STOP_PIN": "D4",
+   "BTN_RESET_PIN": "D5"
+  },
+  "wiring_notes": [
+   "Unplug the USB cable before wiring. Connect the display first: VCC to 5V, GND to GND, then CLK to D2 and DIO to D3.",
+   "Connect each button between its digital pin (D4 for start/stop, D5 for reset) and GND. Do not add pull-up resistors; enable INPUT_PULLUP in firmware.",
+   "Avoid D0 and D1: they are shared with USB serial and are boot-sensitive.",
+   "In firmware, call the TM1637 library's display-on and brightness commands at startup, or the display stays blank. Show mm:ss with the colon enabled.",
+   "Debounce both buttons in software (about 20-50 ms). Reset should only act while the stopwatch is stopped.",
+   "Check the display lights and the buttons toggle the expected pins before closing the enclosure."
+  ],
+  "safety_warnings": [
+   "Powered only from USB 5 V; no mains voltage and no Li-ion cells are used.",
+   "Total load is about 80 mA for the display, well within the USB port limit. Do not power the display from a GPIO pin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 149,
+    "output_tokens": 910,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 5402,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3429,
+    "output_tokens": 1459,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 6526,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1558,
+    "output_tokens": 2571,
+    "cache_read_tokens": 30562,
+    "cache_write_tokens": 0,
+    "latency_ms": 12488,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2098,
+    "output_tokens": 1393,
+    "cache_read_tokens": 5267,
+    "cache_write_tokens": 0,
+    "latency_ms": 6313,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3603,
+    "output_tokens": 2097,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 8900,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2621,
+    "output_tokens": 922,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 4855,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 46017,
+  "est_cost_usd": 0.006445
+ },
+ "sourcing": []
+}

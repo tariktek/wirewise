@@ -1,0 +1,794 @@
+{
+ "spec": {
+  "product_type": "Bebek odası izleyici (sıcaklık, nem ve ses takibi, gece lambalı)",
+  "summary": "Bebek odasındaki sıcaklık, nem ve ses seviyesini ölçer; ağlama sesi algılandığında telefona bildirim gönderir. Ayrıca yumuşak ışıklı bir gece lambası görevi görür.",
+  "use": "Ebeveynler, bebeğin yatağının yakınına, ulaşılamayacak bir yere sabit olarak yerleştirir. Ses ve ortam değerleri sürekli izlenir; ağlama algılanınca ebeveynin telefonuna bildirim gider. Gece lambası geceleri yanar.",
+  "environment": "Kapalı alan, ev içi bebek odası; normal oda sıcaklığı ve nemi. Bebeğin ulaşamayacağı yükseklikte, prize yakın konumlandırılmalı. Su ve nem sıçramasına karşı korunmasız.",
+  "inputs": [
+   "Sıcaklık ve nem sensörü",
+   "Ses seviyesi ölçen mikrofon (ağlama algılama dahil)"
+  ],
+  "outputs": [
+   "Gece lambası (LED, yumuşak ışık)",
+   "Telefona bildirim (ağlama algılandığında)",
+   "Sıcaklık, nem ve ses seviyesi verisi (telefona)"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz sabit olarak prize takılı çalışır; pil gerekmez.",
+   "Telefona bildirim Wi‑Fi üzerinden gönderilir (ev ağı ve internet gerekir); uzaktan da bildirim alınabilir.",
+   "Ağlama algılama cihaz üzerinde ses seviyesi/desen analiziyle yapılır; bildirim eşiği ayarlanabilir olmalı.",
+   "Gece lambası sabit parlaklıkta açık/kapalı çalışır; renk veya karartma kontrolü yok.",
+   "Kullanıcı arayüzü için ayrı bir durum LED'i veya ekran eklenmedi; kurulum telefon uygulaması üzerinden yapılır.",
+   "Cihaz bebeğin ulaşamayacağı şekilde konumlandırılır; kablo ve LED sıcaklığı güvenlik açısından düşük tutulur.",
+   "Ses kaydı tutulmaz; yalnızca seviye ve ağlama olayı işlenir (gizlilik)."
+  ],
+  "clarifying_questions": [
+   "Bildirimi telefon uygulamasında mı yoksa SMS/e-posta gibi bir servis üzerinden mi almak istersiniz?",
+   "Gece lambası yalnızca açık/kapalı mı olsun, yoksa parlaklık ve renk ayarı (ör. sıcak sarı) ister misiniz?",
+   "Cihaz ev dışından da (internet üzerinden) izlenecek mi, yoksa yalnızca ev ağındaki telefondan mı kullanılacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Sıcaklık ve nem sensörü",
+    "why": "Cihazın temel işlevi olan ortam sıcaklık ve nem takibi için gereklidir.",
+    "sources": [
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118",
+     "https://shop.xenonsmart.com/products/akilli-bebek-kamerasi-dijital-monitorlu",
+     "https://www.amazon.com.tr/Bebek-Masa%C3%BCst%C3%BC-Dijital-Termometre-Higrometre/dp/B0BRBG3734"
+    ]
+   },
+   {
+    "feature": "Ses seviyesi ölçen mikrofon",
+    "why": "Ses seviyesini izlemek ve ağlama algılamak için mikrofon şarttır.",
+    "sources": [
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118",
+     "https://www.amazon.com.tr/Xenon-Smart-Kameras%C4%B1-Monit%C3%B6rl%C3%BC-X7202/dp/B0D73CMVLM?pd_rd_w=wfUGw&content-id=amzn1.sym.a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_p=a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_r=A25W5B3KE6BYNQBX3JJY&pd_rd_wg=MDuUe&pd_rd_r=72e60dd8-19e1-4714-80ed-8f2eb129f348&pd_rd_i=B0D73CMVLM&ref_=pd_hp_d_btf_unk_B0D73CMVLM"
+    ]
+   },
+   {
+    "feature": "Ağlama algılama (ses analizi, ayarlanabilir eşik)",
+    "why": "Ağlama sesinde telefona bildirim gönderilebilmesi için ağlama algılama gerekir.",
+    "sources": [
+     "https://blog.teknosa.com/teknoloji/hangi-bebek-telsizi-almaliyim",
+     "https://www.amazon.com.tr/Xenon-Smart-Kameras%C4%B1-Monit%C3%B6rl%C3%BC-X7202/dp/B0D73CMVLM?pd_rd_w=wfUGw&content-id=amzn1.sym.a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_p=a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_r=A25W5B3KE6BYNQBX3JJY&pd_rd_wg=MDuUe&pd_rd_r=72e60dd8-19e1-4714-80ed-8f2eb129f348&pd_rd_i=B0D73CMVLM&ref_=pd_hp_d_btf_unk_B0D73CMVLM"
+    ]
+   },
+   {
+    "feature": "Wi-Fi bağlantısı",
+    "why": "Telefona bildirim ve uzaktan veri aktarımı için kablosuz ağ bağlantısı gerekir.",
+    "sources": [
+     "https://blog.teknosa.com/teknoloji/hangi-bebek-telsizi-almaliyim"
+    ]
+   },
+   {
+    "feature": "Gece lambası (LED)",
+    "why": "Spec'te istenen yumuşak ışıklı gece lambası; bebek odası ürünlerinde yaygın ve sıcaklık yaymayan LED tercih edilir.",
+    "sources": [
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118",
+     "https://www.gunsanelectric.com/blog/bebek-odasi-aydinlatmalari-nasil-olmalidir"
+    ]
+   },
+   {
+    "feature": "Adaptör ile prize sabit güç girişi",
+    "why": "Cihaz sürekli prizde çalışacağı için güç adaptörü ve uygun güç girişi gerekir; pil yoktur.",
+    "sources": []
+   },
+   {
+    "feature": "Güvenli kablo ve düşük yüzey sıcaklığı",
+    "why": "Bebeğin ulaşabileceği yakınlıkta kablo ve kasa ısınması güvenlik riski oluşturur; gece lambası sıcaklık yaymamalıdır.",
+    "sources": [
+     "https://www.gunsanelectric.com/blog/bebek-odasi-aydinlatmalari-nasil-olmalidir"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Gece lambası parlaklık veya renk ayarı",
+    "why": "Ürünlerde çoklu renk ve ayarlanabilir parlaklık gece kullanımında kolaylık sağlar.",
+    "sources": [
+     "https://babyloom.app/bebeginizin-uyku-dostu-odasi-gece-lambasi-ve-los-aydinlatma",
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118"
+    ]
+   },
+   {
+    "feature": "Çift yönlü ses (konuşma)",
+    "why": "Ebeveynin bebekle konuşabilmesi için hoparlör ve mikrofon eklenir.",
+    "sources": [
+     "https://blog.teknosa.com/teknoloji/hangi-bebek-telsizi-almaliyim",
+     "https://shop.xenonsmart.com/products/akilli-bebek-kamerasi-dijital-monitorlu"
+    ]
+   },
+   {
+    "feature": "Nem ve sıcaklık uyarı bildirimi",
+    "why": "Değerler istenen aralığın dışına çıkınca bildirim göndermek yaygın bir özelliktir.",
+    "sources": [
+     "https://blog.teknosa.com/teknoloji/hangi-bebek-telsizi-almaliyim"
+    ]
+   },
+   {
+    "feature": "Ses seviyesi göstergesi / yerel ekran",
+    "why": "Ebeveynin cihazda ses ve değerleri hızlıca görmesini sağlar; ekran eklemek maliyeti artırır.",
+    "sources": [
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118"
+    ]
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Bağlantı ve açık/kapalı durumunu göstermek için kullanılabilir; spec'te eklenmedi.",
+    "sources": []
+   },
+   {
+    "feature": "Gece görüşü kamera",
+    "why": "Görüntü izleme isteniyorsa karanlıkta görüntü için kızılötesi kamera eklenebilir; spec'te görüntü yok.",
+    "sources": [
+     "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Hubble - Sense Glow Pro Gece Işıklı ve Projektörlü Taşınabilir Bebek Telsizi - Beyaz",
+    "url": "https://www.beymen.com/tr/p_hubble-sense-glow-pro-gece-isikli-ve-projektorlu-tasinabilir-bebek-telsizi_1821718"
+   },
+   {
+    "title": "Hangi Bebek Telsizi Almalıyım? - Teknosa Blog",
+    "url": "https://blog.teknosa.com/teknoloji/hangi-bebek-telsizi-almaliyim"
+   },
+   {
+    "title": "Bebek Odası Aydınlatmaları Nasıl Olmalıdır? | Günsan Elektrik",
+    "url": "https://www.gunsanelectric.com/blog/bebek-odasi-aydinlatmalari-nasil-olmalidir"
+   },
+   {
+    "title": "Hubble - Nursery View Glow 2.8\" Gece Lambalı Dijital Bebek Kamerası - Beyaz",
+    "url": "https://beymen.com/tr/p_hubble-nursery-view-glow28-gece-lambali-dijital-bebek-kamerasi_1373118"
+   },
+   {
+    "title": "Monitörlü Akıllı Bebek Kamerası - Çift Yönlü Ses | Xenon Smart",
+    "url": "https://shop.xenonsmart.com/products/akilli-bebek-kamerasi-dijital-monitorlu"
+   },
+   {
+    "title": "Xenon Smart Akıllı Bebek Kamerası Dijital 5'' LCD Monitörlü Mobil Uygulama Denetimli Sıcaklık ve Nem Ölçen Ninni Çalan Gece Görüşlü Çift Yönlü Ses İletişimli Bebek İzleme Monitörü Baby Camera X7202 : ",
+    "url": "https://www.amazon.com.tr/Xenon-Smart-Kameras%C4%B1-Monit%C3%B6rl%C3%BC-X7202/dp/B0D73CMVLM?pd_rd_w=wfUGw&content-id=amzn1.sym.a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_p=a3f9db41-2f38-4f0e-9b22-722e5ce76b0a&pf_rd_r=A25W5B3KE6BYNQBX3JJY&pd_rd_wg=MDuUe&pd_rd_r=72e60dd8-19e1-4714-80ed-8f2eb129f348&pd_rd_i=B0D73CMVLM&ref_=pd_hp_d_btf_unk_B0D73CMVLM"
+   },
+   {
+    "title": "Bebeğiniz İçin Uyku Dostu Oda | Gece Lambası ve Loş Aydınlatma Önerileri | Babyloom",
+    "url": "https://babyloom.app/bebeginizin-uyku-dostu-odasi-gece-lambasi-ve-los-aydinlatma"
+   },
+   {
+    "title": "Bebek Odası Masaüstü Dijital Termometre Nem Ölçer Higrometre Saat : Amazon.com.tr: Ev ve Yaşam",
+    "url": "https://www.amazon.com.tr/Bebek-Masa%C3%BCst%C3%BC-Dijital-Termometre-Higrometre/dp/B0BRBG3734"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan, Wi-Fi bağlantılı ESP32 kartı, SHT31 sıcaklık-nem sensörü, INMP441 mikrofon, LED gece lambası ve 5 V adaptörle istenen ürünü karşılıyor. Tek açık nokta, güvenli kablo ve düşük yüzey sıcaklığı için kasa/muhafazanın katalogda olmaması; BOM bunu zaten missing_from_catalog altında belirtmiş.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Güvenli kablo ve düşük yüzey sıcaklığı için katalogda uygun bir parça yok. Bebeğin ulaşamayacağı yere monte edilecek kapalı bir kasa, kablo sabitleme ve kısa/yalıtımlı kablo seçimi mekanik olarak ayrıca planlanmalı.",
+     "instance_ids": [
+      "psu",
+      "night_light"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Ağlama algılama ayrı bir parça değil, ESP32 firmware'inde INMP441 verisi üzerinden yapılacak. Eşik ayarının telefon uygulamasında nasıl çalışacağı (ntfy/Blynk) uygulama tarafında netleştirilmeli.",
+     "instance_ids": [
+      "board",
+      "mic"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Sıcaklık ve nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "th_sensor"
+     ]
+    },
+    {
+     "feature": "Ses seviyesi ölçen mikrofon",
+     "status": "covered",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "feature": "Ağlama algılama (ses analizi, ayarlanabilir eşik)",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "mic"
+     ]
+    },
+    {
+     "feature": "Wi-Fi bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Gece lambası (LED)",
+     "status": "covered",
+     "instance_ids": [
+      "night_light",
+      "night_light_r"
+     ]
+    },
+    {
+     "feature": "Adaptör ile prize sabit güç girişi",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "Güvenli kablo ve düşük yüzey sıcaklığı",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: SHT31 ve INMP441 3V3 ve GND'ye, I2C ve I2S hatları firmware pin haritasıyla eşleşiyor, gece lambası GPIO27 üzerinden seri dirençli LED ile sürülüyor. Yalnızca küçük düzeltmeler öneriyorum: bir yazım hatası ve LED akımı tahmininin netleştirilmesi.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "INMP441 SD bağlantısının notunda yazım hatası var: \"kkarta\" yerine \"karta\" yazılmalı.",
+     "instance_ids": [
+      "mic"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notes'taki LED akımı tahmini (yaklaşık 3 mA) 3.3 V, 330 ohm ve tipik LED ileri gerilimi (~2 V) ile yaklaşık 4 mA çıkıyor. Değer düzeltilebilir; güvenlik açısından önemli değil.",
+     "instance_ids": [
+      "night_light_r",
+      "night_light"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notes'taki \"Mikrofonu kart üzerindeki GPIO25/26/32 ile eşleştirin\" ifadesi belirsiz. Yeni başlayan biri için her kablonun karttaki hangi pine gittiğini açıkça yazmak daha iyi olur (WS=GPIO25, SCK=GPIO26, SD=GPIO32).",
+     "instance_ids": [
+      "mic"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Wi-Fi bağlantılı bir bebek odası izleyicisi: sıcaklık ve nemi ölçer, mikrofonla ses seviyesini izler, ağlama algılanınca telefona bildirim gönderir ve LED gece lambası olarak yanar. Prize adaptörüyle sabit çalışır.</project_summary>\n<parameter name=\"assumptions\">[\"Cihaz sabit olarak prize takılı çalışır; pil ve şarj devresi eklenmedi.\",\"Ağlama algılama ESP32 üzerinde yapılır: INMP441 ses seviyesi okunur, yüksek seviye ve ağlama benzeri ses deseni tespit edilir; eşik telefon uygulamasından ayarlanabilir. Ses kaydı tutulmaz.\",\"Bildirim Wi-Fi üzerinden telefona gönderilir (ev ağı ve internet gerekir); bildirim için ücretsiz bir push servisi (ör. ntfy veya Blynk) firmware'de kullanılır.\",\"Sıcaklık ve nem için SHT31 seçildi (I2C, daha doğru nem ölçümü, pull-up dahili). Maliyeti düşürmek için DHT22 alternatif olarak listelendi.\",\"Gece lambası için tek bir 5 mm LED ve 330 ohm seri direnç yeterli kabul edildi; yumuşak ışık için daha geniş bir yayılım gerekirse ayrıca bir difüzör düşünülebilir (mekanik).\",\"Opsiyonel (eklenmedi): durum LED'i, yerel ekran (TM1637 veya SSD1306), buzzer, konuşma için hoparlör, sıcaklık/nem eşik bildirimi. Bunlar gerekirse sonradan eklenebilir.\",\"Adaptör 5 V 2 A kabul edildi; kart ve mikrofon için yeterli. Şebeke tarafı nitelikli bir kişi tarafından bağlanmalıdır.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Gece lambası sadece açık/kapalı mı olsun, yoksa parlaklık ayarı mı istersiniz? (Parlaklık için PWM ile sürülebilir; şu an sabit parlaklık seçildi.)",
+   "Bildirimi sadece ev ağındaki telefondan mı alacaksınız, yoksa ev dışından da (internet üzerinden) mı izleyeceksiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: Wi-Fi bağlantısı, sensör okuma, ses seviyesi/ağlama analizi, LED kontrolü ve telefon bildirimi",
+    "interface": "i2c",
+    "why": "Wi-Fi yerleşik, I2S mikrofon ve I2C sensör desteği var, 5 V adaptörle beslenir. ESP32-S3'e gerek yok.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "th_sensor",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Oda sıcaklığı ve nem ölçümü",
+    "interface": "i2c",
+    "why": "DHT22'den daha doğru nem ölçer ve I2C ile hızlı okunur; pull-up dahili olduğu için ek direnç gerekmez.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "mic",
+    "id": "inmp441",
+    "quantity": 1,
+    "role": "Ses seviyesi ve ağlama algılama için dijital mikrofon",
+    "interface": "i2s",
+    "why": "ESP32'nin I2S arayüzüne doğrudan bağlanır, 3.3 V ile çalışır ve ses seviyesini dijital olarak verir.",
+    "name": "INMP441 I2S MEMS Microphone (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "night_light",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Gece lambası (yumuşak ışık)",
+    "interface": "gpio",
+    "why": "Düşük güçlü, sıcaklık yaymayan ve ucuz bir LED; bebek odası için güvenli.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "night_light_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Gece lambası LED'i için seri akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'i 3.3 V GPIO üzerinden güvenli akımda sürer.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Sabit prize gücü: 5 V ile kartı ve sensörleri besler",
+    "interface": "power",
+    "why": "Cihaz prizde sürekli çalışacağı için pil yerine 5 V adaptör kullanılır; 2 A kart, sensör ve LED için yeterlidir.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "sht31",
+    "with_id": "dht22",
+    "tradeoff": "Daha ucuz ve 3 pinli modül olarak hazır gelir, ancak nem ölçümü daha az hassas ve okuma sıklığı en fazla 2 saniyede bir."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla RAM ve yapay zeka komutları sayesinde ses analizi daha gelişmiş yapılabilir; daha pahalı."
+   },
+   {
+    "replace_id": "led_5mm",
+    "with_id": "ky_016_rgb_led_module",
+    "tradeoff": "Renk ve parlaklık ayarı sağlar (PWM ile 3 pin gerekir); daha fazla GPIO kullanır ve sadece basit açık/kapalı lamba için gereksizdir."
+   }
+  ],
+  "power_plan": "5 V, 2 A barrel jack adaptör (şebeke tarafı nitelikli bir kişi tarafından bağlanmalı). Adaptörün 5 V çıkışı ESP32-DevKitC'nin 5V pinine verilir; ESP32 kendi 3V3 regülatörüyle SHT31, INMP441 ve LED'i besler. Ortak GND. Pil yok; cihaz sürekli prizde çalışır.",
+  "missing_from_catalog": [
+   "Bebek yatağına yakın, ulaşılamayan bir kasa/muhafaza ve kablo tespiti (mekanik)."
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "VIN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "SHT31 3.3 V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "VDD"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "INMP441 3.3 V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "L/R"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "L/R GND'ye bağlı: sol kanal seçili"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C saat hattı, SHT31 breakout üzerindeki pull-up'lar kullanılır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "th_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "WS"
+    },
+    "signal": "i2s_ws",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2S kelime seçimi (WS)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "mic",
+     "pin": "SCK"
+    },
+    "signal": "i2s_bclk",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2S bit saati (SCK)"
+   },
+   {
+    "from": {
+     "instance_id": "mic",
+     "pin": "SD"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "i2s_sd",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Mikrofon verisi kkarta gelir (sadece giriş)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "night_light_r",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Gece lambası açma/kapama çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "night_light_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "night_light",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "330 ohm seri direnç LED anoduna"
+   },
+   {
+    "from": {
+     "instance_id": "night_light",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katodu GND'ye"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "th_sensor"
+    ],
+    "pullups": "SHT31 breakout üzerindeki dahili pull-up dirençleri"
+   },
+   {
+    "type": "i2s",
+    "name": "mic_i2s",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": "GPIO26",
+    "members": [
+     "mic"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V adaptör çıkışı kartın 5V pinine; kart kendi 3V3 regülatörüyle sensörleri besler. Şebeke bağlantısı nitelikli kişi tarafından yapılmalı."
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si kart GND'sine bağlı (ortak toprak)"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "I2S_WS": "GPIO25",
+   "I2S_SCK": "GPIO26",
+   "I2S_SD": "GPIO32",
+   "NIGHT_LIGHT_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Önce 5 V adaptörü kartın 5V ve GND pinlerine bağlayın; şebeke tarafını nitelikli bir kişi yapmalı, bağlantıdan önce adaptör kapalı olmalı.",
+   "SHT31 ve INMP441 yalnızca 3V3 pininden beslenir; 5V pinine bağlamayın (INMP441 ve kart GPIO'ları 3.3 V toleranslıdır).",
+   "I2C hattında SHT31 breakout'unun pull-up'ları yeterli; ayrıca harici pull-up eklemeyin (çift pull-up hatası olmasın).",
+   "INMP441 L/R pini GND'ye bağlı: sol kanal. Mikrofonu kart üzerindeki GPIO25/26/32 ile eşleştirin.",
+   "GPIO27 LED çıkışı 330 ohm dirençle sınırlı; LED akımı yaklaşık 3 mA civarında kalır. Doğrudan GPIO'ya başka yük bağlamayın.",
+   "Strapping (GPIO0, 2, 5, 12, 15) ve flash pinleri (GPIO6-11) kullanılmadı; boot sorunu olmaz.",
+   "Ağlama algılama ses seviyesi eşiği ve ağlama deseni firmware'de işlenir; ses kaydı tutulmaz.",
+   "Bildirim için ev Wi-Fi'sine bağlanın ve ntfy/Blynk gibi push servisi anahtarını firmware'e girin."
+  ],
+  "safety_warnings": [
+   "Şebeke (230 V) tarafındaki adaptör bağlantısı yalnızca yetkili/nitelikli bir kişi tarafından yapılmalıdır; açık ucu olan şebeke kablosuna dokunmayın.",
+   "Adaptör 5 V 2 A'dır; kart, sensör ve LED toplam akımı bu sınırın altındadır, daha yüksek akımlı yük bağlamayın.",
+   "Bebek odasında kablolar ulaşılamaz olmalı; gevşek kablo ve kısa devre riski için kasa kullanın.",
+   "GPIO pinlerine 12 mA'dan fazla akım çekilmemeli; röle veya motor gibi yükler transistör/sürücü ile sürülmeli."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 184,
+    "output_tokens": 1580,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9156,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5671,
+    "output_tokens": 2415,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10014,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2427,
+    "output_tokens": 3317,
+    "cache_read_tokens": 33337,
+    "cache_write_tokens": 0,
+    "latency_ms": 16273,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3834,
+    "output_tokens": 1733,
+    "cache_read_tokens": 5598,
+    "cache_write_tokens": 0,
+    "latency_ms": 8723,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6188,
+    "output_tokens": 4105,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 17217,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5081,
+    "output_tokens": 1825,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 8678,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 72708,
+  "est_cost_usd": 0.010281
+ },
+ "sourcing": []
+}

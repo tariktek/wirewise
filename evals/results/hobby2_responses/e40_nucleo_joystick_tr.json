@@ -1,0 +1,670 @@
+{
+ "spec": {
+  "product_type": "Nucleo F401RE tabanlı joystick ile iki LED'li gösterge devresi",
+  "summary": "Joystick sağa veya sola itildiğinde ilgili LED yanar, joystick ortadayken iki LED de söner. Cihaz tek başına çalışır ve bir masada kullanılır.",
+  "use": "Geliştirici veya öğrenci, Nucleo F401RE kartına bağlı joystick'i masa üzerinde elle kullanır ve LED tepkisini gözlemler.",
+  "environment": "Kapalı alan, masa üstü. Özel bir çevre koşulu yok.",
+  "inputs": [
+   "Joystick X ekseni (analog, sol-orta-sağ konum)"
+  ],
+  "outputs": [
+   "Sol yön LED'i",
+   "Sağ yön LED'i"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Nucleo F401RE, USB üzerinden bilgisayara bağlı olarak beslenir.",
+   "Joystick analog çıkışlı bir modül olup X ekseni bir ADC girişine bağlanır.",
+   "Joystick'in Y ekseni ve düğmesi kullanılmaz.",
+   "Sol yön için bir LED, sağ yön için diğer LED yanar; her LED kendi akım sınırlama direnciyle sürülür.",
+   "Orta konum için ölü bölge (dead zone) eşiği yazılımda belirlenir; orta konumda iki LED de kapalıdır.",
+   "LED'ler harici LED'lerdir; kart üzerindeki LD2 kullanılmaz.",
+   "Kablosuz bağlantı, bilgisayar veri akışı veya ekran yoktur."
+  ],
+  "clarifying_questions": [
+   "Joystick analog bir modül mü (X ekseni voltaj veriyor) yoksa sadece sol/sağ anahtarları olan dijital bir joystick mi?",
+   "LED'ler breadboard üzerinde harici mi olacak, yoksa kart üzerindeki LED'ler mi kullanılacak; hangi renk ve kaç adet?",
+   "Joystick sola itildiğinde hangi LED yansın, sağa itildiğinde hangisi? Ölü bölge eşiği ne kadar olsun?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Analog joystick X ekseni ADC girişine bağlantı",
+    "why": "Joystick'in sol-orta-sağ konumunu okumak için X ekseni çıkışı bir ADC pinine bağlanmalıdır; dijital sürümde ise GPIO girişi gerekir.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re",
+     "https://datacapturecontrol.com/products/product-references/microcontrollers/stm32-nucleo-f401re"
+    ]
+   },
+   {
+    "feature": "Joystick için 3.3 V veya 5 V besleme ve ortak GND bağlantısı",
+    "why": "Analog joystick modülü çalışmak için besleme ve ortak toprak ister; ADC okuması doğru olsun diye Nucleo ile GND paylaşılmalıdır.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re"
+    ]
+   },
+   {
+    "feature": "Sol ve sağ yön için iki harici LED",
+    "why": "Gösterge görevi için her yön kendi LED'iyle sürülür; kart üzerindeki LD2 bu iş için yeterli değildir.",
+    "sources": [
+     "https://nuttx.apache.org/docs/latest/platforms/arm/stm32f4/boards/nucleo-f401re/index.html"
+    ]
+   },
+   {
+    "feature": "Her LED için seri akım sınırlama direnci",
+    "why": "Harici LED'ler GPIO pinini aşırı akımdan korumak ve parlaklığı sınırlamak için her biriyle seri bir dirençle sürülmelidir.",
+    "sources": []
+   },
+   {
+    "feature": "Arduino/Morpho pin başlıklarına erişim",
+    "why": "Joystick ve LED'lerin kablolanması için kartın Arduino Uno veya Morpho başlıkları kullanılır.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re",
+     "https://datacapturecontrol.com/products/product-references/microcontrollers/stm32-nucleo-f401re"
+    ]
+   },
+   {
+    "feature": "USB üzerinden besleme (VBUS)",
+    "why": "Kart USB VBUS üzerinden beslendiği için ayrı bir güç kaynağına ihtiyaç yoktur ve masa kullanımında güç sağlanır.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re",
+     "https://bridle.tiac-systems.net/doc/3.0/zephyr/boards/arm/nucleo_f401re/doc/index.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Kart üzerindeki kullanıcı LED'i LD2 (durum gösterimi için)",
+    "why": "Yazılım doğrulaması veya hata gösterimi için kart üzerindeki LD2 ek gösterge olarak kullanılabilir; projede harici LED'ler esas alınır.",
+    "sources": [
+     "https://nuttx.apache.org/docs/latest/platforms/arm/stm32f4/boards/nucleo-f401re/index.html",
+     "https://deepbluembedded.com/nucleo-f401re-pinout-datasheet-schematic"
+    ]
+   },
+   {
+    "feature": "Kart üzerindeki RESET düğmesi",
+    "why": "Programı yeniden başlatmak için kartta hazır bir RESET düğmesi bulunur ve geliştirme sırasında işe yarar.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re"
+    ]
+   },
+   {
+    "feature": "Kart üzerindeki USER düğmesi",
+    "why": "Test ve kalibrasyon için kullanıcı düğmesi kullanılabilir; joystick Y ekseni ve düğmesi projede kullanılmadığından zorunlu değildir.",
+    "sources": [
+     "https://nuttx.apache.org/docs/latest/platforms/arm/stm32f4/boards/nucleo-f401re/index.html"
+    ]
+   },
+   {
+    "feature": "Güç ve USB iletişim göstergeleri (LD3, LD1)",
+    "why": "Kartın beslendiğini ve bilgisayarla bağlandığını gösteren hazır LED'ler sorun gidermeyi kolaylaştırır.",
+    "sources": [
+     "https://malina314.com/proizvod/nucleo-f401re",
+     "https://bridle.tiac-systems.net/doc/3.0/zephyr/boards/arm/nucleo_f401re/doc/index.html"
+    ]
+   },
+   {
+    "feature": "Breadboard ve jumper kablolar",
+    "why": "Joystick ve iki LED'i geçici olarak bağlamak için breadboard ve kablolar pratik bir yol sunar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "NUCLEO-F401RE - malina314",
+    "url": "https://malina314.com/proizvod/nucleo-f401re"
+   },
+   {
+    "title": "ST Nucleo F401RE — Zephyr Project Documentation",
+    "url": "https://bridle.tiac-systems.net/doc/3.0/zephyr/boards/arm/nucleo_f401re/doc/index.html"
+   },
+   {
+    "title": "nuttx/Documentation/platforms/arm/stm32f4/boards/nucleo-f401re/index.rst at master · apache/nuttx · GitHub",
+    "url": "https://github.com/apache/nuttx/blob/master/Documentation/platforms/arm/stm32f4/boards/nucleo-f401re/index.rst"
+   },
+   {
+    "title": "ST Nucleo F401RE — NuttX latest documentation",
+    "url": "https://nuttx.apache.org/docs/latest/platforms/arm/stm32f4/boards/nucleo-f401re/index.html"
+   },
+   {
+    "title": "STM32 NUCLEO-F401RE Microcontroller Board Products",
+    "url": "https://datacapturecontrol.com/products/product-references/microcontrollers/stm32-nucleo-f401re"
+   },
+   {
+    "title": "STMicroelectronics STM32 Nucleo-64 MCU Development Board NUCLEO-F401RE - RS Components Indonesia",
+    "url": "https://www.rs-online.id/p/nucleo-development-boardnucleo-f401re/8029425"
+   },
+   {
+    "title": "Nucleo-F401RE Pinout, Datasheet, Schematic [Ultimate Guide]",
+    "url": "https://deepbluembedded.com/nucleo-f401re-pinout-datasheet-schematic"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, joystick X ekseni için KY-023 ADC bağlantısı, iki harici LED, her LED için ayrı 330 Ω direnç, Nucleo F401RE'nin Arduino/Morpho başlıkları ve USB beslemesiyle istenen işi karşılıyor. Must-have özelliklerin tamamı bu parçalarla kapanıyor; kritik bir eksik yok.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "LED renkleri ve hangi LED'in sol, hangisinin sağ yönü göstereceği hâlâ açık. Bu, LED parça seçimini değiştirmez ama yazılım eşlemesi için kullanıcıdan onay alınmalı.",
+     "instance_ids": [
+      "led_left",
+      "led_right"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Joystick 3V3 rayından besleniyor. KY-023 potansiyometre tabanlı olduğu için VRx çıkışı 3.3 V aralığında kalır; bu kabul edilebilir, ancak modül 5V etiketli olduğundan doğrulama sırasında VRx gerilimi ölçülmeli.",
+     "instance_ids": [
+      "joystick",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Analog joystick X ekseni ADC girişine bağlantı",
+     "status": "covered",
+     "instance_ids": [
+      "joystick",
+      "board"
+     ]
+    },
+    {
+     "feature": "Joystick için 3.3 V veya 5 V besleme ve ortak GND bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "joystick"
+     ]
+    },
+    {
+     "feature": "Sol ve sağ yön için iki harici LED",
+     "status": "covered",
+     "instance_ids": [
+      "led_left",
+      "led_right"
+     ]
+    },
+    {
+     "feature": "Her LED için seri akım sınırlama direnci",
+     "status": "covered",
+     "instance_ids": [
+      "res_left",
+      "res_right"
+     ]
+    },
+    {
+     "feature": "Arduino/Morpho pin başlıklarına erişim",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB üzerinden besleme (VBUS)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works for its stated goal: VRx on A0 reads left/right, and each LED has its own 330 Ω resistor from D6/D7 to GND. The firmware_pin_map names match the wiring. The remaining points are beginner-clarity issues, not blockers.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The VRy (A1) and SW (D5) connections are wired but never used in firmware. Consider leaving them unconnected to reduce clutter, or state clearly that they are optional. The SW note about enabling the GPIO internal pull-up is misleading, because the software does not read SW and the KY-023 module already has its own pull-ups.",
+     "instance_ids": [
+      "joystick",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The joystick's supply pin is labelled '+5V' in the connection, but it is fed from 3V3. A beginner could read this as a 5V connection. Add a note on the wire or in the wiring notes that the pin is labelled 5V but is powered at 3.3 V.",
+     "instance_ids": [
+      "joystick",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LED colour and left/right mapping questions are still open. The wiring is correct either way, but the user should confirm them before the LEDs are assigned to directions in firmware.",
+     "instance_ids": [
+      "led_left",
+      "led_right"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Nucleo F401RE kartına bağlı analog joystick'in X ekseni okunur; joystick sağa veya sola itildiğinde ilgili harici LED yanar, ortadayken iki LED de söner.",
+  "assumptions": [
+   "Joystick olarak KY-023 analog modülü seçildi: X ekseni (VRx) bir ADC pinine bağlanır, Y ekseni ve SW düğmesi kullanılmaz.",
+   "Joystick modülü 3V3 rayından beslenir (modülün 5V etiketine rağmen); böylece VRx çıkışı ADC aralığını aşmaz.",
+   "Sol ve sağ LED'ler 5 mm harici LED'lerdir; renkleri belirtilmedi, her biri 330 Ω seri dirençle sürülür (LED ileri gerilimine göre yaklaşık 4-8 mA).",
+   "Besleme yalnızca USB üzerinden (Nucleo ST-LINK USB'si); ayrı güç kaynağı, pil veya kablosuz bağlantı yoktur.",
+   "Orta konum için ölü bölge eşiği yazılımda belirlenecek; joystick'in orta konumu tam ortada olmayabilir.",
+   "Opsiyonel: kart üzerindeki LD2, RESET ve USER düğmesi kullanılmıyor; istenirse yazılım doğrulaması için LD2 kullanılabilir."
+  ],
+  "clarifying_questions": [
+   "Sol ve sağ LED'lerin renkleri ne olsun (ör. sol yeşil, sağ kırmızı)?",
+   "Joystick sola itildiğinde hangi LED yansın, sağa itildiğinde hangisi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "nucleo_f401re",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: joystick X ekseni ADC ile okunur, iki LED GPIO ile sürülür.",
+    "interface": "adc",
+    "why": "Projenin çekirdeği olan STM32 Nucleo-F401RE; Arduino/Morpho başlıkları ve USB beslemesi bu iş için yeterli.",
+    "name": "STM32 Nucleo-F401RE",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "joystick",
+    "id": "joystick_ky023",
+    "quantity": 1,
+    "role": "Yön girişi: X ekseni (VRx) ADC pinine bağlanır; Y ekseni ve düğme kullanılmaz.",
+    "interface": "adc",
+    "why": "Analog 2 eksenli joystick modülü; X ekseni sol-orta-sağ konumu verir.",
+    "name": "KY-023 Analog Joystick Module (2 axes + push button)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_left",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Sol yön göstergesi LED'i.",
+    "interface": "gpio",
+    "why": "Harici LED; sol yön için ayrı bir LED gerekli.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_right",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Sağ yön göstergesi LED'i.",
+    "interface": "gpio",
+    "why": "Harici LED; sağ yön için ayrı bir LED gerekli.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_left",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Sol LED'in akım sınırlama direnci.",
+    "interface": "gpio",
+    "why": "Her LED kendi seri direncine sahip olmalı.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_right",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Sağ LED'in akım sınırlama direnci.",
+    "interface": "gpio",
+    "why": "Her LED kendi seri direncine sahip olmalı.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Joystick ve iki LED'in geçici bağlantısı için breadboard ve jumper kablolar.",
+    "interface": "gpio",
+    "why": "Harici parçaları kartın başlıklarına pratik bağlamak için.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "Nucleo F401RE, USB (ST-LINK) üzerinden 5 V ile beslenir. Joystick modülü kartın 3V3 pininden beslenir. Her LED 330 Ω dirençle GPIO'dan sürülür; akım birkaç mA düzeyinde, USB gücü yeterli. Ortak GND kullanılır. Pil yoktur.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "to": {
+     "instance_id": "joystick",
+     "pin": "VRx"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Joystick X ekseni (VRx) ADC pinine bağlanır."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "A1"
+    },
+    "to": {
+     "instance_id": "joystick",
+     "pin": "VRy"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Y ekseni ADC'ye bağlanır (yazılımda kullanılmaz, zorunlu pin olarak bağlı)."
+   },
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "SW"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D5"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buton: GPIO iç pull-up etkinleştirilir; basılınca GND'ye çeker. Yazılımda kullanılmaz ama zorunlu pin olarak bağlı."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D7"
+    },
+    "to": {
+     "instance_id": "led_left",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_left",
+      "note": "330 Ω seri direnç, GPIO ile LED anodu arasında"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sol LED sürücüsü. Uzun bacak (anot) dirençli uca gider."
+   },
+   {
+    "from": {
+     "instance_id": "led_left",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sol LED katodu ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D6"
+    },
+    "to": {
+     "instance_id": "led_right",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_right",
+      "note": "330 Ω seri direnç, GPIO ile LED anodu arasında"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Sağ LED sürücüsü. Uzun bacak (anot) dirençli uca gider."
+   },
+   {
+    "from": {
+     "instance_id": "led_right",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sağ LED katodu ortak GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "joystick",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Joystick modülü ile kart ortak GND."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "joystick",
+     "pin": "+5V"
+    },
+    "note": "Joystick modülü 3V3 rayından beslenir (etiket +5V olsa da). VRx çıkışı ADC aralığını aşmaz. Akım yaklaşık 1 mA."
+   }
+  ],
+  "firmware_pin_map": {
+   "JOY_X_ADC": "A0",
+   "JOY_Y_ADC": "A1",
+   "JOY_SW": "D5",
+   "LED_LEFT": "D7",
+   "LED_RIGHT": "D6"
+  },
+  "wiring_notes": [
+   "Önce joystick modülünü 3V3, GND, VRx, VRy ve SW bağlantılarıyla kur; LED'leri sonra tak.",
+   "Her LED'in uzun bacağı (anot) 330 Ω direnç üzerinden GPIO'ya, kısa bacağı (katot, düz kenar) GND'ye gider.",
+   "Joystick modülünün 5V etiketine rağmen besleme 3V3 pininden yapılır; 5V'a bağlamayın. VRx aralığı 3.3 V'u aşmamalıdır.",
+   "SW pininde GPIO iç pull-up yazılımdan etkinleştirilmeli.",
+   "Yazılımda joystick orta konumunu kalibre edin ve ölü bölge (dead zone) eşiği belirleyin; sol/sağ eşikleri ADC değerleriyle ayarlayın.",
+   "Sol ve sağ LED renkleri ve hangi yönde hangi LED'in yanacağı henüz belirtilmedi; kullanıcı onayı gerekli.",
+   "Kart yalnızca USB (ST-LINK) ile beslenir; D0 ve D1 kullanılmaz."
+  ],
+  "safety_warnings": [
+   "Şebeke voltajı yok; yalnızca USB gücü kullanılır.",
+   "Toplam akım düşük (birkaç mA); kartın 3V3 ve 5V rayları için 300 mA sınırı aşılmamalıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 170,
+    "output_tokens": 1312,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7827,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3494,
+    "output_tokens": 2003,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 9186,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 35079,
+    "output_tokens": 2219,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10861,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2826,
+    "output_tokens": 1501,
+    "cache_read_tokens": 5550,
+    "cache_write_tokens": 0,
+    "latency_ms": 7802,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 12063,
+    "output_tokens": 4785,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 19335,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3474,
+    "output_tokens": 1609,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 7986,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 65546,
+  "est_cost_usd": 0.012571
+ },
+ "sourcing": []
+}

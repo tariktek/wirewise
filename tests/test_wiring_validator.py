@@ -104,6 +104,14 @@ def test_battery_voltage_read_through_a_divider_is_one_signal():
     assert "PIN_CONFLICT" not in codes(check("esp32_devkitc", BAT_MON, edges), "error")
 
 
+def test_divider_reading_a_rail_that_also_feeds_a_load_is_one_signal():
+    # Seen with Haiku (h16 alarm panel): a divider watching the 12V adapter, which also feeds a siren's M+.
+    parts = {"ps": "adapter_12v_3a", "fan": "fan_12v", "q": "irlz44n_mosfet", "div1": "voltage_divider"}
+    edges = [edge("ps.+12V", "fan.FAN+"), edge("ps.GND", "board.GND"), edge("ps.+12V", "div1.IN"),
+             edge("div1.GND", "board.GND"), edge("div1.OUT", "board.GPIO34")]
+    assert "PIN_CONFLICT" not in codes(check("esp32_devkitc", parts, edges), "error")
+
+
 def test_divider_reading_and_another_signal_on_one_pin():
     parts = {**BAT_MON, "dht1": "dht22"}
     edges = BAT_MON_EDGES + powered("dht1") + [edge("div1.OUT", "board.GPIO32"), edge("dht1.DATA", "board.GPIO32")]

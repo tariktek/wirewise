@@ -1,0 +1,520 @@
+{
+ "spec": {
+  "product_type": "Potentiometer-controlled LED dimmer",
+  "summary": "A standalone device where turning a potentiometer knob smoothly dims an LED from fully off to full brightness. It runs on its own with no connection to other devices.",
+  "use": "A beginner or hobbyist project for a desk or shelf. The user turns the knob by hand and watches the LED brighten or dim.",
+  "environment": "Indoor, dry, room temperature. No special conditions.",
+  "inputs": [
+   "1 rotary potentiometer knob (analog position, full travel from minimum to maximum)"
+  ],
+  "outputs": [
+   "1 LED whose brightness follows the knob position, from off at one end to full brightness at the other"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Single standard indicator-style LED, not an LED strip or high-power LED",
+   "Brightness is controlled by pulse-width modulation (PWM) so the change looks smooth, with no visible flicker",
+   "Knob position is read by an analog input and mapped linearly to brightness",
+   "Powered from USB (5 V) because it sits on a desk or shelf and draws little current",
+   "No display, buzzer, or status LED added; the dimmed LED is the only feedback",
+   "No stored settings: brightness returns to the knob position on every power-up",
+   "Uses a basic microcontroller board, with a current-limiting resistor for the LED"
+  ],
+  "clarifying_questions": [
+   "Will the LED be a single LED, or an LED strip or a higher-power LED? A strip or high-power LED needs a different driver and a separate power supply.",
+   "Where and how will it be used: on a desk plugged into a computer, or somewhere mounted or handheld that needs batteries?",
+   "Do you want the brightness to be exactly off at one end of the knob, or is a small minimum glow acceptable?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "rotary potentiometer with knob (linear, full travel from min to max)",
+    "why": "The knob is the only input, and a linear pot gives the analog position that sets brightness.",
+    "sources": [
+     "https://www.protechtrader.com/blog/basic-electronics-projects-for-beginners.html",
+     "https://www.youtube.com/watch?v=XFp5AfEZnOw&vl=ar"
+    ]
+   },
+   {
+    "feature": "microcontroller board with an analog input to read the pot wiper",
+    "why": "The board must convert the knob's voltage into a number so brightness can follow the knob position.",
+    "sources": []
+   },
+   {
+    "feature": "PWM output pin to drive the LED",
+    "why": "Pulse-width modulation varies the average LED power, so brightness changes smoothly from off to full without flicker.",
+    "sources": [
+     "https://www.abeltronics.co.uk/products/led-dimmer-rotary-potentiometer-controlled-pwm-12v-24v-10a-low-voltage/dim12"
+    ]
+   },
+   {
+    "feature": "single indicator LED",
+    "why": "The dimmed LED is the output and the only feedback the user sees.",
+    "sources": [
+     "https://www.protechtrader.com/blog/basic-electronics-projects-for-beginners.html"
+    ]
+   },
+   {
+    "feature": "current-limiting resistor in series with the LED",
+    "why": "Without it the LED draws excessive current and can burn out.",
+    "sources": [
+     "https://www.protechtrader.com/blog/basic-electronics-projects-for-beginners.html",
+     "https://www.youtube.com/watch?v=XFp5AfEZnOw&vl=ar"
+    ]
+   },
+   {
+    "feature": "5 V USB power input and common ground",
+    "why": "A USB supply powers the board and LED from a desk computer or charger, and a shared ground keeps the pot reading and PWM output referenced correctly.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "NPN transistor (or MOSFET) driver stage between PWM pin and LED",
+    "why": "A driver keeps LED current off the board pin and gives cleaner full-brightness output if the LED draws more current than the pin should supply.",
+    "sources": [
+     "https://www.youtube.com/watch?v=XFp5AfEZnOw&vl=ar",
+     "https://www.youtube.com/watch?v=gyQHxqpTWl8"
+    ]
+   },
+   {
+    "feature": "open-circuit fail-safe on the pot wiring",
+    "why": "Dimmer modules often turn the output off or to a safe level if the pot connection breaks, which protects the LED.",
+    "sources": [
+     "https://www.abeltronics.co.uk/products/led-dimmer-rotary-potentiometer-controlled-pwm-12v-24v-10a-low-voltage/dim12"
+    ]
+   },
+   {
+    "feature": "minimum-brightness adjustment",
+    "why": "Some dimmers let the user set a minimum glow, which fits the open question about whether the LED should go fully off.",
+    "sources": [
+     "https://www.anigmo.com/eu/docs/DMS_universal_LED_dimmer_datasheet_V2.1.pdf"
+    ]
+   },
+   {
+    "feature": "knob cap and panel or base mounting for the pot",
+    "why": "A knob cap and a fixed mount make the pot comfortable to turn and keep it steady on a desk or shelf.",
+    "sources": []
+   },
+   {
+    "feature": "soft-start or smoothing capacitor on the pot wiper",
+    "why": "A small capacitor filters noisy pot readings so brightness does not jitter at rest.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "DIM12 - LED Dimmer. Rotary Potentiometer Controlled. PWM, 12V 24V 10A Low Voltage",
+    "url": "https://www.abeltronics.co.uk/products/led-dimmer-rotary-potentiometer-controlled-pwm-12v-24v-10a-low-voltage/dim12"
+   },
+   {
+    "title": "DIY LED Dimmer Circuit: Control LED Brightness with a Potentiometer",
+    "url": "https://www.youtube.com/watch?v=gyQHxqpTWl8"
+   },
+   {
+    "title": "https://www.anigmo.com/eu/docs/DMS_universal_LED_dimmer_datasheet_V2.1.pdf",
+    "url": "https://www.anigmo.com/eu/docs/DMS_universal_LED_dimmer_datasheet_V2.1.pdf"
+   },
+   {
+    "title": "10 Basic Electronics Projects for Beginners (Parts Lists)",
+    "url": "https://www.protechtrader.com/blog/basic-electronics-projects-for-beginners.html"
+   },
+   {
+    "title": "LED DIMMER USING A POTENTIOMETER",
+    "url": "https://prezi.com/page/owfizi3k7hla/led-dimmer-using-a-potentiometer"
+   },
+   {
+    "title": "How to Dim an LED with a Potentiometer (Build 011)",
+    "url": "https://www.youtube.com/watch?v=XFp5AfEZnOw&vl=ar"
+   },
+   {
+    "title": "How Does a Potentiometer Work in UK Dimmer Switches? – Repenic",
+    "url": "https://www.repenic.com/blogs/hot/how-does-a-potentiometer-work-in-uk-dimmer-switches"
+   },
+   {
+    "title": "Eectrical world - 💡 DIY LED Dimmer Circuit - Adjust...",
+    "url": "https://www.facebook.com/blessadress/posts/-diy-led-dimmer-circuit-adjust-brightness-with-ease-want-to-create-custom-lighti/633767822622607"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM matches the request: a 10k pot read on an analog pin of an Arduino Nano drives a single 5 mm LED through a 330 ohm resistor on a PWM pin, powered from USB. Every must-have feature is provided, and no unneeded parts are included.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "rotary potentiometer with knob (linear, full travel from min to max)",
+     "status": "covered",
+     "instance_ids": [
+      "pot"
+     ]
+    },
+    {
+     "feature": "microcontroller board with an analog input to read the pot wiper",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "PWM output pin to drive the LED",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "single indicator LED",
+     "status": "covered",
+     "instance_ids": [
+      "led"
+     ]
+    },
+    {
+     "feature": "current-limiting resistor in series with the LED",
+     "status": "covered",
+     "instance_ids": [
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "5 V USB power input and common ground",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a single-LED USB desk dimmer: the pot wiper goes to A0, the LED runs from D9 through the 330 ohm resistor to GND, and the firmware pin map matches those pins. No major issues found.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk dimmer: turning a 10k potentiometer knob sets the brightness of one 5 mm LED from fully off to full brightness, read by an analog input and output by PWM. It runs from USB.",
+  "assumptions": [
+   "Single standard 5 mm indicator LED, driven directly from a PWM pin through a 330 ohm resistor (about 9 mA, within the Nano pin limit), so no transistor is needed.",
+   "The knob's full travel maps linearly to brightness from 0 (off) to full, as the spec asks; a small minimum glow is not added.",
+   "Powered from USB through the Nano's USB port, which also supplies the pot and LED; no battery, charger or separate supply.",
+   "No display, buzzer or status LED, as the spec asks.",
+   "Optional: a 100 nF capacitor from the pot wiper (A0) to GND would steady a jittery reading at rest. It is left out because the spec does not require it.",
+   "Optional: a knob cap for the potentiometer makes it easier to turn; not in the catalog, so it is not listed."
+  ],
+  "clarifying_questions": [
+   "Is a single standard 5 mm LED correct, or is it an LED strip or higher-power LED? That would need a MOSFET and a 12 V supply instead."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Reads the pot wiper on an analog pin and outputs PWM on a digital pin to set LED brightness; powered from USB.",
+    "interface": "adc",
+    "why": "Small, cheap 5 V board with analog inputs and PWM pins, enough for a single pot and LED. Its 5 V logic matches the LED and pot directly.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Brightness knob: outer ends to 5 V and GND, wiper to analog input A0.",
+    "interface": "adc",
+    "why": "A 10k linear pot is the standard choice for a hand-turned analog input and works well with the Nano's 5 V ADC range.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Dimmed output: anode through the series resistor to the PWM pin D9, cathode to GND.",
+    "interface": "gpio",
+    "why": "Standard indicator LED matching the spec's single-LED output.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current limit in series with the LED.",
+    "interface": "gpio",
+    "why": "Limits the LED to roughly 9 mA at full PWM, which protects both the LED and the board pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Adds WiFi/BLE and 12-bit ADC, but it is a 3.3 V board, so the pot must be powered from 3V3 and the ADC pins must be ADC1 with WiFi on. Costs more and is overkill for this project."
+   },
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Larger 5 V board with a more beginner-friendly layout and more pins, but costs more and is physically bigger for a desk dimmer."
+   }
+  ],
+  "power_plan": "USB 5 V supplies the Arduino Nano through its USB port. The 5 V pin on the board powers the potentiometer ends. The LED runs from the D9 PWM pin through the 330 ohm resistor, around 9 mA at full brightness. All grounds are common. No battery or extra supply is needed.",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pot",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Pot wiper to the analog input that reads the knob position."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D9"
+    },
+    "to": {
+     "instance_id": "led",
+     "pin": "A"
+    },
+    "signal": "pwm",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm series current limit between D9 and the LED anode (about 9 mA at full PWM)"
+     }
+    ],
+    "wire_color": "orange",
+    "note": "PWM output drives LED brightness through the series resistor."
+   },
+   {
+    "from": {
+     "instance_id": "led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode returns to board ground."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "pot",
+     "pin": "VCC"
+    },
+    "note": "Board 5V rail (from USB) powers the outer end of the potentiometer; the pot draws well under 1 mA."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pot",
+     "pin": "GND"
+    },
+    "note": "Other outer end of the pot to board ground."
+   }
+  ],
+  "firmware_pin_map": {
+   "POT_PIN": "A0",
+   "LED_PIN": "D9"
+  },
+  "wiring_notes": [
+   "Power the Nano from USB first and confirm the 5V rail reads about 5 V before connecting anything else.",
+   "Wire the pot: VCC to 5V, GND to GND, wiper to A0. Check that the wiper voltage moves from 0 to about 5 V as the knob turns.",
+   "Wire the LED: D9 to the 330 ohm resistor, resistor to the LED anode (long leg), LED cathode (short leg, flat side) to GND.",
+   "In firmware, read A0 with analogRead (0 to 1023) and write analogWrite(D9, value / 4) to map the full knob travel to brightness from off to full.",
+   "Use D9 for PWM, not D0 or D1, which are shared with USB serial and boot-sensitive."
+  ],
+  "safety_warnings": [
+   "All power comes from USB 5 V at low current (about 10 mA total), so no high-current or mains hazards apply.",
+   "Do not connect the LED directly to D9 without the 330 ohm resistor; this could overload the LED and the board pin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1742,
+    "output_tokens": 944,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5842,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4813,
+    "output_tokens": 1864,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9560,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 30959,
+    "output_tokens": 2179,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 12072,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2235,
+    "output_tokens": 688,
+    "cache_read_tokens": 5142,
+    "cache_write_tokens": 0,
+    "latency_ms": 3650,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5898,
+    "output_tokens": 1692,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10792,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2326,
+    "output_tokens": 713,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 3586,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 48022,
+  "est_cost_usd": 0.008901
+ },
+ "sourcing": []
+}

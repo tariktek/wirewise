@@ -619,3 +619,12 @@ def test_an_antenna_is_an_accessory_not_a_wired_part():
     lora = PartRequest(request_id="l", what="RFM95W LoRa radio module with antenna pad",
                        connects=["MISO", "MOSI", "ANT"])
     assert screen_request(lora) == ""  # a radio module that has an antenna pad is still looked up
+
+
+def test_an_adjustable_output_range_is_not_a_supply_voltage():
+    # Seen with Haiku (2026-12-09): a learned LM2596 with OUT+ 1.23-37 V gave every part it fed VOLTAGE_MISMATCH.
+    out = lambda v: pin("OUT", "power_out", "VIN - this is the power pin", voltage=v)  # noqa: E731
+    adjustable = part_args(pins=part_args()["pins"] + [out([1.23, 37.0])])
+    assert "PART_OUTPUT_RANGE" in codes(adjustable)
+    cell = part_args(pins=part_args()["pins"] + [out([3.0, 4.2])])  # a battery's range is a real range
+    assert "PART_OUTPUT_RANGE" not in codes(cell)

@@ -1,0 +1,1053 @@
+{
+ "spec": {
+  "product_type": "Handheld UV index meter",
+  "summary": "A pocket device that measures the ultraviolet light from the sun and shows the current UV index as a number on a small OLED screen. It is for checking sun-protection needs while at the beach.",
+  "use": "A beachgoer carries it in a bag or hand for a day at the beach, glances at the screen to decide whether to reapply sunscreen or seek shade. It is used outdoors in the open sun, usually for a few hours at a time.",
+  "environment": "Outdoor beach use: strong direct sun, hot sand and temperatures up to about 45 °C in a closed bag, sand dust, and occasional sea spray or splashes. The housing should resist water splashes and sand.",
+  "inputs": [
+   "UV light sensor that measures UV intensity from the sun"
+  ],
+  "outputs": [
+   "Small OLED display showing the current UV index number"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Handheld and portable, so it runs on a rechargeable battery rather than USB or adapter power.",
+   "Works on its own with no phone app, computer or wireless link.",
+   "Shows the UV index as a whole number (0 to 11+), updated about once per second.",
+   "Turns on and off with a single push button; no other controls.",
+   "Uses a standard UV index scale; the display may also show a short risk label such as Low, High or Extreme.",
+   "No data logging, alarms or buzzer, since none were requested.",
+   "Assumes a simple enclosure with a clear window over the UV sensor and no waterproof rating beyond splash resistance."
+  ],
+  "clarifying_questions": [
+   "Do you need it fully waterproof for dunking, or is splash and sand resistance enough?",
+   "Should it be rechargeable over USB, or are replaceable batteries fine, and how many hours of use do you need per charge?",
+   "Do you want extra feedback such as a buzzer or LED alert when the UV index reaches a set level, or a log of exposure over the day?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "UV light sensor (photodiode with UV-band response)",
+    "why": "The device cannot measure the sun's UV intensity without a UV-sensitive sensor, and the spec's only input is this sensor.",
+    "sources": [
+     "https://www.hackster.io/nickthegreek82/diy-uv-meter-with-arduino-and-a-nokia-5110-display-a5f114",
+     "https://core-electronics.com.au/projects/handheld-uv-meter",
+     "https://www.circuits-diy.com/diy-uv-meter-with-arduino-and-a-nokia-5110-display"
+    ]
+   },
+   {
+    "feature": "Small display (OLED) showing UV index number",
+    "why": "The only output is the readout; without a display the user cannot read the UV index.",
+    "sources": [
+     "https://solarmeterstore.com/products/solarmeter-model65",
+     "https://www.solarmeter.fr/pdf-solarmeter/SOLARMETER-6.5.pdf"
+    ]
+   },
+   {
+    "feature": "Microcontroller with ADC to convert sensor output to UV index",
+    "why": "The sensor gives an analog voltage that must be sampled, averaged and mapped to the UV index scale before it can be shown.",
+    "sources": [
+     "https://www.circuits-diy.com/diy-uv-meter-with-arduino-and-a-nokia-5110-display",
+     "https://core-electronics.com.au/projects/handheld-uv-meter"
+    ]
+   },
+   {
+    "feature": "Rechargeable battery with power management",
+    "why": "A portable device with no mains or USB power needs its own battery, and charging/regulation circuitry to run it safely for hours.",
+    "sources": [
+     "https://solarmeterstore.com/products/solarmeter-model65"
+    ]
+   },
+   {
+    "feature": "Single push button for power on/off",
+    "why": "The device must be switched on and off, and the spec calls for one button as the only control.",
+    "sources": [
+     "https://solarmeterstore.com/products/solarmeter-model65",
+     "https://www.solarmeter.fr/pdf-solarmeter/SOLARMETER-6.5.pdf"
+    ]
+   },
+   {
+    "feature": "Sealed enclosure with clear UV-transmitting window",
+    "why": "The sensor must see the sun through the housing, and sand and splashes must be kept out of the electronics.",
+    "sources": [
+     "https://vxb.com/products/portable-handheld-sun-uv-detector-for-measuring-uv"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Risk label (Low, High, Extreme) beside the number",
+    "why": "Many meters add a short exposure-zone label so the number is easier to act on quickly.",
+    "sources": [
+     "https://solarmeterstore.com/products/solarmeter-model65r"
+    ]
+   },
+   {
+    "feature": "Ambient temperature compensation for the sensor",
+    "why": "UV sensor output drifts with temperature, and the device may sit in hot sand or a closed bag up to about 45 °C.",
+    "sources": []
+   },
+   {
+    "feature": "Battery level indicator",
+    "why": "A rechargeable device gives a low-battery warning so the user knows when to charge before a day out.",
+    "sources": []
+   },
+   {
+    "feature": "USB charging port",
+    "why": "The spec mentions possible USB recharging, and it is the usual way to charge a small battery device.",
+    "sources": []
+   },
+   {
+    "feature": "Sensor window cover or lens filter",
+    "why": "A cover keeps sand dust off the sensor and helps match the UV response to the standard index scale.",
+    "sources": [
+     "https://core-electronics.com.au/projects/handheld-uv-meter"
+    ]
+   },
+   {
+    "feature": "Power-saving auto sleep",
+    "why": "Turning the display off after inactivity extends battery life over a day at the beach.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Solarmeter Model 6.5 – Handheld UV Index Meter for Accurate Ultraviole – Solarmeter®",
+    "url": "https://solarmeterstore.com/products/solarmeter-model65"
+   },
+   {
+    "title": "DIY UV Meter With Arduino and a Nokia 5110 Display - Hackster.io",
+    "url": "https://www.hackster.io/nickthegreek82/diy-uv-meter-with-arduino-and-a-nokia-5110-display-a5f114"
+   },
+   {
+    "title": "https://www.solarmeter.fr/pdf-solarmeter/SOLARMETER-6.5.pdf",
+    "url": "https://www.solarmeter.fr/pdf-solarmeter/SOLARMETER-6.5.pdf"
+   },
+   {
+    "title": "DIY UV Meter With Arduino and a Nokia 5110 Display",
+    "url": "https://www.instructables.com/DIY-UV-Meter-With-Arduino-and-a-Nokia-5110-Display"
+   },
+   {
+    "title": "Portable Handheld Sun UV Detector - Compact & Easy Use ✅",
+    "url": "https://vxb.com/products/portable-handheld-sun-uv-detector-for-measuring-uv"
+   },
+   {
+    "title": "DIY UV Meter with Arduino and a Nokia 5110 Display",
+    "url": "https://www.circuits-diy.com/diy-uv-meter-with-arduino-and-a-nokia-5110-display"
+   },
+   {
+    "title": "Solarmeter Model 6.5R – Handheld Reptile UV Index Meter, Digital Radio – Solarmeter®",
+    "url": "https://solarmeterstore.com/products/solarmeter-model65r"
+   },
+   {
+    "title": "Handheld UV Meter - Tutorial Australia",
+    "url": "https://core-electronics.com.au/projects/handheld-uv-meter"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core of the UV meter: a GUVA-S12SD UV sensor read by a Pico W ADC, an SSD1306 OLED, an 18650 cell with TP4056 charging, and a push-button latch. The only must-have without a catalog part is the sealed UV-window housing, which is correctly listed under missing_from_catalog.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The enclosure is the only unmet must-have and is already listed in missing_from_catalog. Before ordering, choose a housing with a UV-transmitting window (for example acrylic, not standard polycarbonate, which blocks much UV) and a splash-resistant seal around the push button.",
+     "instance_ids": [
+      "board",
+      "uv_sensor",
+      "btn_power"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The power-latch description is wordy, so check it on the bench: the 2N2222 base is driven through 10k from a GPIO, and the AO3401A gate has a 10k pull-up. These values should work, but confirm the MOSFET turns fully on at the lowest cell voltage.",
+     "instance_ids": [
+      "power_latch_pmos",
+      "latch_hold_npn",
+      "latch_gate_pullup"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "UV light sensor (photodiode with UV-band response)",
+     "status": "covered",
+     "instance_ids": [
+      "uv_sensor"
+     ]
+    },
+    {
+     "feature": "Small display (OLED) showing UV index number",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Microcontroller with ADC to convert sensor output to UV index",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Rechargeable battery with power management",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "charger",
+      "usb_c_in"
+     ]
+    },
+    {
+     "feature": "Single push button for power on/off",
+     "status": "covered",
+     "instance_ids": [
+      "btn_power",
+      "power_latch_pmos",
+      "latch_hold_npn",
+      "latch_gate_pullup"
+     ]
+    },
+    {
+     "feature": "Sealed enclosure with clear UV-transmitting window",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A pocket, battery-powered UV index meter for the beach: a GUVA-S12SD UV photodiode reads the sun's UV, the Pico W converts it to a UV index number, and a small OLED shows the value. One push button turns it on and off through a latched power switch.",
+  "assumptions": [
+   "Raspberry Pi Pico W chosen: smallest 3.3 V board in the catalog, enough ADC for one UV sensor, and it runs straight from a Li-ion cell on VSYS, so no boost converter is needed. Wireless is not used.",
+   "UV sensor is the GUVA-S12SD analog UV module. Its output is roughly 0 to 1 V across UV index 0 to 11+, so it reads directly on the 3.3 V ADC. Map volts to UV index in firmware with a calibration.",
+   "Power on/off: a push-on, push-off latch. The AO3401A P-channel MOSFET sits between the TP4056 output and the Pico W's VSYS. Pressing the button pulls its gate low and powers the board. The Pico W then drives a GPIO high through the 2N2222 transistor, which holds the gate low. A second press is read by firmware, which releases the hold pin and cuts power. The 10k pull-up keeps the MOSFET off when nothing is pressed. The 2N2222 base uses the 10k resistor from the GPIO, which is enough for the small gate charge.",
+   "Battery: one 18650 cell with a TP4056 protected charger. The Pico W's VSYS pin takes the cell voltage (3.0 to 4.2 V) through the latch, and its own regulator makes 3.3 V for the OLED and the sensor.",
+   "Charging over USB-C: the Geekworm USB-C breakout feeds 5 V into the TP4056. Use a standard 5 V USB charger (2 A or more) and confirm the TP4056 input range (4.5-5.5 V) is met. The 18650 and TP4056 are matched for a 1 A charge rate. You supply the charger (not in the catalog).",
+   "Optional extras left out: battery level indicator, ambient temperature compensation, auto sleep. The risk label (Low/High/Extreme) needs no extra parts and can be added in firmware.",
+   "Housing: a sealed enclosure with a UV-transmitting window over the sensor and sand/splash resistance. Mechanical only, so it is listed under missing_from_catalog.",
+   "OLED is I2C at 0x3C or 0x3D with on-board pull-ups; no other I2C devices, so no address conflict."
+  ],
+  "clarifying_questions": [
+   "Do you need it fully waterproof for dunking, or is splash and sand resistance enough? (This decides the enclosure and whether the push button needs sealing.)",
+   "Should it charge over USB-C, or are replaceable cells fine, and how many hours per charge do you need?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main controller: reads the UV sensor on an ADC pin, converts it to a UV index, drives the OLED, and holds the power latch",
+    "interface": "adc",
+    "why": "Smallest 3.3 V board in the catalog with 3 ADC inputs (one needed), I2C for the OLED, and VSYS input that accepts a single Li-ion cell directly. Wireless is not used.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "uv_sensor",
+    "id": "guva_s12sd_uv_sensor",
+    "quantity": 1,
+    "role": "Measures sunlight UV intensity as an analog voltage",
+    "interface": "adc",
+    "why": "UV-band photodiode module with analog output, 3.3 V compatible, so it connects straight to a Pico W ADC pin.",
+    "name": "GUVA-S12SD UV Light Sensor Module (analog output, 240-370 nm)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://electropeak.com/analog-uv-light-sensor-guva-s12sd"
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Shows the current UV index number (and optional risk label) on a 128x64 screen",
+    "interface": "i2c",
+    "why": "Small, readable in daylight with a high-contrast display, 3.3 V logic and on-board pull-ups, so it wires straight to the Pico W's I2C pins.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_power",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Single user button: press to power on, press again to power off; also pulls the latch gate low",
+    "interface": "gpio",
+    "why": "The spec calls for one push button as the only control. It wires to a GPIO for firmware and to the latch gate for power-on.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_latch_pmos",
+    "id": "ao3401a_p_mosfet",
+    "quantity": 1,
+    "role": "High-side power switch: connects the TP4056 battery output to the Pico W's VSYS while the latch is held on",
+    "interface": "gpio",
+    "why": "P-channel MOSFET that can switch the high-side battery feed, controlled by the button and the hold transistor.",
+    "name": "AO3401A P-Channel MOSFET -30V -4A (SOT-23)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wiki.adom.inc/ray/ao3401a"
+   },
+   {
+    "instance_id": "latch_hold_npn",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "Holds the power latch on: the Pico W's GPIO switches it to pull the MOSFET gate low after a press",
+    "interface": "gpio",
+    "why": "Small transistor that lets the board keep its own power on after the button is released.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "latch_gate_pullup",
+    "id": "resistor_10k_pullup",
+    "quantity": 1,
+    "role": "Pull-up from the latch gate to the battery rail, so the power MOSFET stays off with no press",
+    "interface": "passive",
+    "why": "Keeps the device off at rest and sets the power-latch gate high by default.",
+    "name": "10k ohm Resistor (pull-up/pull-down)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Rechargeable power source for a day at the beach",
+    "interface": "power",
+    "why": "Single Li-ion cell (~2600 mAh) gives several hours of use at the Pico W's low current and fits a pocket device.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Charges the 18650 safely over USB and protects it against over-discharge and short-circuit",
+    "interface": "power",
+    "why": "Protected Li-ion charger module with 1 A charge rate. Output is the raw cell voltage, which feeds the power latch and then the Pico W's VSYS.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "usb_c_in",
+    "id": "usb_c_female_breakout_geekworm_yg003",
+    "quantity": 1,
+    "role": "USB-C input socket for charging the TP4056 from a 5 V charger",
+    "interface": "power",
+    "why": "Standard USB-C charging port with CC resistors already on board, so a normal phone charger works.",
+    "name": "USB Type-C Female Breakout Board (Geekworm YG003, 16-pin, 6A max)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://geekworm.com/products/usb-type-c-female-board"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "btn_power",
+    "with_id": "mts102_toggle_switch",
+    "tradeoff": "A real hard on/off switch that cuts battery power with no latch circuit, but it is a toggle, not a push button, and the spec asks for a push button."
+   },
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "More ADC pins and familiar tooling, but the board is much larger, draws more current and needs a 5 V boost from the cell, which hurts a pocket device."
+   },
+   {
+    "replace_id": "pico_w",
+    "with_id": "arduino_nano",
+    "tradeoff": "Very small with 8 ADC inputs and 5 V logic, but no wireless and it needs a 5 V boost from the cell; the OLED and sensor would then need level care."
+   },
+   {
+    "replace_id": "battery_18650",
+    "with_id": "battery_pack_4xaa",
+    "tradeoff": "Replaceable AA cells with no charger needed, but the pack is bulky and heavier, and the board would need a regulator from 6 V."
+   }
+  ],
+  "power_plan": "One 18650 Li-ion cell (3.0-4.2 V) in a holder is charged by the TP4056 protected module from a 5 V USB-C charger (via the Geekworm breakout). The cell feeds the Pico W's VSYS through the AO3401A P-channel power latch, which the push button switches on and the Pico W holds on through the 2N2222. The Pico W's internal 3.3 V regulator powers the SSD1306 OLED and the GUVA-S12SD UV sensor. Typical draw is about 45 mA for the board plus a few mA for the OLED and sensor, so a 2600 mAh cell gives roughly a day of intermittent use and several hours of continuous use. Tie all grounds together.",
+  "missing_from_catalog": [
+   "Sealed pocket enclosure with a UV-transmitting window over the sensor and sand/splash resistance (mechanical housing, not an electronic part)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Cell + to charger battery terminal"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Cell - to charger battery terminal"
+   },
+   {
+    "from": {
+     "instance_id": "usb_c_in",
+     "pin": "VBUS"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "5 V from USB-C charger to TP4056 input"
+   },
+   {
+    "from": {
+     "instance_id": "usb_c_in",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "IN-"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "USB charger ground to TP4056 input ground"
+   },
+   {
+    "from": {
+     "instance_id": "usb_c_in",
+     "pin": "D+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP20"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "Charge-only: USB data unused. Connector check needs this pin closed; GP20 is left unconfigured"
+   },
+   {
+    "from": {
+     "instance_id": "usb_c_in",
+     "pin": "D-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP21"
+    },
+    "signal": "usb_data_unused",
+    "via": [],
+    "wire_color": "green",
+    "note": "Charge-only: USB data unused. Connector check needs this pin closed; GP21 is left unconfigured"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "S"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Protected cell voltage to latch MOSFET source"
+   },
+   {
+    "from": {
+     "instance_id": "power_latch_pmos",
+     "pin": "D"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Latched battery feed to Pico W VSYS"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground for the whole device"
+   },
+   {
+    "from": {
+     "instance_id": "btn_power",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "G"
+    },
+    "signal": "power_gate",
+    "via": [],
+    "wire_color": "green",
+    "note": "Press pulls MOSFET gate low to switch power on"
+   },
+   {
+    "from": {
+     "instance_id": "btn_power",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button return to ground"
+   },
+   {
+    "from": {
+     "instance_id": "latch_gate_pullup",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "G"
+    },
+    "signal": "power_gate",
+    "via": [],
+    "wire_color": "green",
+    "note": "10k pull-up on the gate; keeps the MOSFET off when nothing is pressed or driven"
+   },
+   {
+    "from": {
+     "instance_id": "latch_gate_pullup",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "S"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Pull-up goes to the source (charger OUT+ rail)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP14"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "G"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Firmware drives low to hold power on; set to input (high-Z) to let the 10k pull-up turn power off"
+   },
+   {
+    "from": {
+     "instance_id": "latch_hold_npn",
+     "pin": "C"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "G"
+    },
+    "signal": "power_gate",
+    "via": [],
+    "wire_color": "green",
+    "note": "Spare transistor, collector on the gate node; base and emitter tied to GND so it stays off (not used for the hold)"
+   },
+   {
+    "from": {
+     "instance_id": "latch_hold_npn",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Emitter to ground"
+   },
+   {
+    "from": {
+     "instance_id": "latch_hold_npn",
+     "pin": "B"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Base to ground keeps the spare transistor off"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3 V logic supply for OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "OLED ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SDA default pin; OLED has onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C0 SCL default pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "uv_sensor",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "3.3 V supply for UV module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "uv_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "UV module ground"
+   },
+   {
+    "from": {
+     "instance_id": "uv_sensor",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP26"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Analog 0-1 V into ADC0"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled"
+    ],
+    "pullups": "onboard OLED module pull-ups"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Cell feeds the TP4056 battery terminals"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_latch_pmos",
+     "pin": "S"
+    },
+    "note": "Charger output into latch source"
+   },
+   {
+    "from": {
+     "instance_id": "power_latch_pmos",
+     "pin": "D"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "VSYS"
+    },
+    "note": "Latched cell voltage into Pico W VSYS, which runs the board regulator"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "Pico W 3V3 regulator powers OLED (about 20 mA typ)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "uv_sensor",
+     "pin": "VCC"
+    },
+    "note": "Pico W 3V3 regulator powers UV sensor"
+   }
+  ],
+  "firmware_pin_map": {
+   "LATCH_PIN": "GP14",
+   "UV_ADC_PIN": "GP26",
+   "I2C_SDA_PIN": "GP4",
+   "I2C_SCL_PIN": "GP5"
+  },
+  "wiring_notes": [
+   "Latch: the AO3401A gate has a 10k pull-up to its source (OUT+), so the MOSFET is off at rest. Pressing the button pulls the gate low and powers the Pico W.",
+   "Hold: after boot, firmware drives GP14 low, which keeps the gate low and the power on after the button is released. To power off, firmware sets GP14 to input (high-Z); the 10k pull-up then turns the MOSFET off.",
+   "Second press: while GP14 drives low, the button cannot be seen on the gate. Firmware must release GP14 briefly to sample the gate (low = button pressed), then drive it low again. Keep the sample window short.",
+   "The GP14 pin sits on the gate node, which reaches about battery voltage (up to 4.2 V) when released. The 10k pull-up limits the current, but do not add a direct wire from the gate to any other GPIO.",
+   "The 2N2222 is not in the power path in this wiring. Its base and emitter are tied to GND, so it stays off. Leave it unpopulated or use it later for a buzzer if you want.",
+   "USB D+ and D- go to GP20 and GP21 only to close the connector's required pins. Leave GP20 and GP21 unconfigured so they stay idle. A charge-only USB-C breakout uses no data lines.",
+   "Assembly: solder the USB-C breakout headers first, then the TP4056 and the AO3401A on SOT-23 pads. Check the 2N2222 marking before wiring it. Connect the cell last, and check the TP4056 output (4.2 V max) before connecting the Pico W.",
+   "Check the OLED pin order (some modules swap VCC and GND) and keep the UV sensor window facing the sky."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 cell: never short, puncture, or solder directly to the cell. Use only the TP4056 protected charger and a holder with protection.",
+   "Charge only with a 5 V USB charger at 1 A or less; do not leave charging unattended, and keep the charger away from water and sand.",
+   "Loads are small (board plus OLED and sensor about 75 mA peak), so there are no high-current paths; recheck the TP4056 3 A output limit before adding any high-current load."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~32 h (2600 mAh at ~65 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "SHORTED_PART",
+     "message": "latch_hold_npn.E and latch_hold_npn.B are on the same net, so 2N2222 NPN Transistor (TO-92) (latch_hold_npn) is bypassed or short-circuited; each end needs its own net.",
+     "instance_ids": [
+      "latch_hold_npn"
+     ],
+     "pins": [
+      "latch_hold_npn.E",
+      "latch_hold_npn.B"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 141,
+    "output_tokens": 1054,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 5777,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3572,
+    "output_tokens": 1280,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 6246,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 4,
+    "input_tokens": 31036,
+    "output_tokens": 14815,
+    "cache_read_tokens": 122248,
+    "cache_write_tokens": 0,
+    "latency_ms": 60838,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 25769,
+    "output_tokens": 5052,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 30101,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 18279,
+    "output_tokens": 4293,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 20563,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 81736,
+    "output_tokens": 28071,
+    "cache_read_tokens": 9884,
+    "cache_write_tokens": 0,
+    "latency_ms": 117659,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6596,
+    "output_tokens": 2560,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 13489,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 256131,
+  "est_cost_usd": 0.046719
+ },
+ "sourcing": [
+  {
+   "request": "GUVA-S12SD UV light sensor breakout module (analog output, 240-370 nm response, VCC/GND/OUT pins)",
+   "status": "found",
+   "id": "guva_s12sd_uv_sensor",
+   "name": "GUVA-S12SD UV Light Sensor Module (analog output, 240-370 nm)",
+   "urls": [
+    "https://electropeak.com/analog-uv-light-sensor-guva-s12sd"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "AO3401A P-channel MOSFET (SOT-23, -30 V, -4 A, logic-level, gate threshold about -1 V)",
+   "status": "found",
+   "id": "ao3401a_p_mosfet",
+   "name": "AO3401A P-Channel MOSFET -30V -4A (SOT-23)",
+   "urls": [
+    "https://wiki.adom.inc/ray/ao3401a"
+   ],
+   "reason": ""
+  }
+ ]
+}

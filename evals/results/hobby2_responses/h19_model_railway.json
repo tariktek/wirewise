@@ -1,0 +1,1099 @@
+{
+ "spec": {
+  "product_type": "Model railway controller with WiFi web interface",
+  "summary": "A controller that runs a 12V DC model train with PWM speed and direction control, sets four turnout servos, and reports which of three track blocks the train is in. The operator uses a web page on the local WiFi network.",
+  "use": "A hobbyist operates the layout from a phone, tablet or PC on the home WiFi. The device sits beside the layout on a table or shelf, out of reach of the track, and is used during sessions rather than continuously.",
+  "environment": "Indoor, dry, room temperature. No water, no outdoor exposure, no significant vibration.",
+  "inputs": [
+   "Throttle, direction and turnout commands from the WiFi web page",
+   "3 IR sensors, one per track block, detecting the train's presence"
+  ],
+  "outputs": [
+   "PWM speed output to an H-bridge driving the 12V DC train motor, with direction control",
+   "4 turnout servo channels via a PCA9685 PWM driver over I2C",
+   "Block occupancy status and turnout/speed state shown on the web page"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Powered from a mains adapter; the 12V track supply is a separate adapter or the same one with enough current for the train and servos",
+   "The H-bridge is driven from the controller's logic signals and switches the 12V track voltage",
+   "Turnout servos run from their own 5V or 6V supply, not from the logic regulator, so their current spikes do not reset the controller",
+   "The IR sensors are digital presence detectors (break-beam or reflective) that give a clear on/off signal per block",
+   "Track power is shut off on a fault or when the web page is disconnected, as a basic safety measure",
+   "The web page is served by the controller on the local network; no cloud service or internet access is needed",
+   "No physical panel controls; all operation is through the web page",
+   "Each block sensor is read by one input pin; the H-bridge has no current-sense feedback"
+  ],
+  "clarifying_questions": [
+   "How much current does the train draw at full speed, and how many locomotives will run at once? This sets the H-bridge and adapter rating.",
+   "Which IR sensor type do you plan to use: break-beam (emitter and receiver on opposite sides of the track) or reflective (both on one side)? This changes the mounting and wiring.",
+   "Should the layout also have manual controls, such as a physical throttle knob or turnout switches, or is the web page the only interface?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Wi-Fi link (ESP32 or equivalent) hosting the web page",
+    "why": "The only operator interface is a web page on the home WiFi, so the controller needs a Wi-Fi radio and an on-board web server.",
+    "sources": [
+     "https://hackaday.io/project/206130-esp32-model-railway-controller",
+     "https://www.elektormagazine.com/labs/esp32-model-railway-track-controller"
+    ]
+   },
+   {
+    "feature": "H-bridge motor driver with PWM speed and direction control",
+    "why": "A 12V DC train needs an H-bridge to reverse polarity and PWM to vary speed, driven from the controller's logic outputs.",
+    "sources": [
+     "https://www.instructables.com/WiFi-DCC-Command-Station-for-Model-Railway"
+    ]
+   },
+   {
+    "feature": "Short-circuit and overload protection with track power cut-off",
+    "why": "Model track shorts and stalled motors can overheat the H-bridge and wiring, so track power must be shut off on a fault.",
+    "sources": [
+     "https://www.instructables.com/WiFi-DCC-Command-Station-for-Model-Railway"
+    ]
+   },
+   {
+    "feature": "PCA9685 PWM driver over I2C for the 4 turnout servos",
+    "why": "The ESP32 lacks enough clean PWM outputs for four servos; a PCA9685 generates the 50 Hz servo signals over two wires.",
+    "sources": [
+     "https://hackaday.io/project/206130-esp32-model-railway-controller",
+     "https://digitalmonk.biz/case-study-esp32-model-railway-track-controller"
+    ]
+   },
+   {
+    "feature": "Separate regulated 5-6V supply for the servos",
+    "why": "Servo current spikes can brown out or reset the logic board, so servos need their own supply with a common ground.",
+    "sources": []
+   },
+   {
+    "feature": "Digital input per IR block sensor (3 inputs) with pull-up or conditioning",
+    "why": "Each block's presence signal must be read reliably on a GPIO, and the sensor output needs a defined logic level to avoid false occupancy.",
+    "sources": []
+   },
+   {
+    "feature": "Failsafe that cuts track power when the web connection is lost",
+    "why": "A train left running with no operator can crash or derail, so the controller must stop the motor when the web session drops.",
+    "sources": []
+   },
+   {
+    "feature": "Live status display on the web page (block occupancy, turnout and speed state)",
+    "why": "The operator needs to see block occupancy and turnout positions, which products deliver via a live web dashboard.",
+    "sources": [
+     "https://www.elektormagazine.com/labs/esp32-model-railway-track-controller"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Track power relay or contactor",
+    "why": "A relay can isolate the track supply independently of the H-bridge, adding a hard cut-off for safety and for isolated sections.",
+    "sources": [
+     "https://hackaday.io/project/206130-esp32-model-railway-controller"
+    ]
+   },
+   {
+    "feature": "Over-the-air firmware update",
+    "why": "Lets the hobbyist update the controller over WiFi without reconnecting a programmer.",
+    "sources": [
+     "https://hackaday.io/project/206130-esp32-model-railway-controller"
+    ]
+   },
+   {
+    "feature": "Physical emergency stop button",
+    "why": "A hardware stop works even if the web page or WiFi fails, though the spec currently has no panel controls.",
+    "sources": []
+   },
+   {
+    "feature": "Motor current sense on the H-bridge",
+    "why": "Measuring motor current gives overload detection and stall detection beyond a simple fuse, but the spec excludes it for now.",
+    "sources": []
+   },
+   {
+    "feature": "Physical throttle knob or encoder with detent",
+    "why": "A hardware throttle gives tactile speed control when the phone or WiFi is unavailable, which the clarifying question asks about.",
+    "sources": [
+     "https://www.zavavov.com/tcsrc"
+    ]
+   },
+   {
+    "feature": "Status LEDs for power, WiFi and track power",
+    "why": "Simple indicators show at a glance whether the board is powered, connected and energising the track.",
+    "sources": []
+   },
+   {
+    "feature": "Fuse on the 12V track supply and on the adapter input",
+    "why": "A fuse limits damage from a short before the H-bridge or adapter is harmed.",
+    "sources": [
+     "https://www.instructables.com/WiFi-DCC-Command-Station-for-Model-Railway"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "ESP32 Model Railway Controller | Hackaday.io",
+    "url": "https://hackaday.io/project/206130-esp32-model-railway-controller"
+   },
+   {
+    "title": "The Future of Model Train Controls? The Hand Cab Wifi Throttle",
+    "url": "https://www.youtube.com/watch?v=k2sqdEJZrbg"
+   },
+   {
+    "title": "https://www.instructables.com/WiFi-DCC-Command-Station-for-Model-Railway/",
+    "url": "https://www.instructables.com/WiFi-DCC-Command-Station-for-Model-Railway"
+   },
+   {
+    "title": "ESP32 Model Railway Track Controller | Case Study",
+    "url": "https://digitalmonk.biz/case-study-esp32-model-railway-track-controller"
+   },
+   {
+    "title": "Wireless hand controller for model railway “TCS-RC” - ZAVAVOV",
+    "url": "https://www.zavavov.com/tcsrc"
+   },
+   {
+    "title": "ESP32 Model Railway Track Controller | Elektor Magazine",
+    "url": "https://www.elektormagazine.com/labs/esp32-model-railway-track-controller"
+   },
+   {
+    "title": "Digital model railway control systems",
+    "url": "https://en.wikipedia.org/wiki/Digital_model_railway_control_systems"
+   },
+   {
+    "title": "ThrottleCard - Precision Model Railway Control",
+    "url": "https://throttlecard.com"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all eight must-have features with a sensible three-supply architecture: the ESP32 hosts the WiFi page, the TB6612FNG drives the train, the PCA9685 runs four servos from a separate 5 V supply, and three FC-51 sensors read the blocks. The track fuse is a catalog gap that is already listed in missing_from_catalog, so it is acceptable.</summary>\n<parameter name=\"issues\">[{\"severity\": \"minor\", \"message\": \"The TB6612FNG is rated about 1.2 A continuous (3.2 A is peak only). A 3 A track supply and fuse can therefore overheat the driver if a locomotive stalls or draws more than about 1 A for long. Keep the train's running current well under 1 A, or move to a higher-current driver such as the BTS7960 alternative for heavier trains.\", \"instance_ids\": [\"hbridge\", \"track_psu\"]}, {\"severity\": \"minor\", \"message\": \"The 5 V 4 A psu_5v is more supply than the ESP32 and PCA9685 logic side need. It is acceptable but could be a smaller adapter to save cost.\", \"instance_ids\": [\"psu_5v\"]}]",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Wi-Fi link (ESP32 or equivalent) hosting the web page",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "H-bridge motor driver with PWM speed and direction control",
+     "status": "covered",
+     "instance_ids": [
+      "hbridge"
+     ]
+    },
+    {
+     "feature": "Short-circuit and overload protection with track power cut-off",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "PCA9685 PWM driver over I2C for the 4 turnout servos",
+     "status": "covered",
+     "instance_ids": [
+      "servo_driver",
+      "turnout_1",
+      "turnout_2",
+      "turnout_3",
+      "turnout_4"
+     ]
+    },
+    {
+     "feature": "Separate regulated 5-6V supply for the servos",
+     "status": "covered",
+     "instance_ids": [
+      "servo_psu"
+     ]
+    },
+    {
+     "feature": "Digital input per IR block sensor (3 inputs) with pull-up or conditioning",
+     "status": "covered",
+     "instance_ids": [
+      "block_1_ir",
+      "block_2_ir",
+      "block_3_ir"
+     ]
+    },
+    {
+     "feature": "Failsafe that cuts track power when the web connection is lost",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Live status display on the web page (block occupancy, turnout and speed state)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A WiFi-controlled model railway controller: an ESP32 hosts a web page that sets PWM speed and direction for a 12V DC train through an H-bridge, positions four turnout servos through a PCA9685, and reports block occupancy from three IR sensors.",
+  "assumptions": [
+   "The 12V DC train's own motor is the load and is already owned by the user, so it is not in the BOM. A TB6612FNG (3.2 A peak per channel) matches a 3 A track fuse; a heavier locomotive needs the BTS7960 alternative.",
+   "Block detection uses reflective IR sensors (FC-51 modules), mounted under the track in each block. If break-beam sensors are chosen instead, the FC-51 swaps for a break-beam pair on the same GPIO input.",
+   "Three separate supplies with a shared ground: psu_5v (5 V 4 A) powers only the ESP32 5V pin and the logic side; servo_psu (5 V 2 A) powers the PCA9685 V+ rail for the servos so their stall spikes do not reach the controller; track_psu (12 V 3 A) feeds the H-bridge motor supply.",
+   "The servo supply is sized for a few small servos; if all four turnouts move at once, the 2 A adapter is near its limit, so use a larger 5-6 V supply for heavier turnout servos.",
+   "Track power is cut in firmware when the web session drops or a fault is seen (no hardware relay). A track power relay or contactor is an optional extra for a hard cut-off.",
+   "Track fault protection is a 3 A slow-blow glass fuse in the 12V track feed; the H-bridge has no current-sense feedback in this design. The fuse is a standard part to be bought and fitted in the track feed.",
+   "Optional extras left out: physical emergency stop button, status LEDs, physical throttle knob, over-the-air firmware update, motor current sense.",
+   "Board 3.3 V logic: H-bridge signal pins accept 3.3 V, and the FC-51 is powered from 3.3 V so its OUT stays within the ESP32 limit."
+  ],
+  "clarifying_questions": [
+   "How much current does the train draw at full speed, and how many locomotives run at once? This sets the track fuse and the 12V adapter rating (the BOM assumes a 3 A class).",
+   "Will the IR sensors be reflective (FC-51 under the track) or break-beam? The BOM assumes reflective."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: WiFi web server, PWM for the H-bridge, I2C master for the PCA9685, GPIO inputs for the block sensors",
+    "interface": "i2c",
+    "why": "Has WiFi and enough GPIO and I2C for this design. It is 3.3 V logic, which suits all the chosen modules.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "hbridge",
+    "id": "tb6612fng",
+    "quantity": 1,
+    "role": "Dual H-bridge that switches the 12V track supply to the train motor, with PWM speed and direction control",
+    "interface": "pwm",
+    "why": "Right-sized for a model train, with 3.2 A peak per channel and built-in flyback diodes. Its 3.3 V logic matches the board, and it is cheaper and more efficient than the BTS7960.",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_driver",
+    "id": "pca9685",
+    "quantity": 1,
+    "role": "16-channel PWM driver that generates the 50 Hz signals for the four turnout servos over I2C",
+    "interface": "i2c",
+    "why": "Frees the ESP32 from servo timing and drives four servos from two I2C wires.",
+    "name": "PCA9685 16-Channel 12-bit PWM / Servo Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "turnout_1",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Turnout 1 servo (PCA9685 channel 0)",
+    "interface": "pwm",
+    "why": "Small, cheap servo that is enough for a model turnout blade.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "turnout_2",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Turnout 2 servo (PCA9685 channel 1)",
+    "interface": "pwm",
+    "why": "Same as turnout 1.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "turnout_3",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Turnout 3 servo (PCA9685 channel 2)",
+    "interface": "pwm",
+    "why": "Same as turnout 1.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "turnout_4",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Turnout 4 servo (PCA9685 channel 3)",
+    "interface": "pwm",
+    "why": "Same as turnout 1.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "block_1_ir",
+    "id": "fc51_ir_obstacle_sensor",
+    "quantity": 1,
+    "role": "Presence sensor for track block 1 (OUT goes LOW when the train is above it)",
+    "interface": "gpio",
+    "why": "Digital presence output with an onboard pull-up, so it reads cleanly on a GPIO. It is powered from 3.3 V.",
+    "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   },
+   {
+    "instance_id": "block_2_ir",
+    "id": "fc51_ir_obstacle_sensor",
+    "quantity": 1,
+    "role": "Presence sensor for track block 2",
+    "interface": "gpio",
+    "why": "Same as block 1.",
+    "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   },
+   {
+    "instance_id": "block_3_ir",
+    "id": "fc51_ir_obstacle_sensor",
+    "quantity": 1,
+    "role": "Presence sensor for track block 3",
+    "interface": "gpio",
+    "why": "Same as block 1.",
+    "name": "FC-51 IR Obstacle Avoidance Sensor Module (HW-201)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/ir-obstacle-sensor-fc-51"
+   },
+   {
+    "instance_id": "psu_5v",
+    "id": "adafruit_5v_4a_psu_1466",
+    "quantity": 1,
+    "role": "5 V supply for the ESP32 5V pin and the PCA9685 logic side",
+    "interface": "power",
+    "why": "Keeps the controller on its own supply, away from servo current spikes.",
+    "name": "Adafruit 5V 4A (4000mA) Switching Power Supply - UL Listed (product 1466)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.adafruit.com/product/1466"
+   },
+   {
+    "instance_id": "servo_psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Separate 5 V supply for the PCA9685 V+ rail and the four turnout servos",
+    "interface": "power",
+    "why": "Isolates servo stall spikes from the controller's supply so they cannot reset the board.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "track_psu",
+    "id": "adapter_12v_3a",
+    "quantity": 1,
+    "role": "12 V track supply feeding the H-bridge motor supply (VM)",
+    "interface": "power",
+    "why": "Gives 3 A for the train motor, with headroom for normal running.",
+    "name": "12V 3A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "hbridge",
+    "with_id": "bts7960_driver",
+    "tradeoff": "43 A peak capacity for a heavier locomotive or a stall-heavy motor. It is over-designed for a typical model train and needs a 5 V VCC rail."
+   },
+   {
+    "replace_id": "servo_psu",
+    "with_id": "adafruit_5v_4a_psu_1466",
+    "tradeoff": "Gives 4 A of headroom for servos moving together, at higher cost. Use it if all turnouts move at once often."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and a native USB port for a more capable web UI, at a higher cost. ESP32-DevKitC is enough for this design."
+   }
+  ],
+  "power_plan": "Three supplies with a shared ground. (1) psu_5v (adafruit_5v_4a_psu_1466, mains adapter, 5 V 4 A) feeds the ESP32 5V pin and the logic side. (2) servo_psu (adapter_5v_2a, 5 V 2 A, mains adapter) feeds the PCA9685 V+ rail for the four SG90 servos, isolated from the controller. (3) track_psu (adapter_12v_3a, mains adapter) feeds the TB6612FNG VM through a 3 A inline track fuse as the short-circuit guard. The ESP32 3.3 V rail powers the FC-51 sensors and the TB6612FNG logic pins. The firmware disables the H-bridge when the web session drops. All grounds are tied together. Mains wiring of all adapters must be done by a qualified person.",
+  "missing_from_catalog": [
+   "3 A slow-blow 5x20 mm inline fuse holder for the 12 V track feed (protects the track wiring and the H-bridge)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "PWMA"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Train speed PWM into TB6612FNG channel A"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "AIN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Train direction input 1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "AIN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Train direction input 2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "STBY"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HIGH enables the H-bridge; firmware drops it LOW when the web session is lost"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to PCA9685, default SDA pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to PCA9685, default SCL pin"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "PWM0"
+    },
+    "to": {
+     "instance_id": "turnout_1",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Turnout 1 servo, channel 0"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "PWM1"
+    },
+    "to": {
+     "instance_id": "turnout_2",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Turnout 2 servo, channel 1"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "PWM2"
+    },
+    "to": {
+     "instance_id": "turnout_3",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Turnout 3 servo, channel 2"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "PWM3"
+    },
+    "to": {
+     "instance_id": "turnout_4",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Turnout 4 servo, channel 3"
+   },
+   {
+    "from": {
+     "instance_id": "block_1_ir",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Block 1 occupancy, active LOW; onboard pull-up, input-only pin is fine"
+   },
+   {
+    "from": {
+     "instance_id": "block_2_ir",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO35"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Block 2 occupancy, active LOW"
+   },
+   {
+    "from": {
+     "instance_id": "block_3_ir",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO36"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Block 3 occupancy, active LOW"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_main",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "servo_driver"
+    ],
+    "pullups": "Onboard pull-ups on the PCA9685 breakout (not added externally)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu_5v",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5 V 4 A supply to the ESP32 5V pin for the controller; the barrel sleeve (negative) goes to board GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "VCC"
+    },
+    "note": "PCA9685 logic supply from the 3.3 V rail, keeps I2C at 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "servo_psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "V+"
+    },
+    "note": "Servo power rail, isolated from the controller supply"
+   },
+   {
+    "from": {
+     "instance_id": "servo_psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "note": "Servo supply ground shared with the PCA9685"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "turnout_1",
+     "pin": "VCC"
+    },
+    "note": "Servo power via the channel 0 header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "turnout_2",
+     "pin": "VCC"
+    },
+    "note": "Servo power via the channel 1 header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "turnout_3",
+     "pin": "VCC"
+    },
+    "note": "Servo power via the channel 2 header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "V+"
+    },
+    "to": {
+     "instance_id": "turnout_4",
+     "pin": "VCC"
+    },
+    "note": "Servo power via the channel 3 header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "turnout_1",
+     "pin": "GND"
+    },
+    "note": "Servo ground via header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "turnout_2",
+     "pin": "GND"
+    },
+    "note": "Servo ground via header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "turnout_3",
+     "pin": "GND"
+    },
+    "note": "Servo ground via header row"
+   },
+   {
+    "from": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "turnout_4",
+     "pin": "GND"
+    },
+    "note": "Servo ground via header row"
+   },
+   {
+    "from": {
+     "instance_id": "track_psu",
+     "pin": "+12V"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "VM"
+    },
+    "note": "12 V track feed to motor supply, through the 3 A slow-blow inline fuse holder (not in catalog)"
+   },
+   {
+    "from": {
+     "instance_id": "track_psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Track supply ground tied to the controller ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "VCC"
+    },
+    "note": "TB6612FNG logic supply from 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "hbridge",
+     "pin": "GND"
+    },
+    "note": "Common ground for the H-bridge logic and power"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "block_1_ir",
+     "pin": "VCC"
+    },
+    "note": "FC-51 powered from 3.3 V so OUT stays within GPIO limits"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "block_2_ir",
+     "pin": "VCC"
+    },
+    "note": "FC-51 powered from 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "block_3_ir",
+     "pin": "VCC"
+    },
+    "note": "FC-51 powered from 3.3 V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "block_1_ir",
+     "pin": "GND"
+    },
+    "note": "Sensor ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "block_2_ir",
+     "pin": "GND"
+    },
+    "note": "Sensor ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "block_3_ir",
+     "pin": "GND"
+    },
+    "note": "Sensor ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_driver",
+     "pin": "GND"
+    },
+    "note": "Logic ground shared with the PCA9685"
+   }
+  ],
+  "firmware_pin_map": {
+   "TRAIN_PWM": "GPIO25",
+   "TRAIN_AIN1": "GPIO26",
+   "TRAIN_AIN2": "GPIO27",
+   "TRAIN_STBY": "GPIO32",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "BLOCK1_IR": "GPIO34",
+   "BLOCK2_IR": "GPIO35",
+   "BLOCK3_IR": "GPIO36"
+  },
+  "wiring_notes": [
+   "Power the H-bridge motor supply last: first wire and check the logic side (ESP32 on psu_5v), then add the 12 V track feed through the 3 A slow-blow fuse holder, which is not in the catalog and must be bought and fitted.",
+   "Train motor is not in the BOM and has no catalog pin entry: the motor leads must go to the TB6612FNG AO1 (load plus) and AO2 (load minus) outputs. AO1 and AO2 are still unconnected in this plan because no motor instance exists; add the motor to the BOM before wiring them. Leave BIN1, BIN2, PWMB, BO1, BO2 unused.",
+   "Turnout servos plug into PCA9685 channels 0-3 with the signal on the PWM row, V+ in the middle row and GND on the outer row. Leave OE unconnected so outputs stay enabled. PCA9685 address is 0x40 (A0-A5 not bridged). Set PWM frequency to 50 Hz in firmware.",
+   "Keep all grounds common: the psu_5v barrel sleeve (negative), servo_psu, track_psu, the H-bridge, the PCA9685 and the FC-51 modules must share the ESP32 GND.",
+   "Do not feed the servo V+ rail from the board 5V pin; use servo_psu only. Do not power the FC-51 from a GPIO; use the 3V3 pin.",
+   "Firmware sets STBY LOW (H-bridge disabled) when the WiFi web session drops or a fault is seen, since there is no hardware track cut-off relay.",
+   "Avoid strapping, boot-sensitive and flash pins (GPIO0, 2, 5, 12, 15, 1, 3, 6-11). The IR outputs use GPIO34-36, which are input-only and have no pull-ups; the FC-51 onboard pull-ups are used.",
+   "Debounce the IR inputs: require a few consecutive LOW reads and ignore edges within about 50 ms.",
+   "Adjust each FC-51 blue potentiometer for reach over the track; black or glossy trains are seen only at short range."
+  ],
+  "safety_warnings": [
+   "The 100-240 VAC mains side of all three wall adapters (psu_5v, servo_psu, track_psu) must be wired by a qualified person; only DC outputs are used by the maker.",
+   "The 12 V track feed can deliver up to 3 A: always fit the 3 A slow-blow fuse in the track feed and never short the track rails.",
+   "Keep the 12 V track supply away from the 5 V and 3.3 V logic: never connect 12 V to the ESP32 or any 3.3 V or 5V pin.",
+   "The psu_5v adapter gets warm under load; keep it ventilated."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "hbridge.AO1 must be connected.",
+     "instance_ids": [
+      "hbridge"
+     ],
+     "pins": [
+      "hbridge.AO1"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "hbridge.AO2 must be connected.",
+     "instance_ids": [
+      "hbridge"
+     ],
+     "pins": [
+      "hbridge.AO2"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 192,
+    "output_tokens": 1491,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 8339,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3536,
+    "output_tokens": 2315,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 10836,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 22158,
+    "output_tokens": 11945,
+    "cache_read_tokens": 108159,
+    "cache_write_tokens": 0,
+    "latency_ms": 47787,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8776,
+    "output_tokens": 6213,
+    "cache_read_tokens": 11904,
+    "cache_write_tokens": 0,
+    "latency_ms": 27277,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 48792,
+    "output_tokens": 13629,
+    "cache_read_tokens": 7413,
+    "cache_write_tokens": 0,
+    "latency_ms": 50757,
+    "initial_error_codes": [
+     "UNKNOWN_PIN",
+     "VOLTAGE_MISMATCH",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 148567,
+  "est_cost_usd": 0.027445
+ },
+ "sourcing": []
+}

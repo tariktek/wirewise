@@ -1,0 +1,567 @@
+{
+ "spec": {
+  "product_type": "Banyo nem kontrol cihazı (fan röle kontrolü)",
+  "summary": "Banyodaki bağıl nemi ölçer; nem %70'in üzerine çıktığında fanı otomatik çalıştırır, nem düşünce fanı kapatır.",
+  "use": "Ev banyosunda duvara veya tavana sabit monte edilir. Kullanıcı ayar yapmadan çalışır; duş ve banyo sonrası nem artınca fan kendiliğinden devreye girer.",
+  "environment": "İç mekân, banyo ortamı: yüksek nem, buhar ve zaman zaman sıçrayan su. Elektronik kısım sıçrama almayacak şekilde kapalı bir kutuda olmalı; sensör buhara açık ama doğrudan su püskürtmeyen yerde durmalı.</environment>\n<parameter name=\"inputs\">[\"Nem sensörü (bağıl nem, %70 eşiği)\"]",
+  "inputs": [
+   "Nem sensörü (bağıl nem, %70 eşiği)"
+  ],
+  "outputs": [
+   "Röle ile fanın açılıp kapatılması"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Fan mevcut bir banyo fanı; cihaz fanı bir röle üzerinden açıp kapatır (şebeke gerilimi bağlantısı kalifiye elektrikçi tarafından yapılmalı).",
+   "Cihaz sabit monte edildiği için şebeke adaptörüyle (ya da şebekeye bağlı bir güç kaynağıyla) beslenir; pil gerekmez.",
+   "Açma eşiği %70; histerezis olarak fan yaklaşık %65'in altına düşünce kapanır, böylece fan sürekli aç-kapa yapmaz.",
+   "Fan nem düşene kadar açık kalır; ayrı bir zaman sınırı (ör. 30 dk) yoktur.",
+   "Durum göstergesi (LED) eklenmedi; cihaz sadece fanı kontrol ettiği için ek arayüz gerekmez.",
+   "Kablosuz bağlantı, uygulama ve uzaktan izleme yok; cihaz tek başına çalışır.",
+   "Duvar anahtarı ile manuel açma/kapama yok."
+  ],
+  "clarifying_questions": [
+   "Fan şebeke gerilimiyle (230 V AC) mi çalışıyor, yoksa düşük gerilimli (ör. 12 V DC) bir fan mı? Bu, röle ve güç kaynağının türünü belirler.",
+   "Fan nem düşünce otomatik kapansın mı, yoksa belirli bir süre (ör. 20-30 dakika) çalıştıktan sonra mı kapansın?",
+   "Cihazın yanında manuel açma/kapama tuşu ya da nem değerini gösteren bir ekran olsun mu?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Bağıl nem sensörü",
+    "why": "Cihazın açma ve kapama kararı doğrudan banyodaki bağıl nem ölçümüne dayandığı için sensör olmadan cihaz çalışamaz.",
+    "sources": [
+     "https://www.robotistan.com/Data/EditorFiles/smart-home-project-book_compressed%20%281%29.pdf"
+    ]
+   },
+   {
+    "feature": "Fanı açıp kapatan röle çıkışı",
+    "why": "Fan şebeke veya yüksek akımla çalıştığı için cihazın fanı bir röle üzerinden anahtarlaması gerekir; ayrıca röle kontak akımı fan yüküne uygun seçilmelidir.",
+    "sources": [
+     "https://www.robotistan.com/Data/EditorFiles/smart-home-project-book_compressed%20%281%29.pdf",
+     "https://www.youtube.com/watch?v=-F5pkcu4WiE",
+     "https://www.kontrolyum.com/Data/EditorFiles/KontrolyumFiyatListesi2020.pdf"
+    ]
+   },
+   {
+    "feature": "Güç kaynağı / adaptör girişi",
+    "why": "Cihaz sabit monte edildiği ve pil kullanılmadığı için sensör, kontrol devresi ve röleyi besleyecek bir güç kaynağı zorunludur.",
+    "sources": []
+   },
+   {
+    "feature": "Sıçramaya karşı kapalı kutu muhafaza",
+    "why": "Banyo ortamında yüksek nem, buhar ve sıçrayan su bulunduğundan elektronik kısım kapalı bir kutuda olmazsa kısa devre ve elektrik çarpma riski doğar.",
+    "sources": []
+   },
+   {
+    "feature": "Nem sensörünün buhara açık, suya kapalı yerleşimi",
+    "why": "Sensörün buhardan gerçek nemi ölçebilmesi, ama doğrudan su püskürmemesi gerektiği için yerleşimi ve koruması cihazın doğru çalışması için şarttır.",
+    "sources": []
+   },
+   {
+    "feature": "Şebeke tarafı sigorta ve yalıtım",
+    "why": "Fan şebeke gerilimiyle çalışıyorsa röle devresinin aşırı akıma karşı korunması ve şebekeden yalıtılması gerekir; bu bağlantı kalifiye elektrikçi tarafından yapılmalıdır.",
+    "sources": [
+     "https://www.kontrolyum.com/Data/EditorFiles/KontrolyumFiyatListesi2020.pdf"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Manuel açma/kapama tuşu",
+    "why": "Kullanıcının fanı nem koşulundan bağımsız olarak elle çalıştırabilmesi için kullanışlıdır; spec'te şu an yok.",
+    "sources": [
+     "https://www.kontrolyum.com/Data/EditorFiles/KontrolyumFiyatListesi2020.pdf"
+    ]
+   },
+   {
+    "feature": "Nem değerini gösteren ekran veya durum LED'i",
+    "why": "Fanın açık mı kapalı mı olduğunu ve ölçülen nem değerini kullanıcıya göstermek için yaygın bir ekstradır.",
+    "sources": [
+     "https://www.kontrolyum.com/Data/EditorFiles/KontrolyumFiyatListesi2020.pdf"
+    ]
+   },
+   {
+    "feature": "Kablosuz bağlantı modülü",
+    "why": "Akıllı röle ürünlerinde uzaktan izleme ve zamanlama için kullanılır; spec'te kapsam dışıdır ama ileride eklenebilir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=-F5pkcu4WiE"
+    ]
+   },
+   {
+    "feature": "Sıcaklık sensörü",
+    "why": "Nem yoğunlaşması ve ölçüm doğruluğu için sıcaklık da ölçülerek daha isabetli kontrol yapılabilir.",
+    "sources": [
+     "https://www.robotistan.com/Data/EditorFiles/smart-home-project-book_compressed%20%281%29.pdf"
+    ]
+   },
+   {
+    "feature": "Zaman sınırlı çalışma (zamanlayıcı)",
+    "why": "Fanın nem düşmese bile belirli bir süre sonra kapanmasını sağlamak için kullanılabilir; spec'te şu an yok.",
+    "sources": [
+     "https://www.youtube.com/watch?v=-F5pkcu4WiE"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Banyo | Wc Fanı Nedir? - SUVSAN İklimlendirme",
+    "url": "https://suvsan.com/banyo-wc-fani-nedir-ne-ise-yarar"
+   },
+   {
+    "title": "🚿 Banyo Menfezine Fan Takıp Akıllandırdım! | Küfe Son! 🧠💨",
+    "url": "https://www.youtube.com/watch?v=-F5pkcu4WiE"
+   },
+   {
+    "title": "TBF Banyo Fanları - TERMOFAN.COM.TR",
+    "url": "https://termofan.com.tr/product-details/tbf-banyo-fanlari"
+   },
+   {
+    "title": "Ürünler: Kontrol Kartları ve Sensörler | Elyatron Teknoloji",
+    "url": "https://elyatron.com/urunler"
+   },
+   {
+    "title": "Banyo Havalandırma Fanı: Nem ve Koku Çözümü | Bolhava",
+    "url": "https://bolhava.com/blog/banyo-havalandirma-fani-ise-yariyor-mu"
+   },
+   {
+    "title": "FiYAT LiSTESi www.kontrolyum.com",
+    "url": "https://www.kontrolyum.com/Data/EditorFiles/KontrolyumFiyatListesi2020.pdf"
+   },
+   {
+    "title": "https://www.robotistan.com/Data/EditorFiles/smart-home-project-book_compressed%20%281%29.pdf",
+    "url": "https://www.robotistan.com/Data/EditorFiles/smart-home-project-book_compressed%20%281%29.pdf"
+   },
+   {
+    "title": "Küf ve Nem Sorununa Karşı Evde Alınabilecek Önlemler",
+    "url": "https://www.karaca.com/blog/kuf-ve-nem-sorununa-karsi-evde-alinabilecek-onlemler"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Kablolama çalışır: SHT31 3V3/GND/GPIO21/GPIO22 ile I2C'ye, röle 5V/GND/GPIO26 ile sürülüyor ve firmware_pin_map bu sinyallerle eşleşiyor. Şebeke tarafı için güvenlik uyarıları mevcut; yalnızca küçük iyileştirmeler önerilir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Röle modülü aktif-LOW olduğu için yazılımda GPIO26'nın başlangıçta HIGH yapılması not edilmiş; buna ek olarak 3.3 V sinyalle kapanma testi wiring_notes'ta var. Kullanıcıya test adımını bir 'ilk çalıştırma kontrolü' olarak açıkça ekleyin: röle tıkladığında fan kapanmalı, yanlış çalışırsa modül değiştirilmeli.",
+     "instance_ids": [
+      "fan_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Şebeke tarafındaki bağlantılar (faz, nötr, toprak, sigorta, klemens) devre listesinde yer almıyor; yalnızca notlarda anlatılıyor. Bir acemi için sigortanın COM önünde olduğu ve nötr/toprağın röleden geçmediği net bir şekilde belirtilmeli.",
+     "instance_ids": [
+      "fan_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Sensör buhara açık ama suya kapalı bir noktada olacak; sensör kablosunun kutudan çıkış noktasında rakor/yalıtım kullanılması ve kablonun nem sızdırmayacak şekilde yönlendirilmesi notlara eklenmeli.",
+     "instance_ids": [
+      "humidity_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Banyodaki bağıl nemi ölçen ve nem %70'in üzerine çıkınca banyo fanını bir röle ile otomatik açıp, nem yaklaşık %65'in altına düşünce kapatan kompakt bir cihaz. Elektronik kısım sıçramaya karşı kapalı bir kutuda, sensör ise buhara açık ama suya kapalı bir noktada duracak.",
+  "assumptions": [
+   "ESP32-DevKitC seçildi: nem sensörü ve röleyi kontrol eder; kablosuz bağlantı gerekmediği için WiFi/BLE kullanılmıyor.",
+   "Nem sensörü SHT31 seçildi (I2C, 3.3 V, dahili pull-up'lı breakout): DHT22'ye göre nem ölçümü daha doğru ve hızlı. Sensör SDA=GPIO21, SCL=GPIO22 ile bağlanır.",
+   "Açma eşiği %70, kapanma eşiği %65 histerezis olarak yazılımda uygulanır; fan sürekli aç-kapa yapmaz.",
+   "Fan nem düşene kadar açık kalır; zaman sınırı yok (spec'e uygun).",
+   "Röle GPIO26'dan sürülür. Seçilen 1 kanallı 5 V röle modülü çoğunlukla aktif-LOW çalışır; 3.3 V tetiklemeli olduğu, yani ESP32 3.3 V sinyaliyle güvenilir kapandığı kontrol edilmeli (değilse 3.3 V tetiklemeli bir röle modülü seçilmeli).",
+   "Fan 230 V AC varsayıldı: röle kontakları fan yükünü ve sigortayı kaldıracak şekilde seçilmeli; şebeke tarafı kalifiye bir elektrikçi tarafından bağlanmalı. Fan 12 V DC ise plan değişir.",
+   "Sensör buhara açık, doğrudan su püskürtmeyen bir yere monte edilmeli; elektronik kutu sıçramaya kapalı olmalı.",
+   "Opsiyonel (eklenmedi): durum LED'i, manuel açma/kapama tuşu, nem gösterge ekranı, zamanlayıcı, kablosuz uzaktan izleme."
+  ],
+  "clarifying_questions": [
+   "Banyo fanı 230 V AC mi yoksa 12 V DC mi? Röle kontağının ve sigortanın seçimi buna bağlı.",
+   "Fan nem düşünce otomatik kapansın mı, yoksa ek olarak belirli bir süre (ör. 20-30 dk) sonra da kapansın mı?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: nemi okur, histerezisli kararı verir, röleyi sürer",
+    "interface": "i2c",
+    "why": "Ucuz, yaygın, 3.3 V I2C ve GPIO'ları bol; bu kontrol için yeterli. Kablosuz gerekmediği için WiFi kullanılmayacak.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "humidity_sensor",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Banyo bağıl nem ve sıcaklık ölçümü (I2C, 0x44)",
+    "interface": "i2c",
+    "why": "Nem ölçümü DHT22'ye göre daha doğru ve hızlı; 3.3 V ile doğrudan çalışır.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Banyo fanının açılıp kapatılması (kontak üzerinden şebeke yükü)",
+    "interface": "gpio",
+    "why": "Fanı elektriksel olarak izole eden tek kanallı röle; opto-izoleli modül kontrol devresini şebekeden ayırır.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "sht31",
+    "with_id": "dht22",
+    "tradeoff": "Daha ucuz ve tek hat (GPIO) kullanır, ama nem doğruluğu ve okuma hızı daha düşük; 2 saniyede bir okuma."
+   },
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha güçlü ve USB'li, ama bu basit kontrol için gereksiz ve daha pahalı."
+   }
+  ],
+  "power_plan": "5 V 2 A adaptör (barrel jack - vida terminali) hem ESP32'nin 5V pinini hem röle modülünü besler; GND'ler ortaktır. SHT31 ESP32'nin 3V3 pininden beslenir. Tüketim düşüktür (ESP32 ~80 mA, röle bobini ~70 mA). Fanın şebeke beslemesi röle kontağından geçer; kalifiye bir elektrikçi tarafından yapılmalı ve fan hattına uygun sigorta konmalıdır.",
+  "missing_from_catalog": [
+   "Sıçramaya dayanıklı kapalı plastik kutu (en az IP54) ve kablo rakorları: elektronik kutu içinde kalır, sensör havalandırmalı bir delikten veya kutu dışına çıkar.",
+   "Fan şebeke bağlantısı için klemens bloğu ve yalıtımlı kablo: kalifiye elektrikçi tarafından yapılacak.",
+   "Şebeke hattı için sigorta (2 A, 250 V) ve sigorta yuvası: kalifiye elektrikçi tarafından röle kontağının önüne bağlanacak."
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "VIN"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "SHT31 3.3 V ile beslenir (3V3 pini, 500 mA sınırının çok altında)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sol sıradaki GND pini sensöre."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı (varsayılan SDA pini)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı (varsayılan SCL pini)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Röle modülü 5 V ile beslenir; adaptörden gelen 5 V rayından."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sağ sıradaki GND pini röleye; tüm GND'ler ortak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle sürücü girişi. Modül aktif-LOW; 3.3 V sinyalle kapandığı test edilmeli. Açılışta GPIO26 kısa süreliğine belirsiz olabilir, yazılım başlangıçta pini HIGH yapmalı."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "humidity_sensor"
+    ],
+    "pullups": "SHT31 breakout üzerindeki dahili pull-up dirençleri (ek direnç eklenmez)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "VIN"
+    },
+    "note": "SHT31 3.3 V beslemesi."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "VCC"
+    },
+    "note": "Röle 5 V beslemesi; 5 V kaynağı harici 5 V 2 A adaptör (barrel jack)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "humidity_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensör GND'si ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "GND"
+    },
+    "note": "Röle GND'si ortak toprak."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "FAN_RELAY_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Önce ESP32 kartını ve SHT31 sensörünü 3V3/GND/GPIO21/GPIO22 ile bağlayıp I2C adresini (0x44) doğrulayın.",
+   "Röleyi 5V ve GND ile besleyin, IN'i GPIO26'ya bağlayın. Röle modülünün 3.3 V sinyalle güvenilir kapanıp kapanmadığını kontrol edin; kapanmıyorsa 3.3 V tetiklemeli bir modül kullanın.",
+   "Yazılımda GPIO26'yı başlangıçta HIGH (röle kapalı) yapın ve histerezisi uygulayın: %70 üzerinde aç, %65 altında kapat.",
+   "Fan ve şebeke bağlantısı: röle COM ucu şebeke faz hattına, NO ucu fan faz girişine gider; sigorta (2 A, 250 V) COM önünde olmalıdır. Nötr ve toprak doğrudan fana gider. Bu işi kalifiye bir elektrikçi yapmalıdır.",
+   "Sensör buhara açık, suya doğrudan maruz kalmayan bir noktaya monte edilmelidir; elektronik kart sıçramaya karşı kapalı kutuda olmalıdır.",
+   "Adaptör ile röle bobininin toplam akımı düşüktür (ESP32 ~80 mA, röle ~70 mA), 2 A adaptör yeterlidir."
+  ],
+  "safety_warnings": [
+   "Fan 230 V AC şebekeyle çalışır: röle COM/NO bağlantıları, sigorta ve klemensler yalnızca kalifiye bir elektrikçi tarafından, enerji kesilmiş durumda yapılmalıdır.",
+   "Şebeke tarafı (faz, nötr, toprak) düşük voltaj devresinden kesinlikle ayrı tutulmalı ve yalıtımlı kablo kullanılmalıdır.",
+   "Elektronik kutu sıçramaya karşı kapalı (en az IP54) olmalı; su ve elektrik bir arada olmamalıdır.",
+   "Li-ion pil kullanılmıyor; yüksek akım devresi yok."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 148,
+    "output_tokens": 1562,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 9437,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4967,
+    "output_tokens": 2375,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 11716,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 21640,
+    "output_tokens": 9688,
+    "cache_read_tokens": 95109,
+    "cache_write_tokens": 0,
+    "latency_ms": 40837,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5412,
+    "output_tokens": 3849,
+    "cache_read_tokens": 2471,
+    "cache_write_tokens": 0,
+    "latency_ms": 17758,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4303,
+    "output_tokens": 1789,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 9328,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 91245,
+  "est_cost_usd": 0.014295
+ },
+ "sourcing": []
+}

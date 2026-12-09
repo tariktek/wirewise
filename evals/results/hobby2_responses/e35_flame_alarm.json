@@ -1,0 +1,587 @@
+{
+ "spec": {
+  "product_type": "Standalone flame detector with audible alarm",
+  "summary": "A small device that watches for the infrared light a flame gives off and sounds a buzzer when it sees one. It works on its own, with no computer or phone link.",
+  "use": "Placed in a room, such as a workshop, kitchen or hobby space, where an open flame or fire could start unnoticed. It is set up once and left running.",
+  "environment": "Indoor, dry, normal room temperature. Keep away from direct sunlight and water.",
+  "inputs": [
+   "1 infrared flame sensor that responds to the flicker of flame light"
+  ],
+  "outputs": [
+   "Piezo buzzer that sounds while a flame is detected"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Indoor use only, mounted or placed in one spot and not moving",
+   "Powered from a USB 5 V supply, which fits a desk, shelf or wall mount",
+   "The buzzer sounds only while the sensor sees a flame and stops when the flame is gone (no latching alarm)",
+   "No status LED, display or reset button, since the buzzer is the only feedback needed",
+   "Sensitivity is fixed in the design, with no user adjustment",
+   "No wireless link and no data logging"
+  ],
+  "clarifying_questions": [
+   "Will it be mounted on a wall or ceiling, or placed on a desk or shelf? A mounted unit may need an adapter power supply and a different enclosure.",
+   "Should the alarm keep sounding after the flame is gone until someone presses a reset button?",
+   "Will it sit near sunlight, incandescent lamps or heaters? Those can cause false alarms, and the answer decides whether the sensor needs a sensitivity adjustment."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "infrared flame sensor (IR photodiode or flame sensor module)",
+    "why": "The device must see the infrared flicker of flame light to detect a fire at all.",
+    "sources": [
+     "https://hackaday.io/project/202896-arduino-flame-detector-with-alarms",
+     "https://www.tiktok.com/discover/white-noise-but-black-noise-fire-detector",
+     "https://www.hackster.io/electroniclovers/diy-flame-alarm-how-to-build-an-infrared-flame-detector-bc8678"
+    ]
+   },
+   {
+    "feature": "piezo buzzer alarm output",
+    "why": "The audible alarm is the only feedback the device gives, so it must have a sounder that drives while flame is seen.",
+    "sources": [
+     "https://hackaday.io/project/202896-arduino-flame-detector-with-alarms",
+     "https://www.tiktok.com/discover/white-noise-but-black-noise-fire-detector"
+    ]
+   },
+   {
+    "feature": "signal conditioning / comparator or amplifier stage (e.g. transistor driver)",
+    "why": "The weak sensor signal must be amplified or thresholded to switch the buzzer reliably.",
+    "sources": [
+     "https://www.tiktok.com/discover/white-noise-but-black-noise-fire-detector",
+     "https://www.hackster.io/electroniclovers/diy-flame-alarm-how-to-build-an-infrared-flame-detector-bc8678"
+    ]
+   },
+   {
+    "feature": "5 V USB power input with regulation/protection diode",
+    "why": "The spec is USB-powered, so a 5 V input with reverse-polarity or flyback protection keeps the circuit safe and stable.",
+    "sources": [
+     "https://www.hackster.io/electroniclovers/diy-flame-alarm-how-to-build-an-infrared-flame-detector-bc8678"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "status LED",
+    "why": "Visual indication helps confirm power and alarm state, though the spec omits it.",
+    "sources": [
+     "https://www.hackster.io/electroniclovers/diy-flame-alarm-how-to-build-an-infrared-flame-detector-bc8678",
+     "https://www.facebook.com/robocrazeindia/videos/build-your-own-flame-detection-system-with-arduino-turn-up-the-heat-on-your-elec/1190610419022943"
+    ]
+   },
+   {
+    "feature": "sensitivity adjustment potentiometer",
+    "why": "Lets the user tune the threshold to avoid false alarms from sunlight or lamps, as the clarifying questions note.",
+    "sources": [
+     "https://www.acornfiresecurity.com/conventional-fire-alarm-equipment/carrier-116-bg-21"
+    ]
+   },
+   {
+    "feature": "latching alarm / reset button",
+    "why": "Keeps the alarm sounding after the flame is gone until acknowledged, a common safety feature.",
+    "sources": [
+     "https://www.acornfiresecurity.com/conventional-fire-alarm-equipment/carrier-116-bg-21"
+    ]
+   },
+   {
+    "feature": "optical filter or sensor window to limit visible light",
+    "why": "Narrow IR filtering reduces false triggers from sunlight and ordinary lamps.",
+    "sources": [
+     "https://hackaday.io/project/202896-arduino-flame-detector-with-alarms"
+    ]
+   },
+   {
+    "feature": "enclosure with wall/ceiling mounting provision",
+    "why": "Protects the sensor and allows fixed placement in a workshop or kitchen.",
+    "sources": [
+     "https://flamedetector.com"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Flame Detectors | Yamin Global",
+    "url": "https://www.yaminglobal.com/fire-detection"
+   },
+   {
+    "title": "DIY Flame Alarm: How to Build an Infrared Flame Detector - Hackster.io",
+    "url": "https://www.hackster.io/electroniclovers/diy-flame-alarm-how-to-build-an-infrared-flame-detector-bc8678"
+   },
+   {
+    "title": "Carrier 116-BG-21 Facade Standalone IR2 Flame Detector",
+    "url": "https://www.acornfiresecurity.com/conventional-fire-alarm-equipment/carrier-116-bg-21"
+   },
+   {
+    "title": "Arduino flame detector with alarms | Hackaday.io",
+    "url": "https://hackaday.io/project/202896-arduino-flame-detector-with-alarms"
+   },
+   {
+    "title": "TikTok - Make Your Day",
+    "url": "https://www.tiktok.com/discover/white-noise-but-black-noise-fire-detector"
+   },
+   {
+    "title": "Xindum Smoke Detector 10 Year Battery Set of 5 TÜV Rheinland Certified | Fire alarm with mute function, 85 dB audible alarm, standalone sensitive fire detector, smoke detector, flat, : Amazon.de: DIY ",
+    "url": "https://www.amazon.de/-/en/Smoke-Detector-Battery-Rheinland-Certified/dp/B0B7NH5TL1"
+   },
+   {
+    "title": "Robocraze on Facebook: \"Robocraze\"",
+    "url": "https://www.facebook.com/robocrazeindia/videos/build-your-own-flame-detection-system-with-arduino-turn-up-the-heat-on-your-elec/1190610419022943"
+   },
+   {
+    "title": "Flame Detector - A New Game Changer in Home Fire detection.",
+    "url": "https://flamedetector.com"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the flame-detection, alarm and USB-power features with three parts and fits the spec: indoor, USB 5 V, buzzer-only feedback, fixed sensitivity. Only minor points remain, mainly the enclosure and the USB power input details.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The USB 5 V input is provided by the Arduino Nano's own USB port and onboard regulator, not by a separate protection stage. That is acceptable for this low-current device. If you want the protection diode the must-have list mentions, add a reverse-polarity or Schottky diode on the 5 V feed (for example 1n5822_schottky_diode) between the USB supply and the 5V pin, though this is not essential.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The BOM does not list the USB 5 V supply or cable that the power plan depends on. Add a USB-A to Micro-USB or USB-C cable and a 5 V 1 A or larger USB charger, or note that the user supplies them.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The buzzer assumption says it draws about 25 mA from the Nano pin. A KY-012 module normally has its own transistor driver, so the pin current should be much lower. Confirm the module's driver type before ordering. If it is a bare piezo, add a 2N2222 stage as the BOM already suggests.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The KY-026 DO output is active-low on most modules. Firmware should invert the reading, and the BOM should say so.",
+     "instance_ids": [
+      "flame_sensor"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "infrared flame sensor (IR photodiode or flame sensor module)",
+     "status": "covered",
+     "instance_ids": [
+      "flame_sensor"
+     ]
+    },
+    {
+     "feature": "piezo buzzer alarm output",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "signal conditioning / comparator or amplifier stage (e.g. transistor driver)",
+     "status": "covered",
+     "instance_ids": [
+      "flame_sensor"
+     ]
+    },
+    {
+     "feature": "5 V USB power input with regulation/protection diode",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The plan works: the flame sensor's DO reaches D2, the buzzer is driven from D8 with its own 5 V and ground, and the firmware map matches the wiring. The remaining problems are small inconsistencies in the AO wiring and some wording that could confuse a beginner.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The AO wire to A0 and FLAME_AO_PIN are listed as 'Required pin', but the BOM assumptions say AO is not used and the alarm is yes/no from DO. Pick one: either mark AO as optional (it can stay wired for a later analog threshold) and say the firmware ignores it, or remove the AO wire and the FLAME_AO_PIN entry.",
+     "instance_ids": [
+      "flame_sensor",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The note 'Remove the top seal on the KY-012 if you want more volume' is vague and may lead a beginner to damage the buzzer. Either describe exactly what the seal is or drop the note.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The buzzer connection note says the Middle pin is VCC only on variants with an onboard transistor, and that otherwise S alone powers it. Beginners may not know which variant they have. Add a quick check (for example, that a KY-012 powered only from S still sounds) or state the expected pinout.",
+     "instance_ids": [
+      "buzzer"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone flame detector that watches for infrared flicker from a flame and sounds a buzzer while fire is seen. It runs from USB 5 V with no wireless link.",
+  "assumptions": [
+   "Arduino Nano chosen as the controller: it runs on 5 V, takes USB power, and its 5 V logic matches the flame sensor's digital output, so no level shifting is needed.",
+   "Power comes from a USB 5 V supply into the Nano's USB port; the Nano's 5V pin feeds the flame sensor and buzzer.",
+   "The flame sensor's digital DO output (threshold set by its on-board comparator) is read on D2. Its analog AO output is not used, so the sensor is a simple yes/no flame detector.",
+   "The KY-012 buzzer is driven from D8 and sounds while the flame sensor reports fire. It draws about 25 mA from the pin, which is within the Nano's limit; if the buzzer draws more on your variant, add a 2N2222 transistor stage.",
+   "No latching alarm, status LED, reset button or sensitivity knob, following the product spec. The flame sensor module's own sensitivity potentiometer is left at its factory setting.",
+   "Optional extras, not in the BOM: an IR filter or sensor window to reduce sunlight false alarms, and a small enclosure with a wall or desk mount."
+  ],
+  "clarifying_questions": [
+   "Will the unit be mounted on a wall or ceiling, or placed on a desk or shelf? A mounted unit may need a wall-mount enclosure and a fixed USB adapter.",
+   "Should the alarm stay on after the flame is gone until someone presses a reset button? That would add a push button and a latch in firmware."
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_nano",
+    "quantity": 1,
+    "role": "Reads the flame sensor's digital output and drives the buzzer; powered from USB 5 V.",
+    "interface": "gpio",
+    "why": "Cheap 5 V board with plenty of digital pins; 5 V logic matches the flame sensor, and it needs no wireless or extra regulation.",
+    "name": "Arduino Nano (ATmega328P)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "flame_sensor",
+    "id": "ky_026_flame_sensor",
+    "quantity": 1,
+    "role": "Detects the infrared flicker of a flame and outputs a digital signal on DO.",
+    "interface": "gpio",
+    "why": "IR flame sensor module with a digital comparator output, which the Nano can read directly.",
+    "name": "KY-026 Infrared Flame Sensor Module (LM393, HW-491)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://arduinomodules.info/ky-026-flame-sensor-module"
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Sounds a ~2.5 kHz alarm while the flame sensor reports a flame.",
+    "interface": "gpio",
+    "why": "Active buzzer that needs no PWM, so a single GPIO turns the alarm on and off.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   }
+  ],
+  "alternatives": [],
+  "power_plan": "USB 5 V supply into the Arduino Nano's USB port. The Nano's 5V pin powers the flame sensor (VCC) and the KY-012 buzzer (VCC if the module has a transistor); all grounds are common. Total draw is roughly 50 to 80 mA, well within a USB supply.",
+  "missing_from_catalog": [
+   "Small enclosure with a wall or desk mount and a sensor window (mechanical housing)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "flame_sensor",
+     "pin": "DO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Flame digital output read on D2. Most KY-026 boards are active-LOW (LOW = flame); check the D0 LED while adjusting the blue trimmer and set the firmware polarity to match."
+   },
+   {
+    "from": {
+     "instance_id": "flame_sensor",
+     "pin": "AO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "A0"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Analog IR level (inverted: falls with flame). Required pin, wired to A0 ADC. Smooth over several reads in firmware; it is optional for the yes/no alarm."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "D8"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "HIGH on D8 sounds the buzzer. The pin supplies up to about 30 mA, which is within the Nano GPIO limit of 40 mA. Add a 2N2222 stage if the module draws more."
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "flame_sensor",
+     "pin": "VCC"
+    },
+    "note": "5 V from the Nano's 5V pin (USB-fed) powers the flame sensor, about 15 mA."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "flame_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground from the Nano to the flame sensor."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "VCC for the KY-012 on variants with an onboard transistor. If your module leaves Middle unconnected, leave this wire off and power it from S only."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "-"
+    },
+    "note": "Common ground to the buzzer."
+   }
+  ],
+  "firmware_pin_map": {
+   "FLAME_DO_PIN": "D2",
+   "FLAME_AO_PIN": "A0",
+   "BUZZER_PIN": "D8"
+  },
+  "wiring_notes": [
+   "Mount the flame sensor facing the area to watch. Keep it away from windows and direct sunlight, which can cause false alarms.",
+   "Power the Nano from a USB 5 V supply. Run the 5V and GND rails to the sensor and buzzer as listed in power_connections.",
+   "Power on, then turn the blue trimmer on the KY-026 until the D0 LED changes state with a flame held about 60 to 100 cm away. Then confirm the firmware reads the correct polarity (active-LOW is typical).",
+   "Remove the top seal on the KY-012 if you want more volume.",
+   "The sensor is a hobby module, not a certified fire alarm. Do not rely on it for life safety."
+  ],
+  "safety_warnings": [
+   "Low-voltage USB only (5 V). No mains wiring is involved.",
+   "This is a hobby flame detector, not a certified fire alarm. Do not use it as the only fire protection.",
+   "Keep the total draw within the USB supply limit (about 500 mA). The expected draw is roughly 50 to 80 mA."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 139,
+    "output_tokens": 1234,
+    "cache_read_tokens": 1596,
+    "cache_write_tokens": 0,
+    "latency_ms": 7261,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3279,
+    "output_tokens": 1234,
+    "cache_read_tokens": 1250,
+    "cache_write_tokens": 0,
+    "latency_ms": 5272,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 3,
+    "input_tokens": 43340,
+    "output_tokens": 5468,
+    "cache_read_tokens": 63406,
+    "cache_write_tokens": 0,
+    "latency_ms": 23866,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 15217,
+    "output_tokens": 3043,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 19963,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7476,
+    "output_tokens": 1659,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8197,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 9770,
+    "output_tokens": 3430,
+    "cache_read_tokens": 4942,
+    "cache_write_tokens": 0,
+    "latency_ms": 13846,
+    "initial_error_codes": [
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2489,
+    "output_tokens": 1342,
+    "cache_read_tokens": 1223,
+    "cache_write_tokens": 0,
+    "latency_ms": 7237,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 87214,
+  "est_cost_usd": 0.017641
+ },
+ "sourcing": [
+  {
+   "request": "KY-026 IR flame sensor module (LM393 comparator, 760-1100 nm IR photodiode, 4-pin VCC/GND/DO/AO)",
+   "status": "found",
+   "id": "ky_026_flame_sensor",
+   "name": "KY-026 Infrared Flame Sensor Module (LM393, HW-491)",
+   "urls": [
+    "https://arduinomodules.info/ky-026-flame-sensor-module",
+    "https://www.tinkered.ai/components/flame-sensor-ky-026.md"
+   ],
+   "reason": ""
+  }
+ ]
+}
