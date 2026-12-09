@@ -1,0 +1,529 @@
+{
+ "spec": {
+  "product_type": "Basit kapı zili",
+  "summary": "Butona basıldığında sesli uyarı veren basit bir kapı zili sistemi.",
+  "use": "Ev veya ofis girişlerinde ziyaretçileri uyarmak amacıyla kullanılır.",
+  "environment": "İç mekan",
+  "inputs": [
+   "1 basma butonu"
+  ],
+  "outputs": [
+   "1 buzzer"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Zil kablolu olarak bağlanacak ve USB ile beslenecektir.",
+   "Buton ve buzzer basit bas-çalıştır tipinde olacaktır."
+  ],
+  "clarifying_questions": [
+   "Kapı zili ile buton arasındaki kablo mesafesi ne kadar olacak?",
+   "Pil ile mi yoksa prize takılı adaptörle mi çalışmasını istersiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "USB güç girişi (Type-C veya Micro-USB)",
+    "why": "Cihazın USB ile beslenebilmesi için güç bağlantı noktası gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Basma butonu (Zil butonu)",
+    "why": "Zili çalmak için kullanıcının basacağı fiziksel bir giriş elemanı zorunludur.",
+    "sources": []
+   },
+   {
+    "feature": "Buzzer / Hoparlör",
+    "why": "Butona basıldığında sesli uyarı verebilmek için ses çıkış elemanı gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Güç gösterge LED'i",
+    "why": "Cihazın enerjili olup olmadığını gösteren temel bir durum göstergesidir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Ses seviyesi ayar düğmesi veya trimpotu",
+    "why": "Kullanıcının zil sesini ortamına göre kısmasına veya açmasına olanak tanır.",
+    "sources": [
+     "https://forum.donanimhaber.com/kapi-zilinin-sesini-nasil-yukseltebilirim--114672469"
+    ]
+   },
+   {
+    "feature": "Farklı zil sesi melodisi seçme düğmesi",
+    "why": "Kullanıcılara birden fazla ses tonu arasından tercih yapma esnekliği sağlar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Kapı Zili Sesi Nasıl Yükseltilir: Basit ve Etkili Adımlar | DonanımHaber Forum",
+    "url": "https://forum.donanimhaber.com/kapi-zilinin-sesini-nasil-yukseltebilirim--114672469"
+   },
+   {
+    "title": "555 Kendin Yap Kapı Zili Devresi Satın Al",
+    "url": "https://www.robotistan.com/555-kendin-yap-kapi-zili-devresi"
+   },
+   {
+    "title": "Kapı zili nasıl takılır? ▷➡️",
+    "url": "https://tecnobits.com/tr/kap%C4%B1-zili-nas%C4%B1l-tak%C4%B1l%C4%B1r"
+   },
+   {
+    "title": "BASIT",
+    "url": "https://tavily.com/knowledge/company/tPvnmAG5UOJA"
+   },
+   {
+    "title": "Görüntülü Zil, Akıllı Kapı Zili ve WiFi Kapı Zili Rehberi | Visio Diyafon | Görüntülü Diafon Akıllı Ev ve Geçiş Sistemleri",
+    "url": "https://visiodiyafon.com/blog/goruntulu-zil-akilli-kapi-zili-wifi-kapi-zili"
+   },
+   {
+    "title": "Zili - 2026 Company Profile, Team, Competitors & Financials - Tracxn",
+    "url": "https://tracxn.com/d/companies/zili/__RuefLrGFIPpiJ6siSEYukM2zVnoUwxASC_eX2naviOI"
+   },
+   {
+    "title": "basit",
+    "url": "https://tavily.com/knowledge/company/itWmK33iU6ZP"
+   },
+   {
+    "title": "Tapo Kapı Zili Tapo D235 nasıl kurulur? | Tapo",
+    "url": "https://www.tapo.com/tr/faq/634"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Tasarım gereksinimleri eksiksiz olarak karşılanmıştır. ESP32 tabanlı kapı zili projesi için seçilen bileşenler ve güç planı uygundur.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "USB güç girişi (Type-C veya Micro-USB)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Basma butonu (Zil butonu)",
+     "status": "covered",
+     "instance_ids": [
+      "btn1"
+     ]
+    },
+    {
+     "feature": "Buzzer / Hoparlör",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer1"
+     ]
+    },
+    {
+     "feature": "Güç gösterge LED'i",
+     "status": "covered",
+     "instance_ids": [
+      "power_led",
+      "res_led"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "ESP32 kapı zili projesi genel olarak doğru tasarlanmış; buzzer güç bağlantısındaki pin adının modül ile uyumlu olduğundan emin olun.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "KY-012 active buzzer modülü 3.3V veya 5V güç beslemesine ihtiyaç duyar, ancak power_connections içinde 'buzzer1' için 'Middle' pinine bağlantı tanımlanmışken KY-012 üzerinde VCC pini (+) işaretli olabilir ve bağlantı eksik veya hatalı olabilir. Lütfen güç bağlantısını netleştirin.",
+     "instance_ids": [
+      "buzzer1"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "ESP32 tabanlı, butona basıldığında aktif buzzer ile sesli uyarı veren ve USB ile beslenen basit bir kapı zili sistemi.",
+  "assumptions": [
+   "Zil sistemi USB güç kaynağı ile çalışacaktır.",
+   "Basit aktif buzzer ve tactile buton doğrudan mikrodenetleyiciye bağlanacaktır."
+  ],
+  "clarifying_questions": [
+   "Buton ile ana ünite arasında kablo mesafesi ne kadar olacak?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı",
+    "interface": "usb",
+    "why": "Güvenilir Wi-Fi/BLE özellikli ve USB ile beslenebilen geliştirme kartı",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn1",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Zil butonu",
+    "interface": "gpio",
+    "why": "Kullanıcının basarak zili çalmasını sağlar",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer1",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Sesli uyarı buzzer'ı",
+    "interface": "gpio",
+    "why": "Butona basıldığında ses üretir",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "power_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Güç gösterge LED'i",
+    "interface": "gpio",
+    "why": "Cihazın açık olduğunu gösterir",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_led",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in aşırı akımdan yanmasını önler",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bb1",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Devre prototipleme kiti",
+    "interface": "gpio",
+    "why": "Bileşenleri kablolamak ve test etmek için breadboard ve jumper kablolar",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Daha az kaynak ama daha basit programlama"
+   }
+  ],
+  "power_plan": "Cihaz, ESP32 geliştirme kartının USB portu üzerinden 5V ile beslenecektir. Dahili regülatör bileşenler için 3.3V sağlar.",
+  "missing_from_catalog": [
+   "Plastik kapı zili kutusu ve montaj vidaları"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "btn1",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zil butonunun bir ucu GPIO pini ve dahili pull-up'a bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "btn1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Zil butonunun diğer ucu toprak hattına bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "buzzer1",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzzer sinyal pini kontrol için GPIO pinine bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "buzzer1",
+     "pin": "–"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buzzer toprak pini GND hattına bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "power_led",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "res_led",
+     "pin": "1"
+    },
+    "signal": "red",
+    "via": [],
+    "wire_color": "red",
+    "note": "Güç LED'i anot bacağı direnç üzerinden güç kaynağına bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "res_led",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "red",
+    "via": [],
+    "wire_color": "red",
+    "note": "Direncin diğer ucu 3.3V güç rayına bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "power_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katot bacağı toprak hattına bağlanır"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer1",
+     "pin": "Middle"
+    },
+    "note": "Buzzer VCC orta pini 3.3V beslemesine bağlanır"
+   }
+  ],
+  "firmware_pin_map": {
+   "BUTTON_PIN": "GPIO4",
+   "BUZZER_PIN": "GPIO16"
+  },
+  "wiring_notes": [
+   "Buton için dahili pull-up direnci yazılımsal olarak etkinleştirilmelidir.",
+   "Breadboard üzerinde güç ve GND rayları doğru şekilde köprülenmelidir."
+  ],
+  "safety_warnings": [
+   "Cihaz USB üzerinden beslenmektedir; devre üzerinde çalışma yapmadan önce USB kablosunu çıkarınız."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1015,
+    "output_tokens": 183,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1210,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 6099,
+    "output_tokens": 667,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3804,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10732,
+    "output_tokens": 589,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3353,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3159,
+    "output_tokens": 191,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1160,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 7555,
+    "output_tokens": 1389,
+    "cache_read_tokens": 2029,
+    "cache_write_tokens": 0,
+    "latency_ms": 6345,
+    "initial_error_codes": [
+     "UNKNOWN_PIN",
+     "MISSING_POWER"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2109,
+    "output_tokens": 164,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2070,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 21207,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

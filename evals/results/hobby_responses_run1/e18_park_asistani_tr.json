@@ -1,0 +1,721 @@
+{
+ "spec": {
+  "product_type": "Garaj park asistanı",
+  "summary": "Garajda arabayı park ederken mesafeye göre sırasıyla yeşil, sarı ve kırmızı LED yakan bir mesafe uyarı sistemi.",
+  "use": "Garaj duvarına monte edilerek araç sürücüsünün güvenli park mesafesini görsel olarak takip etmesini sağlar.",
+  "environment": "Garaj içi ortam",
+  "inputs": [
+   "1 adet ultrasonik mesafe sensörü (örn. HC-SR04)"
+  ],
+  "outputs": [
+   "Yeşil LED",
+   "Sarı LED",
+   "Kırmızı LED"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Ultrasonik mesafe sensörü kullanılıyor",
+   "Sistem harici bir adaptör ile besleniyor"
+  ],
+  "clarifying_questions": [
+   "Mesafe bilgisini göstermek için LED'lerin yanı sıra bir ekran (OLED veya LCD) veya buzzer (sesli uyarı) ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Ultrasonik mesafe sensörü (örn. HC-SR04)",
+    "why": "Araç ile duvar arasındaki mesafeyi ölçmek için temel girdidir.",
+    "sources": [
+     "https://www.bosch-mobility.com/de/loesungen/parken/garagen-parkassistent"
+    ]
+   },
+   {
+    "feature": "Güç adaptörü girişi / Güç regülatörü",
+    "why": "Cihazın sürekli çalışabilmesi için harici besleme sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "LED gösterge paneli (Yeşil, Sarı, Kırmızı LED'ler)",
+    "why": "Sürücünün mesafeyi görsel olarak takip edip güvenli duruş noktasını görmesini sağlar.",
+    "sources": [
+     "https://www.hackster.io/fire-fli/park-assist-174335"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Buzzer / Sesli uyarıcı",
+    "why": "Kırmızı bölgeye gelindiğinde sürücüyü sesli olarak uyararak güvenliği artırır.",
+    "sources": [
+     "https://gist.github.com/janeknowsbest77/a7e54337b843675bb9a18c93ff7379fb"
+    ]
+   },
+   {
+    "feature": "OLED veya LCD Ekran",
+    "why": "Ölçülen mesafeyi santimetre cinsinden sayısal olarak göstermek için kullanılır.",
+    "sources": [
+     "https://gist.github.com/janeknowsbest77/a7e54337b843675bb9a18c93ff7379fb"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "What is Garage Park Assist & how does it work? - CarBikeTech",
+    "url": "https://carbiketech.com/garage-park-assist"
+   },
+   {
+    "title": "DIY - ARDUINO BASED CAR PARKING ASSISTANT - DIY Arduino, ESP8266, NodeMCU Projects",
+    "url": "https://diyfactory007.blogspot.com.au/2018/04/diy-arduino-based-car-parking-assistant.html"
+   },
+   {
+    "title": "Garagen-Parkassistent",
+    "url": "https://www.bosch-mobility.com/de/loesungen/parken/garagen-parkassistent"
+   },
+   {
+    "title": "DIY - ARDUINO BASED CAR PARKING ASSISTANT - DIY Projects",
+    "url": "https://diy-projects4u.blogspot.com/2018/06/diy-arduino-based-car-parking-assistant.html"
+   },
+   {
+    "title": "Get Ready for Parking with the Best 10 Garage Parking Aids · GitHub",
+    "url": "https://gist.github.com/janeknowsbest77/a7e54337b843675bb9a18c93ff7379fb"
+   },
+   {
+    "title": "Park Assist - Hackster.io",
+    "url": "https://www.hackster.io/fire-fli/park-assist-174335"
+   },
+   {
+    "title": "P",
+    "url": "https://binekarac.vw.com.tr/tr/volkswagen-dunyasi-teknolojisi/volkswagen-sozluk/m-r/p.html"
+   },
+   {
+    "title": "DIY - ARDUINO BASED CAR PARKING ASSISTANT - Hackster.io",
+    "url": "https://www.hackster.io/87656/diy-arduino-based-car-parking-assistant-8f4aaf"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Garaj park asistanı projesi için gerekli tüm bileşenler (ESP32 kontrolcü, HC-SR04 ultrasonik sensör, LED'ler, dirençler, seviye dönüştürücü ve 5V adaptör) eksiksiz ve doğru bir şekilde BOM listesinde yer almaktadır.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Ultrasonik mesafe sensörü (örn. HC-SR04)",
+     "status": "covered",
+     "instance_ids": [
+      "distance_sensor"
+     ]
+    },
+    {
+     "feature": "Güç adaptörü girişi / Güç regülatörü",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter"
+     ]
+    },
+    {
+     "feature": "LED gösterge paneli (Yeşil, Sarı, Kırmızı LED'ler)",
+     "status": "covered",
+     "instance_ids": [
+      "led_green",
+      "led_yellow",
+      "led_red",
+      "res_green",
+      "res_yellow",
+      "res_red"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Wiring plan is complete, correct, and safely accounts for ESP32 logic levels with the HC-SR04 sensor. Approved.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Garajda araç park ederken mesafeye göre yeşil, sarı ve kırmızı LED yakan mesafe uyarı sistemi.",
+  "assumptions": [
+   "Assumed an ESP32-DevKitC board to power the system and read the ultrasonic sensor",
+   "Assumed external 5V power supply via USB or adapter",
+   "Assumed standard 5mm LEDs for green, yellow, and red status indicators with appropriate resistors"
+  ],
+  "clarifying_questions": [
+   "Mesafe bilgisini sayısal olarak görmek ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici kartı",
+    "interface": "gpio",
+    "why": "Esnek GPIO ve kolay programlama sağlar",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "distance_sensor",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Mesafe ölçümü için ultrasonik sensör",
+    "interface": "gpio",
+    "why": "Araç ile duvar arasındaki mesafeyi hassas ölçer",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_green",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Güvenli mesafe göstergesi (Yeşil LED)",
+    "interface": "gpio",
+    "why": "Uzak mesafeyi gösterir",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_yellow",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Dikkat mesafesi göstergesi (Sarı LED)",
+    "interface": "gpio",
+    "why": "Orta mesafeyi gösterir",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_red",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Dur mesafesi göstergesi (Kırmızı LED)",
+    "interface": "gpio",
+    "why": "Tehlike / yakın mesafeyi gösterir",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_green",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Yeşil LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in yanmasını önler",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_yellow",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Sarı LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in yanmasını önler",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_red",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Kırmızı LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in yanmasını önler",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "echo_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "HC-SR04 ECHO pini voltaj bölücü",
+    "interface": "gpio",
+    "why": "5V çıkışı 3.3V ESP32 girişine uygun hale getirir",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Harici 5V güç kaynağı",
+    "interface": "power",
+    "why": "Sisteme kararlı enerji sağlar",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "prototyping",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Devre bağlantı seti",
+    "interface": "gpio",
+    "why": "Bileşenleri kolayca bağlamak için",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Arduino Uno R4 WiFi, 5V lojikle doğrudan çalışır, ancak kablosuz bağlantı ve gelişmiş özellikler gerekmiyorsa basit bir Arduino Nano da kullanılabilir."
+   }
+  ],
+  "power_plan": "Sistem 5V 2A adaptör ile beslenmektedir. ESP32 kartı 5V pininden beslenirken sensör ve LED'ler sisteme bağlanır.",
+  "missing_from_catalog": [
+   "Garaj duvarı montaj kutusu"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "distance_sensor",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Trigger sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "distance_sensor",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "echo_divider",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "5V Echo çıkışı gerilim bölücüye girer"
+   },
+   {
+    "from": {
+     "instance_id": "echo_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "echo_divider",
+      "note": "5V'u 3.3V seviyesine düşürür"
+     }
+    ],
+    "wire_color": "green",
+    "note": "3.3V'a düşürülmüş Echo sinyali ESP32'ye girer"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "res_green",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Yeşil LED sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "res_green",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_green",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_green",
+      "note": "Akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Dirençten Yeşil LED anota"
+   },
+   {
+    "from": {
+     "instance_id": "led_green",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Yeşil LED toprağı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "res_yellow",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sarı LED sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "res_yellow",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_yellow",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_yellow",
+      "note": "Akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Dirençten Sarı LED anota"
+   },
+   {
+    "from": {
+     "instance_id": "led_yellow",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sarı LED toprağı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "res_red",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kırmızı LED sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "res_red",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_red",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "res_red",
+      "note": "Akım sınırlama"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Dirençten Kırmızı LED anota"
+   },
+   {
+    "from": {
+     "instance_id": "led_red",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kırmızı LED toprağı"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "ESP32 ana güç girişi"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak (GND) bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "distance_sensor",
+     "pin": "VCC"
+    },
+    "note": "Sensör 5V beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "distance_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensör toprağı"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "echo_divider",
+     "pin": "GND"
+    },
+    "note": "Gerilim bölücü toprağı"
+   }
+  ],
+  "firmware_pin_map": {
+   "PIN_TRIG": "GPIO25",
+   "PIN_ECHO": "GPIO34",
+   "PIN_LED_GREEN": "GPIO32",
+   "PIN_LED_YELLOW": "GPIO33",
+   "PIN_LED_RED": "GPIO26"
+  },
+  "wiring_notes": [
+   "Breadboard üzerindeki güç raylarını (+ ve -) adaptörden gelen 5V ve GND'ye bağlayarak tüm sisteme güç dağıtımını sağlayın.",
+   "Devreyi kurarken her zaman güç adaptörünün fişe takılı olmadığından emin olun.",
+   "HC-SR04 sensörü 5V ile beslenir. Ancak ESP32'nin GPIO pinleri maksimum 3.3V destekler. Sensörün ECHO pininden çıkan 5V sinyali, ESP32'ye girmeden önce mutlaka voltaj bölücü modül üzerinden geçirilerek 3.3V'a düşürülmelidir.",
+   "LED'lerin düz (kısa) bacağı katottur ve GND'ye bağlanmalıdır. Uzun (anot) bacağına ise 330 ohm'luk akım koruma dirençleri bağlanmalıdır."
+  ],
+  "safety_warnings": [
+   "Harici güç adaptörü şebeke gerilimi (220V) kullanır; adaptörün gövdesini açmayın ve sıvı temasından koruyun.",
+   "ESP32 5V pini üzerinden beslenirken, harici güç kaynağının 5.25V'u geçmediğinden ve polaritenin (+ / -) doğru bağlandığından kesinlikle emin olun, aksi halde mikrodenetleyici kart yanabilir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1029,
+    "output_tokens": 220,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1876,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2692,
+    "output_tokens": 388,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1562,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10744,
+    "output_tokens": 925,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3023,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3650,
+    "output_tokens": 233,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 990,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4945,
+    "output_tokens": 1559,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 60032,
+    "initial_error_codes": [],
+    "last_model": "gemini-pro-latest",
+    "strong_model": "gemini-pro-latest",
+    "strong_reason": "complex",
+    "strong_error": "",
+    "strong_calls": 1,
+    "strong_input_tokens": 4945,
+    "strong_output_tokens": 1559,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3393,
+    "output_tokens": 55,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 784,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 70984,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

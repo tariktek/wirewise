@@ -1,0 +1,566 @@
+{
+ "spec": {
+  "product_type": "Reaction time game device",
+  "summary": "A standalone reaction time game where an LED lights up randomly, the player presses a button as quickly as possible, and the reaction time is displayed on an OLED screen.",
+  "use": "A fun tabletop game for testing and improving hand-eye coordination and reflexes.",
+  "environment": "Indoor table-top use",
+  "inputs": [
+   "1 arcade push button"
+  ],
+  "outputs": [
+   "1 RGB LED",
+   "0.96-inch OLED display"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Standalone device powered via USB",
+   "Single player game mode"
+  ],
+  "clarifying_questions": [
+   "Would you like a buzzer or sound effect when the LED lights up or when the button is pressed?",
+   "Do you want to store and display a high score (best time)?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "USB Power Connector",
+    "why": "Necessary to supply power to the microcontroller, display, and LEDs from a USB source.",
+    "sources": [
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+    ]
+   },
+   {
+    "feature": "Microcontroller / Processing Unit",
+    "why": "Required to manage game logic, generate random delays, measure precise reaction times, and drive the display and LEDs.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/reaction-time-game",
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+    ]
+   },
+   {
+    "feature": "Arcade Push Button",
+    "why": "Acts as the primary player input for capturing the physical reaction.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/reaction-time-game"
+    ]
+   },
+   {
+    "feature": "RGB LED",
+    "why": "Serves as the visual trigger that lights up randomly to initiate the reaction test.",
+    "sources": [
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+    ]
+   },
+   {
+    "feature": "0.96-inch OLED Display",
+    "why": "Used to visually output the measured reaction time and game messages to the player.",
+    "sources": [
+     "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Buzzer / Audio Indicator",
+    "why": "Provides audio feedback alongside the LED to enhance reaction cues and game interactivity.",
+    "sources": [
+     "https://owtc.org/how-reaction-time-shapes-mobile-game-success"
+    ]
+   },
+   {
+    "feature": "Reset / Start Button",
+    "why": "Allows users to easily restart the game or clear high scores without power-cycling the device.",
+    "sources": [
+     "https://www.electronicsforu.com/electronics-projects/prototypes/reaction-time-game"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Download & Play Reflex Test & Reaction Time on PC & Mac (Emulator)",
+    "url": "https://www.bluestacks.com/apps/board/reflex-test-reaction-time-on-pc.html"
+   },
+   {
+    "title": "Reaction Time Game | Detailed Prototype Project with Video",
+    "url": "https://www.electronicsforu.com/electronics-projects/prototypes/reaction-time-game"
+   },
+   {
+    "title": "How Reaction Time Shapes Mobile Game Success – Orange Walk Town Council",
+    "url": "https://owtc.org/how-reaction-time-shapes-mobile-game-success"
+   },
+   {
+    "title": "Build a Reaction Time Mini-game Using an Arduino",
+    "url": "https://www.digikey.com/en/maker/projects/build-a-reaction-time-mini-game-using-an-arduino/68669aa944ff4f6f8987a940f2025047"
+   },
+   {
+    "title": "7 Best Reaction Time Training Tools of 2025 – Swivel Vision",
+    "url": "https://swivelvision.com/blogs/news/best-reaction-time-training-tools-2025"
+   },
+   {
+    "title": "Build a Reaction Time Game Using Raspberry Pi Pico #DIY #electronics",
+    "url": "https://www.youtube.com/watch?v=fanmgtpO3IQ"
+   },
+   {
+    "title": "Best Active Reaction Game Apps & Devices 2026 — Top Picks",
+    "url": "https://www.kydagames.com/best-active-reaction-game-2026.html"
+   },
+   {
+    "title": "My first DIY gadget: Reaction game for two players on ATmega328P | Articles",
+    "url": "https://tekkix.com/articles/diy/2026/02/my-first-diy-gadget-reaction-game-for-two-pla"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM meets all requirements for the reaction time game, using an ESP32, an OLED display, a push button, and an LED with appropriate current limiting.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "USB Power Connector",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Microcontroller / Processing Unit",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Arcade Push Button",
+     "status": "covered",
+     "instance_ids": [
+      "start_button"
+     ]
+    },
+    {
+     "feature": "RGB LED",
+     "status": "covered",
+     "instance_ids": [
+      "red_led"
+     ]
+    },
+    {
+     "feature": "0.96-inch OLED Display",
+     "status": "covered",
+     "instance_ids": [
+      "oled_display"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan for the reaction time game is well-conceived, correctly includes the LED current-limiting resistor, proper power/ground connections, and makes appropriate use of internal pull-ups for the push button. Approved!",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A standalone reaction time game using an ESP32, an OLED display, a push button, and an LED stimulus.",
+  "assumptions": [
+   "Powered via USB using the development board's onboard USB connection",
+   "Single-player reaction time game tabletop device"
+  ],
+  "clarifying_questions": [
+   "Would you like a buzzer for audio feedback?",
+   "Do you want to save high scores to persistent memory?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Microcontroller to run game logic, handle timing, and drive the OLED and LEDs",
+    "interface": "usb",
+    "why": "Reliable ESP32 development board with plenty of GPIOs and connectivity options.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled_display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Display reaction times and game instructions",
+    "interface": "i2c",
+    "why": "Crisp 0.96-inch OLED screen, very popular and easy to drive via I2C.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "start_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Player reaction button",
+    "interface": "gpio",
+    "why": "Simple tactile push button for user input.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "red_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Visual trigger for the reaction test",
+    "interface": "gpio",
+    "why": "Bright 5mm LED acting as the stimulus.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current limiting resistor for the LED",
+    "interface": "gpio",
+    "why": "Prevents excessive current through the LED and GPIO pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototype assembly breadboard and jumper wires",
+    "interface": "gpio",
+    "why": "Allows easy temporary connections without soldering.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W offers native USB and good MicroPython/C++ support, but ESP32-DevKitC V4 provides Wi-Fi/BLE if you ever want to sync scores online."
+   }
+  ],
+  "power_plan": "Powered entirely via the ESP32 USB cable (5V input regulated down to 3.3V on-board). Low power consumption (~100-150 mA peak).",
+  "missing_from_catalog": [
+   "Enclosure / 3D-printed housing for the reaction game box"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi",
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA line"
+   },
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL line"
+   },
+   {
+    "from": {
+     "instance_id": "start_button",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button input to GPIO16"
+   },
+   {
+    "from": {
+     "instance_id": "red_led",
+     "pin": "A"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "red",
+    "note": "Anode connected to resistor"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Resistor connected to GPIO4"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_bus",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled_display"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "VCC"
+    },
+    "note": "Power OLED VCC"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "GND"
+    },
+    "note": "Ground OLED GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "start_button",
+     "pin": "2"
+    },
+    "note": "Ground button pin 2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "red_led",
+     "pin": "K"
+    },
+    "note": "Ground LED Cathode"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "START_BUTTON_PIN": "GPIO16",
+   "RED_LED_PIN": "GPIO4"
+  },
+  "wiring_notes": [
+   "Double check OLED pin order (VCC and GND can be swapped on some modules).",
+   "Enable internal pull-up on the push button GPIO in firmware."
+  ],
+  "safety_warnings": [
+   "Handle breadboard components carefully with power disconnected."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1030,
+    "output_tokens": 189,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1106,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2642,
+    "output_tokens": 614,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2122,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10744,
+    "output_tokens": 622,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3157,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3198,
+    "output_tokens": 184,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1078,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4365,
+    "output_tokens": 738,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3293,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2164,
+    "output_tokens": 73,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 850,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 15371,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

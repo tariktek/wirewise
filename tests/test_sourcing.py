@@ -163,6 +163,16 @@ def test_to_component_keeps_facts_and_sources_and_frees_the_id():
     assert comp.source.request == REQ.what and comp.source.verified is False
 
 
+def test_to_component_writes_silkscreen_minus_signs_as_a_plain_dash():
+    cat = load_catalog(learn=False)
+    args = part_args()
+    args["pins"] = [dict(p) for p in args["pins"]]
+    args["pins"][1]["name"] = "–"  # en dash, as a KY-012 page prints its GND pin
+    comp = to_component(args, REQ, PAGES, cat, "m")
+    assert [p.name for p in comp.pins] == ["VIN", "-", "SCL", "SDA"]
+    assert to_component(part_args(), REQ, PAGES, cat, "m").pin("GND") is not None  # plain names untouched
+
+
 def test_learned_parts_are_saved_and_loaded(tmp_path):
     root = tmp_path / "catalog"
     root.mkdir()
@@ -434,6 +444,22 @@ def test_known_part_ignores_ratings_and_other_models():
     cat.learn(to_component(part_args(), REQ, PAGES, cat, "m"))
     for what in ("BMP390 barometric sensor 3.3V", "RS-775 12V 100mAh motor"):
         assert known_part(PartRequest(request_id="b", what=what, connects=["a", "b"]), cat) is None, what
+
+
+def test_known_part_is_not_a_part_made_for_that_model():
+    # Seen with Haiku: "28BYJ-48 stepper motor" resolved to a learned "ULN2003 Driver Board (for 28BYJ-48)",
+    # so the motor never reached the BOM. A model named after "for" is what the part fits, not what it is.
+    from app.models import Component
+    cat = load_catalog(learn=False)
+    driver = Component.model_validate({
+        "id": "uln2003_driver_only", "name": "ULN2003 Stepper Driver Board (for 28BYJ-48)", "category": "actuator",
+        "price_tier": "low", "pins": [{"name": "IN1", "type": "digital_in"}],
+        "source": {"request": "ULN2003 driver", "urls": ["https://example.test"], "learned_at": "2026-12-09"}})
+    cat.learn(driver)
+    motor = PartRequest(request_id="m", what="28BYJ-48 5V stepper motor", connects=["IN1", "IN2"])
+    assert known_part(motor, cat).id == "stepper_28byj48_uln2003"  # the curated kit, not the driver
+    board = PartRequest(request_id="d", what="ULN2003 driver board", connects=["IN1", "IN2"])
+    assert "uln2003" in known_part(board, cat).id  # its own model number still matches
 
 
 def test_video_and_social_pages_are_not_sources():

@@ -157,3 +157,24 @@ def test_label_collision():
     sticks_out = [("p", "a_very_long_label", (310, 40, 140, 11))]
     assert check(layout([part], labels=inside), layout([part], labels=overlap), layout([part], labels=sticks_out)) == [
         [], ["LAYOUT_LABEL_COLLISION"], ["LAYOUT_LABEL_COLLISION"]]
+
+
+def test_a_part_row_in_line_with_another_board_wire_is_moved_off_it():
+    # Live plan (2026-12-09): the HC-SR04 GND row sat at the height of board.GPIO4, so the GPIO4 -> TRIG run
+    # and the GND run lay on one line in the wiring style and GPIO4 could not be traced.
+    def e05(d):
+        d["bom"]["components"] = [
+            {"instance_id": "board", "id": "esp32_devkitc"},
+            {"instance_id": "ultrasonic_sensor", "id": "hc_sr04"},
+            {"instance_id": "echo_level_shifter", "id": "voltage_divider"}]
+        pc = lambda a, b: {"from": {"instance_id": a[0], "pin": a[1]}, "to": {"instance_id": b[0], "pin": b[1]}}
+        d["wiring"]["connections"] = [
+            {**pc(("board", "GPIO4"), ("ultrasonic_sensor", "TRIG")), "signal": "digital"},
+            {**pc(("ultrasonic_sensor", "ECHO"), ("echo_level_shifter", "IN")), "signal": "digital"},
+            {**pc(("echo_level_shifter", "OUT"), ("board", "GPIO5")), "signal": "digital"}]
+        d["wiring"]["power_connections"] = [pc(("board", "5V"), ("ultrasonic_sensor", "VCC")),
+                                            pc(("board", "GND"), ("ultrasonic_sensor", "GND")),
+                                            pc(("board", "GND"), ("echo_level_shifter", "GND"))]
+    for style in ("wiring", "schematic"):
+        out = run([plan_job("Measure distance with an ultrasonic sensor", "esp32_devkitc", e05, style)])[0]
+        assert codes(out) == [] and out["wires"] == 6, style

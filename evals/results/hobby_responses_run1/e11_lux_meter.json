@@ -1,0 +1,479 @@
+{
+ "spec": {
+  "product_type": "Digital lux meter",
+  "summary": "A portable lux meter that measures ambient light intensity and displays the current light level in lux on an OLED screen.",
+  "use": "Used indoors by hobbyists or photographers to measure and monitor ambient light levels in a room or workspace.",
+  "environment": "Indoor",
+  "inputs": [
+   "BH1750 ambient light sensor"
+  ],
+  "outputs": [
+   "0.96 inch OLED display"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Used indoors on a desk or workbench",
+   "Displays real-time lux values without data logging or history",
+   "Powered via USB for ease of use"
+  ],
+  "clarifying_questions": [
+   "Do you need the lux meter to save readings or connect to a computer/phone?",
+   "Do you need any buttons to change settings or switch units?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "USB power connector",
+    "why": "The device is powered via USB for ease of use and requires a physical connection for power.",
+    "sources": [
+     "https://www.amazon.com/Instrument-Digital-Function-Record-Measurement/dp/B01M34DC3M"
+    ]
+   },
+   {
+    "feature": "BH1750 ambient light sensor interface",
+    "why": "The light sensor is the primary input component needed to measure ambient light intensity.",
+    "sources": []
+   },
+   {
+    "feature": "0.96 inch OLED display interface",
+    "why": "An electronic display is required to show the measured light levels in real-time.",
+    "sources": [
+     "https://finance.yahoo.com/news/global-digital-panel-meter-market-113800019.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Control button",
+    "why": "A button allows users to change settings, switch units, or freeze readings on the screen.",
+    "sources": [
+     "https://www.china-tasi.com/en/resourceCenterDetail/c562a64ed39b481fb2fb9432f99972ee"
+    ]
+   },
+   {
+    "feature": "Power indicator LED",
+    "why": "An LED provides a clear visual indication that the USB power is connected and the device is active.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "What Are the Common Features of a Digital Lux Meter? | Digi…",
+    "url": "https://www.china-tasi.com/en/resourceCenterDetail/c562a64ed39b481fb2fb9432f99972ee"
+   },
+   {
+    "title": "Electronics-Diy - 2026 Company Profile & Competitors - Tracxn",
+    "url": "https://tracxn.com/d/companies/electronicsdiy/__Rh5BJ52zSKC8rSc7CNkpSb4ALpLieaU86fgClFshxdw"
+   },
+   {
+    "title": "Digital Lux Meter for Ambient Light Control in MPI Testing | Sheetal NDT Technologies",
+    "url": "https://www.sheetalndt.com/digital-lux-meter"
+   },
+   {
+    "title": "Global Digital Panel Meter Market to 2028: Increasing Adoption of LED and LCD Screens Drives Growth",
+    "url": "https://finance.yahoo.com/news/global-digital-panel-meter-market-113800019.html"
+   },
+   {
+    "title": "Instrument Digital Light Meter Lux Meter with USB Function Data Record Function, Measurement Range 0 to 200,000 Lux: Amazon.com: Industrial & Scientific",
+    "url": "https://www.amazon.com/Instrument-Digital-Function-Record-Measurement/dp/B01M34DC3M"
+   },
+   {
+    "title": "LUX DESIGN AND BUILD LTD - 2026 Company Profile - Tracxn",
+    "url": "https://tracxn.com/d/legal-entities/united-kingdom/lux-design-and-build-ltd/__oIX9ehMI4Xdss5b8zmsvzTk6Im8B5uQjCZ24pDtzQKg"
+   },
+   {
+    "title": "Digital Lux Meter LX-1010B",
+    "url": "https://multimeter-digital.com/digital-lux-meter-lx1010b.html"
+   },
+   {
+    "title": "Lux Digital Marketing Technology Stack | Lux Digital Marketing Technology Profile",
+    "url": "https://rocketreach.co/lux-digital-marketing-technology-stack_b40e44caffe75113"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM contains all necessary parts for a functional lux meter: an ESP32 microcontroller, a BH1750 ambient light sensor, and an SSD1306 OLED display, powered via USB.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "USB power connector",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "BH1750 ambient light sensor interface",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "0.96 inch OLED display interface",
+     "status": "covered",
+     "instance_ids": [
+      "oled_display"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is complete, correct, and properly connects the BH1750 and SSD1306 modules over I2C to the ESP32-DevKitC.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An ambient light lux meter built around an ESP32-DevKitC, a BH1750 light sensor, and an SSD1306 OLED display, powered via USB.",
+  "assumptions": [
+   "Assumed a standard USB cable powers the ESP32-DevKitC board via its USB port.",
+   "Assumed standard I2C connection for the BH1750 and SSD1306 OLED since they operate on separate I2C addresses (0x23 for BH1750 and 0x3C for OLED)."
+  ],
+  "clarifying_questions": [
+   "Do you need the lux meter to save readings or connect to a computer/phone?",
+   "Do you need any buttons to change settings or switch units?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller board running the firmware",
+    "interface": "usb",
+    "why": "Provides USB power and reliable I2C communication with plenty of processing power.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Measures ambient light in lux",
+    "interface": "i2c",
+    "why": "Directly outputs lux values over I2C with high accuracy.",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled_display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Displays real-time lux readings",
+    "interface": "i2c",
+    "why": "Clear 128x64 pixel display easily driven via I2C.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Use Raspberry Pi Pico W for a simpler microcontroller with native USB and MicroPython friendliness."
+   }
+  ],
+  "power_plan": "Powered via 5V USB connection to the ESP32-DevKitC board, which regulates it down to 3.3V for the BH1750 sensor and SSD1306 OLED display.",
+  "missing_from_catalog": [
+   "Enclosure / housing for the lux meter"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi",
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA line"
+   },
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL line"
+   },
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA line"
+   },
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL line"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor",
+     "oled_display"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "note": "Power BH1750 sensor with 3.3V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "note": "Ground connection for BH1750"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "VCC"
+    },
+    "note": "Power SSD1306 OLED with 3.3V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "GND"
+    },
+    "note": "Ground connection for SSD1306 OLED"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Verify the pin order printed on your specific SSD1306 module, as some clones swap VCC and GND pins.",
+   "Both the BH1750 and SSD1306 share the default I2C pins (GPIO21 for SDA and GPIO22 for SCL) on the ESP32-DevKitC."
+  ],
+  "safety_warnings": [
+   "Ensure proper polarity when connecting power and ground to avoid damaging the sensor or display modules."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1016,
+    "output_tokens": 189,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1126,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2491,
+    "output_tokens": 309,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2370,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10656,
+    "output_tokens": 502,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 8380,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3001,
+    "output_tokens": 151,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1348,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4056,
+    "output_tokens": 730,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3310,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1987,
+    "output_tokens": 66,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 901,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 22074,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

@@ -1,0 +1,539 @@
+{
+ "spec": {
+  "product_type": "Otomatik Gece Lambası",
+  "summary": "Ortam karardığında ışık sensörü (LDR) yardımıyla otomatik olarak yanan ve aydınlıkta sönen bir gece lambası.",
+  "use": "Ev içinde, karanlık odalarda veya koridorlarda otomatik aydınlatma sağlamak için kullanılır.",
+  "environment": "Indoor",
+  "inputs": [
+   "Light sensor (LDR)"
+  ],
+  "outputs": [
+   "LED light"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Lamba prize takılacak veya USB ile beslenecektir (adaptör veya USB).",
+   "Ekstra kontrol tuşuna ihtiyaç yoktur, tamamen otomatik çalışacaktır."
+  ],
+  "clarifying_questions": [
+   "Lambanın parlaklığını ayarlamak veya renk değiştirmek ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Işık Sensörü (LDR)",
+    "why": "Ortamdaki karanlığı algılayarak lambanın otomatik olarak yanmasını sağlar.",
+    "sources": [
+     "https://akademi.robolinkmarket.com/arduino-ile-gece-lambasi-uygulamasi"
+    ]
+   },
+   {
+    "feature": "LED Aydınlatma",
+    "why": "Düşük enerji tüketimi ile verimli aydınlatma sağlar.",
+    "sources": [
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_SaeRrAfVVPcp_Automatic-Light-Sensor-Night-Lamp-Perfect-for-Children-s-Gifts.html"
+    ]
+   },
+   {
+    "feature": "Güç Adaptörü / Fiş Bağlantısı",
+    "why": "Cihazın sürekli çalışabilmesi için şebeke elektriği veya USB üzerinden besleme sağlaması gerekir.",
+    "sources": [
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_SaeRrAfVVPcp_Automatic-Light-Sensor-Night-Lamp-Perfect-for-Children-s-Gifts.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Hassasiyet Ayar Potansiyometresi",
+    "why": "LDR'nin hangi ışık seviyesinde lambayı yakacağını ayarlamak için kullanılır.",
+    "sources": []
+   },
+   {
+    "feature": "Koruyucu Kılıf veya Diffüzör",
+    "why": "LED ışığının gözü rahatsız etmeyecek şekilde yumuşak ve homojen dağılmasını sağlar.",
+    "sources": [
+     "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_SaeRrAfVVPcp_Automatic-Light-Sensor-Night-Lamp-Perfect-for-Children-s-Gifts.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Otomatik Işık Sensörlü Gece Lambası, Çocuklar için Mükemmel Hediye nedir hakkında videolar",
+    "url": "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_SaeRrAfVVPcp_Automatic-Light-Sensor-Night-Lamp-Perfect-for-Children-s-Gifts.html"
+   },
+   {
+    "title": "Kalp Gece Lambası Otomatik Alacakaranlık Sensörü Sıcak Işık Enerji Verimli İç Mekan Lamba Fabrika Toptan Özel Logo Mevcut nedir hakkında videolar",
+    "url": "https://tr.made-in-china.com/video-channel/fuzhoumaizedianzi_DrAUxcFGsXVY_Plug-in-Heart-Night-Light-Automatic-Dusk-to-Dawn-Sensor-Warm-Light-Energy-Efficient-Indoor-Lamp-Factory-Wholesale-Custom-Logo-Available.html"
+   },
+   {
+    "title": "Gece Lambası Seçerken Nelere Dikkat Etmelisiniz?",
+    "url": "https://markaaydinlatma.com/blog/gece-lambasi-secerken-nelere-dikkat-etmelisiniz"
+   },
+   {
+    "title": "Arduino ile Gece Lambası Uygulaması - Robolink Akademi",
+    "url": "https://akademi.robolinkmarket.com/arduino-ile-gece-lambasi-uygulamasi"
+   },
+   {
+    "title": "Otomatik Gece Lambası Işığa Duyarlı LDR Dominican Republic",
+    "url": "https://www.ubuy.do/en/producttr/T2DEPXKZ4-automatic-night-light-light-light-sensitive-photocell-with-ldr-sensor-dark-sensor-light-color-8884"
+   },
+   {
+    "title": "Mi Hareket Sensörlü Gece Lambası 2 - Bilmeniz Gerekenler – BIKMAN TECH",
+    "url": "https://bikmantech.com/tr/blogs/blogs/mi-motion-activated-night-light-2-everything-you-need-to-know"
+   },
+   {
+    "title": "3D Yazıcı ile Gece Lambası Yapımı - Orçunca Technology",
+    "url": "https://orcunakyol.com.tr/3d-yazici-ile-gece-lambasi-yapimi.html"
+   },
+   {
+    "title": "Gece Lambası Seçerken Nelere Dikkat Edilmeli? - Sleep Town",
+    "url": "https://www.sleeptown.com.tr/gece-lambasi-secerken-nelere-dikkat-edilmeli"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Proje gereksinimlerine tamamen uygun, BH1750 ışık sensörü ve 5V adaptör ile çalışan başarılı bir gece lambası tasarımı.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Işık Sensörü (LDR)",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "LED Aydınlatma",
+     "status": "covered",
+     "instance_ids": [
+      "night_led",
+      "resistor_led"
+     ]
+    },
+    {
+     "feature": "Güç Adaptörü / Fiş Bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "BH1750 ışık sensörü ve LED lambalı ESP32 gece lambası projesi sorunsuz bir şekilde planlanmış ve kablolanmıştır.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Ortam karardığında BH1750 ışık sensörü ile algılama yaparak LED lambayı otomatik olarak yakan bir gece lambası projesidir.",
+  "assumptions": [
+   "USB 5V güç kaynağı kullanılarak beslenecektir.",
+   "Işık sensörü olarak BH1750 dijital ortam ışığı sensörü tercih edilmiştir (analog LDR yerine hassas lüks ölçümü için)."
+  ],
+  "clarifying_questions": [
+   "Lambanın parlaklığını veya tetikleme eşiğini değiştirmek için bir potansiyometre eklememizi ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı",
+    "interface": "usb",
+    "why": "Projenin mantığını ve sensör okuma/çıkış kontrolünü yönetir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Ortam ışığı sensörü",
+    "interface": "i2c",
+    "why": "Ortamdaki ışık miktarını lüks cinsinden doğru bir şekilde ölçerek kararmayı algılar.",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "night_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Gece lambası LED'i",
+    "interface": "gpio",
+    "why": "Ortam karardığında aydınlatma sağlar.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_led",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in aşırı akımdan zarar görmesini önler.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5V güç adaptörü",
+    "interface": "power",
+    "why": "Sistemin sürekli olarak şebekeden beslenmesini sağlar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototipleme devre tahtası",
+    "interface": "gpio",
+    "why": "Devre elemanlarını lehimlemeden kolayca bağlamak için.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Daha ucuz bir alternatif, ancak kablosuz özelliklere ihtiyaç duyulmadığı için gerekmez."
+   }
+  ],
+  "power_plan": "Sistem, harici 5V 2A adaptör ile beslenmekte olup ESP32-DevKitC kartının 5V ve 3.3V pinleri üzerinden sensörlere ve LED'e güç sağlamaktadır.",
+  "missing_from_catalog": [
+   "Plastik lamba muhafazası veya difüzör"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "BH1750 güç beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "BH1750 toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı"
+   },
+   {
+    "from": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "resistor_led",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED PWM kontrol çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "resistor_led",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "night_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Direnç çıkışı LED anotuna"
+   },
+   {
+    "from": {
+     "instance_id": "night_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katot toprak bağlantısı"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_bus",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Harici adaptör 5V gücü ESP32 5V pinine"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak GND toprak hattı"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "NIGHT_LED_PIN": "GPIO23"
+  },
+  "wiring_notes": [
+   "BH1750 sensörünün VCC pini 3.3V pinine bağlanmalıdır.",
+   "LED akım sınırlama direnci (330 ohm) anot bacağı üzerinden seri olarak bağlanmıştır.",
+   "Tüm GND bağlantılarının ortak (common ground) olduğundan emin olun."
+  ],
+  "safety_warnings": [
+   "Harici 5V güç adaptörünü bağlarken polaritelere dikkat edin (+ ve - uçları karıştırmayın).",
+   "USB ve harici 5V adaptör aynı anda bağlanacaksa güç çakışmalarına karşı dikkatli olun."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1017,
+    "output_tokens": 184,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1749,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 6897,
+    "output_tokens": 1084,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 4467,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10576,
+    "output_tokens": 666,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2764,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3198,
+    "output_tokens": 154,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1002,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4449,
+    "output_tokens": 865,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2533,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2342,
+    "output_tokens": 62,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 758,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 19161,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

@@ -1,0 +1,557 @@
+{
+ "spec": {
+  "product_type": "Potansiyometre kontrollü servo motor düzeneği",
+  "summary": "Potansiyometre çevrildikçe, bu hareketi okuyarak servo motorun açısını değiştiren bir elektronik devre.",
+  "use": "Eğitim, prototipleme veya hobi amaçlı mekanik kontrol.",
+  "environment": "Indoor, room temperature",
+  "inputs": [
+   "1 potansiyometre"
+  ],
+  "outputs": [
+   "1 servo motor"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "USB kablosu ile bilgisayardan veya adaptörden güç sağlanır",
+   "Potansiyometre ve servo motor harici olarak ana karta bağlanır"
+  ],
+  "clarifying_questions": [
+   "Servo motorun ve potansiyometrenin çalışma ortamı masa başı mı yoksa özel bir muhafaza içinde mi olacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Analog Giriş (Potansiyometre Bağlantısı)",
+    "why": "Potansiyometrenin konumunu okumak ve açı komutuna dönüştürmek için gereklidir.",
+    "sources": [
+     "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu",
+     "https://www.youtube.com/watch?v=j3v9xBXlLIQ"
+    ]
+   },
+   {
+    "feature": "PWM / Servo Sinyal Çıkışı",
+    "why": "Servo motorun istenen açıya hareket etmesini sağlamak için kontrol sinyali üretmelidir.",
+    "sources": [
+     "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu"
+    ]
+   },
+   {
+    "feature": "USB Güç Girişi / Besleme Konnektörü",
+    "why": "Devrenin çalışması için gerekli elektrik enerjisini sağlamak zorundadır.",
+    "sources": [
+     "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici veya Kontrol Devresi (örn. MCU / 555 Timer)",
+    "why": "Potansiyometreden gelen analog sinyali işleyip servo motora uygun kontrol sinyalini üretmek için gereklidir.",
+    "sources": [
+     "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer",
+     "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Güç Gösterge LED'i",
+    "why": "Devrenin enerji alıp almadığını görsel olarak gösterir.",
+    "sources": []
+   },
+   {
+    "feature": "Harici Bağlantı Terminalleri / Pin Başlıkları (Header)",
+    "why": "Potansiyometre ve servo motorun karta kolayca bağlanmasını sağlar.",
+    "sources": [
+     "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Arduino Servo Motor Kontrolü (Potansiyometre İle)",
+    "url": "https://maker.robotistan.com/arduino-dersleri-13-servo-motor-kontrolu"
+   },
+   {
+    "title": "Arduino Servo Motor Control by Potentiometer",
+    "url": "https://www.circuits-diy.com/arduino-servo-motor-control-by-potentiometer"
+   },
+   {
+    "title": "Servo Motor Nedir? Tanımı, Kökenleri, Bileşenleri, Türleri ve Uygulamaları - ADVANCED Motion Controls",
+    "url": "https://www.a-m-c.com/tr/servomotor?_gl=1%2A9asxbh%2A_up%2AMQ.."
+   },
+   {
+    "title": "How to Build a Simple Servo Motor from Scratch: A Step-by-Step DIY Guide_Servo_Industry Insights_Kpower",
+    "url": "https://www.kpower.com/insight_servo/7481.html"
+   },
+   {
+    "title": "Potansiyometre ile Servo Kontrolü Eğitimi",
+    "url": "https://www.youtube.com/watch?v=j3v9xBXlLIQ"
+   },
+   {
+    "title": "DIY Servo Motor Controller with 555 Timer – Easy Position Control!",
+    "url": "https://www.youtube.com/watch?v=4C5fLwwwX7E&vl=en"
+   },
+   {
+    "title": "Servo Motor Nedir? Çeşitleri ve Özellikleri",
+    "url": "https://aranmakina.com/servo-motor-nedir-cesitleri-ve-ozellikleri"
+   },
+   {
+    "title": "servo motor",
+    "url": "https://www.circuits-diy.com/tag/servo-motor/page/2"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Tasarım gereksinimleri eksiksiz karşılanmış olup potansiyometre, mikrodenetleyici ve servo motor bileşenleri doğru seçilmiştir.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Analog Giriş (Potansiyometre Bağlantısı)",
+     "status": "covered",
+     "instance_ids": [
+      "pot1"
+     ]
+    },
+    {
+     "feature": "PWM / Servo Sinyal Çıkışı",
+     "status": "covered",
+     "instance_ids": [
+      "servo1"
+     ]
+    },
+    {
+     "feature": "USB Güç Girişi / Besleme Konnektörü",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici veya Kontrol Devresi (örn. MCU / 555 Timer)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Wiring plan is well-designed, uses correct ADC1 pin for ESP32 analog reading, includes proper resistor for the LED, and correctly handles power connections. Approved.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Döner bir düğmeden okunan analog değere göre fiziksel açısını değiştiren USB beslemeli prototip.",
+  "assumptions": [
+   "Cihazın gücü standart bir USB kablosu ile bilgisayardan veya USB adaptörden sağlanacaktır.",
+   "Tüm bağlantılar bir breadboard üzerinde jumper kablolarla yapılacaktır.",
+   "Ekstra güç göstergesi için harici bir LED eklendiği varsayılmıştır."
+  ],
+  "clarifying_questions": [
+   "Bu düzenek masa üzerinde serbest halde mi duracak, yoksa özel bir kutu (muhafaza) içerisine mi yerleştirilecek?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici kartı",
+    "interface": "usb",
+    "why": "Analog potansiyometre sinyalini ADC üzerinden okur ve PWM ile hareket mekanizmasını sürer.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pot1",
+    "id": "potentiometer_10k",
+    "quantity": 1,
+    "role": "Konum ayar düğmesi",
+    "interface": "adc",
+    "why": "Kullanıcının çevirme açısını analog voltaj değişimine dönüştürür.",
+    "name": "10k Potentiometer",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo1",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Açısal hareket mekanizması",
+    "interface": "pwm",
+    "why": "Okunan voltaj değerine karşılık gelen fiziksel açıya dönerek mekanik hareket sağlar.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard1",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototip ve bağlantı platformu",
+    "interface": "gpio",
+    "why": "Parçaların birbirine lehim gerektirmeden kolayca bağlanabilmesini sağlar.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pwr_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Harici güç göstergesi",
+    "interface": "gpio",
+    "why": "Sisteme enerji geldiğini görsel olarak bildirir (nice-to-have).",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pwr_led_res",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Akım sınırlayıcı direnç",
+    "interface": "gpio",
+    "why": "Güç gösterge LED'inin üzerinden geçen akımı sınırlandırarak yanmasını önler.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Arduino Nano kablosuz özellik içermez ancak 5V mantık seviyesi ile çalışır ve bu tür temel projeler için çok daha basittir."
+   }
+  ],
+  "power_plan": "Sistem USB üzerinden beslenir. SG90 düşük torklu olduğundan kartın 5V pininden beslenebilir; ancak zorlanma ve yüksek akım çekilmesi durumunda harici 5V adaptör gerekebilir.",
+  "missing_from_catalog": [
+   "Montaj braketi",
+   "Plastik çevirme başlığı (knob)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pot1",
+     "pin": "W"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Analog wiper signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "servo1",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "PWM control signal for servo"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "pwr_led_res",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Digital pin to power the LED through resistor"
+   },
+   {
+    "from": {
+     "instance_id": "pwr_led_res",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "pwr_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to LED Anode"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pot1",
+     "pin": "VCC"
+    },
+    "note": "Potentiometer VCC power supply"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pot1",
+     "pin": "GND"
+    },
+    "note": "Potentiometer GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "servo1",
+     "pin": "VCC"
+    },
+    "note": "Servo motor VCC power supply"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo1",
+     "pin": "GND"
+    },
+    "note": "Servo motor GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pwr_led",
+     "pin": "K"
+    },
+    "note": "LED Cathode GND"
+   }
+  ],
+  "firmware_pin_map": {
+   "POT_PIN": "GPIO32",
+   "SERVO_PIN": "GPIO25",
+   "PWR_LED_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "ESP32 Wi-Fi aktifken ADC2 pinleri devre dışı kalır; bu yüzden analog okuma için ADC1 özellikli GPIO32 kullanılmıştır.",
+   "Potentiometer beslemesi kartın 3V3 çıkışından alınmıştır.",
+   "Güç gösterge LED'i akım sınırlayıcı 330 ohm direnç üzerinden GPIO26 pinine bağlanmıştır."
+  ],
+  "safety_warnings": [
+   "SG90 servo kilitlenme (stall) durumunda 650 mA kadar akım çekebilir. Güç kaynağının bu akımı karşılayabileceğinden emin olun."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "HIGH_CURRENT_LOAD",
+     "message": "SG90 Micro Servo can draw ~650 mA; add an external supply instead of powering it from the board.",
+     "instance_ids": [
+      "servo1"
+     ],
+     "pins": []
+    }
+   ],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "RAIL_OVERCURRENT",
+     "message": "Parts on board.5V can draw ~650 mA at peak, above its ~500 mA limit; use an external supply.",
+     "instance_ids": [
+      "servo1",
+      "board"
+     ],
+     "pins": [
+      "board.5V"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1018,
+    "output_tokens": 196,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1158,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2569,
+    "output_tokens": 479,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1666,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 3,
+    "calls": 4,
+    "input_tokens": 28948,
+    "output_tokens": 2267,
+    "cache_read_tokens": 18350,
+    "cache_write_tokens": 0,
+    "latency_ms": 33648,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT",
+     "PART_NOT_REQUESTED",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "gemini-pro-latest",
+    "strong_model": "gemini-pro-latest",
+    "strong_reason": "failed",
+    "strong_error": "",
+    "strong_calls": 1,
+    "strong_input_tokens": 12910,
+    "strong_output_tokens": 710,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3332,
+    "output_tokens": 195,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1002,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4455,
+    "output_tokens": 710,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2151,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2269,
+    "output_tokens": 62,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1232,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 43477,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import os
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
@@ -25,6 +25,7 @@ from app.settings import Settings
 
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 MAX_TOKENS = 16000
+MAX_TOKENS_STRONG = 32000  # the strong model thinks longer (Gemini Pro always thinks)
 TIMEOUT_S = 180
 
 # USD per million tokens: input, output, cache read, cache write (5-minute TTL = 1.25x input).
@@ -39,6 +40,10 @@ PRICES: dict[str, tuple[float, float, float, float]] = {
 # declined, but if a safety classifier misfires the request is re-run instead of failing.
 FALLBACK_MODELS = {"claude-sonnet-5-5", "claude-opus-5-5"}
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+
+TRUNCATED = ("the answer was cut off at the output token limit before the tool call was complete. Keep it "
+             "shorter: brief notes, no repeated text, nothing the schema does not ask for")
 
 
 class LLMError(RuntimeError):
@@ -71,12 +76,17 @@ def _loose(schema: Any) -> Any:
 
 
 def usage_of(msg: AIMessage) -> Usage:
-    """LangChain reports total input (cache included) plus cache details; split them for pricing."""
+    """LangChain reports total input (cache included) plus cache details; split them for pricing.
+
+    Gemini's OpenAI-compatible endpoint leaves thinking tokens out of `completion_tokens` but counts
+    them in `total_tokens` (and bills them as output), so output is total minus input when that is more."""
     u = msg.usage_metadata or {}
     details = u.get("input_token_details") or {}
     read, write = details.get("cache_read") or 0, details.get("cache_creation") or 0
-    return Usage(input_tokens=max(0, (u.get("input_tokens") or 0) - read - write),
-                 output_tokens=u.get("output_tokens") or 0, cache_read_tokens=read, cache_write_tokens=write)
+    total_in, out = u.get("input_tokens") or 0, u.get("output_tokens") or 0
+    out = max(out, (u.get("total_tokens") or 0) - total_in)
+    return Usage(input_tokens=max(0, total_in - read - write),
+                 output_tokens=out, cache_read_tokens=read, cache_write_tokens=write)
 
 
 def _http_error(e: Exception) -> LLMError | None:
@@ -168,7 +178,10 @@ class ChatTool:
         if stop == "refusal":
             raise LLMError("The model declined this request.")
         if stop in ("max_tokens", "length"):
-            raise LLMError("The model ran out of output tokens before finishing the tool call.")
+            # Not fatal: the step gets a repair round asking for a shorter answer. The cut-off message is
+            # replaced by a plain note, since a half-written tool call cannot be replayed to the provider.
+            note = AIMessage(content="(My previous answer was cut off at the output limit.)")
+            return Reply(message=note, error=TRUNCATED, usage=usage_of(msg))
         reply = Reply(message=msg, usage=usage_of(msg))
         call = next((c for c in msg.tool_calls if c["name"] == tool["name"]), None)
         bad = next((c for c in getattr(msg, "invalid_tool_calls", []) or [] if c.get("name") == tool["name"]), None)
@@ -207,6 +220,16 @@ def make_chat(settings: Settings, **overrides: Any) -> ChatTool:
             kw["reasoning_effort"] = settings.effort
         return ChatTool(ChatOpenAI(**{**kw, **overrides}), settings.model, "openai")
     raise LLMError(f"Unknown LLM_PROVIDER '{settings.provider}' (use 'anthropic' or 'openai').")
+
+
+def make_strong_chat(settings: Settings, **overrides: Any) -> ChatTool:
+    """The strong model (model routing). It gets twice the output budget: Gemini Pro thinks before every
+    answer, and with 16k tokens its thinking alone could use the whole budget, so the tool call was cut
+    off ("ran out of output tokens"). On Gemini it also thinks at medium effort unless LLM_EFFORT says
+    otherwise, which bounds the thinking budget."""
+    effort = settings.effort or ("medium" if settings.provider == "openai" and not settings.base_url else "")
+    return make_chat(replace(settings, model=settings.strong_model, effort=effort),
+                     **{"max_tokens": MAX_TOKENS_STRONG, **overrides})
 
 
 def estimate_cost(model: str, usage: Usage) -> float:

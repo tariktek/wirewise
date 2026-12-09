@@ -17,7 +17,7 @@ from __future__ import annotations
 import threading
 import time
 import uuid
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
@@ -56,12 +56,12 @@ def get_generator(mode: str | None = None, settings: Settings | None = None,
     mode = mode or ("mock" if settings.effective_mock else "llm")
     if mode == "mock":
         return Generator(max_repair_rounds=settings.max_repair_rounds)
-    from app.chat_models import make_chat  # imported lazily: mock mode never needs the SDKs
+    from app.chat_models import make_chat, make_strong_chat  # imported lazily: mock mode never needs the SDKs
 
     from app.research import make_searcher
 
     chat = make_chat(settings)
-    strong = make_chat(replace(settings, model=settings.strong_model)) if settings.strong_model else None
+    strong = make_strong_chat(settings) if settings.strong_model else None
     return Generator(spec_llm=chat, research_llm=chat, searcher=make_searcher(), bom_llm=chat, review_llm=chat,
                      max_review_rounds=settings.max_review_rounds, wiring_llm=None if mode == "hybrid" else chat,
                      strong_llm=strong, max_repair_rounds=settings.max_repair_rounds)

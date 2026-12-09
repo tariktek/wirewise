@@ -1,0 +1,545 @@
+{
+ "spec": {
+  "product_type": "WiFi environmental sensor node",
+  "summary": "A compact WiFi-enabled sensor node that measures temperature, humidity, and atmospheric pressure and posts the data to a web dashboard every minute.",
+  "use": "Placed indoors by the user to monitor ambient conditions remotely over a local network or the internet.",
+  "environment": "Indoor, room temperature",
+  "inputs": [
+   "BME280 temperature, humidity, and pressure sensor"
+  ],
+  "outputs": [
+   "HTTP requests over WiFi to the web dashboard",
+   "Status LED for connection troubleshooting"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Enclosure placed indoors in a home or office environment",
+   "Powered via USB wall adapter or plug",
+   "Sends data via standard HTTP/HTTPS requests (GET or POST) to an existing web dashboard"
+  ],
+  "clarifying_questions": [
+   "Do you want an on-board OLED display to show current sensor readings locally, or is web-only sufficient?",
+   "Does the web dashboard require secure HTTPS with certificate verification, or plain HTTP?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "BME280 sensor",
+    "why": "Required to measure temperature, humidity, and atmospheric pressure as specified.",
+    "sources": [
+     "https://smarthomefieldguide.com/blog/diy-esp32-bme280-multi-sensor-node"
+    ]
+   },
+   {
+    "feature": "WiFi module or MCU with integrated WiFi",
+    "why": "Required to connect to the network and send HTTP requests to the web dashboard.",
+    "sources": [
+     "https://onlinelibrary.wiley.com/doi/10.1155/2020/8872711"
+    ]
+   },
+   {
+    "feature": "USB power input / DC adapter jack",
+    "why": "The device is powered via a USB wall adapter or plug.",
+    "sources": [
+     "https://how2electronics.com/diy-esp32-lorawan-sensor-node-for-environmental-monitoring"
+    ]
+   },
+   {
+    "feature": "Status LED",
+    "why": "Provides visual feedback for connection troubleshooting as specified in outputs.",
+    "sources": []
+   },
+   {
+    "feature": "Microcontroller / Processor",
+    "why": "Coordinates sensor data reading and manages WiFi communication.",
+    "sources": [
+     "https://onlinelibrary.wiley.com/doi/10.1155/2020/8872711"
+    ]
+   },
+   {
+    "feature": "Programming / Debug header",
+    "why": "Allows flashing firmware and debugging the microcontroller.",
+    "sources": [
+     "https://how2electronics.com/diy-esp32-lorawan-sensor-node-for-environmental-monitoring"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Reset button",
+    "why": "Enables easy restarting of the device without unplugging power.",
+    "sources": [
+     "https://how2electronics.com/diy-esp32-lorawan-sensor-node-for-environmental-monitoring"
+    ]
+   },
+   {
+    "feature": "OLED display",
+    "why": "Allows local viewing of current sensor readings directly on the device.",
+    "sources": []
+   },
+   {
+    "feature": "Enclosure",
+    "why": "Protects internal electronics and provides a neat finish for indoor placement.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Self Sustained WiFi Sensor Node - Hackster.io",
+    "url": "https://www.hackster.io/shantam/self-sustained-wifi-sensor-node-ad187e"
+   },
+   {
+    "title": "Build a DIY Multi-Sensor Node with ESP32 and BME280 for Home Assistant — Smart Home Field Guide",
+    "url": "https://smarthomefieldguide.com/blog/diy-esp32-bme280-multi-sensor-node"
+   },
+   {
+    "title": "(PDF) Design and Implementation of Node of Wireless Network Environment Monitoring System Based on Artificial Intelligence",
+    "url": "https://www.researchgate.net/publication/360226504_Design_and_Implementation_of_Node_of_Wireless_Network_Environment_Monitoring_System_Based_on_Artificial_Intelligence"
+   },
+   {
+    "title": "DIY ESP32 LoRaWAN Sensor Node for Environmental Monitoring",
+    "url": "https://how2electronics.com/diy-esp32-lorawan-sensor-node-for-environmental-monitoring"
+   },
+   {
+    "title": "A Wireless Multisensor Node for Long‐Term Environmental Parameters Monitoring - Li - 2020 - Journal of Electrical and Computer Engineering - Wiley Online Library",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1155/2020/8872711"
+   },
+   {
+    "title": "Building a DIY ESP32 LoRaWAN Sensor Node for Garden Monitoring",
+    "url": "https://www.youtube.com/watch?v=652v-hwU5Lw"
+   },
+   {
+    "title": "Sensor Node Architecture for S-WiFi IoT | EverExpanse",
+    "url": "https://everexpanse.com/sensor-node-architecture-for-s-wifi-iot.html"
+   },
+   {
+    "title": "How To Make WiFi Sensor and integrate to Node-RED | Hackaday.io",
+    "url": "https://hackaday.io/project/177160-how-to-make-wifi-sensor-and-integrate-to-node-red"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all required features including microcontroller, BME280 sensor, status LED with resistor, and breadboard kit for prototyping. Power plan via USB adapter is appropriate.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "BME280 sensor",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_bme280"
+     ]
+    },
+    {
+     "feature": "WiFi module or MCU with integrated WiFi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB power input / DC adapter jack",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Status LED",
+     "status": "covered",
+     "instance_ids": [
+      "status_led"
+     ]
+    },
+    {
+     "feature": "Microcontroller / Processor",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Programming / Debug header",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is clean, correct, and completely fulfills the requirements for an ESP32 BME280 sensor node with a status LED.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A compact ESP32-based WiFi environmental sensor node that measures temperature, humidity, and atmospheric pressure using a BME280 sensor and reports the data to a web dashboard every minute.",
+  "assumptions": [
+   "Used ESP32-DevKitC V4 for integrated WiFi and sufficient I2C/GPIO pins",
+   "Powered via USB wall adapter using standard USB cable (board has onboard regulator)",
+   "Added a 5mm LED with a 330 ohm resistor for connection status troubleshooting"
+  ],
+  "clarifying_questions": [
+   "Do you want an on-board OLED display to show current sensor readings locally, or is web-only sufficient?",
+   "Does the web dashboard require secure HTTPS with certificate verification, or plain HTTP?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller with integrated WiFi",
+    "interface": "i2c",
+    "why": "Reliable, popular WiFi-capable board with ample GPIO and I2C support",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_bme280",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Measures temperature, humidity, and atmospheric pressure",
+    "interface": "i2c",
+    "why": "High precision sensor combining all three required environmental measurements on I2C",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Status LED for connection troubleshooting",
+    "interface": "gpio",
+    "why": "Provides visual feedback on WiFi connection state",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current limiting resistor for status LED",
+    "interface": "gpio",
+    "why": "Protects the LED and GPIO pin from overcurrent",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard_1",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototyping breadboard and jumper wires",
+    "interface": "gpio",
+    "why": "Allows easy temporary wiring without soldering for initial setup",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Use Raspberry Pi Pico W with MicroPython for a simpler beginner experience, though WiFi setup is slightly different"
+   }
+  ],
+  "power_plan": "Powered via 5V USB wall adapter connected to the ESP32-DevKitC board USB port, providing 3.3V to the BME280 sensor and LED via onboard regulator and pins.",
+  "missing_from_catalog": [
+   "Enclosure or housing for indoor placement"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "sensor_bme280",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C Data line"
+   },
+   {
+    "from": {
+     "instance_id": "sensor_bme280",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C Clock line"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Status LED control (PWM capable)"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Current limiting resistor to LED anode"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_sensor",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "sensor_bme280"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sensor_bme280",
+     "pin": "VIN"
+    },
+    "note": "Power BME280 sensor breakout (3.3V)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_bme280",
+     "pin": "GND"
+    },
+    "note": "Ground for BME280 sensor"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "note": "Ground for status LED cathode"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "STATUS_LED_PIN": "GPIO4"
+  },
+  "wiring_notes": [
+   "Place the BME280 breakout and status LED onto breadboard_1.",
+   "Connect the 330 ohm resistor in series with the status LED anode to protect the GPIO pin."
+  ],
+  "safety_warnings": [
+   "Ensure correct polarity when connecting the LED (Anode to resistor, Cathode to GND) to prevent damage.",
+   "Disconnect power before modifying any wiring on the breadboard."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1018,
+    "output_tokens": 231,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1881,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2626,
+    "output_tokens": 468,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1646,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10817,
+    "output_tokens": 604,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2153,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3215,
+    "output_tokens": 216,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1244,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4256,
+    "output_tokens": 681,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1849,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2074,
+    "output_tokens": 58,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 597,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 13683,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

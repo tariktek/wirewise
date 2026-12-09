@@ -1,0 +1,568 @@
+{
+ "spec": {
+  "product_type": "Oda termostatı ve vantilatör kontrolcüsü",
+  "summary": "Oda sıcaklığı 28°C'yi aştığında röle tetiklenerek vantilatörü çalıştıran otomatik bir termostat cihazı.",
+  "use": "Ev veya ofis ortamında sıcaklık takibi ve vantilatör otomasyonu için kullanılır.",
+  "environment": "İç mekan",
+  "inputs": [
+   "Sıcaklık sensörü"
+  ],
+  "outputs": [
+   "Röle çıkışı (vantilatör için)",
+   "Durum LED'i"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Sıcaklık eşiği sabit (28°C) veya cihaz üzerinde değiştirilemeyecek",
+   "Vantilatörün çalışma durumunu gösteren bir durum LED'i eklendi"
+  ],
+  "clarifying_questions": [
+   "28°C eşiğini değiştirmek için bir buton veya ekran eklemek ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Sıcaklık Sensörü",
+    "why": "Oda sıcaklığını takip ederek rölenin ne zaman tetikleneceğini belirlemek için gereklidir.",
+    "sources": [
+     "https://www.drzzs.com/home-automation/diy-thermostat"
+    ]
+   },
+   {
+    "feature": "Röle Çıkışı",
+    "why": "Vantilatörün elektrik devresini güvenli bir şekilde açıp kapatmak için zorunludur.",
+    "sources": [
+     "https://www.drzzs.com/home-automation/diy-thermostat"
+    ]
+   },
+   {
+    "feature": "Güç Adaptörü Girişi",
+    "why": "Cihazın ve rölenin kesintisiz çalışması için sürekli enerji sağlamak amacıyla gereklidir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Durum LED'i",
+    "why": "Vantilatörün çalışma durumunu görsel olarak kullanıcıya bildirmek için faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Sıcaklık Ayar Düğmesi / Potansiyometre",
+    "why": "Eşik sıcaklık değerinin manuel olarak ayarlanmasını veya kalibre edilmesini sağlar.",
+    "sources": [
+     "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Vaillant sensoCOMFORT VRC 720 F Kablosuz Oda Termostatı",
+    "url": "https://www.vaillantmarket.com/urun/vaillant-sensocomfort-720f-kablosuz-dis-hava-duyargali-oda-termostati-kontrol-cihazi"
+   },
+   {
+    "title": "DIY Smart Thermostat Questions",
+    "url": "https://www.reddit.com/r/embedded/comments/wq0v3n/diy_smart_thermostat_questions"
+   },
+   {
+    "title": "Oda Termostatı Kaç Derecede Olmalı? | Warmhaus",
+    "url": "https://www.warmhaus.com/tr/blog/oda-termostati-kac-derecede-olmali-warmhaus"
+   },
+   {
+    "title": "DIY Fan Project: Build AC to DC Control Module Fan at Home 2025",
+    "url": "https://www.facebook.com/engineering.science.2014/videos/diy-fan-project-build-your-own-fan-with-acdc-control-module/1191524409320800"
+   },
+   {
+    "title": "Oda Termostatı Modelleri, Çeşitleri ve Fiyatları - İzmir Teknik Isıtma Soğutma İklimlendirme",
+    "url": "https://izmirteknik-isitma-sogutma.com/oda-termostati"
+   },
+   {
+    "title": "How to build a DIY 555 IC-based temperature controller circuit",
+    "url": "https://www.facebook.com/61580455859180/posts/people-view-these-components-scattered-about-as-random-to-most-but-if-you-are-an/122123281257015195"
+   },
+   {
+    "title": "Bosch CR11 Kablolu Oda Termostatı",
+    "url": "https://www.pazarici.com/urun/bosch-cr11-kablolu-oda-termostati"
+   },
+   {
+    "title": "Make your own smart Thermostat, for a lot less than a Nest! – DrZzs",
+    "url": "https://www.drzzs.com/home-automation/diy-thermostat"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Proje gereksinimlerine tamamen uygun, başarılı bir oda termostatı ve vantilatör kontrolcüsü BOM tasarımı.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Sıcaklık Sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "temp_sensor"
+     ]
+    },
+    {
+     "feature": "Röle Çıkışı",
+     "status": "covered",
+     "instance_ids": [
+      "fan_relay"
+     ]
+    },
+    {
+     "feature": "Güç Adaptörü Girişi",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Devre bağlantıları, pin eşlemeleri ve güvenlik uyarıları tam ve doğru görünüyor. Onaylandı.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Oda sıcaklığı 28°C'yi geçtiğinde BME280 sensörü üzerinden sıcaklığı algılayıp röleyi tetikleyerek vantilatörü çalıştıran otomatik bir termostat devresi.",
+  "assumptions": [
+   "Sıcaklık eşiği sabit (28°C) olarak kodlanmıştır.",
+   "Vantilatörün çalışma durumunu gösteren bir durum LED'i ve akım sınırlama direnci eklendi.",
+   "Cihaz için 5V adaptör güç kaynağı seçildi."
+  ],
+  "clarifying_questions": [
+   "28°C eşiğini değiştirmek için bir ekran veya buton eklemek ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici kartı",
+    "interface": "gpio",
+    "why": "Sıcaklık ölçümünü işlemek ve röleyi kontrol etmek için güvenilir ve güçlü bir kart.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_sensor",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Sıcaklık ölçümü",
+    "interface": "i2c",
+    "why": "Oda sıcaklığını hassas bir şekilde ölçmek için kullanılır.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "fan_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Vantilatör güç rölesi",
+    "interface": "gpio",
+    "why": "Vantilatörün elektrik devresini güvenli bir şekilde açıp kapatmak için.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Durum LED'i",
+    "interface": "gpio",
+    "why": "Vantilatörün çalışma durumunu görsel olarak göstermek için.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in aşırı akımdan yanmasını önlemek için.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Güç kaynağı",
+    "interface": "power",
+    "why": "Devreye ve röleye kesintisiz 5V enerji sağlamak için.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Daha az pin ve Wi-Fi desteği olmadan daha basit bir yapı için Arduino Nano kullanılabilir."
+   }
+  ],
+  "power_plan": "Cihaz, harici bir 5V 2A güç adaptöründen beslenir. Mikrodenetleyici (ESP32) dahili regülatörü ile 3.3V üretir; röle modülü 5V hattından doğrudan beslenir.",
+  "missing_from_catalog": [
+   "Vantilatör cihazı",
+   "Plastik muhafaza kutusu"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "temp_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C Data"
+   },
+   {
+    "from": {
+     "instance_id": "temp_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C Clock"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Relay trigger signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED PWM / Digital signal"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Resistor to LED Anode"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "Wire1",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "temp_sensor"
+    ],
+    "pullups": "module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Main 5V power supply to ESP32 board and Relay VCC"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "VCC"
+    },
+    "note": "5V supply to Relay module"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common Ground connection"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "VIN"
+    },
+    "note": "3.3V power to BME280 sensor"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "GND"
+    },
+    "note": "Sensor ground connection"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "fan_relay",
+     "pin": "GND"
+    },
+    "note": "Relay ground connection"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "note": "LED Cathode ground connection"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22",
+   "RELAY_PIN": "GPIO32",
+   "STATUS_LED_PIN": "GPIO33"
+  },
+  "wiring_notes": [
+   "Tüm güç bağlantıları tamamlanmadan güç adaptörünü fişe takmayın.",
+   "ESP32 3V3 çıkışının maksimum akım sınırına (500mA) dikkat ederek sadece BME280 gibi düşük akımlı sensörleri besleyin.",
+   "Röle modülü opto-izolasyonludur, ancak 5V beslemesi ortak GND hattı üzerinden ESP32 ile paylaşılmalıdır."
+  ],
+  "safety_warnings": [
+   "Şebeke voltajı (230V) ile çalışan cihazların röle çıkışına bağlanması durumunda elektrik çarpması tehlikesi vardır. Röle çıkışlarına sadece düşük voltajlı veya uzman kontrolünde yük bağlayın.",
+   "Harici güç kaynağının polaritesine dikkat edin; ters bağlantı devreye zarar verebilir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1024,
+    "output_tokens": 221,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1241,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 5846,
+    "output_tokens": 657,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3013,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10727,
+    "output_tokens": 704,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 5387,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3295,
+    "output_tokens": 135,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1543,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4660,
+    "output_tokens": 1023,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3262,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2526,
+    "output_tokens": 53,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1097,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 18423,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

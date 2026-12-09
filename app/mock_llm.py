@@ -51,7 +51,8 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
      [("soil_moisture_cap", "adc")], "Measures soil moisture", "Toprak nemini ölçer"),
     (("water temp", "su sicakli", "aquarium", "akvaryum", "liquid", "sivi", "pool", "havuz", "waterproof"),
      [("ds18b20_waterproof", "onewire")], "Measures water temperature", "Su sıcaklığını ölçer"),
-    (("weather", "hava durumu", "meteoroloji", "pressure", "basinc", "temperature", "sicaklik", "humidity", "nem"),
+    (("weather", "hava durumu", "meteoroloji", "pressure", "basinc", "temperature", "sicaklik", "humidity", "nem",
+      "thermometer", "termometre", "thermostat", "termostat"),
      [("bme280", "i2c")], "Measures temperature, humidity and pressure", "Sıcaklık, nem ve basıncı ölçer"),
     (("light level", "light sensor", "ambient light", "lux", "isik seviye", "isik sensor", "aydinlik", "parlaklik"),
      [("bh1750", "i2c")], "Measures ambient light", "Ortam ışığını ölçer"),
@@ -64,6 +65,8 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
      [("mq2", "adc")], "Detects gas and smoke", "Gaz ve dumanı algılar"),
     (("vibration", "titresim", "accelerometer", "ivme", "tilt", "egim", "shake", "sarsinti", "deprem", "earthquake"),
      [("adxl345", "i2c")], "Measures vibration and tilt", "Titreşim ve eğimi ölçer"),
+    (("mpu6050", "gyro", "jiroskop", "self-balanc", "dengeleyen"),
+     [("mpu6050", "i2c")], "Measures tilt and rotation", "Eğimi ve dönüşü ölçer"),
     (("gps", "konum", "location", "tracker", "takip", "navigat"),
      [("neo6m_gps", "uart")], "Gets the position", "Konumu belirler"),
     (("heart", "kalp", "nabiz", "pulse", "spo2", "oksijen", "oxygen"),
@@ -91,9 +94,10 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
     (("led strip", "ws2812", "neopixel", "rgb", "led serit", "light effect", "isik efekt", "ambilight", "lighting"),
      [("ws2812b_strip", "gpio"), ("resistor_330r", "power"), ("capacitor_1000uf", "power")],
      "Addressable LED lighting", "Adreslenebilir LED aydınlatma"),
-    (("an led", "led light", "status led", "indicator", "led yan", "uyari led", "isikli uyari"),
+    (("an led", "led light", "status led", "indicator", "led yan", "led yak", "uyari led", "isikli uyari",
+      "red led", "green led", "blink"),
      [("led_5mm", "gpio"), ("resistor_330r", "power")], "Visual indicator", "Görsel uyarı"),
-    (("pedal", "throttle", "steering", "direksiyon", "sim racing"),
+    (("pedal", "throttle", "steering", "direksiyon", "sim racing", "potentiometer", "potansiyometre", "knob"),
      [("potentiometer_10k", "adc")], "Reads pedal or wheel position", "Pedal ya da direksiyon konumunu okur"),
     (("joystick", "kumanda kolu", "gamepad", "oyun kolu"),
      [("joystick_ky023", "adc"), ("push_button", "gpio")], "Game controller input", "Oyun kolu girişi"),
@@ -171,6 +175,10 @@ TEXT = {
 def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: Catalog) -> str:
     if constraints.board and constraints.board in catalog.pinouts:
         return constraints.board
+    if _has(t, ("pico",)):  # before "raspberry": "Raspberry Pi Pico W" is a Pico, not a Pi 5
+        return "pico_w"
+    if _has(t, ("esp32-s3", "esp32 s3", "esp32s3")):
+        return "esp32_s3_devkitc"
     if _has(t, ("raspberry", "face recogn", "yuz tanima", "computer vision", "goruntu isleme", "object detect")):
         return "raspberry_pi_5"
     if _has(t, ("camera", "kamera", "photo", "fotograf", "video")):

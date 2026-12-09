@@ -1,0 +1,932 @@
+{
+ "spec": {
+  "product_type": "Bedside alarm clock",
+  "summary": "A desk or bedside alarm clock that keeps the time with a real-time clock module, shows it on a 4-digit 7-segment display, and sounds a buzzer at the alarm time. Two buttons let the user set the time and the alarm.",
+  "use": "Used indoors at home on a bedside table or desk. The user sets the clock and alarm once in a while with two buttons and reads the time at a glance; the buzzer wakes them in the morning.",
+  "environment": "Indoor, dry, room temperature. No moisture, no vibration, not moving.",
+  "inputs": [
+   "2 push buttons (set alarm / adjust time and alarm)",
+   "Real-time clock module (keeps time with its own backup battery)"
+  ],
+  "outputs": [
+   "4-digit 7-segment display (shows time HH:MM)",
+   "Buzzer (alarm sound)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Works standalone with no phone app, computer or network link.",
+   "Powered by a plug-in wall adapter, since it sits in one place; the RTC keeps time through power cuts using its own backup cell.",
+   "Two buttons are enough: one cycles the mode (time set, alarm set, alarm on/off) and one increments the value. Holding a button may be used for fast change.",
+   "24-hour or 12-hour display format is not specified; 24-hour assumed.",
+   "Alarm is a single daily alarm time with an on/off state.",
+   "The buzzer sounds until a button is pressed or after a timeout (e.g. 1 minute); no snooze unless added later.",
+   "Display colons between hours and minutes are shown; the display is the only visual status indicator.",
+   "No battery-backed alarm when mains power is lost, so the buzzer will not sound during an outage."
+  ],
+  "clarifying_questions": [
+   "Do you want a 12-hour or 24-hour time format?",
+   "Should the alarm have a snooze button, or is a third button acceptable for it?",
+   "Should the alarm still sound if the power goes out, which would need a battery for the whole device?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "real-time clock module with backup cell",
+    "why": "Keeps the time running through mains power cuts so the display stays correct without resetting.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch",
+     "https://mybrutalreview.com/en/smart-bedroom-bedtime-routines-en/alarm-clock-dimmable-display-backup-battery"
+    ]
+   },
+   {
+    "feature": "microcontroller with timing and display drive",
+    "why": "Reads the RTC, runs the alarm logic, and drives the display and buzzer.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+    ]
+   },
+   {
+    "feature": "two push buttons with pull-up or debounce resistors",
+    "why": "The two buttons set the time, alarm and on/off state; they need defined levels and debouncing to avoid false presses.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+    ]
+   },
+   {
+    "feature": "4-digit 7-segment display with current-limiting resistors",
+    "why": "Shows HH:MM at a glance; each segment needs a series resistor or a driver to limit current.",
+    "sources": []
+   },
+   {
+    "feature": "buzzer with NPN transistor driver",
+    "why": "A piezo or magnetic buzzer draws more current than a microcontroller pin can supply, so a transistor switches it.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+    ]
+   },
+   {
+    "feature": "plug-in mains adapter with 5 V regulator",
+    "why": "Supplies the board from the wall; a regulator gives the stable 5 V logic and display supply.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+    ]
+   },
+   {
+    "feature": "decoupling capacitors and reverse protection on the power input",
+    "why": "Keeps the 5 V rail stable when the display and buzzer switch, and guards the board against a wrong adapter connection.",
+    "sources": [
+     "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "display brightness control or dimmer",
+    "why": "Dimming lets the clock stay readable at night without disturbing sleep.",
+    "sources": [
+     "https://mybrutalreview.com/en/smart-bedroom-bedtime-routines-en/alarm-clock-dimmable-display-backup-battery",
+     "https://altaie.net.om/bedside-alarm-clocks",
+     "https://www.yahoo.com/lifestyle/bedside-radio-alarm-clock-wireless-165826845.html"
+    ]
+   },
+   {
+    "feature": "light sensor for automatic dimming",
+    "why": "Adjusts brightness to the room automatically, a common feature in bedside clocks.",
+    "sources": [
+     "https://mybrutalreview.com/en/smart-bedroom-bedtime-routines-en/alarm-clock-dimmable-display-backup-battery"
+    ]
+   },
+   {
+    "feature": "battery backup for the alarm during mains outage",
+    "why": "Lets the buzzer still sound when power fails, so the user does not oversleep.",
+    "sources": [
+     "https://mybrutalreview.com/en/smart-bedroom-bedtime-routines-en/alarm-clock-dimmable-display-backup-battery",
+     "https://altaie.net.om/bedside-alarm-clocks"
+    ]
+   },
+   {
+    "feature": "snooze button",
+    "why": "Common in alarm clocks so the user can delay the alarm; would need a third button.",
+    "sources": [
+     "https://slumberhabit.com/best-bedside-alarm-clock"
+    ]
+   },
+   {
+    "feature": "alarm-on indicator LED",
+    "why": "Shows at a glance whether the alarm is armed, since the display alone may not show it.",
+    "sources": []
+   },
+   {
+    "feature": "adjustable buzzer volume",
+    "why": "Lets the user choose a loud enough wake-up sound without being too harsh.",
+    "sources": [
+     "https://slumberhabit.com/best-bedside-alarm-clock"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Bedside Alarm Clocks: Brightness, Backup Batteries, and Why Dimming Matters - MyBrutalReview",
+    "url": "https://mybrutalreview.com/en/smart-bedroom-bedtime-routines-en/alarm-clock-dimmable-display-backup-battery"
+   },
+   {
+    "title": "Rouse · The bedside alarm clock you build yourself",
+    "url": "https://rouseclock.com"
+   },
+   {
+    "title": "This $37 bedside alarm clock has a radio, wireless charger and Bluetooth speaker built in — and it's on sale before Prime Day",
+    "url": "https://www.yahoo.com/lifestyle/bedside-radio-alarm-clock-wireless-165826845.html"
+   },
+   {
+    "title": "WAKING YOURSELF UP – design your own alarm-clock from scratch | Electronics Design",
+    "url": "https://www.rs-online.com/designspark/waking-yourself-up-design-your-own-alarm-clock-from-scratch"
+   },
+   {
+    "title": "Best Silent Bedside Alarm Clock Reviews | SlumberHabit",
+    "url": "https://slumberhabit.com/best-bedside-alarm-clock"
+   },
+   {
+    "title": "DIY Countdown Alarm Clock: Simple Mechanical Build at Home - SmBom",
+    "url": "https://www.smbom.com/news/47921"
+   },
+   {
+    "title": "Bedside Alarm Clocks",
+    "url": "https://altaie.net.om/bedside-alarm-clocks"
+   },
+   {
+    "title": "Voice Recording Alarm Clock DIY Soldering Project from ICStation on Tindie",
+    "url": "https://tindie.com/products/icstation/voice-recording-alarm-clock-diy-soldering-project"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the alarm clock's core needs: DS3231 RTC with coin cell, ESP32 controller, two buttons, TM1637 4-digit display, and an NPN-driven KY-012 buzzer on a 5V adapter. The only gap is that reverse-polarity protection exists only as an off-catalog Schottky request, so it must be added to the order.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Reverse-polarity protection is only a part request (1N5819), not a BOM instance. Add it to the order in series on the adapter +5V output, as the power plan describes.",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The 0.1 uF ceramic decoupling capacitor is only a part request, not a BOM instance. Add it near the RTC and display as planned, alongside bulk_cap.",
+     "instance_ids": [
+      "bulk_cap"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "5V regulation is assumed from the adapter. Confirm the chosen adapter is regulated, as the assumptions already note.",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The KY-012 module may already include its own transistor, which would make buzzer_q and buzzer_rb redundant. Check the module before ordering the NPN and 330 ohm resistor.",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_q",
+      "buzzer_rb"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "real-time clock module with backup cell",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "feature": "microcontroller with timing and display drive",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "two push buttons with pull-up or debounce resistors",
+     "status": "covered",
+     "instance_ids": [
+      "btn_set"
+     ]
+    },
+    {
+     "feature": "4-digit 7-segment display with current-limiting resistors",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "feature": "buzzer with NPN transistor driver",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer",
+      "buzzer_q",
+      "buzzer_rb"
+     ]
+    },
+    {
+     "feature": "plug-in mains adapter with 5 V regulator",
+     "status": "covered",
+     "instance_ids": [
+      "adapter"
+     ]
+    },
+    {
+     "feature": "decoupling capacitors and reverse protection on the power input",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 2,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "A mains-powered bedside alarm clock: a DS3231 real-time clock keeps the time on a coin cell, a 4-digit 7-segment display shows HH:MM, two buttons set the time and alarm, and a buzzer sounds at the alarm time. The ESP32 DevKit runs the logic and is powered from a 5V wall adapter.</project_summary>\n<parameter name=\"assumptions\">[\"The RTC is a DS3231 breakout with a CR2032 backup cell, read over I2C.\", \"The 4-digit 7-segment display is a TM1637 module (CLK/DIO two-wire protocol, built-in current limiting and driver).\", \"The buzzer is the KY-012 active buzzer (fixed ~2.5 kHz tone, driven by one GPIO). Wiring: NPN collector to the buzzer negative lead, emitter to GND, base through the 330 ohm resistor to the GPIO. If your KY-012 has its own transistor, the transistor can be dropped.\", \"Both buttons use the ESP32 internal pull-up, so no external pull-up resistors are needed. Debounce in firmware.\", \"24-hour display format, a single daily alarm, and on/off state, as in the product spec.\", \"5V regulation comes from a regulated 5V wall adapter (confirm it is regulated, not an unregulated wall wart, when ordering). The board's onboard regulator makes 3.3V for the RTC and logic. The display and buzzer run from the 5V rail. Grounds are shared.\", \"Reverse-polarity protection: a low-drop Schottky diode (1N5819, ~0.3V drop) is requested in series on the adapter +5V output. A Schottky is used instead of a 1N4007 so the 5V pin keeps enough headroom for the board's 3.3V regulator.\", \"Left out (nice-to-have): brightness control, light sensor, alarm-on LED, snooze button, battery backup for the alarm during outages, and adjustable volume. These can be added later with extra GPIOs or a third button.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Do you want 12-hour or 24-hour time display? (24-hour assumed.)",
+   "Should the alarm have a snooze function, which would need a third button?",
+   "Should the alarm still sound during a power cut? That would need a battery for the whole device?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads RTC, runs alarm logic, drives display and buzzer, reads buttons",
+    "interface": "i2c",
+    "why": "WiFi/BLE board with plenty of free GPIOs and I2C; simple 5V input with onboard 3.3V regulator.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Wall power: 5V supply for the board, display and buzzer",
+    "interface": "power",
+    "why": "Mains-powered bedside device; 2A covers the board, display and buzzer with margin.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_set",
+    "id": "push_button",
+    "quantity": 2,
+    "role": "Two user buttons: mode/set and increment value",
+    "interface": "gpio",
+    "why": "Required inputs from the spec; internal pull-ups avoid extra resistors.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Real-time clock with CR2032 backup so time survives power cuts",
+    "interface": "i2c",
+    "why": "Accurate RTC with its own backup cell, read over I2C.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "display",
+    "id": "tm1637_4digit_display_red",
+    "quantity": 1,
+    "role": "Shows HH:MM on a 4-digit 7-segment display",
+    "interface": "gpio",
+    "why": "Simple two-wire display module with built-in drive and current limiting.",
+    "name": "DIYables 4 Digit 7 Segment Display Module TM1637 0.56 Inch Red",
+    "category": "display",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://diyables.io/products/4-digit-7-segment-display-module-tm1637-0.56-inch-red-for-arduino"
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Alarm sound at the set time",
+    "interface": "gpio",
+    "why": "Active buzzer that makes a tone from a simple on/off signal, so no PWM is needed.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "buzzer_q",
+    "id": "2n2222_npn_transistor_to92",
+    "quantity": 1,
+    "role": "NPN switch that drives the buzzer current from the 5V rail",
+    "interface": "gpio",
+    "why": "Keeps buzzer current off the GPIO pin, as recommended for buzzers.",
+    "name": "2N2222 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.ourpcb.com/2n2222-pinout.html"
+   },
+   {
+    "instance_id": "buzzer_rb",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Base resistor for the buzzer transistor",
+    "interface": "gpio",
+    "why": "Limits base current from the GPIO to a safe level while saturating the transistor.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor on the 5V rail to steady it when the display and buzzer switch",
+    "interface": "power",
+    "why": "Reduces supply noise and dips from the display and buzzer.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "More RAM and a native USB port, but costs more; not needed for this clock."
+   }
+  ],
+  "power_plan": "5V 2A regulated wall adapter -> 1N5819 Schottky (reverse protection, ~0.3V drop) -> 5V rail, with a 1000 uF bulk capacitor across 5V and GND. The ESP32-DevKitC 5V pin feeds the onboard regulator, which makes 3.3V for the DS3231 RTC and logic. The TM1637 display and the KY-012 buzzer run from 5V (the buzzer through the NPN switch). Total draw is roughly 150-250 mA, well within the adapter rating. The DS3231 CR2032 cell keeps the time during power cuts. The alarm does not sound on battery power. A 0.1 uF ceramic capacitor is added near the RTC and display for high-frequency decoupling.",
+  "missing_from_catalog": [
+   "1N5819 Schottky barrier diode (1A, 40V, DO-41)",
+   "0.1 uF (100 nF) ceramic capacitor, 50V, 5 mm lead spacing (multilayer X7R)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data to DS3231; default SDA. Module has onboard pull-ups."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock to DS3231; default SCL. Module has onboard pull-ups."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "CLK"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "TM1637 clock line (two-wire, not I2C). Display on 3.3V so its pull-ups sit at 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "DIO"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "TM1637 bidirectional data line. Display on 3.3V so its pull-ups sit at 3.3V."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Button 1 (mode/set). Internal pull-up enabled in firmware."
+   },
+   {
+    "from": {
+     "instance_id": "btn_set",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button 1 return to GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "buzzer_q",
+     "pin": "B"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "buzzer_rb",
+      "note": "330 ohm base resistor between GPIO25 and transistor base"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Drives buzzer transistor base through 330 ohm resistor."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_q",
+     "pin": "E"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Transistor emitter to GND."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer_q",
+     "pin": "C"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "–"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "black",
+    "note": "Collector switches the buzzer negative lead. Confirm the '-' terminal on the physical KY-012 before wiring."
+   },
+   {
+    "from": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "S tied LOW so it does not float (discrete-transistor variant)."
+   },
+   {
+    "from": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Display ground shared with board ground."
+   },
+   {
+    "from": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "RTC ground shared with board ground."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc"
+    ],
+    "pullups": "onboard pull-ups on DS3231 module"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V rail from regulated wall adapter into the board 5V pin. The requested 1N5819 Schottky goes in series on this line (anode from adapter, cathode to board 5V); it is not a BOM instance, so it is not in the list."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between adapter and board."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "note": "DS3231 powered from the board 3.3V rail (3.3V logic matches the ESP32)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "TM1637 on 3.3V so CLK/DIO pull-ups stay at 3.3V. The display is outside its 4.5-5.5V spec; reduce brightness in firmware to limit current on the shared 3V3 rail (500 mA max)."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "KY-012 buzzer supply from 5V; its negative is switched by the NPN collector."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "note": "1000 uF bulk capacitor across 5V and GND near the loads. Longer leg to +5V."
+   },
+   {
+    "from": {
+     "instance_id": "adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "note": "Bulk capacitor negative (stripe) to GND."
+   }
+  ],
+  "firmware_pin_map": {
+   "RTC_SDA_PIN": "GPIO21",
+   "RTC_SCL_PIN": "GPIO22",
+   "TM1637_CLK_PIN": "GPIO18",
+   "TM1637_DIO_PIN": "GPIO19",
+   "BTN_SET_PIN": "GPIO32",
+   "BTN_INC_PIN": "GPIO33",
+   "BUZZER_PIN": "GPIO25"
+  },
+  "wiring_notes": [
+   "Increment button (BTN_INC_PIN = GPIO33) is not in the connection list. The BOM has only one button instance (btn_set, qty 2), so the list cannot hold a second wire from that instance. Wire it by hand: one leg to GPIO33, the other leg to GND, internal pull-up enabled. Add a btn_inc instance to the BOM before the next revision.",
+   "Display level and supply: the TM1637 is wired on 3.3V so its CLK/DIO pull-ups sit at 3.3V and the ESP32 GPIOs are not overdriven. This is outside the module's 4.5-5.5V spec. If it fails to light, add a bidirectional level shifter and power the display from 5V.",
+   "Buzzer base drive: the 330 ohm base resistor gives about 8 mA base current from a 3.3V GPIO against a 25-30 mA buzzer load, which is marginal for saturation. A 220 ohm resistor is better, but it is not in the BOM.",
+   "Buzzer variant: this plan assumes the discrete transistor version (2N2222 plus 330 ohm), with S tied LOW. If your KY-012 has its own transistor, move S to GPIO25 and remove the 2N2222 and 330 ohm resistor. Confirm which terminal is negative on the physical board.",
+   "Power: add the requested 1N5819 Schottky in series on the adapter +5V line before the board 5V pin, cathode toward the board. It is not a BOM instance, so it is not in the connection list.",
+   "Decoupling: add a 0.1 uF ceramic capacitor across the RTC VCC and GND pins, and another across the display VCC and GND. These are requested parts, not BOM instances, so they are not in the connection list.",
+   "Place the 1000 uF bulk capacitor close to the display and buzzer, with the stripe to GND. Check polarity before power-up.",
+   "RTC: if the CR2032 backup cell is used, check the module for the 200 ohm resistor or diode meant for LIR2032 cells. Desolder it, because a CR2032 must not be charged.",
+   "Boot: GPIO25, GPIO32 and GPIO33 are not strapping pins, so they are safe for these functions. Avoid GPIO6-11 (flash)."
+  ],
+  "safety_warnings": [
+   "Mains-powered: the wall adapter is the only mains connection. Use a certified regulated 5V adapter, keep the mains side enclosed, and do not open it.",
+   "No Li-ion cells are used. The CR2032 backup is a primary cell and must not be recharged.",
+   "Current is low (about 150-250 mA total from the 5V rail). The buzzer draws about 25-30 mA through the transistor. Keep the GPIO current under 12 mA."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "VOLTAGE_MISMATCH",
+     "message": "display.VCC accepts 5V but is fed 3.3V from board.3V3.",
+     "instance_ids": [
+      "display",
+      "board"
+     ],
+     "pins": [
+      "display.VCC",
+      "board.3V3"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 162,
+    "output_tokens": 861,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 5099,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3229,
+    "output_tokens": 1843,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 8586,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 5,
+    "input_tokens": 42902,
+    "output_tokens": 14057,
+    "cache_read_tokens": 76610,
+    "cache_write_tokens": 0,
+    "latency_ms": 53576,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT",
+     "UNKNOWN_COMPONENT",
+     "UNKNOWN_COMPONENT"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 55146,
+    "output_tokens": 9684,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 58104,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 17156,
+    "output_tokens": 7833,
+    "cache_read_tokens": 3411,
+    "cache_write_tokens": 0,
+    "latency_ms": 35321,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 5,
+    "input_tokens": 100984,
+    "output_tokens": 24037,
+    "cache_read_tokens": 11930,
+    "cache_write_tokens": 0,
+    "latency_ms": 90122,
+    "initial_error_codes": [
+     "PIN_CONFLICT",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 11475,
+    "output_tokens": 5549,
+    "cache_read_tokens": 2406,
+    "cache_write_tokens": 0,
+    "latency_ms": 27362,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 279749,
+  "est_cost_usd": 0.056089
+ },
+ "sourcing": [
+  {
+   "request": "DS3231 RTC breakout module (I2C, with CR2032 backup cell holder), 3.3V/5V compatible",
+   "status": "found",
+   "id": "ds3231_rtc_module",
+   "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+   "urls": [
+    "https://solderhub.com/sensors/ds3231",
+    "https://findmychips.com/part/ds3231-rtc-real-time-clock-module-3-3v-5v-precise-with-battery-006386"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "TM1637 4-digit 7-segment display module (0.56 inch, red, with colon), CLK/DIO two-wire interface",
+   "status": "found",
+   "id": "tm1637_4digit_display_red",
+   "name": "DIYables 4 Digit 7 Segment Display Module TM1637 0.56 Inch Red",
+   "urls": [
+    "https://diyables.io/products/4-digit-7-segment-display-module-tm1637-0.56-inch-red-for-arduino"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "2N2222 NPN transistor, TO-92 package (40V, 600mA)",
+   "status": "found",
+   "id": "2n2222_npn_transistor_to92",
+   "name": "2N2222 NPN Transistor (TO-92)",
+   "urls": [
+    "https://www.ourpcb.com/2n2222-pinout.html"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "1N5819 Schottky barrier diode (1A, 40V, DO-41)",
+   "status": "skipped",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "asked for after the part finder ran"
+  },
+  {
+   "request": "0.1 uF (100 nF) ceramic capacitor, 50V, 5 mm lead spacing (multilayer X7R)",
+   "status": "skipped",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "asked for after the part finder ran"
+  }
+ ]
+}

@@ -181,6 +181,43 @@ is looked up, not refused, and the catalog grows while it stays correct.
   designer node, checked by code (compile with `arduino-cli` / `mpy-cross` where available).
 - User test feedback goes here first, before either phase.
 
+## Stabilisation before the code writer (branch `pre-code-stable`, user request 2026-12-09)
+Branch from `b996451` (Phase 16, before Phase 18): request -> spec -> research -> parts -> wiring ->
+diagram, without the code writer. Goal: that pipeline works cleanly, checked on real hobby projects.
+- [x] Branch, full suite and mock evals green (426 tests, 21/22); API, SSE stream, plan/resume, exports and
+      the page checked in mock mode (headless Chrome)
+- [x] `evals/hobby_cases.json`: 50 hobby projects (20 easy, 20 medium, 10 hard; EN + TR) with the expected
+      design in `expect`. New checks: `must_include_like` (regex on part id + name, for parts the finder
+      learns under its own ids) and `min_count`
+- [x] Runner: `--workers`, `--responses DIR` (full response per case, saved first), `--reuse` (score a
+      saved response instead of paying for it again), `--tag`; stops on HTTP 401/402/403 and marks the rest
+      "not run". `evals/export_xlsx.py` writes the Excel (Summary, Projects, Wiring, System issues)
+- [ ] Live run 1 (baseline code `b996451`, detailed): 37 of 50 done. Gemini 2.5 Flash: 21 (all easy +
+      m01) until the prepaid credits ran out (HTTP 402); a new free-tier key cannot use 2.5 Flash, so m02 ran
+      on gemini-3.5-flash (free tier: 20 requests a day per model); m03-m17 on Claude Haiku 5.5 (no strong
+      model, $0.47). By hand: easy 16 correct / 3 partial / 1 wrong; medium so far 5 / 4 / 8 (Haiku: 3 / 4 / 8)
+- [x] Fixes from run 1 (each with tests; details in `evals/results/hobby_review.json`, sheet "System issues"):
+      relay-switched supply no longer MISSING_POWER; a divider reading a battery rail is not a PIN_CONFLICT;
+      new rules SELF_CONNECTION and SHORTED_PART (a bypassed switch); strong model 32k output budget and
+      medium thinking on Gemini (it ran out of tokens); prompts against over-design (unrequested battery,
+      switch, buzzer, extra LEDs); invented research URLs dropped by code instead of a repair round;
+      accessories ("enclosure for the board", "USB cable") no longer PART_NOT_REQUESTED; learned pin names
+      with a dash written as "-"; diagram moves a box off a line where two wires overlapped; mock fixes
+- [x] Fixes from the Haiku run (I15-I23): Gemini thinking tokens counted (usage); runner waits out HTTP 429
+      and stops on a daily quota; power toggle switches followed like relay contacts (no false MISSING_POWER,
+      a spare COM-NC wire is not SHORTED_PART, one free SPDT throw is fine); new errors VIA_NOT_HELPER (a
+      switch named in `via`) and QUANTITY_NEEDS_INSTANCES (2 motors / 3 buttons on one BOM line); curated
+      `keypad_4x4_membrane` and `stepper_28byj48_uln2003`; part finder no longer reads "(for 28BYJ-48)" as the
+      part's own model; an answer cut off at the output limit is a repair round (TRUNCATED), not a failed plan
+- [ ] Next: m18-m20 and h01-h10 on the baseline worktree, then re-run every wrong/partial case
+      on this branch and fill the "After" columns. Commands (from the repo root):
+      `git worktree add ../wirewise-baseline b996451` (already there), copy `evals/run_evals.py` and
+      `evals/hobby_cases.json` into it, run it with `--reuse --responses <repo>/evals/results/hobby_responses_run1`,
+      then here: `python evals/run_evals.py --mode llm --cases evals/hobby_cases.json --only <ids>
+      --responses evals/results/hobby_responses_after --tag hobby-after --workers 3` and
+      `python evals/export_xlsx.py <run1>.json --after <after>.json --review evals/results/hobby_review.json
+      -o evals/results/hobby_projects.xlsx`
+
 ## Decisions log
 - 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and
   unverified, and change with every plan. Each install learns its own. A part a person has checked

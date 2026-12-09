@@ -202,11 +202,21 @@ def is_bare_load(pins: list[dict]) -> bool:
 # Tool answer -> catalog entry
 # ---------------------------------------------------------------------------------------------
 
+# Silkscreen minus signs come as en dash, em dash, minus sign or hyphen: a pin name is typed by people
+# and by the wiring model, so it is stored with a plain "-".
+_DASHES = str.maketrans({"‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-",
+                         "−": "-", "﹣": "-", "－": "-"})
+
+
+def pin_name(name: Any) -> str:
+    return str(name).strip().translate(_DASHES)
+
+
 def to_component(args: dict, req: PartRequest, pages: list[dict], catalog: Catalog, model: str) -> Component:
     """The catalog entry for a checked answer (quotes and page numbers dropped, id made free)."""
     pins = []
     for p in args.get("pins") or []:
-        pin = {"name": str(p["name"]).strip(), "type": p["type"], "required": bool(p.get("required", True))}
+        pin = {"name": pin_name(p["name"]), "type": p["type"], "required": bool(p.get("required", True))}
         if p.get("voltage"):
             pin["voltage"] = list(p["voltage"])
         if p.get("type") == "power_out" and p.get("max_current_ma"):
@@ -244,7 +254,13 @@ def known_part(req: PartRequest, catalog: Catalog) -> Component | None:
     models = {m for m in _model_tokens(req.what)}
     if not models:
         return None
-    return next((c for c in parts if models & (_model_tokens(c.name) | _model_tokens(c.id.replace("_", " ")))), None)
+    return next((c for c in parts if models & (_model_tokens(_own_name(c.name)) | _model_tokens(c.id.replace("_", " ")))),
+                None)
+
+
+def _own_name(name: str) -> str:
+    """A part's name without what it is made for: 'ULN2003 Driver Board (for 28BYJ-48)' is not a 28BYJ-48."""
+    return re.sub(r"\(?\b(?:for|fits|compatible with)\b[^()]*\)?", " ", name, flags=re.I)
 
 
 def _model_tokens(text: str) -> set[str]:

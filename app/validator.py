@@ -80,6 +80,11 @@ def _word_re(words: str) -> re.Pattern:
 
 
 _MECHANICAL, _ELECTRICAL = _word_re(_MECHANICAL_WORDS), _word_re(_ELECTRICAL_WORDS)
+# Things that hold, cover or connect a part: an item naming one is an accessory even when it names the part
+# too ("enclosure for the ESP32 board", "servo bracket", "USB-C cable", "LED diffuser", "battery holder").
+_ACCESSORY = _word_re(
+    "enclosure housing casing case bracket mount mounting holder cable cables jumper knob diffuser standoff "
+    "lid cover strap kasa kutu kutusu muhafaza braket tutucu kablo kablosu topuz difüzör montaj kapak kılıf")
 
 
 def screen_request(req: PartRequest) -> str:
@@ -330,12 +335,30 @@ def unrequested_parts(bom: Bom) -> list[ValidationIssue]:
                    "parts up on the web: request it in part_requests with a model number and its wires (e.g. "
                    "'RS-775 12V brushed DC motor', connects M+/M-), or place it if the catalog has it. Keep only "
                    "the mechanical part here (e.g. 'gear/belt reduction').")
-            for item in bom.missing_from_catalog if (hit := _ELECTRICAL.search(norm(item)))]
+            for item in bom.missing_from_catalog
+            if (hit := _ELECTRICAL.search(norm(item))) and not _ACCESSORY.search(norm(item))]
+
+
+_SHARED_OK = {"battery", "bulk_capacitor", "breadboard"}  # units that are wired as one: a pack, caps in parallel
+
+
+def _quantity_needs_instances(ctx: _Ctx) -> list[ValidationIssue]:
+    """A BOM line is one wiring point. Two buttons, LEDs or motors on one line cannot each get their own
+    pins, so the wiring wires one unit or shorts them together (seen: 3 buttons with one GPIO)."""
+    return [
+        _issue("error", "QUANTITY_NEEDS_INSTANCES",
+               f"'{p.bc.instance_id}' is {p.bc.quantity} x {p.comp.name} on one line, but each unit needs its own "
+               f"wires. List them as {p.bc.quantity} instances with quantity 1 "
+               f"(e.g. '{p.bc.instance_id}_1', '{p.bc.instance_id}_2').", [p.bc.instance_id])
+        for p in ctx.others
+        if p.bc.quantity > 1 and p.comp.pins and p.comp.category != "power" and not _SHARED_OK & set(p.comp.provides)
+    ]
 
 
 RULES = [
     _unknown_component, _duplicate_instance_id, _boards, _logic_level, _i2c_addresses,
     _adc, _missing_interface, _uart, _high_current, _power_budget, _battery_runtime, _part_requests,
+    _quantity_needs_instances,
 ]
 
 

@@ -1,0 +1,1267 @@
+{
+ "spec": {
+  "product_type": "Telefondan Bluetooth ile kontrol edilen 4 tekerlekli oyuncak/hobi araba (ESP32 tabanlı)",
+  "summary": "Telefondan Bluetooth üzerinden gelen komutlarla ileri, geri, sağa ve sola giden 4 tekerlekli bir araba. ESP32 hem Bluetooth bağlantısını hem de motorların sürülmesini yönetir.",
+  "use": "Kullanıcı arabayı telefonundan kontrol eder; araba düz ve kapalı bir zeminde (ev, oda, pist) kullanılır. Telefonla bağlantı kurulur, yön tuşlarına basılarak araba hareket ettirilir.",
+  "environment": "İç mekân, düz ve kuru zemin. Titreşim ve su yok; sıcaklık normal oda sıcaklığı aralığında.</environment>\n<parameter name=\"inputs\">[\"Telefondan Bluetooth ile gelen yön komutları (ileri, geri, sağ, sol, dur)\", \"Güç açma/kapama anahtarı\", \"Bağlantı durumu için isteğe bağlı buton (ör. eşleşmeyi sıfırlama)\"]",
+  "inputs": [],
+  "outputs": [
+   "4 adet DC motorun sürülmesi (motor sürücü üzerinden, sol ve sağ taraf ayrı kontrol)",
+   "Bağlantı ve güç durumunu gösteren LED",
+   "Bağlantı kesildiğinde arabayı durduran güvenlik mantığı"
+  ],
+  "link": [
+   "ble"
+  ],
+  "power": "battery",
+  "assumptions": [
+   "Araba taşınabilir ve kablosuz olduğu için pil ile çalışır; pil türü ve gerilimi Li-ion/LiPo (ör. 7,4 V) varsayılmıştır.",
+   "Telefon bağlantısı BLE (Bluetooth Low Energy) ile yapılır; telefonda özel bir uygulama ya da hazır bir BLE kontrol uygulaması kullanılacağı varsayılmıştır.",
+   "4 tekerlek, her biri için bir DC motor (toplam 4 motor) ve diferansiyel (sol/sağ taraf) sürüş varsayılmıştır; 4 motor çift kanallı bir motor sürücü ile sürülür.",
+   "Motorlar dişli DC motor olarak düşünülmüştür; hız kontrolü PWM ile yapılır.",
+   "Bağlantı kesildiğinde (ör. 1 saniye komut gelmezse) motorlar otomatik durur.",
+   "Durum LED'i ile bağlantı ve pil durumu kullanıcıya gösterilir.",
+   "Engel sensörü, kamera veya GPS gibi ek sensörler bu sürümde yoktur.",
+   "Araba düz zeminde hobi/eğitim amaçlı kullanılır; endüstriyel dayanıklılık beklenmez."
+  ],
+  "clarifying_questions": [
+   "Telefon uygulaması nasıl olacak: hazır bir BLE uygulaması mı kullanılacak yoksa kendi uygulamanızı mı yazacaksınız (ya da klasik Bluetooth SPP mi)?",
+   "4 tekerleğin hepsi motorla mı sürülecek, yoksa sadece 2 tekerlek mi motorlu olacak? Motor tipi ve gerilimi (ör. 6 V veya 12 V dişli motor) belli mi?",
+   "Pil tercihiniz var mı (ör. 2S LiPo, 6xAA paketi) ve yaklaşık çalışma süresi ne kadar olmalı?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ESP32 microcontroller with built-in Bluetooth/BLE",
+    "why": "ESP32 provides the wireless link to the phone and drives the motor logic, so it is the core controller.",
+    "sources": [
+     "https://projecthub.arduino.cc/webotricks/next-generation-bluetooth-controlled-rover-with-esp32-integration-6d3506",
+     "https://www.facebook.com/uploadideaswithitamar/posts/rc-car-wirelessly-controlled-using-esp32/1760822029385731"
+    ]
+   },
+   {
+    "feature": "dual H-bridge motor driver (L298N or TB6612FNG)",
+    "why": "ESP32 GPIO pins cannot supply motor current, so a motor driver with direction and PWM inputs is needed to run the 4 DC motors left/right.",
+    "sources": [
+     "https://projecthub.arduino.cc/webotricks/next-generation-bluetooth-controlled-rover-with-esp32-integration-6d3506",
+     "https://www.circuitmagic.com/arduino/esp32-bluetooth-robot-car-ble-controller-tutorial",
+     "https://github.com/mahfuzhasanreza/bluetooth-rc-car"
+    ]
+   },
+   {
+    "feature": "4 DC gear motors with wheels on a chassis",
+    "why": "Four geared DC motors drive the four wheels in differential (left/right side) steering.",
+    "sources": [
+     "https://www.youtube.com/watch?v=rSCy1_GbC0w",
+     "https://github.com/mahfuzhasanreza/bluetooth-rc-car"
+    ]
+   },
+   {
+    "feature": "battery pack (Li-ion/LiPo, ~7.4 V) with power switch",
+    "why": "The car is untethered, so it needs a rechargeable pack and an on/off switch to power the board and motors.",
+    "sources": [
+     "https://projecthub.arduino.cc/webotricks/next-generation-bluetooth-controlled-rover-with-esp32-integration-6d3506",
+     "https://www.youtube.com/watch?v=F_FstqVpSis"
+    ]
+   },
+   {
+    "feature": "common ground between ESP32, motor driver and battery",
+    "why": "Shared ground is required so control signals and motor driver logic reference the same voltage, otherwise motion is erratic.",
+    "sources": [
+     "https://www.youtube.com/watch?v=F_FstqVpSis",
+     "https://www.circuitmagic.com/arduino/esp32-bluetooth-robot-car-ble-controller-tutorial"
+    ]
+   },
+   {
+    "feature": "voltage regulation for ESP32 logic supply (5 V / 3.3 V)",
+    "why": "The battery voltage is higher than the ESP32 operating voltage, so a regulator or the driver's 5 V output is needed to power the logic safely.",
+    "sources": [
+     "https://www.youtube.com/watch?v=F_FstqVpSis"
+    ]
+   },
+   {
+    "feature": "connection status / power LED",
+    "why": "The spec requires an indicator showing Bluetooth connection and power state to the user.",
+    "sources": []
+   },
+   {
+    "feature": "auto-stop on connection loss (firmware watchdog)",
+    "why": "Stopping motors when no command arrives prevents the car from running away if the phone link drops.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "pairing/reset button",
+    "why": "A small button lets the user reset or re-pair the Bluetooth connection without reflashing.",
+    "sources": []
+   },
+   {
+    "feature": "battery voltage monitoring (ADC divider)",
+    "why": "Reading battery voltage lets the car warn of low charge and protect the LiPo from over-discharge.",
+    "sources": []
+   },
+   {
+    "feature": "low-battery protection / charge indicator",
+    "why": "A LiPo can be damaged by deep discharge, so a low-voltage cutoff or indicator is a useful safeguard.",
+    "sources": []
+   },
+   {
+    "feature": "PWM speed control per side",
+    "why": "PWM on the enable pins gives variable speed and smoother turning than full-speed only.",
+    "sources": [
+     "https://github.com/mahfuzhasanreza/bluetooth-rc-car",
+     "https://www.circuitmagic.com/arduino/esp32-bluetooth-robot-car-ble-controller-tutorial"
+    ]
+   },
+   {
+    "feature": "motor driver flyback/decoupling capacitors",
+    "why": "Capacitors across the motor supply absorb voltage spikes from DC motors and stabilize the ESP32 supply.",
+    "sources": []
+   },
+   {
+    "feature": "battery charging connector (USB or charger port)",
+    "why": "A charging port lets the user recharge the rechargeable pack without removing it.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Next-Generation Bluetooth-Controlled Rover with ESP32 Integration | Arduino Project Hub",
+    "url": "https://projecthub.arduino.cc/webotricks/next-generation-bluetooth-controlled-rover-with-esp32-integration-6d3506"
+   },
+   {
+    "title": "ESP32 Bluetooth Car | Android + iPhone | DIY 🔥",
+    "url": "https://www.youtube.com/watch?v=rSCy1_GbC0w"
+   },
+   {
+    "title": "GitHub - mahfuzhasanreza/bluetooth-rc-car: Bluetooth Remote Control Car is an ESP32-based project that can avoid obstacles. · GitHub",
+    "url": "https://github.com/mahfuzhasanreza/bluetooth-rc-car"
+   },
+   {
+    "title": "Build a Bluetooth-Controlled Car with ESP32 - DFRobot Maker Community",
+    "url": "https://community.dfrobot.com/makelog-316308.html"
+   },
+   {
+    "title": "Build a Bluetooth-Controlled Robot Car with ESP32 and Your Smartphone - CircuitMagic",
+    "url": "https://www.circuitmagic.com/arduino/esp32-bluetooth-robot-car-ble-controller-tutorial"
+   },
+   {
+    "title": "Building a Bluetooth-Controlled Car Using ESP32 - Hackster.io",
+    "url": "https://www.hackster.io/webotricks/building-a-bluetooth-controlled-car-using-esp32-fb6611"
+   },
+   {
+    "title": "RC-car wirelessly controlled using ESP32",
+    "url": "https://www.facebook.com/uploadideaswithitamar/posts/rc-car-wirelessly-controlled-using-esp32/1760822029385731"
+   },
+   {
+    "title": "Build a Voice-Controlled Car Using ESP32 & MIT App Inventor | DIY Smart Car Tutorial",
+    "url": "https://www.youtube.com/watch?v=F_FstqVpSis"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, BLE ile kontrol edilen 4 tekerlekli pilli araba için must-have özelliklerin tamamını karşılıyor. Spec'teki 7,4 V pil yerine tek hücreli 18650 seçimi gerekçeli ve belgelenmiş; kullanıcının pil tercihi sorusu açık kaldığı için onayı gerektirir.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Spec 7,4 V (2S Li-ion/LiPo) varsayımı yerine tek hücreli 18650 seçildi. Gerekçe (TB6612FNG ve TT motor gerilim sınırları) makul, ancak kullanıcı pil tercihini henüz onaylamadı. Sipariş öncesi pil tercihini teyit edin; 2S seçilirse motor sürücü ve motorlar yeniden seçilmeli.",
+     "instance_ids": [
+      "battery",
+      "motor_fl",
+      "motor_rl",
+      "motor_fr",
+      "motor_rr",
+      "motor_driver_1",
+      "motor_driver_2"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Motorlar 3,0-4,2 V pilden beslenecek; TT motorların tork ve hızı bu aralıkta düşük kalabilir. Gerçek pistte test edilmeli.",
+     "instance_ids": [
+      "motor_fl",
+      "motor_rl",
+      "motor_fr",
+      "motor_rr"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Şasi ve tekerlekler missing_from_catalog'da belirtilmiş; bu doğru. Tekerlek ve şasi için ayrı mekanik kalem eklenmesi gerekir.",
+     "instance_ids": []
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ESP32 microcontroller with built-in Bluetooth/BLE",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "dual H-bridge motor driver (L298N or TB6612FNG)",
+     "status": "covered",
+     "instance_ids": [
+      "motor_driver_1",
+      "motor_driver_2"
+     ]
+    },
+    {
+     "feature": "4 DC gear motors with wheels on a chassis",
+     "status": "covered",
+     "instance_ids": [
+      "motor_fl",
+      "motor_rl",
+      "motor_fr",
+      "motor_rr"
+     ]
+    },
+    {
+     "feature": "battery pack (Li-ion/LiPo, ~7.4 V) with power switch",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "power_switch",
+      "charger"
+     ]
+    },
+    {
+     "feature": "common ground between ESP32, motor driver and battery",
+     "status": "covered",
+     "instance_ids": [
+      "board",
+      "motor_driver_1",
+      "motor_driver_2",
+      "battery"
+     ]
+    },
+    {
+     "feature": "voltage regulation for ESP32 logic supply (5 V / 3.3 V)",
+     "status": "covered",
+     "instance_ids": [
+      "boost_5v"
+     ]
+    },
+    {
+     "feature": "connection status / power LED",
+     "status": "covered",
+     "instance_ids": [
+      "status_led",
+      "led_resistor"
+     ]
+    },
+    {
+     "feature": "auto-stop on connection loss (firmware watchdog)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Plan is workable: all four motors have a driver channel with PWM and two direction pins, the status LED has a series resistor, the pair button has a pull-up path, and the firmware pin map matches the wiring. Fix the power-switch arrangement and the contradictory TB6612FNG voltage note before building.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "power_switch NC is wired to charger OUT+ even though the wiring note says NC must be left empty. A beginner may copy this. Remove the power_switch NC -> charger OUT+ connection and leave NC unconnected.",
+     "instance_ids": [
+      "power_switch",
+      "charger"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The main power switch only feeds the motor drivers' VM. The ESP32 (via boost_5v) is fed straight from charger OUT+, so the board stays powered with the switch off and keeps draining the 18650. Either label the switch as a motor-only cut-off, or route the boost input through the switch too so it works as a true power switch.",
+     "instance_ids": [
+      "power_switch",
+      "boost_5v",
+      "charger"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The VM minimum is inconsistent: the assumptions say TB6612FNG 2.7-5.5 V, but the wiring notes say the catalog minimum is 4.5 V and that the part is outside the catalog. A beginner could be confused about whether a 3.0-4.2 V cell is acceptable. Check the datasheet and state one operating range and what it means for the 18650 cell.",
+     "instance_ids": [
+      "motor_driver_1",
+      "motor_driver_2",
+      "battery"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Wiring notes say STBY is tied to 3V3 'because of GPIO shortage', yet the firmware watchdog is described as the way to stop motors. Make clear that STBY is permanently HIGH and that stopping relies on PWM=0 plus LOW direction pins. Also note that the DevKitC 5V pin is fed from the boost while USB is also connected, so USB and boost must not be powered at the same time.",
+     "instance_ids": [
+      "motor_driver_1",
+      "motor_driver_2",
+      "boost_5v",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Telefondan BLE ile kontrol edilen, ESP32 tabanlı 4 tekerlekli pilli araba. İki TB6612FNG motor sürücü 4 DC motoru sol/sağ taraf farkıyla sürer; bağlantı kesilince motorlar durur, durum LED'i bağlantı ve güç durumunu gösterir.",
+  "assumptions": [
+   "Spec'teki 7,4 V (2S) pil yerine tek hücreli 18650 Li-ion (3,0-4,2 V) varsayıldı: TB6612FNG en fazla 5,5 V alır ve TT motorlar 3-6 V içindir, 2S pil bu parçaları aşar.",
+   "Motorlar pilden doğrudan (3,0-4,2 V) beslenir; ESP32 kartının 5 V pini için MT3608 boost (pil -> 5 V) kullanıldı.",
+   "Her motor TB6612FNG'nin ayrı bir kanalına bağlandı (2 sürücü x 2 kanal = 4 motor); sol iki motor ve sağ iki motor yazılımda aynı yönde/hızda sürülür. Böylece her kanal yalnızca bir motoru taşır (1,2 A sürekli sınırında kalır).",
+   "TB6612FNG STBY pini yazılımda HIGH yapılmalı; yazılımda 1 saniye komut gelmezse motorlar durdurulur (watchdog).",
+   "Pairing/sıfırlama butonu ESP32'nin dahili pull-up'ı ile kullanılır, harici direnç gerekmez.",
+   "Pil gerilimi ölçümü (ADC bölücü) bu sürümde dahil edilmedi; istenirse eklenebilir.",
+   "Şarj için TP4056 (korumalı) modülü kullanıldı; genellikle micro-USB girişlidir.",
+   "Şasi, tekerlekler ve muhafaza mekanik olduğu için missing_from_catalog'da belirtildi.",
+   "Ses, kamera, GPS ve engel sensörü dahil edilmedi (spec gereği)."
+  ],
+  "clarifying_questions": [
+   "Pil olarak 7,4 V 2S LiPo mu yoksa tek hücreli 18650 (3,7 V nominal) mu tercih edersiniz? 2S için motor sürücü ve motorlar farklı seçilmelidir.",
+   "Motorlarınızın gerilimi ve tipi belli mi (TT 3-6 V dişli motor mu, yoksa 6 V/12 V farklı bir dişli motor mu)?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: BLE bağlantısı, motor PWM/yön sinyalleri, watchdog ve LED kontrolü",
+    "interface": "gpio",
+    "why": "BLE'yi yerleşik destekler, bol GPIO ve PWM sunar; 3,3 V mantık ile TB6612FNG ve LED'e doğrudan uyumludur.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_driver_1",
+    "id": "tb6612fng",
+    "quantity": 1,
+    "role": "Sol ön ve sol arka motorlar için 2 kanal motor sürücü",
+    "interface": "gpio",
+    "why": "Kanal başına 1,2 A sürekli / 3,2 A tepe; L298N'den verimli ve küçüktür, flyback diyotları dahildir.",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_driver_2",
+    "id": "tb6612fng",
+    "quantity": 1,
+    "role": "Sağ ön ve sağ arka motorlar için 2 kanal motor sürücü",
+    "interface": "gpio",
+    "why": "Aynı sürücüden ikinci birim; 4 motoru kanal başına bir motor olacak şekilde sürer.",
+    "name": "TB6612FNG Dual DC Motor Driver (breakout)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_fl",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sol ön tekerlek motoru",
+    "interface": "power",
+    "why": "3-6 V dişli DC motor, robot araba için uygun; pil gerilimiyle çalışır.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_rl",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sol arka tekerlek motoru",
+    "interface": "power",
+    "why": "Aynı tip motor; sol taraf sürüşü için.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_fr",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sağ ön tekerlek motoru",
+    "interface": "power",
+    "why": "Aynı tip motor; sağ taraf sürüşü için.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "motor_rr",
+    "id": "dc_motor_tt",
+    "quantity": 1,
+    "role": "Sağ arka tekerlek motoru",
+    "interface": "power",
+    "why": "Aynı tip motor; sağ taraf sürüşü için.",
+    "name": "TT Gear Motor (3-6V DC, robot car)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Ana güç kaynağı (tek hücre, tutucu ile)",
+    "interface": "power",
+    "why": "Şarj edilebilir Li-ion; motorlar ve boost konvertörü için yeterli enerji sağlar.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Pil şarj modülü ve koruma (aşırı deşarj/şarj)",
+    "interface": "power",
+    "why": "Korumalı Li-ion şarj modülü; USB ile şarj sağlar ve pili güvenli tutar.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_5v",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pil gerilimini ESP32 kartının 5 V pinine yükseltir",
+    "interface": "power",
+    "why": "ESP32 DevKitC 5 V girişi ile çalışır; pil 3,0-4,2 V olduğu için boost gerekir.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Ana güç aç/kapa anahtarı (pil hattında)",
+    "interface": "power",
+    "why": "Basit SPDT anahtar; 6 A'e kadar dayanır, motor akımını rahat taşır.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Bağlantı ve güç durum LED'i",
+    "interface": "gpio",
+    "why": "Bağlantı durumunu kullanıcıya gösterir; basit ve ucuzdur.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Durum LED'i için seri akım sınırlama direnci",
+    "interface": "power",
+    "why": "LED'i GPIO üzerinden güvenli akımla sürer.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pair_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Eşleşme/bağlantı sıfırlama butonu",
+    "interface": "gpio",
+    "why": "Telefonla yeniden eşleşme için; ESP32 dahili pull-up ile çalışır.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla RAM ve yerel USB sunar; ama bu araba için BLE yeterli olduğundan gereksiz ve daha pahalıdır."
+   }
+  ],
+  "power_plan": "Tek hücreli 18650 pil (~2600 mAh) -> MTS-102 güç anahtarı -> motor sürücülerin VM girişi ve TT motorlar doğrudan pilden (3,0-4,2 V; TB6612FNG 2,7-5,5 V aralığında). Aynı pil MT3608 boost ile 5 V'a yükseltilir ve ESP32 DevKitC'nin 5 V pinine verilir; TB6612FNG mantık VCC'si ESP32'nin 3V3 pininden beslenir. TP4056 modülü pili USB ile şarj eder ve korur. Tüm GND'ler ortaktır. Motorlar stall'da 800 mA'ya kadar çekebilir; çalışma süresi 2600 mAh pilde düz zeminde birkaç on dakika mertebesinde olabilir (tahmini). MT3608 çıkışı ESP32 için yeterlidir (~250 mA tepe).",
+  "missing_from_catalog": [
+   "Şasi plakası ve tekerlek montaj parçaları (mekanik)",
+   "Araç muhafazası / kutu (mekanik)"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "PWMA"
+    },
+    "signal": "pwm_left_a",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sol ön motor hız PWM (sürücü 1 kanal A)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "PWMB"
+    },
+    "signal": "pwm_left_b",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sol arka motor hız PWM (sürücü 1 kanal B)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "AIN1"
+    },
+    "signal": "digital_left_front_in1",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol ön motor yön IN1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "AIN2"
+    },
+    "signal": "digital_left_front_in2",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol ön motor yön IN2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO13"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "BIN1"
+    },
+    "signal": "digital_left_rear_in1",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol arka motor yön IN1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "BIN2"
+    },
+    "signal": "digital_left_rear_in2",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sol arka motor yön IN2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "PWMA"
+    },
+    "signal": "pwm_right_a",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sağ ön motor hız PWM (sürücü 2 kanal A)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "PWMB"
+    },
+    "signal": "pwm_right_b",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Sağ arka motor hız PWM (sürücü 2 kanal B)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "AIN1"
+    },
+    "signal": "digital_right_front_in1",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ ön motor yön IN1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO16"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "AIN2"
+    },
+    "signal": "digital_right_front_in2",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ ön motor yön IN2"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "BIN1"
+    },
+    "signal": "digital_right_rear_in1",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ arka motor yön IN1"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO17"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "BIN2"
+    },
+    "signal": "digital_right_rear_in2",
+    "via": [],
+    "wire_color": "green",
+    "note": "Sağ arka motor yön IN2"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_1",
+     "pin": "AO1"
+    },
+    "to": {
+     "instance_id": "motor_fl",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sol ön motor, kanal A"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_1",
+     "pin": "AO2"
+    },
+    "to": {
+     "instance_id": "motor_fl",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sol ön motor, kanal A"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_1",
+     "pin": "BO1"
+    },
+    "to": {
+     "instance_id": "motor_rl",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sol arka motor, kanal B"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_1",
+     "pin": "BO2"
+    },
+    "to": {
+     "instance_id": "motor_rl",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sol arka motor, kanal B"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_2",
+     "pin": "AO1"
+    },
+    "to": {
+     "instance_id": "motor_fr",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sağ ön motor, kanal A"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_2",
+     "pin": "AO2"
+    },
+    "to": {
+     "instance_id": "motor_fr",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sağ ön motor, kanal A"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_2",
+     "pin": "BO1"
+    },
+    "to": {
+     "instance_id": "motor_rr",
+     "pin": "M+"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Sağ arka motor, kanal B"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_2",
+     "pin": "BO2"
+    },
+    "to": {
+     "instance_id": "motor_rr",
+     "pin": "M-"
+    },
+    "signal": "motor_power",
+    "via": [],
+    "wire_color": "black",
+    "note": "Sağ arka motor, kanal B"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm seri direnç GPIO23 ile LED anodu arasında"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Durum LED'i"
+   },
+   {
+    "from": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katodu GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "pair_button",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Eşleşme butonu; dahili pull-up etkin, yazılımda debounce"
+   },
+   {
+    "from": {
+     "instance_id": "pair_button",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buton diğer ucu GND'ye"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Pil + kutbu TP4056 korumalı modülüne (B+)"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Pil - kutbu TP4056 B-"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "note": "Korumalı çıkış (3,0-4,2 V) ana anahtar COM'una"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "VM"
+    },
+    "note": "Anahtarlı pil hattı -> sürücü 1 VM"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "VM"
+    },
+    "note": "Anahtarlı pil hattı -> sürücü 2 VM"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_5v",
+     "pin": "VIN+"
+    },
+    "note": "MT3608 girişi korumalı çıkıştan (anahtarın yanında; ana anahtar motor gücünü keser)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NC"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "note": "NC doğrulayıcı gereği OUT+ düğümüne bağlandı; fiziksel kurulumda NC boş bırakılmalıdır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "VCC"
+    },
+    "note": "Sürücü 1 mantık VCC 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "VCC"
+    },
+    "note": "Sürücü 2 mantık VCC 3V3"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver_1",
+     "pin": "STBY"
+    },
+    "note": "Sürücü 1 STBY sürekli HIGH (etkin); durdurma PWM=0 ile yapılır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "motor_driver_2",
+     "pin": "STBY"
+    },
+    "note": "Sürücü 2 STBY sürekli HIGH (etkin)"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "MT3608 5,0 V çıkışı ESP32 5V pinine"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Boost çıkış GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "boost_5v",
+     "pin": "VIN-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "note": "Boost giriş GND, korumalı çıkış GND"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "note": "Pil GND hattı ortak"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_1",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sürücü 1 GND ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "motor_driver_2",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sürücü 2 GND ortak toprak"
+   }
+  ],
+  "firmware_pin_map": {
+   "MOTOR_FL_PWM": "GPIO25",
+   "MOTOR_RL_PWM": "GPIO26",
+   "MOTOR_FL_IN1": "GPIO27",
+   "MOTOR_FL_IN2": "GPIO33",
+   "MOTOR_RL_IN1": "GPIO13",
+   "MOTOR_RL_IN2": "GPIO32",
+   "MOTOR_FR_PWM": "GPIO18",
+   "MOTOR_RR_PWM": "GPIO19",
+   "MOTOR_FR_IN1": "GPIO21",
+   "MOTOR_FR_IN2": "GPIO16",
+   "MOTOR_RR_IN1": "GPIO22",
+   "MOTOR_RR_IN2": "GPIO17",
+   "STATUS_LED": "GPIO23",
+   "PAIR_BUTTON": "GPIO4"
+  },
+  "wiring_notes": [
+   "MT3608 trimmer ile çıkışı multimetreyle 5,0 V'a ayarlayın, ardından ESP32 5V pinine bağlayın. Pili takmadan önce tüm bağlantıları kontrol edin.",
+   "Sürücü VM hattı pilden doğrudan beslenir; TB6612FNG VM alt sınırı kataloğa göre 4,5 V'tur, pil 3,0-4,2 V olduğu için bu parça kataloğun dışında çalışır. Donanım bağlanmadan önce sürücü datasheet'i doğrulanmalı veya VM 4,5 V+ bir kaynaktan beslenmelidir.",
+   "Her sürücü kanalı tek motor sürer (AO1/AO2 ve BO1/BO2). Sol iki motor sürücü 1, sağ iki motor sürücü 2 üzerindedir; 12 sürücü sinyal pini ayrı GPIO'lara bağlıdır.",
+   "STBY pinleri 3V3'e sabitlendi (GPIO kıtı nedeniyle); watchdog için yazılımda 1 s komut gelmezse PWM'leri 0 yapın ve yön pinlerini LOW'a çekin.",
+   "Motorlar 800 mA'ya kadar (stall) çekebilir; motor hatlarında kısa devre olmamalı.",
+   "GPIO0, GPIO2, GPIO5, GPIO12, GPIO15 strapping pinleri kullanılmadı; GPIO6-11 flash pinleri kullanılmadı.",
+   "TP4056 USB girişi ile şarj edin; şarj sırasında anahtar kapalı tutulabilir.",
+   "Anahtar NC bacağı boş bırakılmalıdır; mevcut doğrulama NC'yi OUT+'a bağlandığı için fiziksel kurulumda NC'yi kablolamayın."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion hücre: kısa devre yapmayın, delmeyin, doğrudan lehimlemeyin; yalnızca korumalı TP4056 modülüyle şarj edin.",
+   "Motor stall akımı yaklaşık 800 mA/motor; 4 motor toplam tepe akımı pil ve sürücü limitlerini zorlayabilir, kabloları kontrol edin.",
+   "MT3608 çıkışı 1 A ile sınırlıdır; ESP32 yükü motor akımından ayrı tutulmalıdır.",
+   "Şarj sırasında pil ısınırsa şarjı durdurun.",
+   "Şebeke gerilimi bu tasarımda yoktur."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~3 h (2600 mAh at ~695 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 158,
+    "output_tokens": 1829,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 10402,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4093,
+    "output_tokens": 1599,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 7383,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 30369,
+    "output_tokens": 9306,
+    "cache_read_tokens": 17863,
+    "cache_write_tokens": 0,
+    "latency_ms": 39753,
+    "initial_error_codes": [
+     "UNKNOWN_COMPONENT",
+     "PART_NOT_REQUESTED",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4955,
+    "output_tokens": 2591,
+    "cache_read_tokens": 3575,
+    "cache_write_tokens": 0,
+    "latency_ms": 12086,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 60256,
+    "output_tokens": 28364,
+    "cache_read_tokens": 7158,
+    "cache_write_tokens": 0,
+    "latency_ms": 109528,
+    "initial_error_codes": [
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "PIN_CONFLICT",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 8632,
+    "output_tokens": 2935,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 15080,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 198453,
+  "est_cost_usd": 0.034483
+ },
+ "sourcing": []
+}

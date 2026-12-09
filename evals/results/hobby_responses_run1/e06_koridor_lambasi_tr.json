@@ -1,0 +1,581 @@
+{
+ "spec": {
+  "product_type": "Hareket sensörlü koridor lambası",
+  "summary": "Koridorda hareket algılandığında otomatik olarak 30 saniye boyunca LED lamba yakan akıllı aydınlatma sistemi.",
+  "use": "Koridorlarda otomatik aydınlatma sağlamak amacıyla duvara veya tavana monte edilerek kullanılır.",
+  "environment": "Indoor corridor",
+  "inputs": [
+   "PIR motion sensor"
+  ],
+  "outputs": [
+   "LED illumination light"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "PIR motion sensor is used for movement detection",
+   "Status and illumination is provided by an LED strip or high-power LED module",
+   "Device operates indoors in a corridor"
+  ],
+  "clarifying_questions": [
+   "Should the 30-second lighting duration be adjustable (e.g. via a potentiometer)?",
+   "Do you need a light sensor (LDR) to prevent the light from turning on during daytime?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "PIR motion sensor",
+    "why": "Koridorda hareket algılayarak lambanın otomatik olarak yanmasını sağlar.",
+    "sources": [
+     "https://dekmarled.com.tr/blog/hareket-sensorlu-tavan-lamba"
+    ]
+   },
+   {
+    "feature": "LED illumination light",
+    "why": "Koridoru aydınlatmak için ana ışık kaynağını oluşturur.",
+    "sources": [
+     "https://tr.benweilight.com/info/commercial-motion-sensor-wall-lights-office-b-17716218385458176.html"
+    ]
+   },
+   {
+    "feature": "Power adapter / power input connection",
+    "why": "Cihazın çalışması için gerekli elektriksel güç girişini sağlar.",
+    "sources": [
+     "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Ambient light sensor (LDR / Fotosel)",
+    "why": "Ortamda yeterli ışık varken gündüzleri lambanın gereksiz yere yanmasını önler.",
+    "sources": [
+     "https://www.amazon.com.tr/hareket-sens%C3%B6rl%C3%BC-merdiven/s?k=hareket+sens%C3%B6rl%C3%BC+merdiven"
+    ]
+   },
+   {
+    "feature": "Time delay potentiometer / adjustment",
+    "why": "Işığın yanma süresinin (örn. 30 saniye) ayarlanabilmesine olanak tanır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Sensorlü Koridor Lambası | TikTok",
+    "url": "https://www.tiktok.com/discover/sensorl%C3%BC-koridor-lambas%C4%B1"
+   },
+   {
+    "title": "Sensörlü Lamba ve Hareket Sensörü Seçim Rehberi | Levent Elektrik",
+    "url": "https://leventelektrik.biz/haberler/sensorlu-lamba-hareket-sensoru-secim-rehberi"
+   },
+   {
+    "title": "Hareket Sensörlü Lamba Fiyatları, Modelleri 10000 Ürün",
+    "url": "https://www.hepsiburada.com/hareket-sensorlu-lamba-x-s58273"
+   },
+   {
+    "title": "Amazon.com.tr : hareket sensörlü merdiven",
+    "url": "https://www.amazon.com.tr/hareket-sens%C3%B6rl%C3%BC-merdiven/s?k=hareket+sens%C3%B6rl%C3%BC+merdiven"
+   },
+   {
+    "title": "Ticari Hareket Sensörlü Duvar Lambaları: Ofis Binaları ve Tesisler - Bilgi - Benwei",
+    "url": "https://tr.benweilight.com/info/commercial-motion-sensor-wall-lights-office-b-17716218385458176.html"
+   },
+   {
+    "title": "Hareket Sensörü Bağlantı Şeması | (PIR RADAR KONTAKTÖR)",
+    "url": "https://www.baglantisemasi.com/hareket-sensoru-baglanti-semasi"
+   },
+   {
+    "title": "Hareket Sensörlü Tavan Lamba Modelleri | En Yeni 2025 Seçenekleri",
+    "url": "https://dekmarled.com.tr/blog/hareket-sensorlu-tavan-lamba"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM successfully covers all must-have features including PIR motion sensor, LED illumination strip, and 5V power adapter with appropriate supporting components.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "PIR motion sensor",
+     "status": "covered",
+     "instance_ids": [
+      "pir_sensor"
+     ]
+    },
+    {
+     "feature": "LED illumination light",
+     "status": "covered",
+     "instance_ids": [
+      "led_strip"
+     ]
+    },
+    {
+     "feature": "Power adapter / power input connection",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 1,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Koridorda hareket algılandığında 30 saniye boyunca LED lamba yakan otomatik koridor aydınlatma sistemi.",
+  "assumptions": [
+   "An ESP32-DevKitC is used as the main controller.",
+   "An HC-SR501 PIR motion sensor is used for movement detection.",
+   "A 1-channel relay module is used to switch the 5V power supply for the LED strip.",
+   "A WS2812B LED strip (or equivalent 5V LED strip) provides the corridor illumination.",
+   "A 5V 2A power adapter powers both the board and the illumination load."
+  ],
+  "clarifying_questions": [
+   "Should the 30-second lighting duration be adjustable (e.g. via software or potentiometer)?",
+   "Do you need a light sensor (LDR) to prevent the light from turning on during daytime?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller to read PIR and control the illumination",
+    "interface": "gpio",
+    "why": "Reliable, plenty of GPIOs, and easy to program.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pir_sensor",
+    "id": "hc_sr501",
+    "quantity": 1,
+    "role": "Detects movement in the corridor",
+    "interface": "gpio",
+    "why": "Standard, adjustable PIR motion sensor with 3.3V compatible output.",
+    "name": "HC-SR501 PIR Motion Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "relay_light",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Switches the LED illumination load",
+    "interface": "gpio",
+    "why": "Opto-isolated relay module to safely control higher-current lighting.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "Corridor illumination light source",
+    "interface": "gpio",
+    "why": "Bright, addressable or standard 5V LED strip for corridor lighting.",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Provides 5V external power supply for the board and LEDs",
+    "interface": "power",
+    "why": "Sufficient current capacity for the board and lighting output.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk capacitor for smoothing power supply to the LED strip",
+    "interface": "power",
+    "why": "Prevents voltage dips when LEDs turn on.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Arduino Uno R4 WiFi uses 5V logic and is very beginner-friendly, but lacks wireless."
+   }
+  ],
+  "power_plan": "Powered by a 5V 2A DC adapter. The 5V rail supplies the relay and LED strip, and feeds the ESP32 5V/VIN pin. Grounds are shared.",
+  "missing_from_catalog": [
+   "Enclosure / wall mounting bracket"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "pir_sensor",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "PIR motion detection signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "relay_light",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Relay trigger signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "blue",
+    "note": "WS2812B data signal"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Main 5V power to board 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Main system GND"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "VCC"
+    },
+    "note": "5V power for PIR sensor"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pir_sensor",
+     "pin": "GND"
+    },
+    "note": "PIR sensor GND"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_light",
+     "pin": "VCC"
+    },
+    "note": "5V power for relay module VCC"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "relay_light",
+     "pin": "GND"
+    },
+    "note": "Relay module GND"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "relay_light",
+     "pin": "COM"
+    },
+    "note": "5V power feeding relay COM contact"
+   },
+   {
+    "from": {
+     "instance_id": "relay_light",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "Switched 5V power from relay NO to LED strip 5V"
+   },
+   {
+    "from": {
+     "instance_id": "relay_light",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "note": "Bulk capacitor positive lead connected to switched 5V power line"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "note": "LED strip GND"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "note": "Bulk capacitor negative lead connected to GND"
+   }
+  ],
+  "firmware_pin_map": {
+   "PIR_PIN": "GPIO4",
+   "RELAY_PIN": "GPIO25",
+   "LED_STRIP_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "LED şerit güç kaynağı rölenin COM ve NO kontakları üzerinden anahtarlanmaktadır. power_adapter -> relay_light(COM) -> relay_light(NO) -> led_strip(5V) yoluyla güç sağlanır.",
+   "Tüm bileşenlerin ve modüllerin GND hatlarının ortak (güç adaptörünün GND ucunda) birleştirildiğinden emin olun.",
+   "HC-SR501 PIR sensörünün ilk açılışta yaklaşık 1 dakika ısınma süresi vardır."
+  ],
+  "safety_warnings": [
+   "Harici 5V 2A güç adaptörünün polaritesine dikkat edin. Yanlış bağlantı bileşenlere zarar verebilir.",
+   "Yüksek akım çeken LED şeritler için uygun kalınlıkta kablo kullanın ve 1000uF kondansatörü LED şerit güç girişine mümkün olduğunca yakın bağlayın."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "led_strip power pin is wired but never reaches a supply.",
+     "instance_ids": [
+      "led_strip"
+     ],
+     "pins": [
+      "led_strip.5V"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1022,
+    "output_tokens": 212,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1295,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 5981,
+    "output_tokens": 748,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2820,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10599,
+    "output_tokens": 713,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3049,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3266,
+    "output_tokens": 133,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 949,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 3,
+    "calls": 5,
+    "input_tokens": 22361,
+    "output_tokens": 5047,
+    "cache_read_tokens": 12189,
+    "cache_write_tokens": 0,
+    "latency_ms": 119660,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "The model ran out of output tokens before finishing the tool call.",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2427,
+    "output_tokens": 145,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1053,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 133515,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

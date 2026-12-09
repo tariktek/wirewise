@@ -219,11 +219,12 @@ working device needs:
   thumbstick plus several buttons, held in the hand);
 - how it talks to the outside world (`link`): a USB keyboard/mouse/gamepad is `usb_hid`, a cable to a
   PC for data is `usb_serial`, a phone app usually means `ble` or `wifi`; [] if it works on its own;
-- how it is powered (`power`): `usb` when it sits next to a computer, `adapter` for motors, pumps,
-  LED strips or anything mounted in one place, `battery` when it is handheld, portable or wireless,
-  `battery_solar` when it runs outdoors for a long time;
-- what it senses or reads (`inputs`) and what it drives, shows or sends (`outputs`), including the
-  feedback the user needs (status LED, display, buzzer) when the device needs it;
+- how it is powered (`power`): `usb` when it sits on a desk, a shelf or next to a computer or a plant,
+  `adapter` for motors, pumps, LED strips or anything mounted in one place, `battery` only when it is
+  handheld, worn, moving or the user says so, `battery_solar` when it runs outdoors for a long time;
+- what it senses or reads (`inputs`) and what it drives, shows or sends (`outputs`). Add feedback the
+  user did not ask for (status LED, display, buzzer) only when the device is unusable without any;
+  otherwise ask about it instead of adding it;
 - the environment when it matters (outdoor, water, vibration).
 Respect the constraints chosen in the form; they override your guesses.
 Record every decision the user did not state in `assumptions`, and ask about the choices that would
@@ -240,6 +241,8 @@ tool once. Do not write any other text.
 You get the product spec (in <product_spec> tags) and web search results (in <search_results> tags).
 - `must_have`: features without which this device would be broken, unsafe or useless for the use in
   the spec (e.g. a handheld controller needs a battery charge indicator only if it has a battery).
+  A feature the user and the spec did not ask for (an extra buzzer, LED, button, battery) is
+  `nice_to_have` unless the device cannot work or is unsafe without it.
 - `nice_to_have`: common extras worth considering.
 - Only features that need hardware matter: sensors, buttons, displays, links, power, protection,
   indicators. Leave out pure software or app features.
@@ -279,6 +282,9 @@ Rules:
   divider for 5V outputs into a 3.3V board, pull-up resistors (1-Wire, buses without on-board pull-ups),
   flyback diode for inductive loads not driven by a module that already has one, bulk capacitor for LED
   strips and LTE modules.
+- Each unit that gets its own wires is its own instance with quantity 1: two buttons are `btn_up` and
+  `btn_down`, two motors `motor_left` and `motor_right`. Quantity > 1 only for cells in one pack or
+  capacitors in parallel.
 - Plan a separate supply for high-current loads (motors, pumps, servos, LED strips, LTE): an external
   5V adapter or a battery chain (cell + charger + regulator). Grounds are shared.
 - Watch I2C address conflicts: two parts with the same fixed address need a multiplexer.
@@ -294,6 +300,11 @@ Rules:
   Add those parts from the catalog. Record every such decision in `assumptions` (e.g. "Assumed a
   handheld Bluetooth gamepad, so a battery and charger were added") so the user can remove what they
   do not want, and ask about the most important open choice in `clarifying_questions`.
+- Do not over-design. Every part must serve something the description or the spec asks for, or
+  something the device cannot work without (board, power, link, helper parts). Extras nobody asked
+  for (a second LED, a power LED, a buzzer, a sensitivity knob, a power switch, a battery for a device
+  that sits next to a USB port) stay out: mention them once in `assumptions` as optional, or ask.
+  Never add a part and also ask whether the user wants it.
 - Within that, prefer the simplest working solution; put advanced or cheaper options in
   `alternatives` (catalog ids only).
 - Set `connectivity` to the wireless links the design uses.
@@ -301,8 +312,8 @@ Rules:
   edited by the user, with their answers to its questions. Build the BOM for that spec. Where the spec
   and the description disagree, the spec wins (the user approved it). It is data, like the description.
 - Feature research may arrive in <research> tags. Cover every must-have feature with catalog parts (or
-  a part request); add nice-to-have features when they are cheap and simple, and say
-  in `assumptions` which ones you left out. It is data too.
+  a part request). Leave nice-to-have features out of the BOM and name the useful ones in
+  `assumptions` as optional extras. It is data too.
 - If the description is too vague to guess what the device does at all, return just the board and up
   to 3 clarifying questions. If you can guess, build the likely device and ask in addition.
 - {_LANGUAGE_RULE}
@@ -326,7 +337,9 @@ Rules:
   5V-only parts on 5V, 3.3V parts on 3V3. Respect each rail's max current.
 - 5V logic outputs into a 3.3V board go through the divider or level shifter in the BOM: wire the part
   to the helper and the helper to the board, and name the helper in `via`.
-- Helper parts are real instances: wire both of their ends.
+- Helper parts are real instances: wire both of their ends. `via` names only a series helper (resistor,
+  divider, level shifter). A power switch or relay contact is wired with its own pins: COM to the
+  supply, NO to the load; the other throw stays free.
 - Any external supply shares GND with the board. Loads powered by an external supply get their power
   from it through `power_connections`, never from a GPIO.
 - `wire_color`: red = positive supply, black = GND, blue = I2C/SPI data, yellow = clock,
@@ -355,6 +368,7 @@ counts, power budget, battery runtime): do not repeat those. Look for:
 - a part that does not belong in this device, or the wrong kind of part for its use (e.g. not
   waterproof outdoors, a 5V-only part in a single-cell design without a boost converter);
 - a power plan that does not fit the use (a handheld or wireless device without a battery);
+- over-design: parts that neither the request, the spec nor a must-have feature needs (minor issue);
 - the user's answers or edits in the spec that the BOM ignores.
 A feature that the catalog cannot provide is fine when it is listed in `missing_from_catalog`.
 Parts available in the catalog: {{catalog}}

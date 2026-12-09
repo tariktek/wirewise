@@ -150,6 +150,28 @@ def _issue(level: str, code: str, message: str) -> ValidationIssue:
     return ValidationIssue(level=level, code=code, message=message)
 
 
+def _url_key(url: str) -> str:
+    return url.strip().split("#")[0].rstrip("/").lower().removeprefix("https://").removeprefix("http://")
+
+
+def drop_unknown_sources(research: Research, hits: list[dict]) -> list[str]:
+    """Keep only cited URLs that are search results (a near-miss such as a missing trailing slash is mapped
+    to the result's exact URL); drop the rest and return them. An invented URL is never kept, and the model
+    is not asked again just to delete it (it cost a model request in ~40% of plans)."""
+    known = {_url_key(h["url"]): h["url"] for h in hits}
+    dropped: list[str] = []
+    for f in research.must_have + research.nice_to_have:
+        kept = []
+        for url in f.sources:
+            exact = known.get(_url_key(url))
+            if exact is None:
+                dropped.append(url)
+            elif exact not in kept:
+                kept.append(exact)
+        f.sources = kept
+    return dropped
+
+
 def check_research(research: Research, hits: list[dict]) -> list[ValidationIssue]:
     """RESEARCH_EMPTY (error): search results exist but no must-have feature was listed.
     RESEARCH_UNKNOWN_SOURCE (error): a feature cites a URL that is not one of the search results.

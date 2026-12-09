@@ -1,0 +1,603 @@
+{
+ "spec": {
+  "product_type": "Pan-Tilt Servo Kontrolcü",
+  "summary": "Bir joystick kullanarak iki servo motorun (pan-tilt) hareketini kontrol eden bağımsız bir elektronik düzenek.",
+  "use": "Kullanıcının masaüstünde joystick kullanarak kamera veya sensör platformunu hareket ettirmesini sağlar.",
+  "environment": "Ev içi, masaüstü",
+  "inputs": [
+   "Analog joystick (2 eksenli)"
+  ],
+  "outputs": [
+   "2 x Servo motor (Pan ve Tilt mekanizması için)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Joystick ile iki servo motorun konumunu (pan-tilt) doğrudan kontrol eden masaüstü cihaz",
+   "Servoların çektiği akım nedeniyle harici güç adaptörü kullanılması",
+   "Ekstra buton veya ekran eklenmemiş, sadece joystick ve 2 adet servo motor"
+  ],
+  "clarifying_questions": [
+   "Joystick butonuna basıldığında bir tetikleme (örneğin servoları merkeze alma) isteniyor mu?",
+   "Cihaz bir bilgisayara USB üzerinden bağlanacak mı yoksa tamamen bağımsız (standalone) mı çalışacak?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Analog joystick (2 eksenli)",
+    "why": "Pan ve tilt hareketlerini manuel olarak kontrol etmek için temel girdidir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=j6X4LjqT3k4",
+     "https://instrumentinabox.com/product/joystick-servo-controller",
+     "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+    ]
+   },
+   {
+    "feature": "Mikrokontrolcü veya kontrol devresi",
+    "why": "Joystick sinyallerini okuyup servo motorlar için gerekli PWM sinyallerini üretmek zorundadır.",
+    "sources": [
+     "https://www.youtube.com/watch?v=j6X4LjqT3k4",
+     "https://www.hibit.dev/posts/204/HiBit",
+     "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+    ]
+   },
+   {
+    "feature": "Harici güç adaptörü / Güç girişi",
+    "why": "Servo motorların çektiği akım nedeniyle sistemin kararlı çalışması ve voltaj düşmelerinin önlenmesi gerekir.",
+    "sources": [
+     "https://instrumentinabox.com/product/joystick-servo-controller",
+     "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+    ]
+   },
+   {
+    "feature": "2 x Servo motor çıkış konnektörü",
+    "why": "Pan ve tilt mekanizmasını hareket ettiren servo motorların bağlanabilmesi için gereklidir.",
+    "sources": [
+     "https://www.youtube.com/watch?v=j6X4LjqT3k4",
+     "https://www.hibit.dev/posts/204/HiBit",
+     "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Decoupling kapasitörleri (güç hattı için)",
+    "why": "Servo motorların neden olduğu gürültüyü ve ani voltaj dalgalanmalarını filtreleyerek sistem kararlılığını artırır.",
+    "sources": [
+     "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+    ]
+   },
+   {
+    "feature": "Güç durum LED göstergesi",
+    "why": "Cihazın enerji alıp almadığını görsel olarak takip etmeyi sağlar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Servo Pan-Tilt Controller · 誉合科技 Repunite",
+    "url": "https://www.repunite.com/en/products/pantilt-controller"
+   },
+   {
+    "title": "Simple Arduino Pan Tilt Servo Control with Joystick",
+    "url": "https://www.youtube.com/watch?v=j6X4LjqT3k4"
+   },
+   {
+    "title": "Instrument In A Box - Joystick Servo Controller XY / Pan-Tilt",
+    "url": "https://instrumentinabox.com/product/joystick-servo-controller"
+   },
+   {
+    "title": "Servo controlled pan and tilt platform - HiBit",
+    "url": "https://www.hibit.dev/posts/204/HiBit"
+   },
+   {
+    "title": "LP Servo Pan/Tilt Head – PT-LP-S4",
+    "url": "http://cdn-docs.av-iq.com/dataSheet/PT-LP-S4_datasheet.pdf"
+   },
+   {
+    "title": "Pan-Tilt Multi Servo Control - Hackster.io",
+    "url": "https://www.hackster.io/mjrobot/pan-tilt-multi-servo-control-b67791"
+   },
+   {
+    "title": "How to Control a 2-Axis Servo Pan-Tilt: A Complete Hands-On Guide for Precise Motion_Custom Drive_Industry Insights_Kpower",
+    "url": "https://www.kpower.com/insight_driver/7588.html"
+   },
+   {
+    "title": "Build a Pan-Tilt Camera Mount with Servo Motors & Arduino - Zbotic",
+    "url": "https://zbotic.in/build-a-pan-tilt-camera-mount-with-servo-motors-arduino"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM, joystick ile iki servo motorun (pan-tilt) kontrol edilmesi gereksinimini eksiksiz ve doğru parçalarla karşılıyor. Güç planı ve filtreleme capacitor seçimi masaüstü kullanım için uygundur.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Analog joystick (2 eksenli)",
+     "status": "covered",
+     "instance_ids": [
+      "joystick1"
+     ]
+    },
+    {
+     "feature": "Mikrokontrolcü veya kontrol devresi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Harici güç adaptörü / Güç girişi",
+     "status": "covered",
+     "instance_ids": [
+      "power_supply"
+     ]
+    },
+    {
+     "feature": "2 x Servo motor çıkış konnektörü",
+     "status": "covered",
+     "instance_ids": [
+      "servo_pan",
+      "servo_tilt"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Pan-tilt joystick projesi için hazırlanan bağlantı planı ve güç dağıtımı son derece doğru, ESP32 ADC kısıtlamaları ve servo gürültü filtrelemesi dikkate alınmış. Onaylandı.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Bir joystick kullanarak iki adet servo motoru (pan-tilt) bağımsız olarak kontrol eden masaüstü elektronik düzenek.",
+  "assumptions": [
+   "Bağımsız çalışan (standalone) masaüstü cihaz",
+   "Servoların kararlı çalışması için harici 5V adaptör kullanılması",
+   "Joystick butonunun ek bir işlevi olmaksızın temel pan-tilt kontrolü"
+  ],
+  "clarifying_questions": [
+   "Joystick butonuna basıldığında servoları merkeze sıfırlama gibi ek bir işlev istiyor musunuz?",
+   "Sistemin bilgisayara USB üzerinden bağlanması gerekiyor mu?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü ve işlemci",
+    "interface": "adc",
+    "why": "Yeterli ADC kanalına sahip, Wi-Fi/BLE özellikli güçlü bir geliştirme kartı.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "joystick1",
+    "id": "joystick_ky023",
+    "quantity": 1,
+    "role": "Pan ve tilt eksenleri için 2 eksenli analog joystick",
+    "interface": "adc",
+    "why": "Kullanıcının kolu hareket ettirerek pan ve tilt açılarını belirlemesini sağlar.",
+    "name": "KY-023 Analog Joystick Module (2 axes + push button)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_pan",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Pan (yatay) ekseni servo motoru",
+    "interface": "pwm",
+    "why": "Hafif ve hassas açı kontrolü sağlar.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "servo_tilt",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Tilt (dikey) ekseni servo motoru",
+    "interface": "pwm",
+    "why": "Dikey hareket için standart mikro servo motor.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Servo motorlar ve sistem için harici 5V güç kaynağı",
+    "interface": "power",
+    "why": "Servo motorların kalkış ve çalışma akımlarını kararlı şekilde besler.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Güç hattı filtresi (decoupling capacitor)",
+    "interface": "power",
+    "why": "Servo motorların neden olduğu voltaj düşmelerini ve gürültüyü engeller.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "ESP32, Wi-Fi ve Bluetooth desteği sunar ancak bu basit projede gerekli değildir."
+   }
+  ],
+  "power_plan": "Sistem, harici 5V 2A adaptör ile beslenir. ESP32 kartı kendi regülatörü ile 3.3V üretirken, 5V hattı doğrudan servo motorlara ve eklenen 1000uF kapasitör üzerinden gürültü filtrelemesine tabi tutularak dağıtılır. Ground hatları ortak bağlanır.",
+  "missing_from_catalog": [
+   "Pan-Tilt mekanik montaj kiti ve 3D baskılı parçalar",
+   "Harici güç jakı veya klemens bağlantı kablosu"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "joystick1",
+     "pin": "VRx"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "X ekseni analog sinyali (ESP32 ADC1 pini)"
+   },
+   {
+    "from": {
+     "instance_id": "joystick1",
+     "pin": "VRy"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Y ekseni analog sinyali (ESP32 ADC1 pini)"
+   },
+   {
+    "from": {
+     "instance_id": "joystick1",
+     "pin": "SW"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Joystick butonu dijital girişi (dahili pull-up aktif)"
+   },
+   {
+    "from": {
+     "instance_id": "servo_pan",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Pan servo PWM kontrol sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "servo_tilt",
+     "pin": "PWM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Tilt servo PWM kontrol sinyali"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "joystick1",
+     "pin": "+5V"
+    },
+    "note": "Joystick potansiyometreleri için referans gerilimi beslemesi (3.3V ADC aralığını aşmamak için)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "joystick1",
+     "pin": "GND"
+    },
+    "note": "Joystick GND bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "note": "Harici 5V güç kaynağı çıkışı servo motorlara ve filtre kondansatörüne"
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "servo_pan",
+     "pin": "VCC"
+    },
+    "note": "Filtrelenmiş 5V güç hattından Pan servo motoruna"
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "servo_tilt",
+     "pin": "VCC"
+    },
+    "note": "Filtrelenmiş 5V güç hattından Tilt servo motoruna"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "note": "Harici güç kaynağı GND hattı"
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "servo_pan",
+     "pin": "GND"
+    },
+    "note": "Ortak GND hattı üzerinden Pan servo GND bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "servo_tilt",
+     "pin": "GND"
+    },
+    "note": "Ortak GND hattı üzerinden Tilt servo GND bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Sistem topraklarının (GND) birleştirilmesi"
+   }
+  ],
+  "firmware_pin_map": {
+   "JOYSTICK_VRX_PIN": "GPIO32",
+   "JOYSTICK_VRY_PIN": "GPIO33",
+   "JOYSTICK_SW_PIN": "GPIO25",
+   "SERVO_PAN_PIN": "GPIO26",
+   "SERVO_TILT_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "ESP32 analog girişlerinde Wi-Fi aktifken ADC2 kullanılamaz; bu yüzden analog sinyaller ADC1 pinlerine (GPIO32 ve GPIO33) bağlanmıştır.",
+   "Joystick modülünün +5V pini, ESP32'nin 3.3V lojik seviyesini aşmamak ve ADC pinlerini korumak amacıyla kartın 3V3 çıkışına bağlanmıştır.",
+   "1000uF elektrolitik kondansatör, harici 5V adaptör çıkışı ile servo motorların VCC ve GND hatları arasına paralel (decoupling) olarak bağlanmalıdır."
+  ],
+  "safety_warnings": [
+   "Harici 5V adaptör kullanırken artı (+) ve eksi (-) kutupların ters bağlanmadığından kesinlikle emin olun.",
+   "Kondansatör (bulk_cap) kutuplarına (artı ve eksi bacaklarına) dikkat edin; ters bağlandığında zarar görebilir veya patlayabilir.",
+   "Servo motorların ani akım çekilmelerine karşı harici güç kaynağı ve 1000uF kondansatörün motora fiziksel olarak yakın bağlanması önemlidir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1016,
+    "output_tokens": 254,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1204,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 6040,
+    "output_tokens": 1182,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3519,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10813,
+    "output_tokens": 753,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2753,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3387,
+    "output_tokens": 201,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1036,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4653,
+    "output_tokens": 1254,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3394,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2790,
+    "output_tokens": 77,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 771,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 14647,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

@@ -248,6 +248,26 @@ class _Ctx:
 # Rules
 # ---------------------------------------------------------------------------------------------
 
+SERIES_HELPERS = {"series_resistor", "voltage_divider", "level_shift", "pullup"}
+
+
+def _via_not_helper(ctx: _Ctx):
+    """`via` names a helper the signal passes through (resistor, divider, level shifter). A switch, relay
+    or module named there is not wired at all: the wire is drawn straight past it."""
+    seen = set()
+    for e in ctx.edges:
+        for v in e.vias:
+            comp = ctx.parts[v]
+            if v in seen or SERIES_HELPERS & set(comp.provides) or "resistor" in comp.id:
+                continue
+            seen.add(v)
+            ctx.issues.append(_issue("error", "VIA_NOT_HELPER",
+                                     f"{comp.name} ({v}) is named in `via`, but only series helpers (resistor, "
+                                     f"divider, level shifter) go there. Wire its own pins instead"
+                                     + (" (COM to the supply, NO to the load)." if _switch_throws(comp) else "."),
+                                     [e.a, e.b], [v]))
+
+
 def _forbidden(ctx: _Ctx):
     forbidden = set(ctx.pinout.forbidden_pins) if ctx.pinout else set()
     for n in sorted(ctx.connected):
@@ -261,6 +281,11 @@ def _pin_conflict(ctx: _Ctx):
         net = ctx.lnet(b)
         board_nodes = sorted(n for n in net if ctx.is_board(n))
         comp_nodes = sorted(n for n in net if not ctx.is_board(n) and ctx.ptype(n) not in NEUTRAL_TYPES | {None})
+        # A supply rail read through a divider (battery monitor) is one measured voltage, not several signals:
+        # the power pins that reach the board pin only through the divider count as one signal.
+        copper = ctx.net(b)
+        rail = [n for n in comp_nodes if n not in copper and ctx.ptype(n) in ("power_in", "power_out")]
+        comp_nodes = [n for n in comp_nodes if n not in rail] + rail[:1]
         if b != board_nodes[0]:
             continue  # report each net once
         types = {ctx.ptype(n) for n in comp_nodes}
@@ -481,7 +506,54 @@ def _unsafe_logic(ctx: _Ctx):
                                      [n, *board_hits]))
 
 
+def _switch_throws(comp: Component) -> tuple[str, list[str]] | None:
+    """A switch or relay contact set: its COM pin and its throws (NO / NC), else None."""
+    names = {p.name.upper(): p.name for p in comp.pins}
+    throws = [names[t] for t in ("NO", "NC") if t in names]
+    return (names["COM"], throws) if "COM" in names and throws else None
+
+
+def _switched_supply(ctx: _Ctx) -> _UF:
+    """Copper nets joined through relay contacts (a part whose load pins are all load_plus: COM/NO/NC)
+    and through switch contacts (COM/NO/NC, e.g. a power toggle switch). A load behind a relay or a power
+    switch is powered when the contact closes, so its supply counts."""
+    sw = _UF()
+    for e in ctx.edges:
+        sw.union(e.a, e.b)
+    for iid, comp in ctx.parts.items():
+        if any(p.type == "power_out" for p in comp.pins):
+            continue
+        loads = [p for p in comp.pins if p.type in ("load_plus", "load_minus")]
+        if loads and all(p.type == "load_plus" for p in loads):
+            for p in loads[1:]:
+                sw.union((iid, loads[0].name), (iid, p.name))
+        if contacts := _switch_throws(comp):
+            for t in contacts[1]:
+                sw.union((iid, contacts[0]), (iid, t))
+    return sw
+
+
+def _reaches_supply_through_switch(ctx: _Ctx, sw: _UF, node: Node) -> bool:
+    root = sw.find(node)
+    return any(ctx.sources({m}) for m in ctx.connected if sw.find(m) == root)
+
+
+def _supply_hint(ctx: _Ctx, iid: str, pins: list[ComponentPin]) -> str:
+    """The supplies this plan has, so a small model knows what to wire the pin to (it tends to invent
+    jumpers otherwise). Board rails and the power outputs of BOM parts, matched to the pin's voltage."""
+    want = {v for p in pins for v in (p.voltage or [])}
+    rails = [(f"board.{r.pin}", [r.voltage]) for r in (ctx.pinout.power_rails if ctx.pinout else []) if r.voltage]
+    outs = [(f"{i}.{p.name}", p.voltage) for i, c in ctx.parts.items() if i != iid for p in c.pins
+            if p.type == "power_out" and p.voltage]
+    fits = [(n, v) for n, v in rails + outs if not want or _in_range(v, sorted(want))]
+    if not fits:
+        return (" No supply in this plan fits it: add one to the BOM." if want else "")
+    shown = ", ".join(f"{n} ({'/'.join(f'{x:g}' for x in v)}V)" for n, v in fits[:6])
+    return f" Supplies in this plan that fit: {shown}. Wire {iid}'s power pin to one of them (directly or through a switch's COM -> NO)."
+
+
 def _power_ground_required(ctx: _Ctx):
+    sw: _UF | None = None
     for iid, comp in ctx.parts.items():
         if iid == ctx.board_iid or iid in ctx.via_only or not comp.pins:
             continue
@@ -495,19 +567,25 @@ def _power_ground_required(ctx: _Ctx):
             powered = [p for p in power_in if p.name in conn]
             if not powered:
                 missing_power = True
-                ctx.issues.append(_issue("error", "MISSING_POWER", f"{comp.name} ({iid}) has no power connection.",
-                                         instance_ids=[iid]))
+                ctx.issues.append(_issue("error", "MISSING_POWER", f"{comp.name} ({iid}) has no power connection."
+                                         + _supply_hint(ctx, iid, power_in), instance_ids=[iid]))
             elif not any(ctx.sources(ctx.net((iid, p.name))) for p in powered):
-                missing_power = True
-                ctx.issues.append(_issue("error", "MISSING_POWER",
-                                         f"{iid} power pin is wired but never reaches a supply.",
-                                         [(iid, p.name) for p in powered]))
+                sw = sw or _switched_supply(ctx)
+                if not any(_reaches_supply_through_switch(ctx, sw, (iid, p.name)) for p in powered):
+                    missing_power = True
+                    ctx.issues.append(_issue("error", "MISSING_POWER",
+                                             f"{iid} power pin is wired but never reaches a supply."
+                                             + _supply_hint(ctx, iid, powered),
+                                             [(iid, p.name) for p in powered]))
             if grounds and not any(g.name in conn for g in grounds):
                 ctx.issues.append(_issue("error", "MISSING_GROUND", f"{comp.name} ({iid}) has no GND connection.",
                                          instance_ids=[iid]))
 
+        contacts = _switch_throws(comp)
+        # A changeover (SPDT) contact used as on/off leaves one throw free: one connected throw is enough.
+        free_throw = set(contacts[1]) if contacts and len(contacts[1]) > 1 and conn & set(contacts[1]) else set()
         for p in pins:
-            if not p.required or p.type in ("ground", "not_connected") or p.name in conn:
+            if not p.required or p.type in ("ground", "not_connected") or p.name in conn or p.name in free_throw:
                 continue
             if p.type == "power_in" and missing_power:
                 continue
@@ -598,8 +676,47 @@ def _pullups(ctx: _Ctx):
                                      f"({'4.7k' if kind == '1-Wire' else '4.7k-10k'} to the logic rail).", users))
 
 
+def _self_connection(ctx: _Ctx):
+    for e in ctx.edges:
+        if e.a == e.b:
+            ctx.issues.append(_issue("error", "SELF_CONNECTION",
+                                     f"A wire runs from {_fmt(e.a)} to itself; remove it or wire the pin it was meant for.",
+                                     [e.a]))
+
+
+SHORTABLE = ("passive", "load_plus", "load_minus")  # the two ends of a resistor, LED, switch, contact or motor
+
+
+def _shorted_part(ctx: _Ctx):
+    """Two ends of a two-terminal path (resistor, LED, button, switch, relay contact, motor output) on one copper
+    net: the part is bypassed or short-circuited, e.g. a power switch with a wire around it."""
+    for iid, comp in ctx.parts.items():
+        if iid == ctx.board_iid:
+            continue
+        if contacts := _switch_throws(comp):
+            # A changeover contact still switches while one throw is open: a spare wire from COM to the
+            # other throw is harmless. Bypassed means every connected throw sits on COM's net.
+            com = (iid, contacts[0])
+            used = [(iid, t) for t in contacts[1]  # a throw wired to something outside the switch
+                    if any(n[0] != iid for n in ctx.net((iid, t)))]
+            if com in ctx.connected and used and all(ctx.elec.find(t) == ctx.elec.find(com) for t in used):
+                ctx.issues.append(_issue("error", "SHORTED_PART",
+                                         f"{_fmt(com)} and {_fmt(used[0])} are on the same net, so {comp.name} "
+                                         f"({iid}) is bypassed and switches nothing; COM and the throw it closes "
+                                         "need their own nets.", [com, used[0]]))
+            continue
+        ends = [(iid, p.name) for p in comp.pins if p.type in SHORTABLE and (iid, p.name) in ctx.connected]
+        for i, a in enumerate(ends):
+            b = next((b for b in ends[i + 1:] if ctx.elec.find(a) == ctx.elec.find(b)), None)
+            if b is not None:
+                ctx.issues.append(_issue("error", "SHORTED_PART",
+                                         f"{_fmt(a)} and {_fmt(b)} are on the same net, so {comp.name} ({iid}) is "
+                                         "bypassed or short-circuited; each end needs its own net.", [a, b]))
+                break
+
+
 RULES = [
-    _forbidden, _pin_conflict, _input_only, _capability, _adc2_wifi, _strapping, _non_default_bus, _bus_split,
+    _self_connection, _shorted_part, _via_not_helper, _forbidden, _pin_conflict, _input_only, _capability, _adc2_wifi, _strapping, _non_default_bus, _bus_split,
     _signal_types, _uart_crossed, _voltage, _unsafe_logic, _power_ground_required, _floating_ground,
     _rail_current, _pullups,
 ]

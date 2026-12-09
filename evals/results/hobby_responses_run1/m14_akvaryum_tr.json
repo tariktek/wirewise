@@ -1,0 +1,1032 @@
+{
+ "spec": {
+  "product_type": "Akvaryum sıcaklık ve aydınlatma kontrol cihazı",
+  "summary": "Akvaryumdaki su sıcaklığını sürekli ölçer ve ayarlanan aralığa göre ısıtıcıyı röle ile açıp kapatır. Aynı anda LED şeridi gün doğumu ve batımını taklit edecek şekilde yavaşça açıp kısarak gün ışığını simüle eder.</summary>\n<parameter name=\"use\">Evde, sabit bir akvaryumun yanında kullanılır. Kullanıcı hedef sıcaklığı ve aydınlatma saatlerini bir kez ayarlar, sonrasında cihaz kendi başına çalışır.",
+  "use": "Evde, sabit bir akvaryumun yanında kullanılır. Kullanıcı hedef sıcaklığı ve aydınlatma saatlerini bir kez ayarlar, sonrasında cihaz kendi başına çalışır.",
+  "environment": "Kapalı ortam; akvaryum yakınında nem, su sıçraması ve buhar olabilir. Sensör suya daldırılacağı için su geçirmez olmalı. Isıtıcı sıcak olduğu için röle ve elektronik akvaryumdan ayrı, havalandırmalı bir kutuda yer almalı.",
+  "inputs": [
+   "Suya daldırılabilir su sıcaklık sensörü",
+   "Hedef sıcaklık ve aydınlatma saatlerini ayarlamak için düğmeler"
+  ],
+  "outputs": [
+   "Isıtıcıyı açıp kapatan röle çıkışı",
+   "LED şerit için parlaklık kontrollü (PWM) çıkış",
+   "Sıcaklık ve ısıtıcı/ışık durumunu gösteren ekran"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz sabit kurulur ve şebeke adaptörüyle çalışır; pil gerekmez.",
+   "Hedef sıcaklık tatlı su akvaryumu için yaklaşık 24-26 °C aralığında ayarlanabilir olarak düşünülür.",
+   "Isıtıcı kapanma/açılma arasında histerezis (örneğin ±0,5 °C) kullanılarak sık açılıp kapanması önlenir.",
+   "Gün ışığı simülasyonu sabah yavaş artan, akşam yavaş azalan bir parlaklık eğrisi ve ayarlanabilir açık süresi (örneğin 8-10 saat) ile yapılır.",
+   "Zaman bilgisi için cihaz içinde gerçek zamanlı saat tutulur ve elektrik kesintisinde ayarlar korunur.",
+   "Isıtıcı ve LED şerit için ayrı güç hattı gerekir; röle ısıtıcının gücüne uygun seçilir.",
+   "Sensör ve kablolar akvaryum suyuna temas eden kısımda su geçirmez ve yalıtımlı olur.",
+   "Ayarlar ve durum yalnızca cihaz üzerinden görülür; telefon uygulaması ya da bağlantı bu sürümde yoktur."
+  ],
+  "clarifying_questions": [
+   "Isıtıcının gücü ve voltajı nedir (örneğin 100 W, 230 V)? Röle ve güç hattı buna göre seçilir.",
+   "LED şeridin voltajı ve uzunluğu nedir (örneğin 12 V, 2 m)? Sürücü ve adaptör gücü buna göre belirlenir.",
+   "Telefondan izleme ya da ayar değiştirme istiyor musunuz? İstiyorsanız Wi-Fi veya Bluetooth eklenir."
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "waterproof temperature probe with insulated cable",
+    "why": "The sensor sits in aquarium water, so it must be waterproof and insulated to be safe and reliable.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://spec-tanks.com/how-to-make-an-aquarium-temperature-controller"
+    ]
+   },
+   {
+    "feature": "heater relay output",
+    "why": "A relay is needed to switch the heater on and off according to the temperature setpoint.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://spec-tanks.com/how-to-make-an-aquarium-temperature-controller"
+    ]
+   },
+   {
+    "feature": "setpoint and hysteresis settings with buttons",
+    "why": "The user must set the target temperature and the switching band so the heater does not chatter on and off.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "temperature and heater status display",
+    "why": "Users need to read the water temperature and whether the heater or light is on, since the device runs unattended.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi",
+     "https://www.trendakvaryum.com.tr/kategori/kontrol-uniteleri"
+    ]
+   },
+   {
+    "feature": "PWM output for LED strip dimming",
+    "why": "Smooth sunrise and sunset dimming of the LED strip requires a brightness-controlled PWM output with a driver stage.",
+    "sources": [
+     "https://www.trendakvaryum.com.tr/kategori/kontrol-uniteleri"
+    ]
+   },
+   {
+    "feature": "real-time clock with battery backup",
+    "why": "Scheduled lighting and dimming depend on accurate time, which must survive power cuts.",
+    "sources": [
+     "https://www.trendakvaryum.com.tr/kategori/kontrol-uniteleri"
+    ]
+   },
+   {
+    "feature": "heater over-temperature protection / failsafe",
+    "why": "A failing heater or stuck relay can kill fish, so an independent high-temperature cutoff or alarm is a safety necessity.",
+    "sources": [
+     "https://www.youtube.com/watch?v=SI7kC63Ni1I",
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "adapter power input with protected DC supply",
+    "why": "The device runs from a mains adapter, so it needs a regulated low-voltage supply with fuse or protection for the electronics.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "buzzer or alarm for temperature deviation",
+    "why": "Commercial controllers alert the user on temperature changes so problems are noticed quickly.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "ventilation and separation of relay electronics from water",
+    "why": "Humidity and heater heat near the tank call for a ventilated enclosure separate from the electronics.",
+    "sources": []
+   },
+   {
+    "feature": "heater and LED separate power outlets/terminals",
+    "why": "Heater and LED strip are on separate power lines, so separate outlets or terminal blocks simplify wiring and safety.",
+    "sources": [
+     "https://spec-tanks.com/how-to-make-an-aquarium-temperature-controller"
+    ]
+   },
+   {
+    "feature": "Wi-Fi or Bluetooth link",
+    "why": "Many commercial controllers offer phone monitoring, though this version excludes it.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "temperature history logging memory",
+    "why": "Some controllers record temperature history for later review.",
+    "sources": [
+     "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+    ]
+   },
+   {
+    "feature": "mains-side fuse and indicator LED",
+    "why": "A fuse and status LED aid protection and quick diagnosis.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "AS Akvaryum - Ink Bird -Sıcaklık Kontrol Cihazı ITC-308 Wifi",
+    "url": "https://www.asakvaryum.com/urun/ink-bird-sicaklik-kontrol-cihazi-itc-308-wifi"
+   },
+   {
+    "title": "How to Make a DIY Aquarium Temperature Controller",
+    "url": "https://spec-tanks.com/how-to-make-an-aquarium-temperature-controller"
+   },
+   {
+    "title": "Kontrol Üniteleri",
+    "url": "https://www.trendakvaryum.com.tr/kategori/kontrol-uniteleri"
+   },
+   {
+    "title": "Save Hundreds with This DIY Aquarium Heater Controller - YouTube",
+    "url": "https://www.youtube.com/watch?v=SI7kC63Ni1I"
+   },
+   {
+    "title": "Akvaryum Sıcaklık Göstergesi Sıcaklık Ölçüm Cihazı | LED Ekranlı ...",
+    "url": "https://www.amazon.com.tr/Akvaryum-Dokunmatik-Akvaryumu-Kaplumba%C4%9Fa-Canl%C4%B1lar%C4%B1/dp/B0FK22VZGV"
+   },
+   {
+    "title": "REEF-PI DIY Opensource Aquarium Controller- Aquashella Orlando 2022",
+    "url": "https://www.youtube.com/watch?v=OKXPb2DZyW8"
+   },
+   {
+    "title": "Akvaryum Hobisine Sıfırdan Başlangıç: Kurulumdan İlk Canlılara Uzanan Detaylı Rehber",
+    "url": "https://aquarubi.com/blog/akvaryum-hobisine-sifirdan-baslangic--kurulumdan-ilk-canlilara-uzanan-detayli-rehber"
+   },
+   {
+    "title": "Akvaryum Isıtıcısı Seçimi ve Kullanımı – Tam Kapsamlı Rehber",
+    "url": "https://atakanpetshop.com/blog/akvaryum-isiticisi-secimi-ve-kullanimi-tam-kapsamli-rehber"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan covers the requested sensing, relay heating, button setup, OLED status, PWM LED dimming, RTC and adapter power. The only gap is the heater over-temperature cutoff, which is not in the catalog and is already flagged for purchase.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Aşırı sıcaklık koruması (KSD301 tipi bimetal termik şalter, 80 °C NC) katalogda yok. Ayrı satın alınıp ısıtıcı devresine seri bağlanmalı. Yazılım korumasına güvenilmemeli. Kurulum öncesi kesinleşmeli.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "LED şerit 12 V tek renk varsayıldı, uzunluğu bilinmiyor. 1 A'lık 12 V adaptör uzun şeritler için yetersiz kalabilir. Şerit uzunluğu öğrenildikten sonra adaptör akımı doğrulanmalı.",
+     "instance_ids": [
+      "led_supply",
+      "led_bulk_cap"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Röle modülü ve elektronik için havalandırmalı muhafaza kutusu katalogda yok. Isıtıcı ve şebeke tarafı için bu kutunun satın alınması gerekir.",
+     "instance_ids": [
+      "heater_relay"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "waterproof temperature probe with insulated cable",
+     "status": "covered",
+     "instance_ids": [
+      "temp_probe",
+      "probe_pullup"
+     ]
+    },
+    {
+     "feature": "heater relay output",
+     "status": "covered",
+     "instance_ids": [
+      "heater_relay"
+     ]
+    },
+    {
+     "feature": "setpoint and hysteresis settings with buttons",
+     "status": "covered",
+     "instance_ids": [
+      "btn_set",
+      "board"
+     ]
+    },
+    {
+     "feature": "temperature and heater status display",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "PWM output for LED strip dimming",
+     "status": "covered",
+     "instance_ids": [
+      "led_mosfet",
+      "board"
+     ]
+    },
+    {
+     "feature": "real-time clock with battery backup",
+     "status": "covered",
+     "instance_ids": [
+      "rtc"
+     ]
+    },
+    {
+     "feature": "heater over-temperature protection / failsafe",
+     "status": "missing",
+     "instance_ids": []
+    },
+    {
+     "feature": "adapter power input with protected DC supply",
+     "status": "covered",
+     "instance_ids": [
+      "main_supply",
+      "led_supply",
+      "led_bulk_cap"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "revise",
+   "summary": "The core wiring (I2C, 1-Wire probe with pull-up, relay control pin, MOSFET dimmer, grounds, power) is sound. However, only the MOD/OK button is actually wired, so the + and - buttons that the firmware map expects on GPIO33 and GPIO25 have no connections, which leaves the settings UI unusable.",
+   "issues": [
+    {
+     "severity": "major",
+     "message": "The + (GPIO33) and - (GPIO25) buttons are in firmware_pin_map but have no connections. Only btn_set pin 1 (GPIO32) is wired. The BOM lists a single btn_set entry with quantity 3, which is not enough for a beginner to wire three buttons. Add two separate push_button instances (or list the three buttons as separate instances), wire one terminal of each to GPIO33 and GPIO25, and wire the other terminal of each to board GND. The internal pull-ups are already enabled in firmware, so no external resistor is needed.",
+     "instance_ids": [
+      "btn_set",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The heater load side is not in the connections list. Relay COM (phase), relay NO (through the KSD301 to the heater) and the heater return are described only in wiring_notes. Add explicit connections or a clear step-by-step mains diagram so the heater path is not left to interpretation, and keep the work with a qualified electrician.",
+     "instance_ids": [
+      "heater_relay"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The gate series resistor (100-220 Ω on GPIO23) and the 10k gate-source pull-down are only mentioned as 'to add' in notes and are absent from the BOM and connections. Add them as explicit parts and connections so the MOSFET gate is not left floating during boot.",
+     "instance_ids": [
+      "led_mosfet",
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The LED strip itself is not a BOM item, yet the wiring connects to its + and - ends. Add the strip as a part (or at least its connection points) so the 12 V to strip and strip to drain connections are traceable.",
+     "instance_ids": [
+      "led_bulk_cap",
+      "led_supply"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 2,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "ESP32 tabanlı akvaryum kontrol cihazı: suya daldırılan DS18B20 probuyla sıcaklığı ölçer, röleyle ısıtıcıyı histerezisli olarak açıp kapatır, MOSFET üzerinden LED şeridi PWM ile yavaşça açıp kısarak gün doğumu/batımı simüle eder. Ayarlar 3 düğmeyle yapılır, durum SSD1306 ekranda gösterilir.</project_summary>\n<parameter name=\"assumptions\">[\"Isıtıcı kullanıcının kendi şebeke ısıtıcısıdır (100 W, 230 V varsayıldı); röle kontakları ısıtıcının gücüne uygun seçilmeli ve şebeke tarafı kalifiye biri tarafından bağlanmalıdır.\", \"LED şerit tek renkli 12 V şerit varsayıldı (voltaj ve uzunluk henüz bilinmiyor); bu nedenle 12 V adaptör ve MOSFET sürücü eklendi. Şerit 12 V değilse bu kısım değişir.\", \"Yaklaşık 1 A'lık 12 V adaptör yalnızca LED şeridi besler; ısıtıcı ve röle bu hatta yer almaz.\", \"Ana kontrol 5 V adaptörle beslenir: ESP32 kartı, röle modülü, OLED ekran ve RTC modülü. RTC CR2032 pille ayarları ve saati elektrik kesintisinde korur.\", \"Aşırı sıcaklık koruması için ayrı bir bimetal termik şalter (KSD301 tipi) ısıtıcı devresine seri bağlanmalı; yazılım tarafındaki koruma tek başına yeterli kabul edilmedi.\", \"Histerezis (±0,5 °C), hedef sıcaklık aralığı 24-26 °C ve gün ışığı eğrisi (8-10 saat) yazılımda uygulanır.\", \"Sensör probu zaten su geçirmez ve yalıtımlıdır; 4,7k pull-up DS18B20 veri hattına eklendi.\", \"Telefon bağlantısı (Wi-Fi/BLE) bu sürümde yoktur; ESP32 yalnızca yerel kontrol için kullanılır.\", \"Sesli alarm (KY-012 buzzer) ve sıcaklık geçmişi kaydı isteğe bağlı olduğu için bu sürüme eklenmedi.\", \"Düğmeler ESP32'nin dahili pull-up dirençleriyle kullanılır; ayrı pull-up eklenmedi.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Isıtıcının gücü ve voltajı nedir (örneğin 100 W, 230 V)? Röle kontağı ve termik şalter buna göre seçilir.",
+   "LED şeridin voltajı, uzunluğu ve renk türü nedir (tek renk 12 V mi, RGB mi)? MOSFET ve adaptör buna göre kesinleşir.",
+   "Sıcaklık hedef aralığı 24-26 °C dışında mı olacak (örneğin soğuk su türleri)?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrol kartı: sıcaklık okuma, röle, PWM dimmer, düğme ve ekran yönetimi",
+    "interface": "gpio",
+    "why": "Ucuz, yaygın, I2C ve birçok GPIO sunar; PWM ile LED dimmer için yeterli.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rtc",
+    "id": "ds3231_rtc_module",
+    "quantity": 1,
+    "role": "Gerçek zamanlı saat; aydınlatma ve gün ışığı zamanlaması için (CR2032 pil yedekli)",
+    "interface": "i2c",
+    "why": "Pil yedekli, hassas RTC; I2C ile tek hat kullanır ve 3,3 V ile çalışır.",
+    "name": "DS3231 RTC (Real Time Clock) Module 3.3V 5V Precise with Battery",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://solderhub.com/sensors/ds3231"
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Su sıcaklığı, hedef değer, ısıtıcı ve ışık durumunu gösterir",
+    "interface": "i2c",
+    "why": "Küçük, ucuz ve I2C ile tek hatta bağlanır; 3,3 V uyumlu.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_probe",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Suya daldırılan su sıcaklık sensörü",
+    "interface": "onewire",
+    "why": "Su geçirmez, yalıtımlı kablolu prob; 1-Wire ile tek GPIO yeter.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "probe_pullup",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "DS18B20 veri hattı pull-up direnci (VDD ile DATA arası)",
+    "interface": "passive",
+    "why": "Çıplak DS18B20 probunda pull-up yoktur; 4,7k değer 1-Wire için standarttır.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "heater_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Isıtıcıyı açıp kapatan röle çıkışı",
+    "interface": "gpio",
+    "why": "Opto-izoleli modül; ısıtıcı devresini kontrol cihazından ayırır. 3,3 V tetikleme ile çalışıp çalışmadığı kontrol edilmeli.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_set",
+    "id": "push_button",
+    "quantity": 3,
+    "role": "Ayar düğmeleri: MOD/OK, artır (+) ve azalt (-)",
+    "interface": "gpio",
+    "why": "Hedef sıcaklık, histerezis ve ışık saatlerini ayarlamak için yeterli basit arayüz.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "main_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Ana 5 V besleme: ESP32 kartı, röle modülü, ekran ve RTC",
+    "interface": "power",
+    "why": "Şebeke adaptörüyle sabit kurulum için yeterli akım sağlar.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_supply",
+    "id": "dc_adapter_12v_1a_barrel",
+    "quantity": 1,
+    "role": "LED şerit için ayrı 12 V besleme",
+    "interface": "power",
+    "why": "LED şerit ayrı hatta beslenmeli; ana 5 V hattını yüklememesi için ayrı adaptör.",
+    "name": "12V 1A DC Wall Power Adapter (5.5 x 2.1 mm barrel jack)",
+    "category": "power",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.amazon.de/Netzteil-Adapter-100-240V-Hohlstecker-Stromversorgung-Schwarz/dp/B0G645LLS8"
+   },
+   {
+    "instance_id": "led_bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "LED şerit besleme hattında tampon kondansatör",
+    "interface": "power",
+    "why": "Akım dalgalanmasını ve PWM kaynaklı gürültüyü azaltır; şerit girişine yakın takılmalı.",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_mosfet",
+    "id": "irlz44n_mosfet",
+    "quantity": 1,
+    "role": "LED şeridi PWM ile kısan low-side anahtar (GATE: ESP32 PWM pini, DRAIN: şerit -, SOURCE: GND)",
+    "interface": "pwm",
+    "why": "3,3 V mantık seviyesiyle tam açılır; düşük kayıplı ve 12 V LED şerit için yeterli akım taşır. 2N2222 bu akım için yetersizdir.",
+    "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://wirecora.com/parts/irlz44n-pinout"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "5 V mantıklı ve röle ile uyumlu, ancak PWM ve kablosuz özellikleri daha sınırlı; ESP32 ile daha fazla bellek ve esneklik."
+   },
+   {
+    "replace_id": "ssd1306_oled",
+    "with_id": "tm1637_4digit_display_red",
+    "tradeoff": "Sadece sayı gösterir (sıcaklık için yeterli) ama durum ve ayar metinleri gösteremez; 5 V besleme ister."
+   },
+   {
+    "replace_id": "led_supply",
+    "with_id": "adapter_5v_2a",
+    "tradeoff": "Yalnızca 5 V'luk bir şerit için uygundur; 12 V şeritte kullanılamaz. Şerit voltajı öğrenildikten sonra karar verilmeli."
+   }
+  ],
+  "power_plan": "Ana hat: 5 V 2 A adaptör (barrel-to-screw) ESP32 kartını, röle modülünü, OLED ekranı ve DS3231 RTC'yi besler; ESP32 3,3 V pininden OLED, RTC ve DS18B20 beslenir. LED şerit: 12 V 1 A adaptör, IRLZ44N MOSFET ile PWM olarak anahtarlanır ve 1000 uF tampon kondansatör şerit girişine bağlanır. Isıtıcı: röle kontakları üzerinden ayrı şebeke hattından beslenir; bimetal termik şalter ısıtıcı devresine seri bağlanır. Tüm GND'ler ortaktır; adaptörlerin GND'si ESP32 GND'sine bağlanmalıdır.</parameter>\n<parameter name=\"missing_from_catalog\">[\"Havalandırmalı plastik muhafaza kutusu (röle ve elektronik için, su ve buhardan ayrı)\", \"KSD301 bimetal termik şalter, 80 °C normalde kapalı, şebeke ısıtıcı devresine seri (aşırı sıcaklık koruması; katalogda bulunamadı)\", \"Akvaryum su altı ısıtıcısı, 230 V şebeke (kullanıcının kendi ısıtıcısı; katalogda bulunamadı)\"]",
+  "missing_from_catalog": [
+   "Havalandırmalı plastik muhafaza kutusu (röle ve elektronik için, su ve buhardan ayrı)",
+   "KSD301 bimetal termik şalter, 80 °C normalde kapalı, şebeke ısıtıcı devresine seri (aşırı sıcaklık koruması; katalogda bulunamadı)",
+   "Akvaryum su altı ısıtıcısı, 230 V şebeke (kullanıcının kendi ısıtıcısı; katalogda bulunamadı)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; RTC ve OLED aynı SDA hattını paylaşır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı (OLED)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı; RTC ve OLED aynı SCL hattını paylaşır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı (OLED)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [
+     {
+      "instance_id": "probe_pullup",
+      "note": "4,7k pull-up DATA ile VDD arasında"
+     }
+    ],
+    "wire_color": "green",
+    "note": "DS18B20 1-Wire veri hattı (sarı kablo)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "heater_relay",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle tetikleme; modül genelde aktif LOW, 3,3 V tetiklemeyi doğrulayın"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "MOD/OK düğmesi (1. düğme); dahili pull-up. Diğer iki düğme BOM'da ayrı instance olarak yok: + için GPIO33, - için GPIO25 eklenmeli"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "btn_set",
+     "pin": "2"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "1. düğmenin GND ucu"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Gate (G)"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED PWM çıkışı; gate'e 100-220 Ω seri direnç ve gate-source arasına 10k pull-down eklenmeli (BOM'da yok)"
+   },
+   {
+    "from": {
+     "instance_id": "led_mosfet",
+     "pin": "Source (S)"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "MOSFET kaynağı ortak GND'ye"
+   },
+   {
+    "from": {
+     "instance_id": "led_bulk_cap",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "led_mosfet",
+     "pin": "Drain (D)"
+    },
+    "signal": "load_minus",
+    "via": [],
+    "wire_color": "black",
+    "note": "Kondansatör eksi ucu LED şerit eksi (drain) düğümüne; LED şerit (-) ucu da buraya gelir"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "rtc",
+     "oled"
+    ],
+    "pullups": "Modül kartlarında yerleşik pull-up var; ek pull-up eklemeyin"
+   },
+   {
+    "type": "onewire",
+    "name": "1-Wire (DS18B20)",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "temp_probe"
+    ],
+    "pullups": "probe_pullup (4,7k, DATA-VDD arası)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "main_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V ana besleme ESP32 kartının 5V pinine"
+   },
+   {
+    "from": {
+     "instance_id": "main_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "heater_relay",
+     "pin": "VCC"
+    },
+    "note": "Röle modülü 5V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "main_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Adaptör GND'si ESP32 GND'sine bağlanır (ortak GND)"
+   },
+   {
+    "from": {
+     "instance_id": "main_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "heater_relay",
+     "pin": "GND"
+    },
+    "note": "Röle GND'si ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "VCC"
+    },
+    "note": "RTC 3,3 V ile beslenir (CR2032 yedekli)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3,3 V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "VDD"
+    },
+    "note": "DS18B20 VDD 3,3 V (kırmızı kablo); pull-up de bu hatta"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rtc",
+     "pin": "GND"
+    },
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "Ortak GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "GND"
+    },
+    "note": "Prob siyah kablo GND"
+   },
+   {
+    "from": {
+     "instance_id": "led_supply",
+     "pin": "+"
+    },
+    "to": {
+     "instance_id": "led_bulk_cap",
+     "pin": "+"
+    },
+    "note": "12 V hat; tampon kondansatörün (+) ucu 12 V tarafinda, şerit girişine yakın. LED şerit (+) da 12 V hattına"
+   },
+   {
+    "from": {
+     "instance_id": "led_supply",
+     "pin": "-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "12 V adaptör GND'si ESP32 GND'sine bağlanır"
+   }
+  ],
+  "firmware_pin_map": {
+   "TEMP_PIN": "GPIO4",
+   "HEATER_RELAY_PIN": "GPIO26",
+   "BTN_MOD_PIN": "GPIO32",
+   "BTN_UP_PIN": "GPIO33",
+   "BTN_DOWN_PIN": "GPIO25",
+   "LED_PWM_PIN": "GPIO23",
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22"
+  },
+  "wiring_notes": [
+   "Önce ortak GND'yi kurun: ESP32 GND, 5V adaptör GND, 12V adaptör GND ve düğme GND'leri birbirine bağlı olmalı.",
+   "I2C (GPIO21/22) üzerinde RTC ve OLED aynı hattı paylaşır; modüllerin yerleşik pull-up dirençleri vardır, ek direnç eklemeyin. OLED adresi 0x3C, RTC 0x68.",
+   "DS18B20: sarı DATA GPIO4'e, 4,7k direnç DATA ile VDD (3,3 V) arasında. Prob kablolarını (kırmızı VDD, siyah GND, sarı DATA) doğru renklere göre bağlayın.",
+   "Düğme eksikliği: BOM'daki tek 'btn_set' kalemi üç düğmeyi temsil ediyor ve şemada yalnızca MOD/OK (GPIO32) bağlandı. + düğmesi GPIO33'e, - düğmesi GPIO25'e ayrı kalemler olarak eklenmeli; her birinin diğer ucu GND'ye bağlanmalı. Dahili pull-up etkin, yazılımda debounce uygulayın.",
+   "Isıtıcı devresi (BOM'da ayrı öğe yok, kullanıcı tarafından temin edilmeli): Röle COM, 230 V fazına; NO, KSD301 termik şalter üzerinden 230 V ısıtıcıye seri bağlanır. Bu şebeke bağlantısı kalifiye bir kişi tarafından yapılmalıdır; röle kontakları ısıtıcı gücüne uygun seçilmeli.",
+   "LED şerit (BOM'da ayrı öğe yok, eklenmeli): şerit (+) 12 V hattına, şerit (-) IRLZ44N Drain'e bağlanır; Source GND'ye. Kondansatör (+) 12 V'a, (-) Drain'e bağlı olup şerit ile paralel çalışır; kondansatörün gerilimi en az 16 V olmalıdır.",
+   "Gate: GPIO23 ile IRLZ44N gate arasına 100-220 Ω seri direnç ve gate-source arasına 10k pull-down eklenmeli (BOM'da yok, eklenmesi gerekir); aksi halde açılışta LED titreyebilir.",
+   "IRLZ44N mantık seviyeli bir MOSFET'tir; 3,3 V PWM ile orta akımlı LED şerit için genellikle yeterlidir, ancak Rds(on) 5 V'a göre yüksek olduğundan şerit akımı yükselirse 5 V gate sürücü düşünün.",
+   "Röle IN GPIO26'ya bağlı; modül aktif LOW ise yazılımda ters mantık kullanın. 3,3 V tetikleme güvenilir değilse seviye dönüştürücü ekleyin.",
+   "Boot: GPIO26 ve GPIO23 açılışta belirsiz seviyede olabilir; yazılım ilk adımda röle ve LED sürücülerini kapatmalıdır.",
+   "RTC: CR2032 pil yuvasına takmadan önce modüldeki şarj direncini/diyotu kontrol edin (standart CR2032 şarj edilmemeli)."
+  ],
+  "safety_warnings": [
+   "Isıtıcı 230 V şebeke ile çalışır: röle kontakları ve tüm şebeke bağlantısı kalifiye bir elektrikçi tarafından yapılmalı; bağlantılar yalıtımlı ve muhafazalı olmalı.",
+   "Bimetal termik şalter (KSD301, 80 °C NC) ısıtıcı devresine seri bağlanmalı; yazılım korumasına tek başına güvenilmemeli.",
+   "Su ve elektrik ayrımı: elektronik ve röle havalandırmalı plastik kutuda, sudan ayrı tutulmalı; prob yalnızca su geçirmez yalıtımlı kablosuyla suya girmeli.",
+   "12 V ve 5 V adaptörler yalnızca kuru ortamda kullanılmalı; adaptör ısınabilir, havalandırma sağlayın.",
+   "CR2032 pil şarj edilmemeli; modüldeki şarj devresi çıkarılmalı.",
+   "GPIO başına 12 mA'yı aşmayın; tüm yüksek akımlar röle/MOSFET üzerinden sürülmeli."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 187,
+    "output_tokens": 2141,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 11520,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4007,
+    "output_tokens": 1510,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 6919,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 68652,
+    "output_tokens": 18511,
+    "cache_read_tokens": 55095,
+    "cache_write_tokens": 0,
+    "latency_ms": 72616,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 40680,
+    "output_tokens": 6607,
+    "cache_read_tokens": 12180,
+    "cache_write_tokens": 0,
+    "latency_ms": 39344,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 9303,
+    "output_tokens": 2255,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 10232,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 89196,
+    "output_tokens": 26233,
+    "cache_read_tokens": 9544,
+    "cache_write_tokens": 0,
+    "latency_ms": 96543,
+    "initial_error_codes": [
+     "PIN_CONFLICT",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 3,
+    "input_tokens": 24545,
+    "output_tokens": 8926,
+    "cache_read_tokens": 3609,
+    "cache_write_tokens": 0,
+    "latency_ms": 45345,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 285370,
+  "est_cost_usd": 0.05758
+ },
+ "sourcing": [
+  {
+   "request": "IRLZ44N logic-level N-channel MOSFET (TO-220), 55 V, 47 A, Vgs(th) ~2 V; LED şerit anahtarı için",
+   "status": "found",
+   "id": "irlz44n_mosfet",
+   "name": "IRLZ44N Logic-Level N-Channel MOSFET (TO-220)",
+   "urls": [
+    "https://wirecora.com/parts/irlz44n-pinout"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "KSD301 bimetal thermal cutoff switch, 80 °C normally closed, 10 A 250 V AC (termik şalter)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not give a text pinout for the KSD301. Page 2 shows the pinout only as an image, and the other pages list two identical 6.3 mm terminals without labels. The 80 °C normally-closed variant appears only in the Amazon listing (page 3), which is a manual-reset 125 V/16 A version. Page 5 list"
+  },
+  {
+   "request": "Eheim Jager 100 W 230 V submersible aquarium heater (model 3617020)",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages describe the Eheim Jager 100 W heater as a 120 V, 60 Hz mains-powered device (not the 230 V model 3617020 requested), and none of them gives a two-terminal pinout or supply quote that fits the low-voltage (60 V and below) catalog scope. Mains loads cannot be added as a catalog entry."
+  }
+ ]
+}

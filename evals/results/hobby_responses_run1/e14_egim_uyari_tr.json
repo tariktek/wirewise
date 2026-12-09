@@ -1,0 +1,506 @@
+{
+ "spec": {
+  "product_type": "Masa eğim uyarı cihazı",
+  "summary": "Masanın eğildiğini algılayarak LED ile uyarı veren bir masa eğim sensörü.",
+  "use": "Masanın düzgün duruşunu kontrol etmek ve eğilmeleri tespit etmek için masa üzerinde kullanılır.",
+  "environment": "Indoor",
+  "inputs": [
+   "MPU6050 eğim sensörü"
+  ],
+  "outputs": [
+   "LED uyarı ışığı"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Cihaz masaya sabitlenir ve masa eğildiğinde algılama yapar.",
+   "Uyarı için kırmızı LED yanıp sönme özelliği kullanılır."
+  ],
+  "clarifying_questions": [
+   "Eğim durumunda LED yanmasının yanı sıra sesli bir uyarı (buzzer) ister misiniz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "MPU6050 eğim sensörü",
+    "why": "Masanın eğimini ve duruş açısını algılamak için temel sensördür.",
+    "sources": [
+     "https://www.payandametal.com/blogs/rehberler/masa-ayagi-ve-zemin-arasinda-titresim-sensoru-ile-akilli-denge-sistemi-iot-destekli-mobilya-stabilitesi-nedir-ve-nasil-calisir"
+    ]
+   },
+   {
+    "feature": "LED uyarı ışığı",
+    "why": "Masa eğildiğinde kullanıcıya görsel uyarı vermek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Mikrodenetleyici",
+    "why": "Sensör verilerini işlemek ve uyarı mantığını çalıştırmak için gereklidir.",
+    "sources": [
+     "https://www.payandametal.com/blogs/rehberler/masa-ayagi-ve-zemin-arasinda-titresim-sensoru-ile-akilli-denge-sistemi-iot-destekli-mobilya-stabilitesi-nedir-ve-nasil-calisir"
+    ]
+   },
+   {
+    "feature": "USB güç girişi",
+    "why": "Cihazın çalışması için gerekli enerjiyi sağlamak amacıyla kullanılır.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Buzzer (Sesli uyarı)",
+    "why": "Görsel uyarının yanı sıra sesli ikaz sağlayarak dikkati artırır.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i (Güç/Bağlantı)",
+    "why": "Cihazın açık ve çalışır durumda olduğunu gösterir.",
+    "sources": []
+   },
+   {
+    "feature": "Yeniden başlatma (Reset) butonu",
+    "why": "Cihazı manuel olarak sıfırlamak veya kalibre etmek için kullanılır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Titreşim Sensörlü Masa Ayağı Denge Sistemi Nasıl Çalışır – Payanda Metal",
+    "url": "https://www.payandametal.com/blogs/rehberler/masa-ayagi-ve-zemin-arasinda-titresim-sensoru-ile-akilli-denge-sistemi-iot-destekli-mobilya-stabilitesi-nedir-ve-nasil-calisir"
+   },
+   {
+    "title": "Dijital Eğim Ölçer 360 Derece – Mıknatıslı Hassas Dijital Açı Ölçüm Cihazı",
+    "url": "https://www.inkatechmarket.com/urun/dijital-egim-olcer-360-derece"
+   },
+   {
+    "title": "UPDO Çift Motorlu Elektrikli Yükseklik Ayarlı Masa Ayağı",
+    "url": "https://tischkoenig.com.tr/updo-cift-motorlu-elektrikli-yukseklik-ayarli-masa-ayagi"
+   },
+   {
+    "title": "DIY Warning Sign | BUILD YOUR OWN WARNING BOARD",
+    "url": "https://www.youtube.com/watch?v=rcI8gFff390"
+   },
+   {
+    "title": "Yükseklik Ayarlı Masa Rehberi: Elektrikli Masa Nasıl Seçilir? | Ofisbazaar",
+    "url": "https://www.ofisbazaar.com/blog/icerik/yukseklik-ayarli-masa-rehberi-elektrikli-calisma-masasi-nasil-secilir"
+   },
+   {
+    "title": "Titreşim Sensörlü Masa Ayağı Denge Sistemi Nasıl Çalışır – Payanda Metal",
+    "url": "https://www.payandametal.com/tr-eu/blogs/rehberler/masa-ayagi-ve-zemin-arasinda-titresim-sensoru-ile-akilli-denge-sistemi-iot-destekli-mobilya-stabilitesi-nedir-ve-nasil-calisir"
+   },
+   {
+    "title": "Vesamax Elektrikli Yükseklik Ayarlı Masa İskeleti – Tablasız, 70 kg Taşıma Kapasiteli, 60 × 120 cm Tabla Uyu",
+    "url": "https://www.idefix.com/vesamax-elektrikli-yukseklik-ayarli-masa-iskeleti-tablasiz-70-kg-tasima-kapasiteli-60-120-cm-tabla-uyu-p-30279363"
+   },
+   {
+    "title": "Boyutların, mesafelerin ve eğim açılarının ölçümü – Çin'den teslimatlı ürün fiyatları Ayzeze çevrimiçi mağazasında",
+    "url": "https://www.ayzeze.com/tr/search/c.1597236581796843855-158-2-2-1545589348"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Tasarım tüm gereksinimleri eksiksiz karşılıyor, MPU6050, ESP32 ve LED düzgün bir şekilde eklenmiş.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "MPU6050 eğim sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_mpu6050"
+     ]
+    },
+    {
+     "feature": "LED uyarı ışığı",
+     "status": "covered",
+     "instance_ids": [
+      "alert_led"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB güç girişi",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Masa eğim sensörü devresi planı eksiksiz ve doğru bir şekilde hazırlanmıştır. Bağlantılar, bileşen seçimleri ve güvenlik önlemleri uygundur.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Masanın eğildiğini MPU6050 ile algılayıp LED ile uyarı veren masa eğim sensörü devresi.",
+  "assumptions": [
+   "Cihaz masaya sabitlenir ve masa eğildiğinde algılama yapar.",
+   "Uyarı için LED kullanılır.",
+   "USB kablosu ile güç sağlanır."
+  ],
+  "clarifying_questions": [
+   "Eğim durumunda LED yanmasının yanı sıra sesli bir uyarı (buzzer) ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici kartı",
+    "interface": "usb",
+    "why": "MPU6050 sensörünü okumak ve LED'i kontrol etmek için güvenilir bir karttır.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_mpu6050",
+    "id": "mpu6050",
+    "quantity": 1,
+    "role": "Eğim ve açı tespiti",
+    "interface": "i2c",
+    "why": "Masanın eğilme hareketini algılamak için temel ivmeölçer/jiroskop sensörüdür.",
+    "name": "MPU6050 6-Axis Accelerometer/Gyroscope (GY-521)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "alert_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Eğim uyarı LED'i",
+    "interface": "gpio",
+    "why": "Masa eğildiğinde görsel uyarı verir.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_led",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "LED'in aşırı akımdan yanmasını önler.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Devre bağlantı kiti",
+    "interface": "gpio",
+    "why": "Bileşenleri lehimlemeden test etmek ve birleştirmek için kullanılır.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Pico W kullanmak daha ucuzdur ancak WiFi/BLE yerine bu projede kablosuz özellik zorunlu değildir."
+   }
+  ],
+  "power_plan": "ESP32 kartı standart 5V USB kablosu ile beslenir, dahili regülatör üzerinden sensörler için 3.3V üretir.",
+  "missing_from_catalog": [
+   "Plastik muhafaza kutusu (enclosure)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "sensor_mpu6050",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C Data"
+   },
+   {
+    "from": {
+     "instance_id": "sensor_mpu6050",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C Clock"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "resistor_led",
+     "pin": "1"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "LED PWM/Digital Output"
+   },
+   {
+    "from": {
+     "instance_id": "resistor_led",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "alert_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to LED Anode"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_sensor",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "sensor_mpu6050"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sensor_mpu6050",
+     "pin": "VCC"
+    },
+    "note": "MPU6050 VCC power"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_mpu6050",
+     "pin": "GND"
+    },
+    "note": "MPU6050 GND ground"
+   },
+   {
+    "from": {
+     "instance_id": "alert_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "LED Cathode to GND"
+   }
+  ],
+  "firmware_pin_map": {
+   "MPU6050_SDA": "GPIO21",
+   "MPU6050_SCL": "GPIO22",
+   "ALERT_LED_PIN": "GPIO4"
+  },
+  "wiring_notes": [
+   "MPU6050 modülü üzerindeki dahili pull-up dirençleri I2C hattı için kullanılacaktır.",
+   "LED akım sınırlaması için 330 ohm direnç seri bağlanmıştır."
+  ],
+  "safety_warnings": [
+   "USB üzerinden besleme yapılırken kısa devre yapmamaya dikkat edin."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1032,
+    "output_tokens": 188,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1143,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3070,
+    "output_tokens": 438,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2407,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 16184,
+    "output_tokens": 1781,
+    "cache_read_tokens": 18350,
+    "cache_write_tokens": 0,
+    "latency_ms": 11386,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3146,
+    "output_tokens": 171,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1156,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4282,
+    "output_tokens": 670,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2239,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2048,
+    "output_tokens": 64,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1006,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 22497,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

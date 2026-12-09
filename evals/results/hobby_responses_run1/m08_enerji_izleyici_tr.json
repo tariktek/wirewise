@@ -1,0 +1,913 @@
+{
+ "spec": {
+  "product_type": "Güneş paneli enerji izleyicisi (gerilim ve akım ölçen, OLED ekranlı cihaz)",
+  "summary": "Güneş panelinden aküye giden akımı ve akü gerilimini sürekli ölçüp OLED ekranda anlık değer olarak gösterir. Cihaz tek başına çalışır ve ölçümleri ekranda gösterir.",
+  "use": "Güneş paneli ile akü sisteminin yanında sabit olarak monte edilir. Kullanıcı ekrana bakarak panelin ne kadar şarj ettiğini ve akünün durumunu kontrol eder.",
+  "environment": "Panelin yanında, muhtemelen açık havada ve güneş altında çalışır. Nem, yağmur ve sıcaklık değişimine dayanıklı bir muhafaza gerekir. Sıcaklık aralığı belirtilmedi; varsayılan olarak -10 °C ile +50 °C arası kabul edildi.</environment>\n<parameter name=\"inputs\">[\"Akü gerilimi ölçümü (akü uçlarından)\", \"Panelden aküye giden akım ölçümü (şönt veya Hall etkili akım sensörü ile)\", \"Panel gerilimi ölçümü (isteğe bağlı, panel uçlarından)\"]",
+  "inputs": [],
+  "outputs": [
+   "OLED ekranda akım (A), akü gerilimi (V) ve hesaplanan güç (W) gösterimi",
+   "Güneş panelinden aküye giden enerjinin anlık değerleri"
+  ],
+  "link": [],
+  "power": "battery_solar",
+  "assumptions": [
+   "Sistem 12 V akü ile çalışıyor; ölçüm aralığı yaklaşık 0-20 A ve 0-20 V olarak varsayıldı.",
+   "Cihaz açık havada, sabit olarak monte ediliyor; nem ve yağmura karşı muhafaza gerekiyor.",
+   "Cihazın kendi gücü küçük bir güneş paneli ve şarj edilebilir pilden sağlanıyor (ya da aküden düşük güçlü besleme alınabilir).",
+   "Veri kaydı, uzaktan izleme veya telefon bağlantısı istenmedi; sadece anlık OLED gösterimi var.",
+   "Akım ölçümü tek yönlü kabul edildi (panelden aküye); ters akım (akıdan panele) ölçülmüyor.",
+   "Ekran, anlık değerleri tek sayfada gösterecek kadar küçük bir OLED olarak varsayıldı.",
+   "Güç, gerilim ve akım değerleri ekranda birim ile birlikte gösterilecek."
+  ],
+  "clarifying_questions": [
+   "Sistem 12 V mu, 24 V mu, yoksa başka bir gerilimde mi çalışıyor? Maksimum akım kaç amper?",
+   "Cihaz açık havada mı monte edilecek, yoksa kapalı bir kutuda mı? Sıcaklık ve nem koşulları nasıl?",
+   "Ölçümler sadece ekranda mı görünecek, yoksa kayıt (SD kart) veya telefon/bilgisayar bağlantısı da istenir mi?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Akım ölçüm elemanı (şönt direnç veya Hall etkili akım sensörü)",
+    "why": "Panelden aküye giden akım, cihazın temel ölçümüdür ve güç hesabı için gereklidir.",
+    "sources": [
+     "https://www.terli.net/tr/blog/how-to-wire-solar-panels.html"
+    ]
+   },
+   {
+    "feature": "Akü gerilimi ölçüm girişi (gerilim bölücü ve ADC)",
+    "why": "Akü gerilimi ekranda gösterilecek ana değerlerden biridir ve durumu gerilim üzerinden izlenir.",
+    "sources": [
+     "https://www.terli.net/tr/blog/how-to-wire-solar-panels.html"
+    ]
+   },
+   {
+    "feature": "Güç hesaplama için mikrodenetleyici",
+    "why": "Gerilim ve akım çarpılarak anlık güç (W) elde edilir; bu işlem ve ekran sürücüsü bir işlemci gerektirir.",
+    "sources": [
+     "https://www.terli.net/tr/blog/how-to-wire-solar-panels.html"
+    ]
+   },
+   {
+    "feature": "OLED ekran",
+    "why": "Anlık akım, gerilim ve güç değerlerini tek sayfada birimleriyle göstermek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Cihaz besleme devresi (gerilim regülatörü, akü veya küçük panelden güç)",
+    "why": "Cihazın kendi elektroniği sabit düşük gerilimle beslenmelidir; 12 V akü hattından doğrudan beslenirse regülatör gerekir.",
+    "sources": [
+     "https://www.emo.org.tr/emoyayin/makale/1283/gunes-paneli-sistemlerinin-tasarimi"
+    ]
+   },
+   {
+    "feature": "Girişte koruma (sigorta ve ters polarite koruması)",
+    "why": "Akü ve panel hatlarında kısa devre veya ters bağlantıya karşı cihaz ve kullanıcı korunmalıdır.",
+    "sources": [
+     "https://www.emo.org.tr/emoyayin/makale/1283/gunes-paneli-sistemlerinin-tasarimi"
+    ]
+   },
+   {
+    "feature": "Dış ortama dayanıklı muhafaza (nem ve yağmur koruması)",
+    "why": "Cihaz açık havada sabit monte edildiği için nem, yağmur ve sıcaklık değişimine karşı kapalı muhafaza gerekir.",
+    "sources": [
+     "https://antfea.com/blog/gunes-paneli-nedir"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Panel gerilimi ölçüm girişi",
+    "why": "Panel açık devre ve çalışma gerilimini (Voc, Vmp) göstererek panelin verimini izlemeye yardımcı olur.",
+    "sources": [
+     "https://www.mitrasan.com/2026-gunes-paneli-secim-rehberi-verim-garanti-ve-maliyet"
+    ]
+   },
+   {
+    "feature": "Sıcaklık sensörü",
+    "why": "Panel ve akü sıcaklığı gerilim ve verimi etkiler; sıcaklık katsayıları bu nedenle önemlidir.",
+    "sources": [
+     "https://www.mitrasan.com/2026-gunes-paneli-secim-rehberi-verim-garanti-ve-maliyet"
+    ]
+   },
+   {
+    "feature": "Ekran sayfası değiştirme butonu",
+    "why": "Birden fazla değer tek ekranda sığmadığında kullanıcının sayfalar arasında geçiş yapması gerekir.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Ölçümün çalıştığını ve hata durumunu hızlıca göstermek için basit bir gösterge kullanılır.",
+    "sources": []
+   },
+   {
+    "feature": "Ekran arka ışığı veya parlaklık ayarı",
+    "why": "Güneş ışığında OLED okunabilirliğini artırmak ve gece kullanımını kolaylaştırmak için faydalıdır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Güneş Panelleri Nasıl Kablolanır? - TERLI Yeni Enerji Teknolojileri Ltd.",
+    "url": "https://www.terli.net/tr/blog/how-to-wire-solar-panels.html"
+   },
+   {
+    "title": "Güneş Paneli Hesaplama",
+    "url": "https://diyot.net/gunes-paneli-hesaplama"
+   },
+   {
+    "title": "Android cihazınızda belirli uygulamaları kullanarak güneş panelinizin enerji tüketimini nasıl okuyabilirsiniz?",
+    "url": "https://tr.androidsis.com/Android-cihaz%C4%B1n%C4%B1zda-belirli-uygulamalar%C4%B1-kullanarak-g%C3%BCne%C5%9F-panellerinizin-enerji-t%C3%BCketimini-nas%C4%B1l-okuyabilirsiniz"
+   },
+   {
+    "title": "2026 Güneş Paneli Seçim Rehberi: Verim, Garanti ve Maliyet - MitraSan",
+    "url": "https://www.mitrasan.com/2026-gunes-paneli-secim-rehberi-verim-garanti-ve-maliyet"
+   },
+   {
+    "title": "Güneş Enerjisi İzleme Sistemleri için Akıllı Enerji Sayacı | Owon Technology",
+    "url": "https://tr.owon-smart.com/news/solar-energy-monitoring-how-to-select-the-right-smart-meter-for-your-project"
+   },
+   {
+    "title": "Evde Güneş Paneli Yapımı - Piagrid.com",
+    "url": "https://www.piagrid.com/rehber/kendi-kendine-gunes-enerjisi"
+   },
+   {
+    "title": "Güneş Paneli Nedir? Güneş Paneli Nasıl Çalışır, Ne İşe Yarar? | Antfea",
+    "url": "https://antfea.com/blog/gunes-paneli-nedir"
+   },
+   {
+    "title": "GÜNEŞ PANELİ SİSTEMLERİNİN TASARIMI · EMO Yayın Portalı",
+    "url": "https://www.emo.org.tr/emoyayin/makale/1283/gunes-paneli-sistemlerinin-tasarimi"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Plan, 12 V akü ve güneş paneli hattı için çalışır ve kullanım amacına uyuyor: ACS712 ile akım, INA219 ile akü gerilimi, ESP32 ile hesaplama ve SSD1306 OLED ile gösterim var. Kalan işler katalog dışı sigorta ve su geçirmez kutu; bunlar satın alma sırasında ele alınmalı.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Akü gerilimi, must-have metninde 'gerilim bölücü ve ADC' olarak tanımlanmış; BOM ise INA219 ile I2C üzerinden bus voltage okuyor. Bu işlevsel olarak eşdeğerdir ve kabul edilebilir, ama INA219 VIN+/VIN- bağlantısının akü gerilimini GND'ye göre okuyacak şekilde (VIN- tarafı yük/GND referansı) netleştirilmesi gerekir.",
+     "instance_ids": [
+      "ina_v"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Giriş sigortası 15 A olarak yazılmış ama cihaz beslemesi yaklaşık 60 mA çekiyor; cihaz hattını korumak için 15 A yerine düşük değerli (örn. 1 A) bir sigorta seçilmeli. Ana hat için panel-akü sigortası ayrıca düşünülmeli.",
+     "instance_ids": [
+      "reverse_diode"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "Su geçirmez IP65 muhafaza ve sigorta tutucu katalog dışı; muhafaza seçimi, kablo rakorları ve ACS712 ile ana hat bağlantı terminallerinin nem korumalı olması siparişte ayrıca ele alınmalı.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "ACS712 çıkışı 1k/2k bölücü ile ADC'ye bağlanıyor; ADC doğrusal olmayan okumaları kalibrasyonla telafi edilmeli. Akım ölçümü tek yönlüdür, bu spec'te kabul edilmiştir.",
+     "instance_ids": [
+      "acs_current",
+      "acs_divider",
+      "board"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Akım ölçüm elemanı (şönt direnç veya Hall etkili akım sensörü)",
+     "status": "covered",
+     "instance_ids": [
+      "acs_current"
+     ]
+    },
+    {
+     "feature": "Akü gerilimi ölçüm girişi (gerilim bölücü ve ADC)",
+     "status": "covered",
+     "instance_ids": [
+      "ina_v"
+     ]
+    },
+    {
+     "feature": "Güç hesaplama için mikrodenetleyici",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "OLED ekran",
+     "status": "covered",
+     "instance_ids": [
+      "oled"
+     ]
+    },
+    {
+     "feature": "Cihaz besleme devresi (gerilim regülatörü, akü veya küçük panelden güç)",
+     "status": "covered",
+     "instance_ids": [
+      "buck_5v"
+     ]
+    },
+    {
+     "feature": "Girişte koruma (sigorta ve ters polarite koruması)",
+     "status": "covered",
+     "instance_ids": [
+      "reverse_diode"
+     ]
+    },
+    {
+     "feature": "Dış ortama dayanıklı muhafaza (nem ve yağmur koruması)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 1,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "12 V akü ile güneş paneli arasındaki akımı ve akü gerilimini ölçüp OLED ekranda A, V ve W olarak gösteren, dışarıda sabit monte edilebilen bir enerji izleyici.",
+  "assumptions": [
+   "Sistem 12 V akü ile çalışıyor, ölçüm aralığı yaklaşık 0-20 A ve 0-20 V. Akü gerilimi INA219 ile I2C üzerinden okunuyor (26 V'a kadar); INA219'un VIN+/VIN- girişi akü uçlarına bağlanır, dahili şönt hatta girmez ve akım ölçümünde kullanılmaz.",
+   "Akım, panel ile akü arasındaki ana hatta seri bağlı ACS712-20A Hall sensörü ile ölçülüyor (hat akımı 20 A'e kadar ACS712'den geçer). Cihaz girişindeki sigorta yalnızca cihaz beslemesini korur, ana hattı değil; ana hat için ayrıca panel-akü sigortası uygun olabilir.",
+   "ACS712 çıkışı sıfır akımda yaklaşık 2.5 V'tur ve 185 mV/A ile ölçeklenir; yazılımda ofset ve 20 A ölçeği kalibre edilmeli. 1k/2k bölücü çıkış empedansı ADC okumasını etkileyebilir; kalibrasyonla telafi edilmeli.",
+   "Cihazın kendi gücü 12 V aküden 1N4007 ters polarite diyotu ve MP1584 buck ile 5 V'a düşürülerek alınıyor. ACS712 ve ESP32 5V pini bu hattan beslenir; OLED ve INA219 kartın 3V3 hattından beslenir.",
+   "1N4007 ters polarite diyotu yaklaşık 0.7 V düşürür; buck girişi 4.5 V'un üzerinde kaldığı için sorun yoktur. Diyot ısınması düşük akımda (~130 mA) ihmal edilebilir.",
+   "Güç (W) cihaz içinde akım x gerilim olarak hesaplanıyor.",
+   "Sayfa değiştirme butonu, sıcaklık sensörü ve ekran arka ışığı kontrolü eklenmedi (ihtiyaç halinde eklenebilir). Durum LED'i eklendi.",
+   "Veri kaydı, SD kart ve kablosuz bağlantı (WiFi/BLE) kullanılmıyor; ESP32 yalnızca ölçüm ve ekran için kullanılıyor.",
+   "Akım tek yönlü (panelden aküye) kabul edildi; ters akım bu BOM'da ölçülmüyor.",
+   "Dış ortam için su geçirmez muhafaza kullanılması önerilir."
+  ],
+  "clarifying_questions": [
+   "Sistem gerçekten 12 V mu, yoksa 24 V mu? 24 V ise buck ve sigorta değerleri güncellenmeli.",
+   "Ters akım (akü panele geri akarsa, örneğin geceleri) ölçülmesi gerekiyor mu?",
+   "Cihaz açık havada mı monte edilecek? -10 ile +50 °C aralığında OLED okunabilirliği için ekran arka ışığı istenir mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü: ADC ile akım sensörünü okur, I2C ile INA219 ve OLED'den veri alır, gücü hesaplayıp ekrana yazar.",
+    "interface": "i2c",
+    "why": "Ucuz, GPIO ve ADC'si bol bir kart; WiFi kullanılmadığı için tüm ADC kanalları serbest. 5V pininden beslenebilir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Anlık akım (A), akü gerilimi (V) ve güç (W) değerlerini gösteren ekran.",
+    "interface": "i2c",
+    "why": "I2C ile tek hattan bağlanır; 128x64 ekran üç değeri tek sayfada göstermeye yeter.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ina_v",
+    "id": "ina219",
+    "quantity": 1,
+    "role": "Akü gerilimini (bus voltage) I2C üzerinden ölçer.",
+    "interface": "i2c",
+    "why": "26 V'a kadar bus gerilimi ölçer, gerilim bölücü gerektirmez. Dahili pull-up'ları var.",
+    "name": "INA219 Current/Voltage/Power Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "acs_current",
+    "id": "acs712_20a_current_sensor",
+    "quantity": 1,
+    "role": "Panel-akü hattındaki akımı 0-20 A aralığında yalıtımlı olarak ölçer.",
+    "interface": "adc",
+    "why": "20 A ölçüm aralığını karşılayan Hall sensörü; INA219 şöntünün 3.2 A sınırı yok.",
+    "name": "ACS712ELCTR-20A-T Hall-Effect Current Sensor Breakout (+/-20 A)",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.tinkered.ai/components/acs712-current-sensor"
+   },
+   {
+    "instance_id": "reverse_diode",
+    "id": "diode_1n4007",
+    "quantity": 1,
+    "role": "12 V giriş hattında seri ters polarite koruma diyodu (sigortadan sonra, buck girişinden önce).",
+    "interface": "power",
+    "why": "Akü ters takılırsa buck ve ESP32'yi korur; düşük akımda yeterli.",
+    "name": "1N4007 Diode (flyback)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buck_5v",
+    "id": "mp1584_buck",
+    "quantity": 1,
+    "role": "12 V akü hattını 5 V'a düşürerek ESP32 5V pinini ve ACS712 sensörünü besler.",
+    "interface": "power",
+    "why": "Geniş giriş aralığı (4.5-28 V) ile 12 V akü için uygun; ayarlanabilir çıkış, 2 A'e kadar yük.",
+    "name": "MP1584 Adjustable Buck Converter Module",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Ölçümün çalıştığını ve hata durumunu gösteren LED.",
+    "interface": "gpio",
+    "why": "Basit ve ucuz bir gösterge.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Durum LED'i için seri akım sınırlama direnci.",
+    "interface": "gpio",
+    "why": "LED'i korumak için zorunlu.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "acs_divider",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "ACS712 çıkışını (0.5-4.5 V) ESP32 ADC girişinin 3.3 V sınırına indirir.",
+    "interface": "adc",
+    "why": "ACS712 5V ile çalışır ve çıkışı 3.3 V'u aşar; 1k/2k bölücü çıkışı yaklaşık 3 V'a indirir.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "esp32_s3_devkitc",
+    "tradeoff": "Daha fazla RAM ve ADC kanalı, biraz daha pahalı; ileride ekran sayfası veya kayıt eklenmek istenirse uygun."
+   }
+  ],
+  "power_plan": "12 V ak\\u00fc -> giri\\u015f sigortas\\u0131 (katalog d\\u0131\\u015f\\u0131, 15 A) -> 1N4007 ters polarite diyotu -> MP1584 buck (5 V'a ayarlanmal\\u0131, \\u00e7\\u0131k\\u0131\\u015f multimetre ile \\u00f6nceden ayarlanmal\\u0131) -> ESP32 5V pini ve ACS712 VCC. ESP32 3V3 pini OLED ve INA219'u besler. T\\u00fcm GND'ler ortak. Tahmini y\\u00fck: ESP32 ~80 mA, OLED ~20 mA, INA219 ~1 mA, ACS712 ~13 mA, LED ~10 mA; toplam yakla\\u015f\\u0131k 130 mA 5 V'ta, ak\\u00fc taraf\\u0131nda yakla\\u015f\\u0131k 60 mA 12 V'ta. Ak\\u00fc ile s\\u00fcrekli \\u00e7al\\u0131\\u015f\\u0131r.",
+  "missing_from_catalog": [
+   "Littelfuse 0154 serisi inline blade sigorta tutucu, 15A ATC/ATO bıçak sigorta, 32V DC (giriş sigortası; mağazadan satın alınmalı)",
+   "IP65 ABS su geçirmez muhafaza kutusu (kablo rakorlarıyla, dış ortam için)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hatti, OLED. Varsayilan SDA pini."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hatti, OLED. Varsayilan SCL pini."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "ina_v",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hatti, INA219 (ayni bus)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "ina_v",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hatti, INA219 (ayni bus)."
+   },
+   {
+    "from": {
+     "instance_id": "acs_current",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "acs_divider",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "ACS712 analog cikisi 1k/2k bolucu girisine (0.5-4.5 V)."
+   },
+   {
+    "from": {
+     "instance_id": "acs_divider",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Bolucu cikisi (~0.33-3.0 V) ADC1 girisi GPIO34'e. Yazilimda ofset ve 0.100 V/A olcegi kalibre edilmeli."
+   },
+   {
+    "from": {
+     "instance_id": "acs_divider",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Bolucu GND ortak toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "status_led_r",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Durum LED surucu pini; 330 ohm seri direnc uzerinden."
+   },
+   {
+    "from": {
+     "instance_id": "status_led_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Direnc cikisindan LED anoduna (uzun bacak)."
+   },
+   {
+    "from": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED katodu (kisa bacak, duz taraf) GND'ye."
+   },
+   {
+    "from": {
+     "instance_id": "acs_current",
+     "pin": "IP+"
+    },
+    "to": {
+     "instance_id": "acs_current",
+     "pin": "IP+"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "ELLE BAGLANACAK: IP+ panel+ (harici, BOM'da panel yok) terminaline gider; bu satir yalnizca zorunlu pin isaretidir, baska bir kart pinine baglanmaz. Panel+ -> IP+ kablosu montajda elle yapilmali."
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "oled",
+     "ina_v"
+    ],
+    "pullups": "OLED ve INA219 kartlarinin uzerindeki dahili pull-up dirençleri (ek direnc yok)"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "acs_current",
+     "pin": "IP-"
+    },
+    "to": {
+     "instance_id": "reverse_diode",
+     "pin": "A"
+    },
+    "note": "Aku+ (12 V) hatti: IP- yuk tarafinda; 15 A dis sigorta sonrasi 1N4007 anodu. Sigorta harici parca."
+   },
+   {
+    "from": {
+     "instance_id": "reverse_diode",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "buck_5v",
+     "pin": "IN+"
+    },
+    "note": "Ters polarite diyodundan sonra buck giris pozitifi (~11.3 V)."
+   },
+   {
+    "from": {
+     "instance_id": "ina_v",
+     "pin": "VIN-"
+    },
+    "to": {
+     "instance_id": "acs_current",
+     "pin": "IP-"
+    },
+    "note": "INA219 aku gerilimi olcumu icin VIN- aku+ (12 V) dugumune baglanir. Dahili sont kullanilmaz; VIN+ bos birakilir."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "IN-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Aku eksi ortak GND. Panel eksi de ayni GND'ye baglanmali."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5.0 V besleme ESP32 5V pinine. Buck cikisi multimetre ile 5.0 V'a onceden ayarlanmali."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "acs_current",
+     "pin": "VCC"
+    },
+    "note": "ACS712 5 V besleme (4.5-5.5 V). 3.3 V'a baglanmaz."
+   },
+   {
+    "from": {
+     "instance_id": "buck_5v",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Buck cikis eksi ortak GND."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "VCC"
+    },
+    "note": "OLED 3.3 V hattindan beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "ina_v",
+     "pin": "VCC"
+    },
+    "note": "INA219 3.3 V hattindan beslenir."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled",
+     "pin": "GND"
+    },
+    "note": "OLED toprak."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ina_v",
+     "pin": "GND"
+    },
+    "note": "INA219 toprak (ortak)."
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "acs_current",
+     "pin": "GND"
+    },
+    "note": "ACS712 sinyal toprak ortak."
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "ACS_OUT_ADC_PIN": "GPIO34",
+   "STATUS_LED_PIN": "GPIO25"
+  },
+  "wiring_notes": [
+   "Adim 1: MP1584 buck'in trimmer'ini multimetre ile cikis 5.0 V olacak sekilde ayarla; ESP32 ve ACS712 baglanmadan once yap.",
+   "Adim 2: Aku+ hattina 15 A dis sigorta (Littelfuse 0154 serisi blade tutucu, 32 V DC) tak; sonra IP- -> 1N4007 anodu -> katot -> buck IN+. Sigorta BOM'da yok, magazadan alinmali. Sigorta yalnizca cihazi korur; panel-aku ana hatti icin ayri sigorta gerekir.",
+   "Adim 3: ACS712 seri ana hatta baglanir: panel+ -> IP+ (harici kablo), IP- -> aku+ tarafi. Olcum akimi yalnizca IP+/IP- uzerinden akar; VCC ve GND'den akim gecmez. Kalin kablo kullan (20 A icin).",
+   "Adim 4: ACS712 OUT -> 1k/2k bolucu IN; bolucu OUT -> GPIO34; bolucu GND ve ACS712 GND ortak GND. Akim sifirken cikis ~2.5 V (bolucu sonrasi ~1.67 V) olmali. 10k/20k da kullanilabilir (oran ayni).",
+   "Adim 5: INA219 VIN- aku+ dugumune (IP- ile ayni net) baglanir; VIN+ bos. INA219 bus gerilimini VIN- uzerinden okur.",
+   "Adim 6: I2C hatti GPIO21 (SDA) ve GPIO22 (SCL); OLED ve INA219 ayni bus'ta, adresler farkli olmali (OLED 0x3C/0x3D, INA219 0x40-0x45). Dahili pull-up'lar yeterli.",
+   "Yazilim: akim = (ADC_gerilim_bolucu_oncesi - 2.5) / 0.100 A; guc = akim x INA219 bus gerilimi. Ofset ve olcek kalibre edilmeli; cok sayida ornek ortalanmali.",
+   "Ters akim olculmez. Dis ortam icin IP65 muhafaza ve kablo rakorlari kullan; ekran arka isigi kontrolu yok."
+  ],
+  "safety_warnings": [
+   "12 V aku ve yuksek akim (20 A'e kadar): kisa devre riski. Aku+ hattina uygun 15 A dis sigorta takmadan enerji verme; ana hat icin ayri sigorta gerekir.",
+   "Aku ters takilirsa 1N4007 buck'i korur ama ana hatti korumaz; kutup kontrolu yap.",
+   "Buck cikisini 5.0 V'a ayarlamadan ESP32 ve ACS712'yi baglama; yuksek gerilim ESP32 ve ACS712'yi yakar.",
+   "Kablolar 20 A icin boyutlandirilmali; ACS712 ic iletkeni (1.2 mOhm) surekli akimda isinabilir.",
+   "Lityum-iyon aku kullaniliyorsa BMS ve koruma gerekir; bu BOM kursun-asit/jel 12 V aku varsayar.",
+   "Muhafaza kapali tutulmali; islak ortamda 12 V hatlari izole ve kisa devreden korunmali."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "MISSING_POWER",
+     "message": "buck_5v power pin is wired but never reaches a supply.",
+     "instance_ids": [
+      "buck_5v"
+     ],
+     "pins": [
+      "buck_5v.IN+"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 164,
+    "output_tokens": 1811,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 10471,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4825,
+    "output_tokens": 2033,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 10351,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 4,
+    "input_tokens": 63931,
+    "output_tokens": 16646,
+    "cache_read_tokens": 48582,
+    "cache_write_tokens": 0,
+    "latency_ms": 66318,
+    "initial_error_codes": [
+     "PART_REQUEST_INVALID",
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 37355,
+    "output_tokens": 5313,
+    "cache_read_tokens": 8120,
+    "cache_write_tokens": 0,
+    "latency_ms": 31076,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 2,
+    "input_tokens": 8888,
+    "output_tokens": 7463,
+    "cache_read_tokens": 6928,
+    "cache_write_tokens": 0,
+    "latency_ms": 36129,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 51894,
+    "output_tokens": 19843,
+    "cache_read_tokens": 7158,
+    "cache_write_tokens": 0,
+    "latency_ms": 81566,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN",
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 238700,
+  "est_cost_usd": 0.043995
+ },
+ "sourcing": [
+  {
+   "request": "ACS712-20A Hall-effect current sensor breakout module (ACS712ELCTR-20A-T, 0-20 A, 185 mV/A, 5 V)",
+   "status": "found",
+   "id": "acs712_20a_current_sensor",
+   "name": "ACS712ELCTR-20A-T Hall-Effect Current Sensor Breakout (+/-20 A)",
+   "urls": [
+    "https://www.tinkered.ai/components/acs712-current-sensor",
+    "https://evelta.com/7semi-acs712-20a-hall-effect-current-sensor-breakout-acs712elctr-05b-t"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "Littelfuse 0154 series inline blade fuse holder with 15A ATC/ATO blade fuse, 32V DC rated",
+   "status": "failed",
+   "id": "",
+   "name": "",
+   "urls": [],
+   "reason": "The pages do not cover the Littelfuse 0154 series. They show other ATO fuse holders (FKH, FHA, Sealed ATO FHAS/FHMS) and a 15A 32V screw-mount fuse block (series 350), but no 0154 part or pinout. A fuse holder also has no signal pinout, so no pins are listed."
+  }
+ ]
+}

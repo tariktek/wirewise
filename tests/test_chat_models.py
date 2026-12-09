@@ -78,9 +78,25 @@ def test_anthropic_haiku_has_no_fallback_and_sends_effort():
 
 
 @pytest.mark.parametrize("stop", ["refusal", "max_tokens"])
-def test_anthropic_refusal_or_truncation_raises(stop):
+def test_anthropic_refusal_or_truncation_every_time_raises(stop):
     with pytest.raises(LLMError):
         run(anthropic_chat(lambda r: httpx.Response(200, json=claude_reply(GOOD_BOM, stop=stop))))
+
+
+def test_truncated_answer_gets_a_repair_round():
+    # Seen with Haiku 5.5: one answer hit the 16k output limit and the whole plan failed.
+    bodies, answers = [], [claude_reply(GOOD_BOM, stop="max_tokens"), claude_reply(GOOD_BOM, "tu2")]
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=answers.pop(0))
+
+    resp = run(anthropic_chat(handler))
+    step = resp.meta.steps["bom"]
+    assert step.repair_rounds == 1 and step.initial_error_codes == ["TRUNCATED"]
+    replayed = bodies[1]["messages"][1]  # the cut-off tool call is not sent back
+    assert replayed["role"] == "assistant" and "tool_use" not in json.dumps(replayed)
+    assert "cut off" in json.dumps(bodies[1]["messages"][2])
 
 
 # --- OpenAI-compatible (ChatOpenAI, Gemini by default) -------------------------------------------
@@ -137,6 +153,31 @@ def test_openai_compat_sends_reasoning_effort_only_when_set(monkeypatch):
     run(openai_chat(handler, monkeypatch, low))
     run(openai_chat(handler, monkeypatch))
     assert bodies[0]["reasoning_effort"] == "low" and "reasoning_effort" not in bodies[-1]
+
+
+def test_strong_chat_has_a_bigger_budget_and_bounded_thinking_on_gemini(monkeypatch):
+    from app.chat_models import MAX_TOKENS, MAX_TOKENS_STRONG, make_strong_chat
+
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=openai_reply(GOOD_BOM))
+
+    monkeypatch.setenv("LLM_API_KEY", "key")
+    gemini = pipeline.Settings(**{**GEMINI.__dict__, "base_url": "", "strong_model": "gemini-pro-test"})
+    strong = make_strong_chat(gemini, http_client=client(handler), max_retries=0)
+    assert strong.model == "gemini-pro-test" and MAX_TOKENS_STRONG > MAX_TOKENS
+    run(strong)
+    assert bodies[0]["model"] == "gemini-pro-test" and bodies[0]["reasoning_effort"] == "medium"
+    assert bodies[0]["max_completion_tokens"] == MAX_TOKENS_STRONG
+    # Another OpenAI-compatible server: no reasoning_effort it may not know; LLM_EFFORT always wins.
+    other = pipeline.Settings(**{**GEMINI.__dict__, "strong_model": "big"})
+    run(make_strong_chat(other, http_client=client(handler), max_retries=0))
+    assert "reasoning_effort" not in bodies[-1]
+    high = pipeline.Settings(**{**gemini.__dict__, "effort": "high"})
+    run(make_strong_chat(high, http_client=client(handler), max_retries=0))
+    assert bodies[-1]["reasoning_effort"] == "high"
 
 
 @pytest.mark.parametrize("status, text", [(429, "rate limit"), (401, "API key"), (402, "no credits"),
@@ -212,3 +253,22 @@ def test_settings_anthropic_default(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     s = pipeline.Settings.from_env()
     assert (s.provider, s.model, s.has_api_key) == ("anthropic", "claude-sonnet-5-5", False)
+
+
+def test_usage_counts_hidden_thinking_tokens_as_output():
+    """Gemini leaves thinking out of completion_tokens but counts it in total_tokens (and bills it)."""
+    from langchain_core.messages import AIMessage
+
+    from app.chat_models import usage_of
+    msg = AIMessage(content="", usage_metadata={"input_tokens": 100, "output_tokens": 10, "total_tokens": 410})
+    assert usage_of(msg).output_tokens == 310
+
+
+def test_usage_keeps_output_when_total_adds_nothing():
+    from langchain_core.messages import AIMessage
+
+    from app.chat_models import usage_of
+    msg = AIMessage(content="", usage_metadata={"input_tokens": 100, "output_tokens": 10, "total_tokens": 110,
+                                                "input_token_details": {"cache_read": 40}})
+    u = usage_of(msg)
+    assert (u.input_tokens, u.output_tokens, u.cache_read_tokens) == (60, 10, 40)

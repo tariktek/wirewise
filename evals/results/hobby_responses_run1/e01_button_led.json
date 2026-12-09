@@ -1,0 +1,465 @@
+{
+ "spec": {
+  "product_type": "Simple LED toggle circuit",
+  "summary": "A simple electronic device that toggles an LED on and off each time a push button is pressed.",
+  "use": "Beginner learning basic digital input and output control.",
+  "environment": "Indoor desk use",
+  "inputs": [
+   "1 push button"
+  ],
+  "outputs": [
+   "1 LED"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Powered via USB cable connected to a computer or USB charger",
+   "LED includes an onboard current-limiting resistor or is part of a standard development board"
+  ],
+  "clarifying_questions": [
+   "Do you want the LED to be on the board or an external LED wired up separately?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Push button switch",
+    "why": "Provides the user input needed to trigger the toggle action.",
+    "sources": [
+     "https://www.circuits-diy.com?p=10277",
+     "https://circuitstoday.com/simple-led-projects-using-arduino"
+    ]
+   },
+   {
+    "feature": "LED",
+    "why": "Acts as the visual output load that toggles on and off.",
+    "sources": [
+     "https://www.wiringdiagramexpert.com/toggle-switch-circuit-diagram-simple",
+     "https://www.circuits-diy.com?p=10277"
+    ]
+   },
+   {
+    "feature": "Current-limiting resistor",
+    "why": "Protects the LED from excessive current and burning out.",
+    "sources": [
+     "https://www.wiringdiagramexpert.com/toggle-switch-circuit-diagram-simple",
+     "https://www.circuits-diy.com?p=10277"
+    ]
+   },
+   {
+    "feature": "USB power connector",
+    "why": "Supplies the required operating voltage and current from a USB source.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Power indicator LED",
+    "why": "Shows at a glance whether the circuit is receiving power from the USB port.",
+    "sources": []
+   },
+   {
+    "feature": "Debounce capacitor",
+    "why": "Filters out switch contact bounce for reliable single-press toggling.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Toggle Switch Circuit Diagram Simple » Wiring Diagram Expert",
+    "url": "https://www.wiringdiagramexpert.com/toggle-switch-circuit-diagram-simple"
+   },
+   {
+    "title": "Simple Electrical Circuits DIY - The backyard scientist experiment",
+    "url": "https://thebackyardscientist.com/simple-electrical-circuits-diy"
+   },
+   {
+    "title": "Just One Button! Simple Relay Flip-Flop Circuit (ON/OFF Toggle)",
+    "url": "https://www.youtube.com/watch?v=MJifgP2s8tc&vl=en"
+   },
+   {
+    "title": "Toggle Switch Circuit using Relay & CD4017 IC",
+    "url": "https://www.circuits-diy.com?p=10277"
+   },
+   {
+    "title": "Simplest ON/OFF toggle switch circuit",
+    "url": "https://www.youtube.com/watch?v=s8R4jrHOBB4"
+   },
+   {
+    "title": "A Simple Electronic Toggle Switch - Construction Guide",
+    "url": "https://ronj.eu5.org/tg1s.html"
+   },
+   {
+    "title": "Simple LED based Projects using Arduino-with Circuit Diagram and Codes",
+    "url": "https://circuitstoday.com/simple-led-projects-using-arduino"
+   },
+   {
+    "title": "A Simple and Cheap Dark-Detecting LED Circuit | Evil Mad Scientist Laboratories",
+    "url": "https://www.evilmadscientist.com/2007/a-simple-and-cheap-dark-detecting-led-circuit"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM correctly provides all required components (microcontroller, push button, LED, resistor, and breadboard) for the LED toggle circuit.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Push button switch",
+     "status": "covered",
+     "instance_ids": [
+      "btn1"
+     ]
+    },
+    {
+     "feature": "LED",
+     "status": "covered",
+     "instance_ids": [
+      "led1"
+     ]
+    },
+    {
+     "feature": "Current-limiting resistor",
+     "status": "covered",
+     "instance_ids": [
+      "res1"
+     ]
+    },
+    {
+     "feature": "USB power connector",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is simple, correct, and well-designed for a beginner project using an Arduino Uno R4 WiFi, external LED with resistor, and a push button with internal pull-up.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Toggle an LED on and off each time a push button is pressed using an Arduino Uno R4 WiFi.",
+  "assumptions": [
+   "Used a beginner-friendly 5V Arduino Uno R4 WiFi board powered via USB.",
+   "Added a 5mm external LED with a 330 ohm series resistor for clear visibility.",
+   "Added a tactile push button wired between digital input and GND using internal pull-up logic."
+  ],
+  "clarifying_questions": [
+   "Do you want to use the built-in LED or an external LED wired on a breadboard?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "arduino_uno_r4_wifi",
+    "quantity": 1,
+    "role": "Main microcontroller board (Arduino Uno R4 WiFi) handling button inputs and LED control.",
+    "interface": "gpio",
+    "why": "5V logic, USB powered, beginner-friendly, and comes with onboard USB programming and power.",
+    "name": "Arduino Uno R4 WiFi",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn1",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "User input push button for triggering the LED toggle action.",
+    "interface": "gpio",
+    "why": "Simple, reliable tactile switch for digital input.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led1",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Visual output LED that turns on and off.",
+    "interface": "gpio",
+    "why": "Standard 5mm LED for clear status indication.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res1",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current-limiting resistor for the external LED.",
+    "interface": "gpio",
+    "why": "Protects the LED from excessive current and prevents burnout.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bb1",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Breadboard and jumper wires for connecting the button, LED, and resistor.",
+    "interface": "gpio",
+    "why": "Allows quick and solderless assembly of the circuit.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_nano",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "5V logic board with more analog inputs, but older technology and less RAM."
+   }
+  ],
+  "power_plan": "Powered via USB connected to the Arduino Uno R4 WiFi board (5V logic, draws minimal current).",
+  "missing_from_catalog": [],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D2"
+    },
+    "to": {
+     "instance_id": "btn1",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Push button input pin"
+   },
+   {
+    "from": {
+     "instance_id": "btn1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Button connection to GND"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "D13"
+    },
+    "to": {
+     "instance_id": "res1",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "LED control output pin"
+   },
+   {
+    "from": {
+     "instance_id": "res1",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led1",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "Resistor connected to LED anode"
+   },
+   {
+    "from": {
+     "instance_id": "led1",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode to GND"
+   }
+  ],
+  "buses": [],
+  "power_connections": [],
+  "firmware_pin_map": {
+   "BUTTON_PIN": "D2",
+   "LED_PIN": "D13"
+  },
+  "wiring_notes": [
+   "Ensure the push button is wired between D2 and GND and use INPUT_PULLUP in firmware.",
+   "Connect the 330 ohm resistor in series with the LED anode to protect it from excessive current."
+  ],
+  "safety_warnings": []
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1015,
+    "output_tokens": 155,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1505,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2558,
+    "output_tokens": 321,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1273,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10520,
+    "output_tokens": 547,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2645,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3018,
+    "output_tokens": 146,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1695,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3500,
+    "output_tokens": 421,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1374,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1757,
+    "output_tokens": 67,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 812,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 13166,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

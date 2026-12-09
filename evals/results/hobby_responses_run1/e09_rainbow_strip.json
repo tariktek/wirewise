@@ -1,0 +1,502 @@
+{
+ "spec": {
+  "product_type": "LED rainbow strip controller",
+  "summary": "An autonomous controller that drives a 60-LED WS2812B addressable strip with a smooth rainbow animation.",
+  "use": "Used indoors for decorative ambient lighting.",
+  "environment": "Indoor",
+  "inputs": [],
+  "outputs": [
+   "60-LED WS2812B LED strip (rainbow animation)"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Power supplied via USB adapter (5V) to handle the current draw of 60 addressable LEDs.",
+   "Runs autonomously on startup without needing user inputs or external controls."
+  ],
+  "clarifying_questions": [
+   "Do you want any buttons or sensors to change the rainbow animation speed or pattern, or should it run automatically?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Microcontroller or processor",
+    "why": "A processor is required to generate the data signal and timing required to control WS2812B addressable LEDs.",
+    "sources": []
+   },
+   {
+    "feature": "Power input connector",
+    "why": "Allows connecting the 5V power adapter to supply power to both the controller and the LED strip.",
+    "sources": [
+     "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+    ]
+   },
+   {
+    "feature": "Data output connection",
+    "why": "Provides a connection point to transmit the data signal from the controller to the WS2812B LED strip.",
+    "sources": [
+     "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Power status LED",
+    "why": "Indicates when the controller is successfully powered on.",
+    "sources": []
+   },
+   {
+    "feature": "Decoupling capacitor",
+    "why": "Stabilizes the supply voltage and filters electrical noise for reliable microcontroller operation.",
+    "sources": [
+     "https://www.mfgrobots.com/Article/mfg/it/29674.html"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Amazon.com: RGBZONE 3-PIN LED Controller with 14 Keys RF Wireless Remote Control | Adjustable Brightness and Color Changing Speed, 10-30m Long Distance, DC 5V/12V/24V for WS2812 WS2811LED Strip Light ",
+    "url": "https://www.amazon.com/RGBZONE-DC5-24V-Remote-Controller-WS2812B/dp/B075SYGM9H"
+   },
+   {
+    "title": "How to Build an RGB LED Controller Circuit: Principles & DIY Guide",
+    "url": "https://www.mfgrobots.com/Article/mfg/it/29674.html"
+   },
+   {
+    "title": "Amazon.com: WS2812B WS2811 Addressable LED Controller RF Remote Wireless Mini Controller 5-24V DC for WS2812 WS2811 Dream Color Rainbow RGB LED Pixel Strip Panel Light, 3pin JST Connector 200 Color Mo",
+    "url": "https://www.amazon.com/WS2812B-Addressable-Controller-Wireless-Connector/dp/B0B3QX1QKQ"
+   },
+   {
+    "title": "RGB LED Controller Circuit: The Working Principle and How to Make One",
+    "url": "https://www.wellpcb.com/blog/pcb-projects/rgb-led-controller-circuit"
+   },
+   {
+    "title": "DIY Rainbow LED Light: Create Stunning Colorful Ambiance at Home",
+    "url": "https://www.lemon8-app.com/@diy_inspiration_er/7487830678755689002?region=us"
+   },
+   {
+    "title": "DIY LED Strip Controller with Motion Sensor",
+    "url": "https://www.electronicsforu.com/electronics-projects/motion-led-controller"
+   },
+   {
+    "title": "3-Pin LED Strip Controller Guide: How to Choose & Use",
+    "url": "https://electronics.alibaba.com/buyingguides/3-pin-led-strip-controller-guide-how-to-choose-right"
+   },
+   {
+    "title": "RGB LED Strip Controller Circuit DIY (Create Your Own Effects!)",
+    "url": "https://www.youtube.com/watch?v=Q6qZ_UYWoB0"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers all required features properly with suitable parts for a WS2812B rainbow controller powered by a 5V 2A adapter.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Microcontroller or processor",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Power input connector",
+     "status": "covered",
+     "instance_ids": [
+      "power_supply"
+     ]
+    },
+    {
+     "feature": "Data output connection",
+     "status": "covered",
+     "instance_ids": [
+      "led_strip"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is solid and correctly implements the power supply, data resistor, and bulk capacitor. Just ensure ground is shared completely between the power supply, board, and LED strip.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The LED strip ground (GND) is connected to power_supply GND, but it needs a direct ground connection back to the ESP32 (board) ground or a shared ground plane so the data signal has a reliable return path.",
+     "instance_ids": [
+      "led_strip"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An autonomous ESP32-based controller that drives a 60-LED WS2812B addressable LED strip with a smooth rainbow animation, powered by a 5V 2A adapter.",
+  "assumptions": [
+   "Assumed power supplied via a 5V adapter to handle the current draw of 60 addressable LEDs",
+   "Runs autonomously on startup without needing user inputs or external controls"
+  ],
+  "clarifying_questions": [
+   "Do you want any buttons or sensors to change the rainbow animation speed or pattern, or should it run automatically?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller board generating the WS2812B data signal",
+    "interface": "pwm",
+    "why": "Versatile Wi-Fi/BLE board with plenty of GPIOs and processing power",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_strip",
+    "id": "ws2812b_strip",
+    "quantity": 1,
+    "role": "60-LED addressable LED strip for rainbow animation",
+    "interface": "gpio",
+    "why": "Provides addressable RGB lighting for smooth color transitions",
+    "name": "WS2812B Addressable LED Strip (5V, 1 m, 60 LEDs)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "5V 2A power supply adapter to power both the board and LEDs",
+    "interface": "power",
+    "why": "Sufficient current capacity for 60 LEDs at moderate brightness",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "res_data",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor on the LED data line",
+    "interface": "gpio",
+    "why": "Protects the microcontroller data pin from voltage spikes",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bulk_cap",
+    "id": "capacitor_1000uf",
+    "quantity": 1,
+    "role": "Bulk electrolytic capacitor across the LED power rails",
+    "interface": "power",
+    "why": "Stabilizes 5V power supply against voltage dips during rapid LED changes",
+    "name": "1000 uF 10V+ Electrolytic Capacitor",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "prototyping",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Breadboard and jumper wires for connecting components",
+    "interface": "gpio",
+    "why": "Easy prototyping without custom PCBs",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_uno_r4_wifi",
+    "tradeoff": "Use Arduino Uno R4 WiFi for 5V logic and built-in LED matrix, though Wi-Fi/BLE code is different."
+   }
+  ],
+  "power_plan": "Power is supplied by a 5V 2A DC adapter. The 5V rail connects directly to the 5V input of the ESP32-DevKitC and the 5V line of the WS2812B strip, backed by a 1000uF bulk capacitor. Grounds are shared.",
+  "missing_from_catalog": [
+   "Plastic enclosure for housing the electronics"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "res_data",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Data signal from ESP32 to 330R resistor"
+   },
+   {
+    "from": {
+     "instance_id": "res_data",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "DIN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Protected data line from 330R resistor to LED strip DIN"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Shared GND from power supply to board GND"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Main 5V supply to ESP32 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "5V"
+    },
+    "note": "Main 5V supply to LED strip 5V"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "led_strip",
+     "pin": "GND"
+    },
+    "note": "Ground return from power supply to LED strip GND"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "+"
+    },
+    "note": "Bulk capacitor positive terminal to 5V rail"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bulk_cap",
+     "pin": "-"
+    },
+    "note": "Bulk capacitor negative terminal to GND rail"
+   }
+  ],
+  "firmware_pin_map": {
+   "LED_DATA_PIN": "GPIO23"
+  },
+  "wiring_notes": [
+   "Connect the 1000uF bulk capacitor directly across the 5V and GND power rails right next to the LED strip input.",
+   "Place the 330 ohm resistor close to the ESP32 GPIO23 output pin to suppress ringing on the data line."
+  ],
+  "safety_warnings": [
+   "Ensure correct polarity when connecting the 1000uF electrolytic capacitor and the 5V power supply to avoid component damage or risk of fire.",
+   "Do not power all 60 LEDs at full white brightness simultaneously on USB power; use the external 5V 2A adapter."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1020,
+    "output_tokens": 176,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1241,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2983,
+    "output_tokens": 293,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2428,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13922,
+    "output_tokens": 1345,
+    "cache_read_tokens": 8157,
+    "cache_write_tokens": 0,
+    "latency_ms": 12349,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3206,
+    "output_tokens": 130,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1201,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4457,
+    "output_tokens": 660,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2409,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2149,
+    "output_tokens": 133,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1999,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 25864,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

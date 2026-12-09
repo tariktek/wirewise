@@ -301,3 +301,28 @@ def test_unrequested_parts_flags_electrical_items_only():
     flagged = [i.message.split("'")[1] for i in unrequested_parts(b)]
     assert flagged == ["Force feedback DC motor", "24V güç kaynağı"]
     assert all(i.code == "PART_NOT_REQUESTED" for i in unrequested_parts(b))
+
+
+def test_unrequested_parts_leave_accessories_of_electrical_parts_alone():
+    from app.validator import unrequested_parts
+    b = bom("esp32_devkitc")
+    b.missing_from_catalog = ["Enclosure for the ESP32 board", "USB-C cable", "SG90 servo mounting bracket",
+                              "LED diffuser", "18650 battery holder", "Plastik lamba muhafazası", "Sensör kablosu",
+                              "Active buzzer module", "Hoparlör"]
+    flagged = [i.message.split("'")[1] for i in unrequested_parts(b)]
+    assert flagged == ["Active buzzer module", "Hoparlör"]
+
+
+# --- QUANTITY_NEEDS_INSTANCES ----------------------------------------------------------------------
+
+def test_three_buttons_on_one_line_need_three_instances():
+    # Seen with Haiku: btn_set x3 with one GPIO wired; the other two buttons were never connected.
+    r = validate_bom(bom("esp32_devkitc", ("push_button", 3), ("dc_motor_tt", 2)))
+    assert codes(r, "error") == ["QUANTITY_NEEDS_INSTANCES", "QUANTITY_NEEDS_INSTANCES"]
+    assert "push_button1_1" in issue(r, "QUANTITY_NEEDS_INSTANCES").message
+
+
+def test_packs_and_parallel_parts_may_share_a_line():
+    r = validate_bom(bom("esp32_devkitc", ("battery_18650", 2), ("capacitor_1000uf", 2), "push_button",
+                         "push_button"))
+    assert "QUANTITY_NEEDS_INSTANCES" not in codes(r)

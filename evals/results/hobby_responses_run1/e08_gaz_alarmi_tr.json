@@ -1,0 +1,662 @@
+{
+ "spec": {
+  "product_type": "Mutfak gaz kaçağı dedektörü",
+  "summary": "Mutfaktaki gaz kaçağını algılayarak sesli ve görsel alarm veren bağımsız bir güvenlik dedektörüdür.",
+  "use": "Ev mutfaklarında olası gaz kaçaklarını erken tespit edip kullanıcıyı uyarmak için kullanılır.",
+  "environment": "Kapalı alan, mutfak ortamı",
+  "inputs": [
+   "MQ-2 veya MQ-5 gaz sensörü"
+  ],
+  "outputs": [
+   "Buzer (sesli alarm)",
+   "Durum LED'i"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Cihaz mutfakta sürekli çalışacağı için adaptör ile beslenecektir.",
+   "Gaz kaçağı algılandığında yerel olarak sesli uyarı vermesi yeterlidir."
+  ],
+  "clarifying_questions": [
+   "Sadece sesli alarm mı yeterli, yoksa telefona bildirim göndermesi veya bir vanayı otomatik kapatması (röle çıkışı) gerekiyor mu?",
+   "LPG, doğal gaz veya her ikisini birden algılamasını istiyor musunuz?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "MQ-2 veya MQ-5 gaz sensörü",
+    "why": "Mutfaktaki yanıcı gaz kaçaklarını algılayabilmek için temel algılayıcıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Buzer (sesli alarm)",
+    "why": "Gaz kaçağı durumunda çevredeki insanları sesli olarak uyarmak zorunludur.",
+    "sources": []
+   },
+   {
+    "feature": "Durum LED'i",
+    "why": "Cihazın çalışma durumunu, ısınma sürecini veya alarm durumunu görsel olarak takip etmek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Güç adaptörü / adaptör bağlantısı",
+    "why": "Cihazın mutfakta kesintisiz ve sürekli çalışabilmesi için sürekli besleme gereklidir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Test / Sessize alma butonu",
+    "why": "Kullanıcının alarmı test etmesini veya yanlış alarmlarda sesini geçici olarak susturmasını sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Röle çıkışı (Otomatik gaz kesme vanası kontrolü)",
+    "why": "Gaz kaçağı algılandığında otomatik olarak gaz vanasını kapatmak için kullanılabilir.",
+    "sources": []
+   },
+   {
+    "feature": "Wi-Fi kablosuz bağlantı",
+    "why": "Akıllı telefon uygulamaları üzerinden uzaktan bildirim ve anlık gaz konsantrasyonu takibi sağlar.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Akıllı Ev Tuya WiFi Bağlantılı Mutfak Pişirme Gaz Kaçağı Dedektörü Sesli Alarm ile-Çin'inGaz Alarmı, Eşya Gaz Dedektörü",
+    "url": "https://tr.made-in-china.com/co_cnsumring/product_Smart-Home-Tuya-WiFi-Connect-Kitchen-Cooking-Gas-Leak-Detector-with-Voice-Alarm_ouoheiorg.html"
+   },
+   {
+    "title": "🔍 Gaz Kaçak Dedektörü ile Güvende Kalın! Hemen Alın!",
+    "url": "https://www.trendyol.com/gaz-kacak-dedektoru-y-s278067"
+   },
+   {
+    "title": "Gaz Kaçağında Yapılması Gerekenler — 187 ve İlk Müdahale",
+    "url": "https://akillitarife.com/ev-otomasyonu/rehber/guvenlik-alarm/gaz-kacagi-onlem"
+   },
+   {
+    "title": "Gaz Kaçak Dedektörü Fiyatları | En Ucuzu Akakçe",
+    "url": "https://www.akakce.com/gaz-kacak-dedektoru.html"
+   },
+   {
+    "title": "Gaz Kaçak Dedektörü Montajı - Tesisat",
+    "url": "https://www.tesisat.org/gaz-kacak-dedektoru-montaji.html"
+   },
+   {
+    "title": "Gas Detector | Kale Alarm",
+    "url": "https://www.kalealarm.com.tr/en/kale-alarm-products/alarm-systems/wired-alarm-system/gas-detector"
+   },
+   {
+    "title": "Toptan Kidde Karbon Monoksit Gaz Dedektörü ile Kaliteli Gaz Kaçağı Dedektörü-Çin'inGaz kaçağı Dedektörü, Yangın Alarmı Anahtarı",
+    "url": "https://tr.made-in-china.com/co_cnsumring/product_Wholesale-Kidde-Carbon-Monoxide-Co-Detector-with-Good-Quality-Gas-Leak-Detector_ysouuihsog.html"
+   },
+   {
+    "title": "Gaz Dedektörü Nedir? Gaz Dedektörü Neden Çalar? | Bulut Kamera",
+    "url": "https://www.bulut-kamera.com/gaz-dedektoru-nedir"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Tasarım mutfak gaz kaçağı dedektörü için tüm gereksinimleri eksiksiz ve doğru bileşenlerle karşılıyor.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "MQ-2 veya MQ-5 gaz sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "gas_sensor"
+     ]
+    },
+    {
+     "feature": "Buzer (sesli alarm)",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "Durum LED'i",
+     "status": "covered",
+     "instance_ids": [
+      "status_led"
+     ]
+    },
+    {
+     "feature": "Güç adaptörü / adaptör bağlantısı",
+     "status": "covered",
+     "instance_ids": [
+      "power_supply"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "MQ-2 gaz dedektörü projesi için hazırlanan kablolama ve bağlantı planı eksiksiz, güvenli ve doğru bir şekilde yapılandırılmıştır.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Mutfaklar için tasarlanmış, MQ-2 gaz sensörü ile yanıcı gaz kaçaklarını algılayan, sesli buzer ve LED ile uyarı veren Wi-Fi destekli akıllı gaz dedektörü sistemi.",
+  "assumptions": [
+   "Mutfakta sürekli ve güvenilir çalışma için 5V adaptör kullanılmıştır.",
+   "Gaz sensörünün analog çıkışı 5V olduğu için 3.3V mantık seviyesine uygun hale getirmek amacıyla gerilim bölücü dirençler eklenmiştir."
+  ],
+  "clarifying_questions": [
+   "Gaz kaçağı durumunda akıllı telefonunuza Wi-Fi üzerinden bildirim gelmesini ister misiniz?",
+   "Kaçak anında otomatik gaz kesme vanası (röle ile) kontrolü ekleyelim mi?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana mikrodenetleyici ve kontrol ünitesi",
+    "interface": "adc",
+    "why": "Wi-Fi yeteneği ileride akıllı telefon entegrasyonu için esneklik sağlar ve yeterli ADC/GPIO pinine sahiptir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "gas_sensor",
+    "id": "mq2",
+    "quantity": 1,
+    "role": "LPG, duman ve yanıcı gaz kaçağı algılama sensörü",
+    "interface": "adc",
+    "why": "Mutfak ortamındaki yaygın gazları ve dumanı algılamak için standart ve maliyet etkin bir sensördür.",
+    "name": "MQ-2 Gas/Smoke Sensor (module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Sesli alarm (buzer)",
+    "interface": "gpio",
+    "why": "Tehlike anında yüksek sesle uyarı üretmek için uygundur.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Sistem durum ve alarm LED'i",
+    "interface": "gpio",
+    "why": "Cihazın çalışır durumda olduğunu ve alarm durumunu görsel olarak gösterir.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "test_button",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Test ve sessize alma butonu",
+    "interface": "gpio",
+    "why": "Kullanıcının alarmı test etmesini veya geçici olarak susturmasını sağlar.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Sürekli 5V güç kaynağı",
+    "interface": "power",
+    "why": "MQ-2 sensör ısıtıcısı ve devrenin mutfakta kesintisiz çalışabilmesi için gereklidir.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "level_shift_mq2",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "MQ-2 analog çıkış gerilim bölücü (5V -> 3.3V)",
+    "interface": "adc",
+    "why": "MQ-2 sensörünün 5V analog çıkışını ESP32'nin 3.3V ADC girişine zarar vermeden bağlamak için gereklidir.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED akım sınırlama direnci",
+    "interface": "gpio",
+    "why": "Durum LED'ini aşırı akımdan korur.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "wiring_kit",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototipleme ve bağlantı kiti",
+    "interface": "power",
+    "why": "Bileşenleri birbirine bağlamak için breadboard ve kablolar sağlar.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "ESP32-DevKitC, Wi-Fi ve BLE özellikleri sunarak akıllı telefon bildirimleri eklenebilmesini sağlar."
+   }
+  ],
+  "power_plan": "Cihaz 5V 2A adaptör ile beslenecektir. ESP32 kartı üzerindeki regülatör ile 3.3V mantık gerilimini sağlar, ancak MQ-2 ısıtıcı elemanı doğrudan 5V hattan beslenir.",
+  "missing_from_catalog": [
+   "Mutfak duvarına montaj için plastik muhafaza kutusu"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "gas_sensor",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "level_shift_mq2",
+     "pin": "IN"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "MQ-2'nin 5V seviyesindeki analog çıkışı"
+   },
+   {
+    "from": {
+     "instance_id": "level_shift_mq2",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO34"
+    },
+    "signal": "analog",
+    "via": [
+     {
+      "instance_id": "level_shift_mq2",
+      "note": "Gerilim bölücü ile 5V -> 3.3V dönüşümü"
+     }
+    ],
+    "wire_color": "purple",
+    "note": "ESP32 için 3.3V seviyesine düşürülmüş güvenli analog sinyal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzer tetikleme sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LED durum kontrol sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "led_resistor",
+      "note": "330 ohm akım sınırlama direnci"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Akım sınırlamalı LED anod bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "test_button",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Test butonu (yazılımda dahili pull-up aktifleştirilmelidir)"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "ESP32 5V beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "ESP32 toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "gas_sensor",
+     "pin": "VCC"
+    },
+    "note": "MQ-2 sensör ısıtıcısı için 5V besleme"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "gas_sensor",
+     "pin": "GND"
+    },
+    "note": "MQ-2 sensör toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "Bazı buzer modellerinde GPIO akımını azaltmak için opsiyonel VCC beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "–"
+    },
+    "note": "Buzer toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "note": "LED toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "test_button",
+     "pin": "2"
+    },
+    "note": "Buton toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "level_shift_mq2",
+     "pin": "GND"
+    },
+    "note": "Gerilim bölücü için toprak referansı"
+   }
+  ],
+  "firmware_pin_map": {
+   "PIN_GAS_SENSOR_ANALOG": "GPIO34",
+   "PIN_BUZZER": "GPIO32",
+   "PIN_STATUS_LED": "GPIO33",
+   "PIN_TEST_BUTTON": "GPIO25"
+  },
+  "wiring_notes": [
+   "Öncelikle breadboard üzerine güç adaptöründen gelen +5V ve GND hatlarını çekin. Tüm bileşenlerin VCC ve GND bağlantılarını bu ortak hatlardan alın.",
+   "ESP32'yi breadboard'a yerleştirirken 5V pinini +5V hattına, GND pinini toprak hattına bağlayın.",
+   "MQ-2'nin AOUT çıkışından ESP32'ye doğrudan bağlantı YAPMAYIN. AOUT pinini 1k/2k gerilim bölücü devresinin IN girişine bağlayıp, OUT çıkışını ESP32'nin GPIO34 pinine aktarın.",
+   "Durum LED'ini (5mm) takarken, uzun bacağa (Anod) 330 ohm'luk direnci seri olarak lehimleyin veya breadboard üzerinde bu bacağa bağlayın. Direncin diğer ucunu GPIO33 pinine, LED'in kısa bacağını (Katod) ise GND hattına bağlayın.",
+   "Test butonunun bir bacağını ESP32'nin GPIO25 pinine, diğer bacağını GND'ye bağlayın. Pull-up işlemi ESP32'nin kendi donanımı içinden (INPUT_PULLUP) yapılacaktır.",
+   "MQ-2 sensörünün doğru değerleri gösterebilmesi için ilk kullanımda en az 24-48 saat arası ısınma (burn-in) süresine ihtiyacı vardır."
+  ],
+  "safety_warnings": [
+   "Yanıcı gaz algılaması için kullanılan MQ-2 sensörünün içinde bir ısıtıcı bulunur ve bu ısıtıcı yangın veya patlama riski taşıyan gerçek kaçak durumlarında potansiyel bir ateşleme kaynağı (kıvılcım veya yüksek ısı) oluşturabilir. Bu sistem tamamen prototip/hobi amaçlıdır, sertifikalı ve güvenli endüstriyel cihazların yerini tutamaz!",
+   "MQ-2 sensörü çalışırken belirgin bir şekilde ısınır; dokunurken dikkatli olun ve yanıcı plastik muhafazalarla temasından kaçının.",
+   "ESP32 pinleri maksimum 3.3V giriş gerilimine dayanabilir. Sensörden gelen 5V'luk sinyalin kesinlikle gerilim bölücü üzerinden geçirildiğinden emin olun; aksi takdirde ESP32 kalıcı olarak hasar görecektir.",
+   "Devreye güç vermeden önce adaptörden gelen +5V ve GND hatları arasında kısa devre olup olmadığını bir multimetre ile mutlaka kontrol edin. Yüksek akım kapasiteli bir adaptör kullanıldığından kısa devre durumunda kablolar eriyebilir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1023,
+    "output_tokens": 257,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1887,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 6708,
+    "output_tokens": 690,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2765,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE",
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10877,
+    "output_tokens": 1010,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3288,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3700,
+    "output_tokens": 172,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 886,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5333,
+    "output_tokens": 1660,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 55698,
+    "initial_error_codes": [],
+    "last_model": "gemini-pro-latest",
+    "strong_model": "gemini-pro-latest",
+    "strong_reason": "complex",
+    "strong_error": "",
+    "strong_calls": 1,
+    "strong_input_tokens": 5333,
+    "strong_output_tokens": 1660,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3510,
+    "output_tokens": 62,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 858,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 71828,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

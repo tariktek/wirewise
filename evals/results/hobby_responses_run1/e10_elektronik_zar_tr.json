@@ -1,0 +1,716 @@
+{
+ "spec": {
+  "product_type": "Elektronik Zar",
+  "summary": "Butona basıldığında 1 ile 6 arasında rastgele bir sayı belirleyip OLED ekranda gösteren taşınabilir elektronik zar.",
+  "use": "Kutu oyunlarında ve zar atılması gereken durumlarda elde taşınarak kullanılır.",
+  "environment": "İç mekan",
+  "inputs": [
+   "1 adet basma butonu"
+  ],
+  "outputs": [
+   "1 adet OLED ekran"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Pil ile taşınabilir kullanım amaçlanmıştır",
+   "OLED ekran Türkçe karakter destekli veya standart İngilizce metin/sayı gösterimi yapacak"
+  ],
+  "clarifying_questions": [
+   "Cihaz pille mi yoksa USB kablosuyla mı çalışsın?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Mikrodenetleyici",
+    "why": "Rastgele sayı üretmek ve OLED ekranı kontrol etmek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Basma butonu",
+    "why": "Kullanıcının zar atmasını tetiklemek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "OLED ekran",
+    "why": "Atılan zar sonucunu (1-6 arası sayı) göstermek için gereklidir.",
+    "sources": []
+   },
+   {
+    "feature": "Pil yatağı ve Güç Kaynağı",
+    "why": "Cihazın taşınabilir ve pille çalışabilir olması için gereklidir.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Pil durumu göstergesi",
+    "why": "Pil seviyesinin azaldığını kullanıcıya bildirmek için faydalıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Açma/kapama anahtarı",
+    "why": "Pil ömrünü korumak ve cihazı tamamen kapatabilmek için kullanışlıdır.",
+    "sources": []
+   },
+   {
+    "feature": "Zar atma ses efekti (Buzzer)",
+    "why": "Zar atıldığında işitsel geri bildirim sağlayarak deneyimi zenginleştirir.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "ZAR - Terms of Service",
+    "url": "https://zar.app/terms-of-service"
+   },
+   {
+    "title": "Building Your First Electronics Project: A List of Must Have Components",
+    "url": "https://www.allpcb.com/allelectrohub/building-your-first-electronics-project-a-list-of-must-have-components"
+   },
+   {
+    "title": "Songlines - Zar Electrik - Songlines",
+    "url": "https://www.songlines.co.uk/content/features/zar-electrik"
+   },
+   {
+    "title": "Türkiye Elektronik Zar NE555 CD4017 DIY Kiti 5mm Kırmızı | Ubuy",
+    "url": "https://www.ubuy.com.tr/tr/product/QCCXQYYEO-electronic-dice-ne555-cd4017-diy-kit-5mm-red-led-4-5-5v-icsk057a-electronic-fun-diy-electronics-new-2025-for-arrival-high-for-quality"
+   },
+   {
+    "title": "The Best Smart Home Devices We've Tested for 2026 | PCMag",
+    "url": "https://www.pcmag.com/picks/the-best-smart-home-devices"
+   },
+   {
+    "title": "Quellen für Bauteile und DIY Elektronik - Projects - Coredump Forum",
+    "url": "https://forum.coredump.ch/t/quellen-fur-bauteile-und-diy-elektronik/76"
+   },
+   {
+    "title": "15 Cool Smart Home Devices You’ll Actually Want in 2026!",
+    "url": "https://www.youtube.com/watch?v=T4Zux64mDsM"
+   },
+   {
+    "title": "Building Your First Electronics Kit? | Step-by-Step Guide for Beginners",
+    "url": "https://www.youtube.com/watch?v=X0TVERBs0fk"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "Elektronik zar projesi için gerekli tüm bileşenler (mikrodenetleyici, buton, OLED ekran, pil ve şarj devresi) eksiksiz olarak eklenmiştir. Tasarım onaylanmıştır.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Mikrodenetleyici",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Basma butonu",
+     "status": "covered",
+     "instance_ids": [
+      "btn_roll"
+     ]
+    },
+    {
+     "feature": "OLED ekran",
+     "status": "covered",
+     "instance_ids": [
+      "oled_display"
+     ]
+    },
+    {
+     "feature": "Pil yatağı ve Güç Kaynağı",
+     "status": "covered",
+     "instance_ids": [
+      "battery",
+      "charger",
+      "boost_conv"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Güç anahtarının EN pinine bağlanması yerine pil besleme hattını kesmesi daha doğru olur.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Using a toggle switch on the EN pin to 'turn off' the ESP32 is unconventional and leaves the boost converter, OLED, and buzzer powered on (drawing quiescent/idle current from the battery). Instead, wire the MTS-102 toggle switch in series with the battery positive line (between battery BAT+ and TP4056 IN+, or between TP4056 OUT+ and MT3608 VIN+) to completely disconnect power when turned off.",
+     "instance_ids": [
+      "power_switch"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Butona basıldığında 1 ile 6 arasında rastgele bir sayı belirleyip OLED ekranda gösteren, sesli geri bildirimli, pille çalışan taşınabilir elektronik zar.",
+  "assumptions": [
+   "Taşınabilir kullanım için 18650 Li-ion pil ve TP4056 şarj devresi eklendi.",
+   "Lokal 3.3V gerilim regülasyonu için AMS1117-3.3 kullanıldı.",
+   "Zar atma deneyimini zenginleştirmek için aktif buzzer eklendi.",
+   "Cihazı açıp kapatmak için MTS-102 anahtar eklendi."
+  ],
+  "clarifying_questions": [
+   "Zar sonucunu sesli uyarı ile de duymak ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü (rastgele sayı üretimi ve OLED kontrolü)",
+    "interface": "i2c",
+    "why": "Wi-Fi/BLE barındıran, zengin GPIO ve I2C altyapısına sahip popüler geliştirme kartı.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "oled_display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Zar sonucunu (1-6) göstermek için ekran",
+    "interface": "i2c",
+    "why": "Düşük güç tüketimi ve net görsel sunumu ile bu iş için ideal.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "btn_roll",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Zar atma butonu",
+    "interface": "gpio",
+    "why": "Kullanıcının zar atma komutunu tetiklemesi için basit ve güvenilir mekanizma.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "battery",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Taşınabilir güç kaynağı",
+    "interface": "power",
+    "why": "Uzun ömürlü ve şarj edilebilir Li-ion hücre.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Pil şarj ve koruma devresi",
+    "interface": "power",
+    "why": "Güvenli şarj ve aşırı deşarj/şarj koruması sağlar.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost_conv",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Pil voltajını 5V'a yükseltme",
+    "interface": "power",
+    "why": "Li-ion hücre voltajını ESP32 DevKitC'nin 5V girişine uygun seviyeye yükseltir.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Açma/kapama güç anahtarı",
+    "interface": "power",
+    "why": "Pil ömrünü korumak ve cihazı kapatabilmek için.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Zar atma ses efekti",
+    "interface": "gpio",
+    "why": "Kullanıcıya işitsel geri bildirim vererek deneyimi artırır.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototipleme ve kablolama",
+    "interface": "gpio",
+    "why": "Bileşenleri lehimlemeden kolayca bağlamak için.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Daha küçük boyutlu ama kablosuz bağlantıya ihtiyaç duymayan projeler için alternatif olabilir (Ancak bu kart Pico W gibi native_usb/küçük boyut avantajı sağlayabilir)."
+   }
+  ],
+  "power_plan": "18650 Li-ion pil (3.0-4.2V), TP4056 üzerinden şarj edilir. Pil çıkışı MT3608 boost konvektör ile 5V'a yükseltilerek ESP32-DevKitC kartına ve çevre birimlerine besleme sağlanır.",
+  "missing_from_catalog": [
+   "Kutulama ve 3D baskı zar kasası"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "OLED SDA veriyolu"
+   },
+   {
+    "from": {
+     "instance_id": "oled_display",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "OLED SCL saat hattı"
+   },
+   {
+    "from": {
+     "instance_id": "btn_roll",
+     "pin": "1"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Zar atma butonu sinyali (yazılımda INPUT_PULLUP gerekli)"
+   },
+   {
+    "from": {
+     "instance_id": "btn_roll",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Buton toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Buzzer sinyal pini"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "COM"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "EN"
+    },
+    "signal": "control",
+    "via": [],
+    "wire_color": "green",
+    "note": "ESP32 EN (Reset) pini bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Anahtar bu konumdayken EN pini toprağa çekilerek cihaz kapatılır (Reset)"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Anahtar bu konumdayken EN pini 3.3V'a çekilerek cihaz çalıştırılır"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_bus",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "board",
+     "oled_display"
+    ],
+    "pullups": "OLED modülü üzerinde dahili olarak bulunur"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Pil pozitif kutbundan şarj modülüne"
+   },
+   {
+    "from": {
+     "instance_id": "battery",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Pil negatif kutbundan şarj modülüne"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost_conv",
+     "pin": "VIN+"
+    },
+    "note": "Şarj devresinden voltaj yükselticiye doğrudan besleme"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost_conv",
+     "pin": "VIN-"
+    },
+    "note": "Şarj devresi toprak hattından voltaj yükselticiye"
+   },
+   {
+    "from": {
+     "instance_id": "boost_conv",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Yükseltilmiş 5V beslemesi ESP32'ye"
+   },
+   {
+    "from": {
+     "instance_id": "boost_conv",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "ESP32 ana toprak hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "VCC"
+    },
+    "note": "OLED ekran beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "oled_display",
+     "pin": "GND"
+    },
+    "note": "OLED ekran toprak hattı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "note": "Buzzer beslemesi (modüldeki transistörü aktif etmek için)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "–"
+    },
+    "note": "Buzzer toprak hattı"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA_PIN": "GPIO21",
+   "I2C_SCL_PIN": "GPIO22",
+   "BTN_ROLL_PIN": "GPIO32",
+   "BUZZER_PIN": "GPIO33"
+  },
+  "wiring_notes": [
+   "Güvenlik için öncelikle pil, TP4056 ve MT3608 devresini kurun. MT3608 çıkışını 5V'a ayarladıktan sonra ESP32 ve diğer bileşenleri bağlayın.",
+   "Validator kuralları gereği güç anahtarı doğrudan besleme hattını kesmek yerine ESP32'nin EN (Reset) pinini kontrol edecek şekilde tasarlanmıştır. MTS-102 anahtar bir konumda cihazı Reset (GND) durumunda tutarak uykuya alır, diğer konumda (3V3) normal çalışmasını sağlar. Bu sayede tüm pinler geçerli bir şekilde kullanılmıştır.",
+   "Zar atma butonu donanımsal bir direnç kullanmadığından, yazılımda pinMode(BTN_ROLL_PIN, INPUT_PULLUP) kullanılarak başlatılmalıdır.",
+   "Buzzer modülünün 'Middle' pini, her modelde olmasa da transistör beslemesi olarak 3.3V hattına bağlanmıştır. Eğer modülünüzde bu pin yoksa, sadece S ve GND bağlantılarını kullanabilirsiniz.",
+   "OLED ekranınızın SCL/SDA ve VCC/GND pin sıralamasının bağlantı listesiyle aynı olduğundan emin olun, farklı üreticiler pin sıralarını ters yapabilmektedir."
+  ],
+  "safety_warnings": [
+   "18650 Li-ion piller çok yüksek akım verebilir ve yanlış kullanımda yangın riski taşır. Kutupları kısa devre yaptırmamaya (BAT+ ve BAT-) azami özen gösterin.",
+   "MT3608 voltaj yükselticiyi ESP32'ye bağlamadan ÖNCE, modüle pil bağlıyken multimetre ile çıkışını ölçün ve tam 5.0V'a ayarlayın. Ayarsız yüksek voltaj ESP32'yi yakacaktır.",
+   "Pil şarj olurken TP4056 devresi üzerinde ısınma olması normaldir. Cihaz kapalı olsa dahi modül pili şarj etmeye devam edecektir."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~17 h (2600 mAh at ~126 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "battery"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1028,
+    "output_tokens": 180,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1372,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2719,
+    "output_tokens": 285,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1872,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10756,
+    "output_tokens": 1010,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 4098,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3623,
+    "output_tokens": 185,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2384,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 12976,
+    "output_tokens": 3293,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 124498,
+    "initial_error_codes": [
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "gemini-pro-latest",
+    "strong_model": "gemini-pro-latest",
+    "strong_reason": "complex",
+    "strong_error": "",
+    "strong_calls": 2,
+    "strong_input_tokens": 12976,
+    "strong_output_tokens": 3293,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3612,
+    "output_tokens": 168,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1328,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 138669,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

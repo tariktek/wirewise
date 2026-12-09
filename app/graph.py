@@ -46,12 +46,12 @@ from pydantic import ValidationError
 
 from app import prompts
 from app.catalog import Catalog
-from app.chat_models import ChatTool, LLMError, Reply
+from app.chat_models import TRUNCATED, ChatTool, LLMError, Reply
 from app.mock_llm import mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
     Bom, Constraints, PartLookup, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
 )
-from app.research import Searcher, SearchError, check_research, gather
+from app.research import Searcher, SearchError, check_research, drop_unknown_sources, gather
 from app.sourcing import MAX_PART_REQUESTS, find_part
 from app.pin_allocator import allocate_wiring
 from app.validator import unrequested_parts, validate_bom
@@ -221,6 +221,7 @@ class Step:
     skipped: Callable[[PlanState], Any] = lambda s: None            # the result when `skip` is true
     hard: Callable[[PlanState, Deps], str] = lambda s, d: ""         # "complex" = start with the strong model
     escalate: bool = False                                          # one strong-model round when repairs run out
+    tidy: Callable[[PlanState, Any], None] = lambda s, x: None       # code clean-up of a parsed answer, before checks
 
 
 log = logging.getLogger("wirewise")
@@ -273,6 +274,7 @@ RESEARCH_STEP = Step(
     errors=lambda s, d, r: [i for i in check_research(r, s.get("research_hits") or []) if i.level == "error"],
     skip=lambda s, d: bool(s.get("research_skipped")),
     skipped=lambda s: Research(skipped=s.get("research_skipped", "")),
+    tidy=lambda s, r: drop_unknown_sources(r, s.get("research_hits") or []),
 )
 
 BOM_STEP = Step(
@@ -385,7 +387,7 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
         args, error = reply.get("args"), reply.get("error", "")
         feedback, codes = "", []
         if args is None:
-            codes = ["SCHEMA" if error else "NO_TOOL_CALL"]
+            codes = ["TRUNCATED" if error == TRUNCATED else "SCHEMA" if error else "NO_TOOL_CALL"]
             feedback = prompts.schema_error_message(error, tool) if error else prompts.missing_tool_message(tool)
         else:
             try:
@@ -395,6 +397,7 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
             except (TypeError, AttributeError, ValueError) as e:  # wrong shapes, e.g. a string for an object
                 codes, feedback = ["SCHEMA"], prompts.schema_error_message(str(e), tool)
             else:
+                step.tidy(state, parsed)
                 best = parsed.model_dump(mode="json", by_alias=True)
                 errors = step.errors(state, deps, parsed)
                 codes = [i.code for i in errors]

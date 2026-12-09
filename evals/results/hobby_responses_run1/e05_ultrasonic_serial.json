@@ -1,0 +1,488 @@
+{
+ "spec": {
+  "product_type": "Ultrasonic distance measuring tool",
+  "summary": "A device that uses an ultrasonic sensor to measure the distance to an object and sends the measurement data to a computer via the serial monitor.",
+  "use": "Used on a workbench or desk for taking distance measurements and viewing them on a PC.",
+  "environment": "Indoor",
+  "inputs": [
+   "1 ultrasonic distance sensor (e.g. HC-SR04)"
+  ],
+  "outputs": [
+   "Distance measurements sent via serial monitor to a computer"
+  ],
+  "link": [
+   "usb_serial"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "Output is displayed on a computer via USB serial (Serial Monitor), so power over USB is sufficient.",
+   "No extra status display or buttons needed beyond the ultrasonic sensor."
+  ],
+  "clarifying_questions": [
+   "Do you need any physical display (like an LCD or OLED screen) attached to the device, or is printing to the computer's serial monitor enough?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ultrasonic distance sensor (e.g. HC-SR04)",
+    "why": "The core sensor required to emit and receive ultrasonic sound waves to measure distance.",
+    "sources": [
+     "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor",
+     "https://www.circuits-diy.com/how-to-measure-distance-using-arduino-ultrasonic"
+    ]
+   },
+   {
+    "feature": "microcontroller (e.g. Arduino)",
+    "why": "Needed to trigger the ultrasonic pulse, calculate the time of flight, and format the measurement data.",
+    "sources": [
+     "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor",
+     "https://www.instructables.com/DIY-Ultrasonic-Distance-Sensor"
+    ]
+   },
+   {
+    "feature": "USB connection / serial interface",
+    "why": "Allows communication and data transfer of the distance measurements to a computer via the serial monitor.",
+    "sources": [
+     "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor"
+    ]
+   },
+   {
+    "feature": "5V USB power supply",
+    "why": "Provides necessary operating power for the microcontroller and the ultrasonic sensor module over USB.",
+    "sources": [
+     "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "breadboard and jumper wires",
+    "why": "Simplifies prototyping and circuit connections between the sensor and microcontroller on a workbench.",
+    "sources": [
+     "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor",
+     "https://www.instructables.com/DIY-Ultrasonic-Distance-Sensor"
+    ]
+   },
+   {
+    "feature": "status LED",
+    "why": "Provides a visual indicator for power status or active measurement triggers.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Sonin 10065 Multi-Measure 60 Pro - Ultrasonic Distance Measuring Tool – CalculatorSource",
+    "url": "https://calculatorsource.com/products/sonin-10065-multi-measure-60-pro-ultrasonic-distance-measuring-tool"
+   },
+   {
+    "title": "DIY ultrasonic distance sensor",
+    "url": "https://www.bjultrasonic.com/diy-ultrasonic-distance-sensor"
+   },
+   {
+    "title": "Sonin 10045 Multi-Measure 45 - Ultrasonic Distance Measuring Tool – CalculatorSource",
+    "url": "https://calculatorsource.com/products/sonin-10045-multi-measure-45-ultrasonic-distance-measuring-tool"
+   },
+   {
+    "title": "DIY Ultrasonic Distance Sensor",
+    "url": "https://www.instructables.com/DIY-Ultrasonic-Distance-Sensor"
+   },
+   {
+    "title": "The 6 Best Ultrasonic Distance Meters for Construction 2026 | Top Measuring Tools",
+    "url": "https://www.youtube.com/watch?v=RELuU5VXbtA"
+   },
+   {
+    "title": "How to Measure Distance using Arduino (Ultrasonic)",
+    "url": "https://www.circuits-diy.com/how-to-measure-distance-using-arduino-ultrasonic"
+   },
+   {
+    "title": "Ultrasonic Distance Measurement BoosterPack (Rev. A)",
+    "url": "https://www.ti.com/lit/pdf/tiduai8"
+   },
+   {
+    "title": "DIY Vernier Caliper with HC-SR04 & LCD | No Coding - Hackster.io",
+    "url": "https://www.hackster.io/mafzal/diy-vernier-caliper-with-hc-sr04-lcd-no-coding-a0c834"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM successfully provides an ESP32 microcontroller, an HC-SR04 ultrasonic sensor, a voltage divider for the 5V echo signal, and a breadboard kit for prototyping. All requirements are fully met.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "ultrasonic distance sensor (e.g. HC-SR04)",
+     "status": "covered",
+     "instance_ids": [
+      "ultrasonic_sensor"
+     ]
+    },
+    {
+     "feature": "microcontroller (e.g. Arduino)",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "USB connection / serial interface",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "5V USB power supply",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring and BOM look good, but using GPIO5 for the echo signal is discouraged because it is a strapping/boot-sensitive pin.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "GPIO5 is a strapping/boot-sensitive pin (outputs PWM at boot), which can cause issues with the HC-SR04 echo signal during startup. Consider moving ECHO_PIN to a non-boot-sensitive GPIO (such as GPIO18 or GPIO19).",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An ultrasonic distance measuring tool using an ESP32 microcontroller and an HC-SR04 sensor, transmitting measurement data to a PC via the USB serial monitor.",
+  "assumptions": [
+   "Power is provided via USB from a computer, which also powers the microcontroller and the HC-SR04 sensor.",
+   "The HC-SR04 ECHO pin (5V) is stepped down to 3.3V using a voltage divider since ESP32 uses 3.3V logic."
+  ],
+  "clarifying_questions": [
+   "Do you need any physical display (like an LCD or OLED screen) attached to the device, or is printing to the computer's serial monitor enough?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Microcontroller to process distance data and send it via serial monitor",
+    "interface": "usb",
+    "why": "Reliable ESP32 development board with native USB serial output and plenty of GPIOs.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "ultrasonic_sensor",
+    "id": "hc_sr04",
+    "quantity": 1,
+    "role": "Ultrasonic distance sensor for emitting and receiving acoustic pulses",
+    "interface": "gpio",
+    "why": "Standard low-cost distance sensor with a range of ~2-400 cm.",
+    "name": "HC-SR04 Ultrasonic Distance Sensor",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "echo_level_shifter",
+    "id": "voltage_divider",
+    "quantity": 1,
+    "role": "Steps down the 5V HC-SR04 ECHO signal to 3.3V safe for ESP32",
+    "interface": "gpio",
+    "why": "Protects the 3.3V logic GPIO on the ESP32-DevKitC from overvoltage.",
+    "name": "Voltage Divider Pair (1k + 2k, 5V -> 3.3V)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard_kit_1",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Provides a breadboard and jumper wires for easy prototyping",
+    "interface": "gpio",
+    "why": "Simplifies making temporary connections between the board, sensor, and level shifter.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "arduino_uno_r4_wifi",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Arduino Uno R4 offers 5V logic natively matching HC-SR04, but lacks native USB-C and portability compared to ESP32-DevKitC."
+   }
+  ],
+  "power_plan": "Powered entirely via USB (5V) from the host computer. The ESP32 provides 3.3V for its logic while powering the HC-SR04 sensor from its 5V pin.",
+  "missing_from_catalog": [
+   "enclosure"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "ultrasonic_sensor",
+     "pin": "TRIG"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Trigger pulse to HC-SR04"
+   },
+   {
+    "from": {
+     "instance_id": "ultrasonic_sensor",
+     "pin": "ECHO"
+    },
+    "to": {
+     "instance_id": "echo_level_shifter",
+     "pin": "IN"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "blue",
+    "note": "5V Echo signal to voltage divider IN"
+   },
+   {
+    "from": {
+     "instance_id": "echo_level_shifter",
+     "pin": "OUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Stepped down 3.3V Echo signal to ESP32 GPIO"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "to": {
+     "instance_id": "ultrasonic_sensor",
+     "pin": "VCC"
+    },
+    "note": "Power supply for HC-SR04 VCC"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "ultrasonic_sensor",
+     "pin": "GND"
+    },
+    "note": "Ground for HC-SR04"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "echo_level_shifter",
+     "pin": "GND"
+    },
+    "note": "Ground reference for voltage divider"
+   }
+  ],
+  "firmware_pin_map": {
+   "TRIG_PIN": "GPIO4",
+   "ECHO_PIN": "GPIO5"
+  },
+  "wiring_notes": [
+   "Place the HC-SR04 and voltage divider on the breadboard_kit_1 breadboard for secure connections."
+  ],
+  "safety_warnings": [
+   "Ensure correct wiring of the 1k/2k voltage divider on the HC-SR04 ECHO line to protect the 3.3V ESP32 pin from 5V overvoltage."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO5 is a strapping/boot-sensitive pin (Strapping pin; outputs PWM at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO5"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1019,
+    "output_tokens": 210,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1098,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2604,
+    "output_tokens": 414,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1950,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10625,
+    "output_tokens": 598,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3373,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3141,
+    "output_tokens": 187,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 904,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4168,
+    "output_tokens": 509,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1742,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1919,
+    "output_tokens": 131,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 830,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 12474,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

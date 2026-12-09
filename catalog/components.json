@@ -654,6 +654,44 @@
     "notes": "Wire between a GPIO and GND and enable the internal pull-up. Debounce in software."
   },
   {
+    "id": "stepper_28byj48_uln2003",
+    "name": "28BYJ-48 5V Stepper Motor with ULN2003 Driver Board (kit)",
+    "category": "actuator",
+    "interfaces": ["gpio"],
+    "supply_v": [5.0],
+    "logic_v": 5.0,
+    "typ_current_ma": 240,
+    "peak_current_ma": 300,
+    "price_tier": "low",
+    "pins": [
+      {"name": "IN1", "type": "digital_in", "note": "ULN2003 input 1 (coil A)"},
+      {"name": "IN2", "type": "digital_in", "note": "ULN2003 input 2 (coil B)"},
+      {"name": "IN3", "type": "digital_in", "note": "ULN2003 input 3 (coil C)"},
+      {"name": "IN4", "type": "digital_in", "note": "ULN2003 input 4 (coil D)"},
+      {"name": "+", "type": "power_in", "voltage": [5.0], "note": "Motor supply, 5V for the 5V motor"},
+      {"name": "-", "type": "ground"}
+    ],
+    "notes": "Sold as a set: the motor's 5-wire cable plugs into the board's white socket (one way only), so only IN1-IN4 and the + / - power pins are wired. The ULN2003 inputs switch on at 3.3V logic too. Feed + from a 5V supply that can give about 300 mA, not from a 3.3V rail, and share GND with the board. Slow (about 15 rpm) but strong thanks to its gearbox."
+  },
+  {
+    "id": "keypad_4x4_membrane",
+    "name": "4x4 Matrix Membrane Keypad (16 keys, 8-pin ribbon)",
+    "category": "passive_helper",
+    "interfaces": ["gpio"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "R1", "type": "digital_io", "note": "Row 1"},
+      {"name": "R2", "type": "digital_io", "note": "Row 2"},
+      {"name": "R3", "type": "digital_io", "note": "Row 3"},
+      {"name": "R4", "type": "digital_io", "note": "Row 4"},
+      {"name": "C1", "type": "digital_io", "needs_pullup": true, "note": "Column 1"},
+      {"name": "C2", "type": "digital_io", "needs_pullup": true, "note": "Column 2"},
+      {"name": "C3", "type": "digital_io", "needs_pullup": true, "note": "Column 3"},
+      {"name": "C4", "type": "digital_io", "needs_pullup": true, "note": "Column 4"}
+    ],
+    "notes": "Passive key matrix, no supply pin: a key press joins one row pin and one column pin. Wire all 8 pins to plain GPIOs and scan with a keypad library (it enables the internal pull-ups). On the common 8-pin ribbon the order from the left, keys facing you, is R1 R2 R3 R4 C1 C2 C3 C4; check it with a multimeter before soldering, since some keypads differ."
+  },
+  {
     "id": "potentiometer_10k",
     "name": "10k Potentiometer",
     "category": "passive_helper",

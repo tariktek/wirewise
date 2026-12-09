@@ -1,0 +1,913 @@
+{
+ "spec": {
+  "product_type": "Automatic curtain opener (stepper-driven, light-triggered)",
+  "summary": "A device mounted by a window that detects the first daylight of the morning with a light sensor and turns a 28BYJ-48 stepper motor, through a ULN2003 driver, to open the curtain. It runs on its own without a computer or phone.",
+  "use": "Used indoors by a home user. It is fixed next to a window or curtain rail and runs automatically every morning. The light sensor sits where it can see outside light, and the motor pulls the curtain open along its track.",
+  "environment": "Indoor, dry, normal room temperature (about 0 to 40 °C). No water exposure. The light sensor must see daylight through or near the window, not a lamp.",
+  "inputs": [
+   "Ambient light sensor aimed at the window (detects sunrise brightness)",
+   "Limit switch or position end-stops to detect fully open and fully closed"
+  ],
+  "outputs": [
+   "28BYJ-48 stepper motor via ULN2003 driver, pulling the curtain open",
+   "Status LED showing open, closed or moving"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Opens once per day when light crosses a set brightness threshold at sunrise; closing is not required",
+   "Power comes from a wall adapter because the motor is mounted in one place",
+   "The device works standalone with no phone app, Wi-Fi or Bluetooth",
+   "Curtain is pulled by a cord or belt on a track, and the motor drives a pulley or spool",
+   "Motor is stopped by a timed run or end-stop switches so it does not overrun",
+   "Threshold is set by the user with a small adjustment (for example a potentiometer or fixed value in code)",
+   "Light sensor is shielded from direct lamp light and sits in a window-facing spot",
+   "Status LED is included for feedback; no display or buzzer"
+  ],
+  "clarifying_questions": [
+   "Should the curtain also close automatically (for example at sunset), or only open in the morning?",
+   "How is the curtain moved: a cord on a pulley, a belt on a track, or a rod that the motor turns directly? This changes the mounting and the end-stop design.",
+   "Do you want a manual button or remote to open or close the curtain on demand, or is automatic operation only?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "ambient light sensor",
+    "why": "Detects sunrise brightness to trigger the opening, which is the core function of the device.",
+    "sources": [
+     "https://homeautocentral.com/best-automatic-curtain-opener",
+     "https://techfixai.com/best-smart-curtain-motors-for-automated-blinds",
+     "https://www.homemade-circuits.com/automatic-curtain-open-close-circuit#respond"
+    ]
+   },
+   {
+    "feature": "stepper motor driver (ULN2003) with 28BYJ-48 motor",
+    "why": "A stepper driver is needed to energize the coils in sequence so the motor turns and pulls the curtain.",
+    "sources": [
+     "https://www.printables.com/model/1725737-ropener-open-source-smart-curtain-opener-esphome-h",
+     "https://github.com/Valar-Systems/Ropener"
+    ]
+   },
+   {
+    "feature": "end-stop limit switches (open and closed)",
+    "why": "Stop the motor at fully open and fully closed positions so it does not overrun or jam the curtain.",
+    "sources": [
+     "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log",
+     "https://www.homemade-circuits.com/automatic-curtain-open-close-circuit#respond"
+    ]
+   },
+   {
+    "feature": "microcontroller with timing logic",
+    "why": "Reads the light sensor and limit switches and runs the motor sequence without a phone or computer.",
+    "sources": [
+     "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+    ]
+   },
+   {
+    "feature": "wall adapter power supply",
+    "why": "The motor is fixed in one place, so mains power from a DC adapter supplies the motor and electronics.",
+    "sources": [
+     "https://dooya.in/automatic-curtain-opener"
+    ]
+   },
+   {
+    "feature": "status LED",
+    "why": "Shows whether the curtain is open, closed or moving, giving the user feedback.",
+    "sources": []
+   },
+   {
+    "feature": "cord or belt pulley coupling to the curtain",
+    "why": "The motor must mechanically pull the curtain along its track via a pulley and cord or belt.",
+    "sources": [
+     "https://github.com/Valar-Systems/Ropener",
+     "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "threshold adjustment potentiometer",
+    "why": "Lets the user set the daylight level that triggers opening without reprogramming.",
+    "sources": []
+   },
+   {
+    "feature": "manual push buttons",
+    "why": "Allow opening or closing on demand without waiting for the light trigger.",
+    "sources": [
+     "https://www.printables.com/model/1725737-ropener-open-source-smart-curtain-opener-esphome-h"
+    ]
+   },
+   {
+    "feature": "stall detection via driver",
+    "why": "Detects when the curtain is blocked and stops the motor, replacing or backing up end-stops.",
+    "sources": [
+     "https://www.printables.com/model/1725737-ropener-open-source-smart-curtain-opener-esphome-h"
+    ]
+   },
+   {
+    "feature": "light shield for the sensor",
+    "why": "Keeps lamp light off the sensor so only window daylight triggers the opener.",
+    "sources": [
+     "https://techfixai.com/best-smart-curtain-motors-for-automated-blinds"
+    ]
+   },
+   {
+    "feature": "reverse-polarity or motor over-current protection",
+    "why": "Protects the driver and adapter from wiring faults or stalls during operation.",
+    "sources": []
+   },
+   {
+    "feature": "power indicator LED",
+    "why": "Confirms the adapter is supplying power to the board.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Automatic Curtain Opener: Smart Motor, Solar Powered",
+    "url": "https://homeautocentral.com/best-automatic-curtain-opener"
+   },
+   {
+    "title": "DIY Smart Curtain Opener with ESP32 and Home Assistant: 2026 Build Log — Smart Home Field Guide",
+    "url": "https://smarthomefieldguide.com/blog/diy-smart-curtain-opener-esp32-build-log"
+   },
+   {
+    "title": "Buy Automatic Curtain Opener for Smart Living | Dooya",
+    "url": "https://dooya.in/automatic-curtain-opener"
+   },
+   {
+    "title": "Ropener — Open-Source Smart Curtain Opener (ESPHome / Home Assistant) by Valar Systems | Download free STL model | Printables.com",
+    "url": "https://www.printables.com/model/1725737-ropener-open-source-smart-curtain-opener-esphome-h"
+   },
+   {
+    "title": "4 Best Smart Curtain Motors For Automated Blinds",
+    "url": "https://techfixai.com/best-smart-curtain-motors-for-automated-blinds"
+   },
+   {
+    "title": "Automatic Curtain Open-Close Circuit – Homemade Circuit Projects",
+    "url": "https://www.homemade-circuits.com/automatic-curtain-open-close-circuit#respond"
+   },
+   {
+    "title": "7 Best Smart Motorized Curtains (in 2026) - Fully Automated",
+    "url": "https://gforgadget.com/best/smart-motorized-curtains"
+   },
+   {
+    "title": "GitHub - Valar-Systems/Ropener: WiFi Stepper Motor Curtain Opener · GitHub",
+    "url": "https://github.com/Valar-Systems/Ropener"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM covers the core design: a BH1750 light sensor, an ESP32 controller, a ULN2003 driver, two end-stops, a status LED and a 5V adapter, with power and grounding that fit an indoor, mains-powered device. The main gaps are mechanical (the pulley/spool and the motor itself), which should be stated explicitly in the BOM.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The 28BYJ-48 motor itself is not a catalog line item. It is only assumed to ship with the ULN2003 kit. Add the 28BYJ-48 motor to missing_from_catalog, or confirm it is bundled before ordering, since many ULN2003 boards are sold without a motor.",
+     "instance_ids": [
+      "stepper_driver"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The pulley/spool coupling to the curtain cord or belt is a must-have feature that the catalog cannot supply. It is already listed in missing_from_catalog, so it is acceptable, but it must be sourced separately.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Tactile push buttons are used as end-stops. The spec asks for limit switches or end-stops, and a roller-lever micro switch is more reliable on a moving cord. The BOM already flags this as an alternative, so consider switching before build.",
+     "instance_ids": [
+      "endstop_open",
+      "endstop_closed"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "ambient light sensor",
+     "status": "covered",
+     "instance_ids": [
+      "light_sensor"
+     ]
+    },
+    {
+     "feature": "stepper motor driver (ULN2003) with 28BYJ-48 motor",
+     "status": "covered",
+     "instance_ids": [
+      "stepper_driver"
+     ]
+    },
+    {
+     "feature": "end-stop limit switches (open and closed)",
+     "status": "covered",
+     "instance_ids": [
+      "endstop_open",
+      "endstop_closed"
+     ]
+    },
+    {
+     "feature": "microcontroller with timing logic",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "wall adapter power supply",
+     "status": "covered",
+     "instance_ids": [
+      "psu"
+     ]
+    },
+    {
+     "feature": "status LED",
+     "status": "covered",
+     "instance_ids": [
+      "status_led",
+      "status_led_r"
+     ]
+    },
+    {
+     "feature": "cord or belt pulley coupling to the curtain",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works as described: the BH1750 is on 3V3 with I2C on GPIO21/22, the four ULN2003 inputs are on GPIO25/26/27/14, the motor is powered from the adapter through the driver terminals with common ground, the LED has a series resistor, and both end-stops use pull-ups to ground. Only minor clarity points remain.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "GPIO14 (IN4) is a strapping pin that outputs PWM at boot, so the motor may twitch briefly on reset. The plan already calls this harmless. Add a short note that the curtain may move a little at power-up, and that firmware should set all IN pins LOW right after boot.",
+     "instance_ids": [
+      "board",
+      "stepper_driver"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The wiring notes give two IN1-IN4 orders (the GPIO mapping and the Stepper.h order IN1, IN3, IN2, IN4). A beginner could mix these up. Say which one the firmware uses and state it once.",
+     "instance_ids": [
+      "stepper_driver"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "With 330R from a 3.3V GPIO the LED will be fairly dim. This is acceptable, but a beginner may expect it to be brighter. Optionally note that 220R to 330R is fine and that brightness is set by the resistor value.",
+     "instance_ids": [
+      "status_led_r",
+      "status_led"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Light-triggered automatic curtain opener: a BH1750 light sensor watches the window, and at sunrise the ESP32 runs a 28BYJ-48 stepper through a ULN2003 driver to pull the curtain open. Two end-stop switches stop the motor, and an LED shows open, closed, or moving. It runs from a 5V wall adapter.",
+  "assumptions": [
+   "The 28BYJ-48 motor is assumed to come with the ShillehTek ULN2003 driver kit (the driver is listed 'for 28BYJ-48'); confirm the motor is included when buying.",
+   "Curtain opens once per morning; closing is done by hand or by a second schedule, since the spec says closing is not required.",
+   "Threshold is fixed in firmware (no potentiometer) to keep the design simple; a 10k potentiometer on an ADC pin can be added for on-device adjustment.",
+   "The two end-stops are push-button style switches on GPIO with internal pull-ups, used as stand-ins for limit switches; a roller-lever micro switch is better on a moving cord.",
+   "One status LED shows open, closed or moving by colour or blink pattern; no power LED, buzzer or display, as the spec says.",
+   "No wireless is used; the ESP32 is chosen for its I2C and 5V pin, and it runs standalone without a phone or Wi-Fi.",
+   "The spool/pulley, cord or belt, track and mounting parts are mechanical and are listed in missing_from_catalog.",
+   "Nice-to-have manual buttons, stall detection and over-current protection were left out to keep the BOM simple."
+  ],
+  "clarifying_questions": [
+   "Should the curtain also close automatically (for example at sunset), or only open in the morning?",
+   "Is the curtain moved by a cord on a pulley, a belt on a track, or a rod turned directly? This decides the spool and end-stop placement.",
+   "Do you want a manual button to open or close the curtain on demand?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main controller: reads the light sensor and end-stops, runs the stepper sequence, drives the status LED",
+    "interface": "i2c",
+    "why": "3.3V GPIO and I2C for the BH1750, cheap and easy to program; its 5V pin can power the driver and the board from the adapter",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Ambient light sensor aimed at the window; gives lux for the sunrise threshold",
+    "interface": "i2c",
+    "why": "Outputs lux directly over I2C, so the threshold is a simple number in code and is not affected by ADC noise",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "stepper_driver",
+    "id": "uln2003_stepper_driver",
+    "quantity": 1,
+    "role": "Drives the 28BYJ-48 coils in sequence from four GPIO pins (IN1 to IN4), powered from the 5V adapter",
+    "interface": "gpio",
+    "why": "Simple 5V driver built for the 28BYJ-48 as the project requires; it has its own flyback protection",
+    "name": "ShillehTek ULN2003 5V 4-Phase Stepper Motor Driver Board (for 28BYJ-48)",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://shillehtek.com/blogs/shillehtek-product-manuals/shillehtek-5v-4-phase-stepper-motor-with-uln2003-driver-manual"
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Status LED: open, closed or moving",
+    "interface": "gpio",
+    "why": "Simple visual feedback as the spec requests",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led_r",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor for the status LED",
+    "interface": "gpio",
+    "why": "Limits LED current from the GPIO pin",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "endstop_open",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Open end-stop switch: stops the motor at fully open",
+    "interface": "gpio",
+    "why": "Uses the internal pull-up, wired between GPIO and GND",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "endstop_closed",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Closed end-stop switch: stops the motor at fully closed",
+    "interface": "gpio",
+    "why": "Uses the internal pull-up, wired between GPIO and GND",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "psu",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Wall adapter (5V 2A) supplying the ULN2003 driver and motor, and the ESP32 5V pin",
+    "interface": "power",
+    "why": "The 28BYJ-48 needs about 240 mA at 5V; 2A covers the motor and board with margin, and the spec says power comes from an adapter",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "arduino_nano",
+    "tradeoff": "Cheaper 5V board that drives the ULN2003 directly, but it has no wireless and its I2C runs at 5V next to the BH1750, so check the sensor module's level"
+   },
+   {
+    "replace_id": "push_button",
+    "with_id": "push_button",
+    "tradeoff": "Tactile buttons are a stand-in for limit switches; a roller-lever micro switch is more reliable on a moving cord"
+   }
+  ],
+  "power_plan": "A 5V 2A wall adapter (barrel jack to screw terminal) feeds the 5V rail. The ULN2003 driver and 28BYJ-48 motor run from 5V (about 240 mA while moving). The ESP32 is powered from the 5V pin, and its 3.3V rail feeds the BH1750. All grounds are common.",
+  "missing_from_catalog": [
+   "Spool or pulley on the 28BYJ-48 shaft, cord or belt, and the curtain track (mechanical)",
+   "Gear reduction or belt tensioner, if the spool needs one (mechanical)"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "BH1750 powered from the 3.3V rail"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data on default SDA pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock on default SCL pin"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "IN1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 1 control"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "IN2"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 2 control"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "IN3"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 3 control"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO14"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "IN4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Coil 4 control; boot-time PWM on this pin is harmless for the driver"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "status_led_r",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Status LED drive through series resistor"
+   },
+   {
+    "from": {
+     "instance_id": "status_led_r",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to LED anode"
+   },
+   {
+    "from": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "endstop_open",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Open end-stop input, internal pull-up enabled in firmware, active LOW"
+   },
+   {
+    "from": {
+     "instance_id": "endstop_open",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Switch to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "endstop_closed",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Closed end-stop input, internal pull-up enabled in firmware, active LOW"
+   },
+   {
+    "from": {
+     "instance_id": "endstop_closed",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Switch to ground"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor"
+    ],
+    "pullups": "onboard BH1750 module pull-ups"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adapter 5V feeds the ESP32 5V pin (red)"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "+"
+    },
+    "note": "Motor supply via driver screw terminal, not from a GPIO or the board 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "stepper_driver",
+     "pin": "-"
+    },
+    "note": "Motor supply ground to driver terminal (black)"
+   },
+   {
+    "from": {
+     "instance_id": "psu",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground between adapter and board"
+   }
+  ],
+  "firmware_pin_map": {
+   "STEPPER_IN1": "GPIO25",
+   "STEPPER_IN2": "GPIO26",
+   "STEPPER_IN3": "GPIO27",
+   "STEPPER_IN4": "GPIO14",
+   "LED_STATUS": "GPIO32",
+   "ENDSTOP_OPEN": "GPIO19",
+   "ENDSTOP_CLOSED": "GPIO18",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Power the ESP32 from the 5V adapter through the 5V pin; do not also connect USB power at the same time to avoid back-feeding.",
+   "Plug the 28BYJ-48 into the driver's white 5-pin JST socket in the only orientation that fits; set the driver's on/off jumper to ON.",
+   "Driver IN1-IN4 map to GPIO25, GPIO26, GPIO27, GPIO14. If you use Arduino Stepper.h, the order is IN1, IN3, IN2, IN4.",
+   "End-stops use the ESP32 internal pull-ups (INPUT_PULLUP): pressed = LOW. GPIO18 and GPIO19 are not input-only, so the pull-ups work.",
+   "BH1750 ADDR pin is left floating, giving address 0x23.",
+   "Build order: wire the ground network first, then the 3V3 sensor, then the driver and motor, then the LED and end-stops. Test the motor with the driver jumper ON and the curtain unloaded before attaching the cord.",
+   "Spool, cord or belt, track and end-stop mounting are mechanical and still need to be sourced."
+  ],
+  "safety_warnings": [
+   "Use only the 5V 2A regulated wall adapter; do not exceed its rating. The motor draws about 240 mA while moving.",
+   "Keep mains wiring inside the adapter enclosure; do not open the adapter.",
+   "The motor coils get warm when held; avoid continuous holding current if the curtain is stopped for long periods.",
+   "Do not drive the motor from a GPIO or the ESP32 5V pin; power it from the driver's + and - terminals only."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO14 is a strapping/boot-sensitive pin (Outputs a PWM signal at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO14"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 171,
+    "output_tokens": 1148,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 6720,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3575,
+    "output_tokens": 1230,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 5400,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 4,
+    "input_tokens": 47358,
+    "output_tokens": 11084,
+    "cache_read_tokens": 59565,
+    "cache_write_tokens": 0,
+    "latency_ms": 42981,
+    "initial_error_codes": [
+     "SCHEMA"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "parts": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 19648,
+    "output_tokens": 3282,
+    "cache_read_tokens": 4060,
+    "cache_write_tokens": 0,
+    "latency_ms": 16565,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 7042,
+    "output_tokens": 2042,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 9668,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 6316,
+    "output_tokens": 4975,
+    "cache_read_tokens": 2386,
+    "cache_write_tokens": 0,
+    "latency_ms": 20165,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4825,
+    "output_tokens": 1530,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 8065,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 112730,
+  "est_cost_usd": 0.022238
+ },
+ "sourcing": [
+  {
+   "request": "ULN2003 stepper motor driver board (5V, 4-phase, 4 IN pins, 5-pin header for 28BYJ-48)",
+   "status": "found",
+   "id": "uln2003_stepper_driver",
+   "name": "ShillehTek ULN2003 5V 4-Phase Stepper Motor Driver Board (for 28BYJ-48)",
+   "urls": [
+    "https://shillehtek.com/blogs/shillehtek-product-manuals/shillehtek-5v-4-phase-stepper-motor-with-uln2003-driver-manual"
+   ],
+   "reason": ""
+  },
+  {
+   "request": "28BYJ-48 5V stepper motor (geared unipolar, 5-wire, about 240 mA at 5V)",
+   "status": "known",
+   "id": "uln2003_stepper_driver",
+   "name": "ShillehTek ULN2003 5V 4-Phase Stepper Motor Driver Board (for 28BYJ-48)",
+   "urls": [],
+   "reason": ""
+  }
+ ]
+}

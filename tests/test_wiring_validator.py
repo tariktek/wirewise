@@ -93,6 +93,48 @@ def test_shared_i2c_bus_is_not_a_conflict():
     assert codes(check("esp32_devkitc", parts, edges)) == []
 
 
+BAT_MON = {"bat1": "battery_18650", "chg1": "tp4056_charger", "boost1": "mt3608_boost", "div1": "voltage_divider"}
+BAT_MON_EDGES = [edge("bat1.BAT+", "chg1.B+"), edge("bat1.BAT-", "chg1.B-"), edge("chg1.OUT+", "boost1.VIN+"),
+                 edge("chg1.OUT-", "boost1.VIN-"), edge("chg1.OUT-", "board.GND"), edge("boost1.VOUT+", "board.5V"),
+                 edge("boost1.VOUT-", "board.GND"), edge("chg1.OUT+", "div1.IN"), edge("div1.GND", "board.GND")]
+
+
+def test_battery_voltage_read_through_a_divider_is_one_signal():
+    edges = BAT_MON_EDGES + [edge("div1.OUT", "board.GPIO34")]
+    assert "PIN_CONFLICT" not in codes(check("esp32_devkitc", BAT_MON, edges), "error")
+
+
+def test_divider_reading_and_another_signal_on_one_pin():
+    parts = {**BAT_MON, "dht1": "dht22"}
+    edges = BAT_MON_EDGES + powered("dht1") + [edge("div1.OUT", "board.GPIO32"), edge("dht1.DATA", "board.GPIO32")]
+    assert "PIN_CONFLICT" in codes(check("esp32_devkitc", parts, edges), "error")
+
+
+# --- SELF_CONNECTION / SHORTED_PART -------------------------------------------------------------
+
+LED = {"led1": "led_5mm", "r1": "resistor_330r"}
+LED_EDGES = [edge("board.GPIO25", "r1.1"), edge("r1.2", "led1.A"), edge("led1.K", "board.GND")]
+
+
+def test_wire_from_a_pin_to_itself():
+    assert "SELF_CONNECTION" in codes(check("esp32_devkitc", LED, LED_EDGES + [edge("led1.A", "led1.A")]), "error")
+
+
+def test_led_with_series_resistor_is_clean():
+    assert codes(check("esp32_devkitc", LED, LED_EDGES)) == []
+
+
+def test_resistor_with_a_wire_around_it_is_shorted():
+    r = check("esp32_devkitc", LED, LED_EDGES + [edge("board.GPIO25", "led1.A")])
+    assert "SHORTED_PART" in codes(r, "error")
+
+
+def test_relay_contact_bridged_by_a_wire_is_shorted():
+    edges = STRIP_BASE + [edge("psu1.+5V", "rly1.COM"), edge("rly1.NO", "strip1.5V"), edge("psu1.+5V", "strip1.5V")]
+    r = check("esp32_devkitc", {**STRIP, "r1": "resistor_330r"}, edges)
+    assert "SHORTED_PART" in codes(r, "error")
+
+
 # --- INPUT_ONLY_AS_OUTPUT -----------------------------------------------------------------------
 
 def test_input_only_pin_driving_relay():
@@ -344,6 +386,25 @@ def test_power_pin_that_never_reaches_a_supply():
     assert "MISSING_POWER" in codes(r, "error")
 
 
+STRIP = {"psu1": "adapter_5v_2a", "rly1": "relay_1ch", "strip1": "ws2812b_strip"}
+STRIP_BASE = [edge("psu1.GND", "board.GND"), edge("rly1.VCC", "board.5V"), edge("rly1.GND", "board.GND"),
+              edge("rly1.IN", "board.GPIO25"), edge("strip1.DIN", "board.GPIO26", "r1"),
+              edge("strip1.GND", "psu1.GND")]
+
+
+def test_power_switched_by_a_relay_reaches_its_supply():
+    # The strip's 5V goes through the relay contact (COM -> NO): powered when the relay closes.
+    edges = STRIP_BASE + [edge("psu1.+5V", "rly1.COM"), edge("rly1.NO", "strip1.5V")]
+    r = check("esp32_devkitc", {**STRIP, "r1": "resistor_330r"}, edges)
+    assert "MISSING_POWER" not in codes(r, "error")
+
+
+def test_relay_contact_with_no_supply_behind_it():
+    edges = STRIP_BASE + [edge("rly1.NO", "strip1.5V")]  # COM goes nowhere
+    r = check("esp32_devkitc", {**STRIP, "r1": "resistor_330r"}, edges)
+    assert "MISSING_POWER" in codes(r, "error")
+
+
 def test_unconnected_required_pin():
     r = check("esp32_devkitc", US, powered("us1", rail="5V") + [edge("us1.ECHO", "board.GPIO27", "div1")],
               )
@@ -436,3 +497,84 @@ def test_issues_carry_pin_refs():
     r = check("esp32_devkitc", US, US_BASE + [edge("us1.ECHO", "board.GPIO27")])
     issue = r.errors[0]
     assert issue.pins == ["us1.ECHO", "board.GPIO27"] and issue.instance_ids == ["us1", "board"]
+
+
+# --- power switches (SPDT toggle: COM / NO / NC), VIA_NOT_HELPER -----------------------------------
+
+def _switch_catalog():
+    from app.catalog import load_catalog
+    from app.models import Component
+
+    cat = load_catalog(learn=False)
+    cat.components["test_toggle"] = Component.model_validate({
+        "id": "test_toggle", "name": "SPDT toggle switch", "category": "passive_helper", "interfaces": ["gpio"],
+        "price_tier": "low",
+        "pins": [{"name": n, "type": "passive"} for n in ("COM", "NO", "NC")]})
+    return cat
+
+
+SW = {"cell": "battery_18650", "chg": "tp4056_charger", "sw": "test_toggle", "boost": "mt3608_boost"}
+SW_BASE = [edge("cell.BAT+", "chg.B+"), edge("cell.BAT-", "chg.B-"), edge("chg.OUT-", "boost.VIN-"),
+           edge("boost.VOUT+", "board.5V"), edge("boost.VOUT-", "board.GND")]
+
+
+def check_sw(edges, parts=SW):
+    return validate_wiring(make_bom("esp32_devkitc", parts), Wiring(connections=edges), _switch_catalog())
+
+
+def test_power_through_a_toggle_switch_reaches_its_supply():
+    # COM from the charger, NO to the boost, NC left free (SPDT used as on/off): a clean plan.
+    r = check_sw(SW_BASE + [edge("chg.OUT+", "sw.COM"), edge("sw.NO", "boost.VIN+")])
+    assert codes(r, "error") == []
+
+
+def test_toggle_switch_with_nothing_behind_it():
+    r = check_sw(SW_BASE + [edge("sw.NO", "boost.VIN+")])  # COM goes nowhere
+    assert "MISSING_POWER" in codes(r, "error")
+
+
+def test_toggle_switch_with_no_throw_wired():
+    r = check_sw(SW_BASE + [edge("chg.OUT+", "sw.COM"), edge("chg.OUT+", "boost.VIN+")])
+    errs = [i.message for i in r.errors if i.code == "UNCONNECTED_REQUIRED_PIN"]
+    assert errs == ["sw.NO must be connected.", "sw.NC must be connected."]
+
+
+def test_spare_wire_from_com_to_the_free_throw_is_harmless():
+    # Seen with Haiku: NC tied back to COM. The switch still opens and closes COM -> NO.
+    r = check_sw(SW_BASE + [edge("chg.OUT+", "sw.COM"), edge("sw.NO", "boost.VIN+"), edge("sw.NC", "sw.COM")])
+    assert codes(r, "error") == []
+
+
+def test_toggle_switch_jumpered_is_bypassed():
+    r = check_sw(SW_BASE + [edge("chg.OUT+", "sw.COM"), edge("sw.NO", "boost.VIN+"), edge("sw.NO", "sw.COM")])
+    assert codes(r, "error") == ["SHORTED_PART"]
+
+
+def test_switch_named_in_via_is_not_wired():
+    # Seen with Haiku: "charger OUT+ -> boost VIN+ via power_switch", the switch pins never wired.
+    r = check_sw(SW_BASE + [edge("chg.OUT+", "boost.VIN+", "sw")])
+    assert "VIA_NOT_HELPER" in codes(r, "error")
+
+
+def test_resistor_and_divider_in_via_are_fine():
+    parts = {"lux1": "bh1750", "r1": "resistor_4k7_pullup", "us1": "hc_sr04", "div1": "voltage_divider",
+             "led1": "led_5mm", "rl": "resistor_330r"}
+    edges = [edge("div1.IN", "us1.ECHO"), edge("div1.OUT", "board.GPIO27"), edge("div1.GND", "board.GND"),
+             edge("us1.ECHO", "board.GPIO27", "div1"), edge("lux1.SDA", "board.GPIO21", "r1"),
+             edge("board.GPIO25", "led1.A", "rl"), edge("rl.1", "board.GPIO25"), edge("rl.2", "led1.A")]
+    assert "VIA_NOT_HELPER" not in codes(check("esp32_devkitc", parts, edges))
+
+
+def test_missing_power_names_the_supplies_that_fit():
+    r = check_sw(SW_BASE + [edge("sw.NO", "boost.VIN+")])  # COM goes nowhere
+    msg = next(i.message for i in r.errors if i.code == "MISSING_POWER")
+    assert "Supplies in this plan that fit:" in msg and "chg.OUT+" in msg and "cell.BAT+" in msg
+    assert "boost.VOUT+" not in msg  # not its own output
+
+
+def test_missing_power_hint_matches_the_part_voltage():
+    parts = {"lock": "relay_1ch"}
+    r = validate_wiring(make_bom("esp32_devkitc", parts), Wiring(connections=[edge("lock.GND", "board.GND"),
+                        edge("lock.IN", "board.GPIO25")]), _switch_catalog())
+    msg = next(i.message for i in r.errors if i.code == "MISSING_POWER")
+    assert "board.5V" in msg and "board.3V3" not in msg  # the relay is a 5V part

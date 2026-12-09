@@ -1,0 +1,618 @@
+{
+ "spec": {
+  "product_type": "Akıllı Sera Sulama Sistemi",
+  "summary": "Seradaki sıcaklık, nem ve toprak nemini ölçen, toprak kuruduğunda otomatik olarak su pompasını çalıştıran ve verileri WiFi üzerinden telefona ileten bir otomasyon sistemi.",
+  "use": "Sera sahibi tarafından bitkilerin sulama ve ortam takibini otomatik olarak yapmak için kullanılır.",
+  "environment": "Sera ortamı (nemli ve sıcak)",
+  "inputs": [
+   "Sıcaklık ve nem sensörü",
+   "Toprak nem sensörü"
+  ],
+  "outputs": [
+   "Su pompası (röle üzerinden)",
+   "Telefona veri aktarımı"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "adapter",
+  "assumptions": [
+   "Sistem bir USB veya priz adaptörü ile çalışacak şekilde tasarlandı",
+   "WiFi bağlantısı yerel bir ağ üzerinden telefon uygulamasına veya arayüze veri göndermek için kullanılacak"
+  ],
+  "clarifying_questions": [
+   "Pompanın çalışması için harici bir röle modülü ve su pompası kullanılacak, sistem su geçirmez bir kutuya mı monte edilecek?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Sıcaklık ve nem sensörü",
+    "why": "Seradaki ortam koşullarını ölçmek için gereklidir.",
+    "sources": [
+     "https://invest.fonbulucu.com/NZCVR4"
+    ]
+   },
+   {
+    "feature": "Toprak nem sensörü",
+    "why": "Toprağın kuruluk derecesini tespit ederek sulamayı tetiklemek zorunludur.",
+    "sources": [
+     "https://serakurulumu.com/hizmet/akilli-sera-sulama-ve-gubreleme-otomasyon-sistemleri"
+    ]
+   },
+   {
+    "feature": "Röle ve Su Pompası Kontrolü",
+    "why": "Otomatik sulama için su pompasını güvenli şekilde açıp kapatmayı sağlar.",
+    "sources": [
+     "https://kansusulama.com/sera-sulama-sistemleri.html"
+    ]
+   },
+   {
+    "feature": "WiFi Modülü / Kablosuz Bağlantı",
+    "why": "Verilerin telefona aktarılması ve uzaktan takip için gereklidir.",
+    "sources": [
+     "https://store.esular.com/sera-sicaklik-olcumu-ve-pencere-kontrolu-kampanya"
+    ]
+   },
+   {
+    "feature": "Güç Adaptörü Girişi (Güç Kaynağı)",
+    "why": "Sistemin sürekli ve kesintisiz çalışabilmesi için enerji sağlar.",
+    "sources": [
+     "https://invest.fonbulucu.com/NZCVR4"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Durum LED Göstergeleri",
+    "why": "Cihazın ve WiFi bağlantısının durumunu görsel olarak takip etmeyi sağlar.",
+    "sources": []
+   },
+   {
+    "feature": "Manuel Sulama Butonu",
+    "why": "Sensörlerden bağımsız olarak anlık manuel sulama yapılmasına imkan tanır.",
+    "sources": []
+   },
+   {
+    "feature": "Su Geçirmez Muhafaza Kutusu",
+    "why": "Nemli sera ortamında elektronik devreleri korumak için faydalıdır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Akıllı Sera – Teknoser Seracılık",
+    "url": "https://teknoserseracilik.com/akilli-sera"
+   },
+   {
+    "title": "Anahtar Teslim Sera ve Akıllı Sera Sistemleri | AST SERA",
+    "url": "https://www.astserasistemleri.com"
+   },
+   {
+    "title": "SeraCell Akıllı Sera Sistemi",
+    "url": "https://invest.fonbulucu.com/NZCVR4"
+   },
+   {
+    "title": "Akıllı sera sulama ve gübreleme otomasyon sistemleri",
+    "url": "https://serakurulumu.com/hizmet/akilli-sera-sulama-ve-gubreleme-otomasyon-sistemleri"
+   },
+   {
+    "title": "esular - Sera Akıllı Sulama ve Otomasyon Paketleri",
+    "url": "https://store.esular.com/sera-sicaklik-olcumu-ve-pencere-kontrolu-kampanya"
+   },
+   {
+    "title": "Sera Sulama Sistemleri - Sera Sulama Otomasyon Sistemleri",
+    "url": "https://kansusulama.com/sera-sulama-sistemleri.html"
+   },
+   {
+    "title": "Tarımda Akıllı Sera Sistemleri: Otomasyon, Enerji ve Verimlilik",
+    "url": "https://wingardium.com.tr/blog/tarim-teknolojileri/akilli-sera-sistemleri"
+   },
+   {
+    "title": "Akıllı Sera: Sensör Verisiyle Sulama ve İklim Kontrolü | YZ Uzman",
+    "url": "https://yzuzman.com/blog/akilli-sera-sensor-verisiyle-sulama-iklim-kontrolu"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM eksiksiz ve projeye tamamen uygundur. ESP32, sıcaklık/nem sensörü, kapasitif toprak nem sensörü, röle, su pompası ve 5V adaptör doğru seçilmiştir.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Sıcaklık ve nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "dht_sensor"
+     ]
+    },
+    {
+     "feature": "Toprak nem sensörü",
+     "status": "covered",
+     "instance_ids": [
+      "soil_sensor"
+     ]
+    },
+    {
+     "feature": "Röle ve Su Pompası Kontrolü",
+     "status": "covered",
+     "instance_ids": [
+      "pump_relay",
+      "water_pump"
+     ]
+    },
+    {
+     "feature": "WiFi Modülü / Kablosuz Bağlantı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Güç Adaptörü Girişi (Güç Kaynağı)",
+     "status": "covered",
+     "instance_ids": [
+      "power_supply"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "Sistem bağlantıları, pin seçimleri ve güç dağıtımı projenin gereksinimlerini eksiksiz karşılayacak şekilde doğru bir şekilde yapılmıştır.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Seradaki sıcaklık, nem ve toprak nemini ölçen, toprak kuruduğunda otomatik sulama yapan ve Wi-Fi ile veri aktaran akıllı sera otomasyon sistemi.",
+  "assumptions": [
+   "Sistem bir USB veya priz adaptörü ile sürekli beslenecek.",
+   "WiFi bağlantısı ESP32 üzerinden yerel ağa bağlanarak kurulacak."
+  ],
+  "clarifying_questions": [
+   "Pompa için harici bir 5V güç kaynağı kullanmak ister misiniz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Ana kontrolcü ve WiFi modülü",
+    "interface": "wifi",
+    "why": "Wi-Fi özelliği, yeterli ADC ve GPIO pinleri ile bu proje için idealdir.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "dht_sensor",
+    "id": "dht22",
+    "quantity": 1,
+    "role": "Sıcaklık ve nem ölçümü",
+    "interface": "gpio",
+    "why": "Ortam sıcaklığını ve nemini hassas bir şekilde ölçer.",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_sensor",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Toprak nemini ölçme",
+    "interface": "adc",
+    "why": "Kapasitif yapısı sayesinde korozyona uğramadan uzun süre toprak nemini ölçer.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pump_relay",
+    "id": "relay_1ch",
+    "quantity": 1,
+    "role": "Su pompasını anahtarlama",
+    "interface": "gpio",
+    "why": "Mikrokontrolcünün düşük sinyali ile yüksek akımlı pompayı güvenle çalıştırır.",
+    "name": "1-Channel 5V Relay Module (opto-isolated)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "water_pump",
+    "id": "water_pump_5v",
+    "quantity": 1,
+    "role": "Su pompası",
+    "interface": "power",
+    "why": "Toprak kuruduğunda otomatik olarak su basmak için kullanılır.",
+    "name": "Mini Submersible Water Pump (3-6V DC)",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_supply",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Sistem güç kaynağı",
+    "interface": "power",
+    "why": "ESP32 ve su pompasına yeterli akımı sağlayan 5V adaptör.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "wiring_kit",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Devre bağlantıları",
+    "interface": "gpio",
+    "why": "Sensörlerin ve rölenin kolayca bağlanması için.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "dht22",
+    "with_id": "bme280",
+    "tradeoff": "BME280 ayrıca basınç da ölçer ancak daha yüksek maliyetlidir."
+   }
+  ],
+  "power_plan": "5V 2A adaptör, ESP32 kartını ve röle üzerinden su pompasını besler. ESP32 dahili regülatörü ile 3.3V mantık gerilimini sağlar.",
+  "missing_from_catalog": [
+   "Su geçirmez muhafaza kutusu",
+   "Silikon hortum"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "dht_sensor",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "DHT22 veri sinyali"
+   },
+   {
+    "from": {
+     "instance_id": "soil_sensor",
+     "pin": "AOUT"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "Kapasitif toprak nemi analog çıkışı (WiFi kullanıldığı için ADC1 pinine bağlandı)"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "IN"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Röle tetikleme sinyali"
+   }
+  ],
+  "buses": [],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "Adaptör 5V çıkışı ESP32 5V pinine bağlanır"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak hattı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "VCC"
+    },
+    "note": "Röle VCC beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "GND"
+    },
+    "note": "Röle GND bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "dht_sensor",
+     "pin": "VCC"
+    },
+    "note": "DHT22 sensör güç beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "dht_sensor",
+     "pin": "GND"
+    },
+    "note": "DHT22 toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "soil_sensor",
+     "pin": "VCC"
+    },
+    "note": "Toprak nem sensörü beslemesi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_sensor",
+     "pin": "GND"
+    },
+    "note": "Toprak nem sensörü toprak bağlantısı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "pump_relay",
+     "pin": "COM"
+    },
+    "note": "Su pompası artı kutbu röle COM (veya NO) üzerinden beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "pump_relay",
+     "pin": "NO"
+    },
+    "to": {
+     "instance_id": "water_pump",
+     "pin": "M+"
+    },
+    "note": "Röle çıkışından pompaya enerji aktarımı"
+   },
+   {
+    "from": {
+     "instance_id": "power_supply",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "water_pump",
+     "pin": "M-"
+    },
+    "note": "Su pompası eksi kutbu adaptör GND'ye bağlanır"
+   }
+  ],
+  "firmware_pin_map": {
+   "DHT_PIN": "GPIO4",
+   "SOIL_PIN": "GPIO32",
+   "RELAY_PIN": "GPIO25"
+  },
+  "wiring_notes": [
+   "ESP32 WiFi etkinken ADC2 pinlerini kullanamaz; bu yüzden toprak nem sensörü ADC1 özellikli GPIO32 pinine bağlanmıştır.",
+   "5V adaptörün GND hattı ile ESP32 GND hattı mutlaka birbirine bağlanmalıdır.",
+   "Su pompasını doğrudan mikrokontrolcü pinlerinden çalıştırmayın, mutlaka röle modülü kullanın."
+  ],
+  "safety_warnings": [
+   "Su pompası ve röle yüksek akım çeker; 5V güç kaynağının yeterli akım (2A) sağladığından emin olun.",
+   "Su pompası kesinlikle susuz (kuru) çalıştırılmamalıdır, aksi takdirde motor yanabilir.",
+   "Sensörlerin elektronik kısımlarını su temasından koruyunuz (özellikle toprak nem sensörünün üst kısmını izole edin)."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1036,
+    "output_tokens": 252,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1404,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2918,
+    "output_tokens": 449,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1660,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10895,
+    "output_tokens": 707,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2487,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3401,
+    "output_tokens": 231,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 929,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4887,
+    "output_tokens": 1071,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3219,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2593,
+    "output_tokens": 61,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 628,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 14234,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

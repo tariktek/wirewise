@@ -1,0 +1,486 @@
+{
+ "spec": {
+  "product_type": "Desk thermometer and hygrometer",
+  "summary": "A compact desktop device that measures room temperature and humidity and displays the readings on a small OLED screen.",
+  "use": "Used by anyone at a desk to monitor indoor climate conditions.",
+  "environment": "Indoor desk environment",
+  "inputs": [
+   "Temperature and humidity sensor"
+  ],
+  "outputs": [
+   "Small OLED screen for displaying temperature and humidity"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Uses a standard DHT22 or similar temperature and humidity sensor",
+   "Powered via USB from a desktop or wall charger",
+   "No external communication link required as it is a standalone desk gadget"
+  ],
+  "clarifying_questions": [
+   "Would you like a buzzer alarm to sound if the temperature or humidity goes outside a set range?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Temperature and humidity sensor",
+    "why": "A temperature and humidity sensor is required to measure ambient room conditions.",
+    "sources": [
+     "https://www.amazon.com/UMLIFE-Hygrometer-Thermometer-Temperature-Electronic/dp/B08RYDMDJF"
+    ]
+   },
+   {
+    "feature": "OLED display screen",
+    "why": "An OLED screen is necessary to display the temperature and humidity readings to the user.",
+    "sources": [
+     "https://top5best.com/desktop-thermometer-indoor"
+    ]
+   },
+   {
+    "feature": "USB power connector",
+    "why": "A USB interface or power input is required to supply electrical power from a charger or computer.",
+    "sources": []
+   },
+   {
+    "feature": "Microcontroller or processing unit",
+    "why": "A microcontroller is needed to read sensor data and drive the display.",
+    "sources": [
+     "https://github.com/topics/hygrometer"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Reset or configuration button",
+    "why": "A push button allows the user to switch units or reset minimum and maximum readings.",
+    "sources": [
+     "https://www.austscientific.com.au/product/thermometer-hygrometer-10-to-50c-10-to-90-rh-with-max-min-on-both-parameters"
+    ]
+   },
+   {
+    "feature": "Comfort level indicator icon",
+    "why": "A visual smiley or comfort scale helps users quickly understand if current humidity and temperature are healthy.",
+    "sources": [
+     "https://www.facebook.com/ICStation2013/videos/meet-the-new-3-in-1-diy-thermometer-hygrometer-clock-kit-from-icstation-what-it-/1482645871588064"
+    ]
+   },
+   {
+    "feature": "Min/Max memory tracking",
+    "why": "Tracking peak high and low values over time gives better insight into indoor climate fluctuations.",
+    "sources": [
+     "https://top5best.com/desktop-thermometer-indoor"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Top 5 Best Desktop Thermometer Indoor (Most Popular Choices (2026))",
+    "url": "https://top5best.com/desktop-thermometer-indoor"
+   },
+   {
+    "title": "ICStation.com on Facebook: \"Meet the new 3-in-1 DIY Thermometer, Hygrometer & Clock kit from ICSTATION! What it does: Real-time …\"",
+    "url": "https://www.facebook.com/ICStation2013/videos/meet-the-new-3-in-1-diy-thermometer-hygrometer-clock-kit-from-icstation-what-it-/1482645871588064"
+   },
+   {
+    "title": "Thermometer and Hygrometer | In Stock | Australian Scientific",
+    "url": "https://www.austscientific.com.au/product/thermometer-hygrometer-10-to-50c-10-to-90-rh-with-max-min-on-both-parameters"
+   },
+   {
+    "title": "hygrometer · GitHub Topics · GitHub",
+    "url": "https://github.com/topics/hygrometer"
+   },
+   {
+    "title": "BaldrTherm Digital Thermometer & Hygrometer - Temp Humidity Meter – BALDR Electronic",
+    "url": "https://www.baldrelectronic.com/products/baldrtherm-digital-thermometer-and-hygrometer-meter"
+   },
+   {
+    "title": "DIY Clock/calendar/thermometer/hygrometer/IR receiver BK7231T MAX7219 DHT11",
+    "url": "https://www.elektroda.com/news/news4073144.html"
+   },
+   {
+    "title": "Best Indoor Thermometers: Top 5 Room Monitors & Hygrometers",
+    "url": "https://www.youtube.com/watch?v=AhB0zAUlS1Y"
+   },
+   {
+    "title": "Amazon.com: UMLIFE 5PCS Hygrometer Thermometer Sensor DHT22 Digital Temperature and Humidity Module AM2302 Temperature Humidity Gauge Monitor for Electronic Practice DIY Replace SHT11 SHT15 : Applianc",
+    "url": "https://www.amazon.com/UMLIFE-Hygrometer-Thermometer-Temperature-Electronic/dp/B08RYDMDJF"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM successfully includes all necessary components for a desk thermometer and hygrometer with a microcontroller, DHT22 sensor, and SSD1306 OLED display.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Temperature and humidity sensor",
+     "status": "covered",
+     "instance_ids": [
+      "sensor_temp_humidity"
+     ]
+    },
+    {
+     "feature": "OLED display screen",
+     "status": "covered",
+     "instance_ids": [
+      "display_oled"
+     ]
+    },
+    {
+     "feature": "USB power connector",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Microcontroller or processing unit",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is complete, correct, and follows best practices for connecting the ESP32 to the DHT22 and SSD1306 OLED display.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A desk thermometer and hygrometer featuring an ESP32 microcontroller, a DHT22 temperature/humidity sensor, and an SSD1306 OLED display.",
+  "assumptions": [
+   "Assumed a USB desk gadget powered via a standard USB cable.",
+   "Used DHT22 for reliable temperature and humidity measurement.",
+   "Used SSD1306 0.96 inch OLED for displaying the readings."
+  ],
+  "clarifying_questions": [
+   "Would you like an active buzzer to sound an alarm when temperature or humidity exceeds comfortable thresholds?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller for reading the sensor and updating the display",
+    "interface": "i2c",
+    "why": "Reliable, easy to program, and features both I2C and GPIO interfaces",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "sensor_temp_humidity",
+    "id": "dht22",
+    "quantity": 1,
+    "role": "Measures ambient room temperature and relative humidity",
+    "interface": "gpio",
+    "why": "High accuracy and simple 1-wire digital protocol",
+    "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "display_oled",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Displays temperature and humidity values to the user",
+    "interface": "i2c",
+    "why": "Crisp 0.96 inch I2C OLED screen, perfect for a desktop device",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "bme280",
+    "with_id": "dht22",
+    "tradeoff": "BME280 adds barometric pressure and precise I2C reading, but costs slightly more than DHT22."
+   }
+  ],
+  "power_plan": "Powered via micro-USB / USB-C cable connected to the ESP32-DevKitC board from a standard USB wall adapter or computer port (5V).",
+  "missing_from_catalog": [
+   "3D-printed or laser-cut desk enclosure"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "sensor_temp_humidity",
+     "pin": "DATA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "DHT22 single-wire data line"
+   },
+   {
+    "from": {
+     "instance_id": "display_oled",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C data line"
+   },
+   {
+    "from": {
+     "instance_id": "display_oled",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C clock line"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c_bus",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "display_oled"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "sensor_temp_humidity",
+     "pin": "VCC"
+    },
+    "note": "Power DHT22 sensor with 3.3V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "sensor_temp_humidity",
+     "pin": "GND"
+    },
+    "note": "Ground DHT22 sensor"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display_oled",
+     "pin": "VCC"
+    },
+    "note": "Power OLED display with 3.3V"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display_oled",
+     "pin": "GND"
+    },
+    "note": "Ground OLED display"
+   }
+  ],
+  "firmware_pin_map": {
+   "DHT_PIN": "GPIO4",
+   "I2C_SDA": "GPIO21",
+   "I2C_SCL": "GPIO22"
+  },
+  "wiring_notes": [
+   "Verify the pin order on the SSD1306 OLED module as VCC and GND pins can sometimes be swapped on cheap clones.",
+   "The DHT22 3-pin module includes an onboard pull-up resistor."
+  ],
+  "safety_warnings": [
+   "Standard USB power is used; avoid shorting 3V3 or 5V rails to GND."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1016,
+    "output_tokens": 175,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1499,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 9621,
+    "output_tokens": 1390,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 4989,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10607,
+    "output_tokens": 455,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 2156,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2924,
+    "output_tokens": 158,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 844,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4017,
+    "output_tokens": 637,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1873,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1845,
+    "output_tokens": 60,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 775,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 20224,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

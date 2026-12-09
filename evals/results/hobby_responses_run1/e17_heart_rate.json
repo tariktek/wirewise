@@ -1,0 +1,510 @@
+{
+ "spec": {
+  "product_type": "Desktop heart rate monitor",
+  "summary": "A compact desktop device that measures the user's heart rate via a finger sensor and displays the BPM in real time on a small screen.",
+  "use": "Used on a desk by an individual to check their heart rate at a glance.",
+  "environment": "Indoor, desktop use",
+  "inputs": [
+   "Finger pulse sensor (optical heart rate sensor)"
+  ],
+  "outputs": [
+   "Small OLED display (showing BPM)"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Device is powered via USB since it sits on a desk or table next to the user",
+   "OLED display used for showing the BPM number",
+   "Finger pulse sensor (e.g. MAX30102 or similar optical sensor) used for heart rate detection"
+  ],
+  "clarifying_questions": [
+   "Do you want this device to connect to a phone or computer via Bluetooth or USB, or should it work entirely on its own?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Microcontroller / Processing Unit",
+    "why": "A microcontroller is required to read data from the optical pulse sensor, calculate the beats per minute (BPM), and drive the display.",
+    "sources": [
+     "https://www.aivon.com/blog/pcb-application/build-your-own-heart-rate-monitor-a-beginners-custom-pcb-guide",
+     "https://www.instructables.com/DIY-Arduino-Heart-Rate-Monitor-With-MAX30102-and-O"
+    ]
+   },
+   {
+    "feature": "Optical heart rate sensor (Finger pulse sensor)",
+    "why": "An optical sensor such as the MAX30102 is necessary to optically detect blood volume pulses in the user's finger.",
+    "sources": [
+     "https://www.aivon.com/blog/pcb-application/build-your-own-heart-rate-monitor-a-beginners-custom-pcb-guide",
+     "https://www.instructables.com/DIY-Arduino-Heart-Rate-Monitor-With-MAX30102-and-O"
+    ]
+   },
+   {
+    "feature": "OLED display",
+    "why": "A small screen is required to show the real-time BPM value to the user on their desktop.",
+    "sources": [
+     "https://www.aivon.com/blog/pcb-application/build-your-own-heart-rate-monitor-a-beginners-custom-pcb-guide",
+     "https://www.instructables.com/DIY-Arduino-Heart-Rate-Monitor-With-MAX30102-and-O"
+    ]
+   },
+   {
+    "feature": "USB power input connector",
+    "why": "The device is specified to be powered via USB for desktop use.",
+    "sources": [
+     "https://www.instructables.com/DIY-Arduino-Heart-Rate-Monitor-With-MAX30102-and-O"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Power status LED",
+    "why": "Provides a quick visual indication that the desktop monitor is receiving power and is turned on.",
+    "sources": []
+   },
+   {
+    "feature": "Heartbeat indicator LED / icon",
+    "why": "Blhes or flashes in sync with the detected pulse to give immediate visual feedback per heartbeat.",
+    "sources": [
+     "https://www.aivon.com/blog/pcb-application/build-your-own-heart-rate-monitor-a-beginners-custom-pcb-guide"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "The Best Heart Rate Monitors We've Tested for 2026 | PCMag",
+    "url": "https://www.pcmag.com/picks/the-best-heart-rate-monitors"
+   },
+   {
+    "title": "Build Your Own Heart Rate Monitor: A Beginner's Custom PCB Guide",
+    "url": "https://www.aivon.com/blog/pcb-application/build-your-own-heart-rate-monitor-a-beginners-custom-pcb-guide"
+   },
+   {
+    "title": "Top Rated Heart Rate Monitors - Best Buy",
+    "url": "https://www.bestbuy.com/site/shop/best-heart-rate-monitors"
+   },
+   {
+    "title": "How to Build a Heart Rate Monitor & Alarm Circuit",
+    "url": "https://www.circuits-diy.com/how-to-build-a-heart-rate-monitor-alarm-circuit"
+   },
+   {
+    "title": "Best heart rate monitors 2026: Chest straps, watches, and rings we trust",
+    "url": "https://www.wareable.com/fitness-trackers/best-heart-rate-monitor-and-watches"
+   },
+   {
+    "title": "Building a Simple Heart Rate Monitor with a Custom PCB: A Beginner's Project",
+    "url": "https://www.allpcb.com/es-ES/blog/pcb-knowledge/building-a-simple-heart-rate-monitor-with-a-custom-pcb-a-beginners-project.html"
+   },
+   {
+    "title": "Effective Use of a Heart Rate Monitor: Tips",
+    "url": "https://www.scosche.com/blog/post/effective-use-of-a-heart-rate-monitor-tips"
+   },
+   {
+    "title": "DIY Arduino Heart Rate Monitor With MAX30102 and OLED Display : 7 Steps (with Pictures) - Instructables",
+    "url": "https://www.instructables.com/DIY-Arduino-Heart-Rate-Monitor-With-MAX30102-and-O"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM completely satisfies the product requirements with appropriate parts for a desktop heart rate monitor.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Microcontroller / Processing Unit",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Optical heart rate sensor (Finger pulse sensor)",
+     "status": "covered",
+     "instance_ids": [
+      "heart_sensor"
+     ]
+    },
+    {
+     "feature": "OLED display",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "feature": "USB power input connector",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan correctly connects both I2C devices to the shared I2C0 bus on the Raspberry Pi Pico W with proper power and ground connections.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Desktop heart rate monitor that reads pulse via a finger sensor and displays BPM on an OLED screen.",
+  "assumptions": [
+   "Device is powered via USB since it sits on a desk or table next to the user",
+   "OLED display used for showing the BPM number",
+   "MAX30102 optical sensor used for heart rate detection"
+  ],
+  "clarifying_questions": [
+   "Do you want this device to connect to a phone or computer via Bluetooth or USB, or should it work entirely on its own?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main microcontroller board",
+    "interface": "usb",
+    "why": "Cheap, reliable, has I2C and USB power.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "heart_sensor",
+    "id": "max30102",
+    "quantity": 1,
+    "role": "Measures heart rate and SpO2 from the finger",
+    "interface": "i2c",
+    "why": "Standard optical pulse sensor breakout module with I2C interface.",
+    "name": "MAX30102 Heart-Rate & SpO2 Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "Displays real-time BPM on the desktop screen",
+    "interface": "i2c",
+    "why": "Clear, low-power small OLED display with I2C interface.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "wiring",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Breadboard and jumper wires for prototype assembly",
+    "interface": "gpio",
+    "why": "Convenient for connecting components without soldering.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Larger board, fewer USB native features but standard dev kit."
+   }
+  ],
+  "power_plan": "Powered via USB (5V) from a standard USB charger or computer port, with on-board 3.3V regulation supplying the microcontroller, sensor, and display.",
+  "missing_from_catalog": [
+   "3D-printed desktop enclosure for the electronics"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "heart_sensor",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA data line"
+   },
+   {
+    "from": {
+     "instance_id": "heart_sensor",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL clock line"
+   },
+   {
+    "from": {
+     "instance_id": "display",
+     "pin": "SDA"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C SDA data line"
+   },
+   {
+    "from": {
+     "instance_id": "display",
+     "pin": "SCL"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C SCL clock line"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "i2c0",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "heart_sensor",
+     "display"
+    ],
+    "pullups": "onboard"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "heart_sensor",
+     "pin": "VIN"
+    },
+    "note": "Supply power to heart rate sensor VIN"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "heart_sensor",
+     "pin": "GND"
+    },
+    "note": "Ground for heart rate sensor"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "Supply power to OLED display VCC"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "note": "Ground for OLED display"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GP4",
+   "I2C_SCL": "GP5"
+  },
+  "wiring_notes": [
+   "Check the pin order on your SSD1306 OLED module before connecting, as pin headers (VCC and GND) can sometimes be swapped on cheap breakouts."
+  ],
+  "safety_warnings": [
+   "Ensure proper USB power source is used. This is a low voltage desktop prototype and does not handle mains voltages directly."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1017,
+    "output_tokens": 215,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1104,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2692,
+    "output_tokens": 555,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1884,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13952,
+    "output_tokens": 962,
+    "cache_read_tokens": 8157,
+    "cache_write_tokens": 0,
+    "latency_ms": 12189,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3025,
+    "output_tokens": 144,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1017,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3946,
+    "output_tokens": 663,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3106,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1919,
+    "output_tokens": 59,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1058,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 23811,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

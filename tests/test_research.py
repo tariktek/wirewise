@@ -148,16 +148,28 @@ def gen(research_chat, searcher, bom_chat=None):
                               searcher=searcher, bom_llm=bom_chat or tool(call(GOOD_BOM)))
 
 
-def test_researcher_repairs_unknown_sources_and_feeds_the_bom():
-    bad = {"must_have": [{"feature": "Charge LED", "why": "w", "sources": ["https://invented.example"]}],
+def test_drop_unknown_sources_keeps_results_only():
+    from app.research import drop_unknown_sources
+    r = Research(must_have=[Feature(feature="x", sources=["https://invented.example", HITS[0]["url"] + "/",
+                                                          HITS[0]["url"]])],
+                 nice_to_have=[Feature(feature="y", sources=[HITS[1]["url"].replace("https://", "http://")])])
+    assert drop_unknown_sources(r, HITS) == ["https://invented.example"]
+    assert r.must_have[0].sources == [HITS[0]["url"]] and r.nice_to_have[0].sources == [HITS[1]["url"]]
+    assert codes(r) == []
+
+
+def test_researcher_drops_invented_sources_without_a_repair_round_and_feeds_the_bom():
+    bad = {"must_have": [{"feature": "Charge LED", "why": "w", "sources": ["https://invented.example",
+                                                                       HITS[1]["url"]]}],
            "nice_to_have": []}
-    research_chat, bom_chat = tool(call(bad, "submit_research"), call(RESEARCH, "submit_research")), tool(call(GOOD_BOM))
+    research_chat, bom_chat = tool(call(bad, "submit_research")), tool(call(GOOD_BOM))
     searcher = FakeSearcher()
     resp = pipeline.recommend("Weather station", Constraints(), generator=gen(research_chat, searcher, bom_chat),
                               catalog=CAT)
     meta = resp.meta.steps["research"]
-    assert meta.repair_rounds == 1 and meta.initial_error_codes == ["RESEARCH_UNKNOWN_SOURCE"]
+    assert meta.repair_rounds == 0 and meta.initial_error_codes == [] and meta.calls == 1
     assert resp.research.must_have[0].feature == "Charge LED"
+    assert resp.research.must_have[0].sources == [HITS[1]["url"]]
     assert [s.url for s in resp.research.sources] == [h["url"] for h in HITS]
     assert searcher.queries == queries_for(ProductSpec.model_validate(SPEC))
     system, user = research_chat.chat.seen[0]

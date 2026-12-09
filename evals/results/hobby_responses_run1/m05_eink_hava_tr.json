@@ -1,0 +1,807 @@
+{
+ "spec": {
+  "product_type": "Duvar tipi iç mekan hava istasyonu (e-paper ekranlı)",
+  "summary": "Duvara asılan, e-paper ekranda iç mekân sıcaklığını, nemini ve basıncını gösteren bir hava istasyonu. Pille aylarca çalışacak şekilde tasarlanır ve ölçümleri periyodik olarak güncelleyip ekranda sabit kalır.",
+  "use": "Ev ya da ofiste bir duvara asılır (örneğin oturma odası). Kullanıcı ekrana bakarak anlık iç ortam değerlerini okur. Cihazla herhangi bir etkileşim gerekmez; ayar ve bakım nadirdir.",
+  "environment": "İç mekân, normal oda sıcaklığı ve oda nemi. Su, toz ya da doğrudan güneş ışığı beklenmiyor. Hareket ya da titreşim yok.</environment>\n<parameter name=\"inputs\">[\"Ortak bir ortam sensörü: sıcaklık, bağıl nem ve basınç ölçümü\"]",
+  "inputs": [
+   "Ortak bir ortam sensörü: sıcaklık, bağıl nem ve basınç ölçümü"
+  ],
+  "outputs": [
+   "E-paper ekran: sıcaklık, nem ve basınç değerleri",
+   "Son güncelleme zamanı veya durum göstergesi (isteğe bağlı)"
+  ],
+  "link": [],
+  "power": "battery",
+  "assumptions": [
+   "Ölçüm ve yalnızca ekranın güncellenmesi periyodik yapılır (ör. 10-15 dakikada bir); sürekli ölçüm yapılmaz. Bu, pilin aylarca dayanması için gereklidir.",
+   "Ekran, güncellenirken bile yalnızca güncelleme anında enerji harcar; statik gösterimde enerji tüketmez.",
+   "Kablosuz bağlantı (Wi-Fi, Bluetooth) ve telefon uygulaması yoktur; cihaz tek başına çalışır.",
+   "Ayar ve kalibrasyon için buton ya da ekstra arayüz yoktur; zaman ve ayarlar üretimde sabitlenir.",
+   "Pil, kolay değiştirilebilen standart bir pil olarak tasarlanır; pil seviyesi ekranda gösterilmez.",
+   "Ekran boyutu ve çözünürlüğü belirtilmemiştir; orta boy, düşük güç tüketen bir e-paper ekran varsayılır.",
+   "Cihaz, duvara vida ya da yapışkan ile monte edilir; arka tarafta montaj yeri bulunur.",
+   "Cihaz kapalı ortamda, kuru ve normal oda koşullarında çalışır; sensör, ısı üreten parçalardan uzak yerleştirilir."
+  ],
+  "clarifying_questions": [
+   "Cihazın telefona ya da bilgisayara veri göndermesi (Wi-Fi/Bluetooth) ya da geçmiş grafikleri kaydetmesi istenir mi?",
+   "Ekranda sadece güncel değerler mi yoksa son 24 saatin grafiği gibi geçmiş veriler de mi gösterilsin?",
+   "Pilin ne kadar süre dayanması ve pil tipi (ör. AA ya da lityum) tercih edilir?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Ortak ortam sensörü (sıcaklık, bağıl nem ve basınç)",
+    "why": "Cihazın ana işlevi olan iç ortam sıcaklık, nem ve basınç ölçümünü tek sensörle yapmak için gerekir; piyasadaki iç mekân hava istasyonları da bu üçlüyü birlikte ölçer.",
+    "sources": [
+     "https://www.amazon.com.tr/hava-durumu-istasyonu-kablosuz/s?k=hava+durumu+istasyonu+kablosuz",
+     "https://he.aliexpress.com/w/wholesale-wilgotnosciomierz-terrarium.html"
+    ]
+   },
+   {
+    "feature": "E-paper ekran",
+    "why": "Değerleri statik olarak gösteren, güncelleme anı dışında enerji harcamayan düşük güçlü ekran tipi bu ürünün çekirdek çıktısıdır.",
+    "sources": [
+     "https://www.makeuseof.com/this-25-kit-lets-you-build-an-e-paper-dashboard-for-your-desk",
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Mikrodenetleyici kontrol kartı",
+    "why": "Sensörü periyodik okumak, ekranı güncellemek ve uyku modları arasında geçiş yapmak için bir işlemci gerekir; e-paper geliştirme kitleri bunu ESP32-S3 gibi bir denetleyiciyle sağlar.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Pil girişi ve düşük güç yönetimi",
+    "why": "Cihaz aylarca pille çalışacağı için, pil bağlantısı ve düşük güç yönetimi devresi zorunludur.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Duvar montaj yeri (vida deliği veya yapışkan yüzey)",
+    "why": "Cihaz duvara asılacağı için arka tarafta montaj noktaları olmadan kullanılamaz; duvar tipi hava istasyonları bu şekilde tasarlanır.",
+    "sources": [
+     "https://www.amazon.com.tr/hava-durumu-istasyonu-kablosuz/s?k=hava+durumu+istasyonu+kablosuz",
+     "https://he.aliexpress.com/w/wholesale-wilgotnosciomierz-terrarium.html"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Gerçek zaman saati (RTC) ve kristal",
+    "why": "Ekranda son güncelleme zamanını doğru göstermek ve periyodik ölçüm aralığını zamanlamak için kullanılır.",
+    "sources": []
+   },
+   {
+    "feature": "Pil bağlantı konektörü veya pil yuvası",
+    "why": "Standart pilin kolay değiştirilmesi için bir yuva ya da konektör gerekir; geliştirme kitlerinde pil konektörü bulunur.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Ekranı sabitleyen akrilik basınç plakası",
+    "why": "E-paper paneli çerçeveye ve gövdeye düz ve sabit şekilde bastırmak için kullanılır.",
+    "sources": [
+     "https://www.makeuseof.com/this-25-kit-lets-you-build-an-e-paper-dashboard-for-your-desk",
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Microsd kart yuvası",
+    "why": "İleride veri kaydı ya da grafik için depolama sağlar; bu ürün için isteğe bağlıdır.",
+    "sources": [
+     "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+    ]
+   },
+   {
+    "feature": "Düşük pil uyarı göstergesi (LED)",
+    "why": "Pil zayıfladığında kullanıcıyı uyarmak için isteğe bağlı bir gösterge; spec ekranda pil seviyesi göstermemeyi belirtir.",
+    "sources": []
+   },
+   {
+    "feature": "Sensörü ısı kaynaklarından yalıtan gövde tasarımı",
+    "why": "Elektronik ısısının sıcaklık okumasını yanıltmasını önlemek için sensörü ayrı bir bölmeye ya da havalandırmalı yuvaya yerleştirmek yaygındır.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "Amazon.com.tr : hava durumu istasyonu kablosuz",
+    "url": "https://www.amazon.com.tr/hava-durumu-istasyonu-kablosuz/s?k=hava+durumu+istasyonu+kablosuz"
+   },
+   {
+    "title": "This $25 kit lets you build an e-paper dashboard for your desk",
+    "url": "https://www.makeuseof.com/this-25-kit-lets-you-build-an-e-paper-dashboard-for-your-desk"
+   },
+   {
+    "title": "Hava tahmin istasyonu – Çin'den teslimatlı ürün fiyatları Ayzeze çevrimiçi mağazasında",
+    "url": "https://www.ayzeze.com/tr/search/c.1672130881557854092-204-2-25607-214856092"
+   },
+   {
+    "title": "Cheapest DIY E-Paper picture frame. Ikea Hack",
+    "url": "https://myembeddedstuff.com/diy-13-3-spectra-e-ink-photo-frame"
+   },
+   {
+    "title": "wilgotnosciomierz terrarium: AliExpress'te ücretsiz gönderimle wilgotnosciomierz terrarium satın alın version",
+    "url": "https://he.aliexpress.com/w/wholesale-wilgotnosciomierz-terrarium.html"
+   },
+   {
+    "title": "M5Stack on Facebook: \"#M5StackNew 🎉 PaperDIY Assembly & Complete Kit Released PaperDIY Assembly & Complete Kit are DIY e-p…\"",
+    "url": "https://www.facebook.com/M5Stack/videos/m5stacknew-paperdiy-assembly-complete-kit-released-paperdiy-assembly-complete-ki/1448093650536345"
+   },
+   {
+    "title": "Elektrikli Duvar Tipi Isıtıcılar - Modern Evler için Enerji Tasarruflu ve Alan Kazandıran Çözümler",
+    "url": "https://www.avonflowcn.com/tr/application/electric-wall-mounted-heater"
+   },
+   {
+    "title": "Duvar Tipi Klimalar Dışarıdan Hava Çeker Mi? | Redway Tech",
+    "url": "https://tr.redway-tech.com/do-wall-mounted-air-conditioners-pull-air-from-outside"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "BOM covers the sensor, e-paper display, MCU and battery power chain for a battery-powered indoor wall station. Wall mounting is handled by a custom enclosure that the catalog cannot supply. Remaining points are minor and concern sleep-current margin and the BOM's assumptions field.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "Sleep current is the main risk to months of battery life. The ESP32-S3 DevKitC board keeps its regulator and USB-UART chip powered during deep sleep, and the MT3608 boost stays on. Measure the total sleep draw early, and consider a bare ESP32-S3 module on a custom board if the measured value is too high.",
+     "instance_ids": [
+      "board",
+      "boost"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The assumptions list is empty in the structured output; the assumptions are only in the project text. Move them into the assumptions field so they are visible to the user.",
+     "instance_ids": []
+    },
+    {
+     "severity": "minor",
+     "message": "Confirm that the e-paper module and BME280 breakout provide their own I2C pull-ups and that the e-paper module accepts 3.3V from the board's 3V3 pin, since the dev board does not have a dedicated I2C pull-up network.",
+     "instance_ids": [
+      "bme280",
+      "epaper"
+     ]
+    }
+   ],
+   "coverage": [
+    {
+     "feature": "Ortak ortam sensörü (sıcaklık, bağıl nem ve basınç)",
+     "status": "covered",
+     "instance_ids": [
+      "bme280"
+     ]
+    },
+    {
+     "feature": "E-paper ekran",
+     "status": "covered",
+     "instance_ids": [
+      "epaper"
+     ]
+    },
+    {
+     "feature": "Mikrodenetleyici kontrol kartı",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "Pil girişi ve düşük güç yönetimi",
+     "status": "covered",
+     "instance_ids": [
+      "batt",
+      "charger",
+      "boost",
+      "power_switch",
+      "board"
+     ]
+    },
+    {
+     "feature": "Duvar montaj yeri (vida deliği veya yapışkan yüzey)",
+     "status": "missing",
+     "instance_ids": []
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  }
+ },
+ "bom": {
+  "project_summary": "Duvara asılan, pille çalışan iç mekân hava istasyonu: BME280 ile sıcaklık, nem ve basınç ölçülür, 2.9\" e-paper ekranda gösterilir. Cihaz uyku modunda bekler ve 10-15 dakikada bir ölçüp ekranı günceller.</project_summary>\n<parameter name=\"assumptions\">[\"Kablosuz bağlantı (Wi-Fi/BLE) kullanılmadığı için ESP32-S3 kartın radyosu kapalı tutulur; cihaz tek başına çalışır.\", \"Periyodik uyandırma için ESP32-S3'ün dahili zamanlayıcısı (deep sleep timer) kullanılır; ayrı bir RTC modülü eklenmedi. Son güncelleme saati isterseniz ekleyebiliriz.\", \"Ayar ve kalibrasyon butonu yok; ölçüm aralığı ve zaman üretimde sabitlenir.\", \"Pil, şarj edilebilir 18650 Li-ion hücre; TP4056 koruma/şarj modülü ile şarj edilir. Yerine pil değişimi istenirse aynı yuva kullanılabilir.\", \"Şarj girişi için TP4056 modülünün micro-USB girişi kullanılır; cihazın ana güç kaynağı pildir.\", \"Açma/kapama için pil hattına MTS-102 anahtar eklendi (uzun süreli depolamada pil boşalmasını önlemek için). İstemezseniz çıkarılabilir.\", \"Ekran durumu göstergesi (son güncelleme saati) ve düşük pil LED'i isteğe bağlı olduğu için eklenmedi; ekran boyutu 2.9\\\" varsayıldı.\", \"BME280 ısı üreten parçalardan uzak, ayrı bir bölmeye veya havalandırmalı yuvaya yerleştirilmeli.\", \"Microsd kart yuvası veri kaydı gerektirmediği için eklenmedi.\"]",
+  "assumptions": [],
+  "clarifying_questions": [
+   "Pilin hedef ömrü ne kadar ve pil tipi lityum (şarj edilebilir 18650) mi, yoksa AA pil mi tercih edilir? Bu seçim güç yönetimini ve BOM'u değiştirir.",
+   "Ölçüm aralığı 10-15 dakika mı kalsın, yoksa daha sık mı güncellensin?",
+   "Açma/kapama anahtarı ve ekranda son güncelleme saati istiyor musunuz?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_s3_devkitc",
+    "quantity": 1,
+    "role": "Ana denetleyici: sensörü periyodik okur, e-paper ekranı günceller, uyku modu arasında geçiş yapar",
+    "interface": "power",
+    "why": "E-paper geliştirme kitlerinde yaygın olan ESP32-S3; deep sleep ile düşük ortalama akım sağlar. Wi-Fi kullanılmayacağı için radyosu kapalı tutulur.",
+    "name": "ESP32-S3-DevKitC-1",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "bme280",
+    "id": "bme280",
+    "quantity": 1,
+    "role": "Sıcaklık, bağıl nem ve basınç ölçümü (ortak ortam sensörü)",
+    "interface": "i2c",
+    "why": "Üç ölçümü tek sensörle yapan parça; 3.3V ile çalışır, I2C pull-up'ları üzerinde mevcut, adresi 0x76/0x77.",
+    "name": "BME280 Temperature/Humidity/Pressure Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "epaper",
+    "id": "epaper_29",
+    "quantity": 1,
+    "role": "Değerleri gösteren statik e-paper ekran (296x128)",
+    "interface": "spi",
+    "why": "Güncelleme dışında enerji harcamaz; pil ile aylarca çalışmaya uygun düşük güçlü ekran.",
+    "name": "2.9\" E-Paper Display Module (SPI, 296x128)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "batt",
+    "id": "battery_18650",
+    "quantity": 1,
+    "role": "Ana güç kaynağı (tutucu ile birlikte)",
+    "interface": "power",
+    "why": "Yüksek kapasiteli (~2600 mAh) standart hücre; yuva ile kolay değiştirilebilir.",
+    "name": "18650 Li-ion Cell (~2600 mAh) with holder",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "charger",
+    "id": "tp4056_charger",
+    "quantity": 1,
+    "role": "Li-ion hücrenin USB ile şarjı ve aşırı şarj/deşarj koruması",
+    "interface": "power",
+    "why": "Korumalı şarj modülü; hücreyi güvenle şarj eder ve korur.",
+    "name": "TP4056 Li-ion Charger Module with Protection (USB)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "boost",
+    "id": "mt3608_boost",
+    "quantity": 1,
+    "role": "Li-ion hücreyi (3.0-4.2V) kartın 5V girişine yükseltir",
+    "interface": "power",
+    "why": "Kart 5V girişiyle çalışır; AMS1117 Li-ion ile 3.3V üretemediği için kullanılamaz. Çıkış voltajı kurulumda ayarlanmalı.",
+    "name": "MT3608 Adjustable Boost Converter Module (to 5V)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_switch",
+    "id": "mts102_toggle_switch",
+    "quantity": 1,
+    "role": "Pil hattını açıp kapatma (depolama sırasında pil tüketimini önler)",
+    "interface": "power",
+    "why": "Basit SPDT anahtar; düşük akımlı pil hattı için yeterli.",
+    "name": "MTS-102 SPDT Toggle Switch",
+    "category": "passive_helper",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.microscale.net/products/toggle-switch-mts-102-spdt"
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_s3_devkitc",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "Daha ucuz ama daha eski ESP32; uyku akımı ve e-paper sürücü desteği açısından S3 kadar iyi değil, pil ömrü için S3 önerilir."
+   }
+  ],
+  "power_plan": "Li-ion 18650 hücre (3.0-4.2V) -> MTS-102 anahtar -> TP4056 koruma modülü (şarj girişi micro-USB, 1A) -> MT3608 boost (5V'a ayarlı) -> ESP32-S3 5V pini. Kartın 3V3 hattı BME280 ve e-paper ekranı besler. Cihaz deep sleep'te bekler; 10-15 dakikada bir uyanıp ölçer ve ekranı günceller. Aylarca çalışma için ortalama akımın yaklaşık 1 mA'in altında olması gerekir; 2600 mAh hücre için bu, kartın regülatörü ve MT3608'in sabit tüketimi ölçülerek doğrulanmalıdır. Kart 5V pini üzerinden beslendiği için kart regülatörünün uyku akımı pil ömrünü belirgin biçimde düşürebilir; gerekirse boost'un uyku akımı ölçülüp yeniden seçilir.",
+  "missing_from_catalog": [
+   "Duvara montaj için plastik/ABS gövde (arka tarafta vida deliği veya yapışkan montaj yüzeyi, önde e-paper penceresi)",
+   "E-paper paneli çerçeveye bastıran akrilik basınç plakası"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO8"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C veri hattı; BME280 breakout üzerindeki pull-up dirençleri kullanılır"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO9"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C saat hattı; SDO GND'ye bağlıysa adres 0x76"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO11"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "DIN"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI MOSI (varsayılan pin)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO12"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "CLK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI saat (varsayılan pin)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO10"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "CS"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "green",
+    "note": "E-paper seçme hattı (aktif düşük)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "DC"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Veri/komut seçimi"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "RST"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "E-paper reset (aktif düşük)"
+   },
+   {
+    "from": {
+     "instance_id": "epaper",
+     "pin": "BUSY"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO6"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Ekran meşgul durumu; giriş olarak okunur"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT+"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN+"
+    },
+    "signal": "power",
+    "via": [
+     {
+      "instance_id": "power_switch",
+      "note": "MTS-102 anahtar bu hatta seri: COM ve NO uçları arasında; açık konumda yük devresi beslenir"
+     }
+    ],
+    "wire_color": "red",
+    "note": "Korumalı pil gerilimi anahtar üzerinden boost girişine"
+   },
+   {
+    "from": {
+     "instance_id": "power_switch",
+     "pin": "NC"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GPIO7"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Kullanılmayan NC ucu; GPIO7 firmware'de boş bırakılır. Anahtar güç hattına bağlı değil"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GPIO8",
+    "scl": "GPIO9",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "bme280"
+    ],
+    "pullups": "BME280 breakout kartındaki pull-up dirençleri"
+   },
+   {
+    "type": "spi",
+    "name": "EPD_SPI",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO11",
+    "miso": null,
+    "sck": "GPIO12",
+    "members": [
+     "epaper"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "VIN"
+    },
+    "note": "BME280 3.3V ile beslenir"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "VCC"
+    },
+    "note": "E-paper 3.3V ile beslenir (tipik 8 mA, tepe 20 mA)"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "bme280",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "epaper",
+     "pin": "GND"
+    },
+    "note": "Ortak toprak"
+   },
+   {
+    "from": {
+     "instance_id": "batt",
+     "pin": "BAT+"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B+"
+    },
+    "note": "Hücre pozitifi TP4056 koruma modülüne (kırmızı)"
+   },
+   {
+    "from": {
+     "instance_id": "batt",
+     "pin": "BAT-"
+    },
+    "to": {
+     "instance_id": "charger",
+     "pin": "B-"
+    },
+    "note": "Hücre negatifi TP4056 koruma modülüne (siyah)"
+   },
+   {
+    "from": {
+     "instance_id": "charger",
+     "pin": "OUT-"
+    },
+    "to": {
+     "instance_id": "boost",
+     "pin": "VIN-"
+    },
+    "note": "Ortak negatif hattı"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT+"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V (önce multimetre ile 5.0V ayarlanmalı)"
+   },
+   {
+    "from": {
+     "instance_id": "boost",
+     "pin": "VOUT-"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Kart toprağı boost çıkış toprağına bağlı"
+   }
+  ],
+  "firmware_pin_map": {
+   "PIN_I2C_SDA": "GPIO8",
+   "PIN_I2C_SCL": "GPIO9",
+   "PIN_EPD_MOSI": "GPIO11",
+   "PIN_EPD_SCK": "GPIO12",
+   "PIN_EPD_CS": "GPIO10",
+   "PIN_EPD_DC": "GPIO4",
+   "PIN_EPD_RST": "GPIO5",
+   "PIN_EPD_BUSY": "GPIO6"
+  },
+  "wiring_notes": [
+   "Önce MT3608 çıkış trimmerini multimetre ile 5.0V'a ayarlayın; pil bağlı değilken yapın, sonra kartın 5V pinine bağlayın.",
+   "Anahtar TP4056 çıkışı ile boost girişi arasında seri bağlanır (COM: TP4056 OUT+, NO: boost VIN+). Anahtar kapalıyken yük kesilir; pil şarjı TP4056 üzerinden yine de çalışır.",
+   "Şarj için TP4056 modülünün kendi micro-USB girişi kullanılır; IN+/IN- bağlantısı gerekmez.",
+   "Kart 5V pini boost'tan beslendiği için kartın USB girişi ile aynı anda kullanılmamalıdır.",
+   "GPIO46, GPIO45, GPIO3, GPIO0 strapping pinleri ve GPIO43/44 kullanılmadı; GPIO35-37 yasak.",
+   "Kart regülatörü ve MT3608'in uyku akımı ölçülmeli; ortalama akım 1 mA altında değilse pil ömrü aylar yerine haftalara düşebilir.",
+   "BME280'i ısı üreten parçalardan (boost, kart regülatörü) uzak, havalandırmalı bir bölmeye yerleştirin.",
+   "Wi-Fi/BLE kapalı tutulmalı; ADC2 pinleri kullanılmadığı için kısıt yok.",
+   "BME280 SDO pinini GND'ye bağlayarak adresi 0x76 olarak sabitleyin (breakout'a bağlı).",
+   "Kablo renkleri: kırmızı pozitif, siyah GND, mavi veri (I2C/SPI MOSI), sarı saat, yeşil dijital kontrol."
+  ],
+  "safety_warnings": [
+   "Li-ion 18650 hücre: kısa devre, delme, ters bağlama ve doğrudan lehimleme yasaktır; yalnızca koruma devreli TP4056 ile kullanın.",
+   "MT3608 çıkışını karta bağlamadan önce 5.0V'a ayarlayın; yanlış gerilim kartı yakabilir.",
+   "Şarj sırasında hücre ısınırsa şarjı durdurun ve hücreyi çıkarın.",
+   "Boost ve kart regülatörü pil ömrünü belirgin şekilde etkiler; çıkış akımı yaklaşık 1 A ile sınırlıdır."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": [
+    {
+     "level": "info",
+     "code": "BATTERY_RUNTIME",
+     "message": "Rough runtime ~23 h (2600 mAh at ~90 mA average, no sleep modes). Deep sleep can extend this a lot.",
+     "instance_ids": [
+      "batt"
+     ],
+     "pins": []
+    }
+   ]
+  },
+  "wiring": {
+   "errors": [
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "power_switch.COM must be connected.",
+     "instance_ids": [
+      "power_switch"
+     ],
+     "pins": [
+      "power_switch.COM"
+     ]
+    },
+    {
+     "level": "error",
+     "code": "UNCONNECTED_REQUIRED_PIN",
+     "message": "power_switch.NO must be connected.",
+     "instance_ids": [
+      "power_switch"
+     ],
+     "pins": [
+      "power_switch.NO"
+     ]
+    }
+   ],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1707,
+    "output_tokens": 1684,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 13700,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4693,
+    "output_tokens": 3016,
+    "cache_read_tokens": 1169,
+    "cache_write_tokens": 0,
+    "latency_ms": 14006,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 10574,
+    "output_tokens": 7289,
+    "cache_read_tokens": 30644,
+    "cache_write_tokens": 0,
+    "latency_ms": 30496,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4133,
+    "output_tokens": 2076,
+    "cache_read_tokens": 3282,
+    "cache_write_tokens": 0,
+    "latency_ms": 9597,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 43720,
+    "output_tokens": 17192,
+    "cache_read_tokens": 4772,
+    "cache_write_tokens": 0,
+    "latency_ms": 72229,
+    "initial_error_codes": [
+     "MISSING_POWER",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 142091,
+  "est_cost_usd": 0.02251
+ },
+ "sourcing": []
+}

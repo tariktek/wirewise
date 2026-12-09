@@ -1,0 +1,901 @@
+{
+ "spec": {
+  "product_type": "RFID door lock",
+  "summary": "An RFID access control door lock that reads RFID tags/cards, actuates a servo motor to release a latch upon authorization, and visually/audibly indicates access status.",
+  "use": "Users present an RFID card or key fob to an RFID reader mounted at a doorway to unlock a door latch mechanism.",
+  "environment": "Indoor entry / door frame",
+  "inputs": [
+   "1x RFID card reader"
+  ],
+  "outputs": [
+   "1x Servo motor (latch actuator)",
+   "1x Green status LED",
+   "1x Red status LED",
+   "1x Piezo buzzer"
+  ],
+  "link": [],
+  "power": "adapter",
+  "assumptions": [
+   "Device operates standalone without a network connection (card IDs stored locally).",
+   "Powered by a wall adapter to provide sufficient current for the servo motor.",
+   "Includes an audible piezo buzzer for audio status feedback alongside the status LEDs.",
+   "Intended for indoor installation near a door latch."
+  ],
+  "clarifying_questions": [
+   "Would you prefer battery power or a plug-in wall adapter?",
+   "How would you like to manage (add/remove) authorized cards (e.g. using a master RFID card, a button, or via phone/PC)?",
+   "Is the device mounted indoors or exposed to outdoor weather?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "RFID reader module",
+    "why": "Reads RFID cards or fobs to authenticate access credentials.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "http://www.makeuseof.com/make-your-own-secure-diy-rfid-door-lock-system"
+    ]
+   },
+   {
+    "feature": "Lock actuator",
+    "why": "Physically moves the door latch or bolt mechanism when access is granted.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "https://www.edutechprojects.com/diy-kits/rfid-door-lock-system-arduino-diy-kit"
+    ]
+   },
+   {
+    "feature": "Visual status LEDs",
+    "why": "Provides clear visual indication of access granted or access denied.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "https://www.edutechprojects.com/diy-kits/rfid-door-lock-system-arduino-diy-kit"
+    ]
+   },
+   {
+    "feature": "Piezo buzzer",
+    "why": "Provides audio chime or alarm feedback during card scanning and unlock events.",
+    "sources": [
+     "https://www.edutechprojects.com/diy-kits/rfid-door-lock-system-arduino-diy-kit"
+    ]
+   },
+   {
+    "feature": "Microcontroller unit",
+    "why": "Processes card UID inputs, verifies credentials, and drives outputs accordingly.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own",
+     "http://www.makeuseof.com/make-your-own-secure-diy-rfid-door-lock-system"
+    ]
+   },
+   {
+    "feature": "DC power jack / power input",
+    "why": "Receives external DC power from the wall adapter to run the logic circuit and actuator motor.",
+    "sources": [
+     "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "LCD display screen",
+    "why": "Displays text messages such as prompt instructions and scan feedback to users.",
+    "sources": [
+     "https://www.edutechprojects.com/diy-kits/rfid-door-lock-system-arduino-diy-kit"
+    ]
+   },
+   {
+    "feature": "Enrollment push button",
+    "why": "Allows local manual toggling of card programming mode to add or erase RFID tags.",
+    "sources": []
+   },
+   {
+    "feature": "Anti-tamper switch",
+    "why": "Triggers an alert signal if the lock housing or door frame is forcibly pried open.",
+    "sources": [
+     "https://revolar.com/rfid-door-locks",
+     "https://www.rfidcard.com/rfid-door-locks-for-home-and-office"
+    ]
+   },
+   {
+    "feature": "Relay module output",
+    "why": "Allows driving high-power door strikes or magnetic locks as an alternative to servo motors.",
+    "sources": [
+     "http://www.makeuseof.com/make-your-own-secure-diy-rfid-door-lock-system"
+    ]
+   },
+   {
+    "feature": "Backup battery input",
+    "why": "Sustains lock operation in the event of a mains power outage.",
+    "sources": []
+   }
+  ],
+  "sources": [
+   {
+    "title": "RFID Locks 101: How They Work, Features & Setup Guide",
+    "url": "https://rfidtag.com/rfid-locks"
+   },
+   {
+    "title": "Arduino Based RFID Door Lock - Make Your Own - The DIY Life",
+    "url": "https://the-diy-life.com/arduino-based-rfid-door-lock-make-your-own"
+   },
+   {
+    "title": "RFID Door Lock: What is it & How They Work | Betechiot",
+    "url": "https://www.betechiot.com/rfid-door-lock-what-is-it-how-they-work"
+   },
+   {
+    "title": "Arduino Based RFID Door Lock - Make Your Own - The DIY Life",
+    "url": "https://www.the-diy-life.com/arduino-based-rfid-door-lock-make-your-own"
+   },
+   {
+    "title": "9 Best RFID Door Locks for Home or Commercial Usage",
+    "url": "https://revolar.com/rfid-door-locks"
+   },
+   {
+    "title": "How to Make an RFID Door Lock With a PN532 and D1 Mini",
+    "url": "http://www.makeuseof.com/make-your-own-secure-diy-rfid-door-lock-system"
+   },
+   {
+    "title": "RFID Door Locks: The Smart Way to Secure Your Home and Office",
+    "url": "https://www.rfidcard.com/rfid-door-locks-for-home-and-office"
+   },
+   {
+    "title": "Arduino RFID Door Lock System DIY Kit | Edutech Projects",
+    "url": "https://www.edutechprojects.com/diy-kits/rfid-door-lock-system-arduino-diy-kit"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM includes all required components for the RFID door lock system, fully satisfying the feature requirements and product spec.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "RFID reader module",
+     "status": "covered",
+     "instance_ids": [
+      "rfid_reader"
+     ]
+    },
+    {
+     "feature": "Lock actuator",
+     "status": "covered",
+     "instance_ids": [
+      "servo_latch"
+     ]
+    },
+    {
+     "feature": "Visual status LEDs",
+     "status": "covered",
+     "instance_ids": [
+      "led_green",
+      "led_red"
+     ]
+    },
+    {
+     "feature": "Piezo buzzer",
+     "status": "covered",
+     "instance_ids": [
+      "buzzer"
+     ]
+    },
+    {
+     "feature": "Microcontroller unit",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "feature": "DC power jack / power input",
+     "status": "covered",
+     "instance_ids": [
+      "power_adapter"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is well-designed and fully functional. Pin assignments, current-limiting resistors, power routing for the servo, and safety precautions are all correctly specified.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "An RFID-controlled door lock using an ESP32 microcontroller and RC522 reader that actuates an SG90 servo latch on credential verification, with audio-visual feedback via red/green LEDs and a piezo buzzer.",
+  "assumptions": [
+   "Device operates as a standalone RFID access controller storing authorized tag UIDs in non-volatile flash storage.",
+   "Powered via a 5V 2A DC wall adapter to ensure sufficient current for the SG90 micro servo latch actuator.",
+   "Included an enrollment tactile push button to easily add or clear authorized cards without needing network/serial connection."
+  ],
+  "clarifying_questions": [
+   "Would you like to log access history or manage cards over Wi-Fi/Bluetooth, or keep it strictly offline standalone?",
+   "Do you need a fail-safe backup battery (e.g., Li-ion cell with charger) in case of a mains power interruption?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller to handle RFID authentication, control servo latch, and manage LED/buzzer alerts",
+    "interface": "gpio",
+    "why": "Provides 3.3V logic natively required by the RC522 RFID reader and ample GPIOs for indicators and actuators.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "rfid_reader",
+    "id": "rc522_rfid_reader",
+    "quantity": 1,
+    "role": "Reads 13.56 MHz RFID tags/cards for door access verification",
+    "interface": "spi",
+    "why": "Popular, low-cost SPI RFID reader operating on 3.3V logic.",
+    "name": "RC522 RFID Reader Module",
+    "category": "sensor",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://www.studiopieters.nl/the-complete-guide-to-the-rc522-rfid-module"
+   },
+   {
+    "instance_id": "servo_latch",
+    "id": "sg90_servo",
+    "quantity": 1,
+    "role": "Actuates the door lock latch mechanism upon valid access",
+    "interface": "pwm",
+    "why": "Micro servo with adequate torque for light door latch mechanisms, controlled via PWM.",
+    "name": "SG90 Micro Servo",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Provides audible feedback (chimes for granted access, warning tone for denied access)",
+    "interface": "gpio",
+    "why": "Simple active buzzer that plays tone directly when GPIO pin is driven HIGH.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "led_green",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Visual indicator for access granted",
+    "interface": "gpio",
+    "why": "Standard 5mm green LED for status output.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_green_led",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current-limiting resistor for green LED",
+    "interface": "gpio",
+    "why": "Protects green LED from overcurrent when driven from GPIO pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_red",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Visual indicator for access denied",
+    "interface": "gpio",
+    "why": "Standard 5mm red LED for status output.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "resistor_red_led",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Current-limiting resistor for red LED",
+    "interface": "gpio",
+    "why": "Protects red LED from overcurrent when driven from GPIO pin.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "button_enroll",
+    "id": "push_button",
+    "quantity": 1,
+    "role": "Tactile push button to enter card programming/enrollment mode",
+    "interface": "gpio",
+    "why": "Enables easy local card management without requiring a computer.",
+    "name": "Tactile Push Button",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "power_adapter",
+    "id": "adapter_5v_2a",
+    "quantity": 1,
+    "role": "Main 5V DC power supply for microcontroller, servo, and status components",
+    "interface": "power",
+    "why": "Delivers reliable 2A current capacity to handle servo peak current without voltage drops.",
+    "name": "5V 2A DC Power Adapter (barrel jack + screw terminal)",
+    "category": "power",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "breadboard",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Breadboard and jumper wires for prototype assembly",
+    "interface": "power",
+    "why": "Allows rapid solderless wiring of all components and power connections.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Raspberry Pi Pico W is cheaper and provides easy MicroPython support, but requires external level management if expanding to 5V sensors."
+   }
+  ],
+  "power_plan": "A 5V 2A DC wall adapter supplies power directly to the ESP32 board's 5V pin and the SG90 servo motor's VCC pin. The RC522 RFID module is powered from the ESP32 board's 3.3V rail. All ground connections (board, servo, LEDs, buzzer, reader) are tied together.",
+  "missing_from_catalog": [
+   "Physical door latch / lock mechanism and mounting enclosure"
+  ],
+  "part_requests": [],
+  "connectivity": []
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "3.3V"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Power supply rail for RC522 reader module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ground connection for RC522 reader module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "RST"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Digital reset control pin for RC522 reader"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO5"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "SDA"
+    },
+    "signal": "spi_cs",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI Chip Select (SS) for RC522 reader"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO18"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "SCK"
+    },
+    "signal": "spi_sck",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "SPI Clock signal for RC522 reader"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO23"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "MOSI"
+    },
+    "signal": "spi_mosi",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI Master Out Slave In line for RC522 reader"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO19"
+    },
+    "to": {
+     "instance_id": "rfid_reader",
+     "pin": "MISO"
+    },
+    "signal": "spi_miso",
+    "via": [],
+    "wire_color": "blue",
+    "note": "SPI Master In Slave Out line for RC522 reader"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "Middle"
+    },
+    "signal": "power",
+    "via": [],
+    "wire_color": "red",
+    "note": "Power supply for active buzzer transistor/module"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO33"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "S"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Digital control line to trigger the active buzzer"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "buzzer",
+     "pin": "–"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Ground connection for active buzzer"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO32"
+    },
+    "to": {
+     "instance_id": "servo_latch",
+     "pin": "PWM"
+    },
+    "signal": "pwm",
+    "via": [],
+    "wire_color": "orange",
+    "note": "PWM signal line to drive the servo latch actuator"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "resistor_green_led",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Digital output to drive green LED via current-limiting resistor"
+   },
+   {
+    "from": {
+     "instance_id": "resistor_green_led",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_green",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "resistor_green_led",
+      "note": "330 ohm current-limiting resistor"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Current-limited signal to green LED anode"
+   },
+   {
+    "from": {
+     "instance_id": "led_green",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Green LED cathode to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "resistor_red_led",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Digital output to drive red LED via current-limiting resistor"
+   },
+   {
+    "from": {
+     "instance_id": "resistor_red_led",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "led_red",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [
+     {
+      "instance_id": "resistor_red_led",
+      "note": "330 ohm current-limiting resistor"
+     }
+    ],
+    "wire_color": "green",
+    "note": "Current-limited signal to red LED anode"
+   },
+   {
+    "from": {
+     "instance_id": "led_red",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Red LED cathode to ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO27"
+    },
+    "to": {
+     "instance_id": "button_enroll",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Tactile push button pin configured with internal pull-up"
+   },
+   {
+    "from": {
+     "instance_id": "button_enroll",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "Enrollment button connection to ground"
+   }
+  ],
+  "buses": [
+   {
+    "type": "spi",
+    "name": "spi_0",
+    "sda": null,
+    "scl": null,
+    "mosi": "GPIO23",
+    "miso": "GPIO19",
+    "sck": "GPIO18",
+    "members": [
+     "board",
+     "rfid_reader"
+    ],
+    "pullups": null
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "5V"
+    },
+    "note": "5V positive supply line from external adapter to ESP32 board 5V pin"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "+5V"
+    },
+    "to": {
+     "instance_id": "servo_latch",
+     "pin": "VCC"
+    },
+    "note": "5V positive supply line directly to SG90 micro servo VCC pin"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "note": "Common ground connection from external adapter to ESP32 board GND rail"
+   },
+   {
+    "from": {
+     "instance_id": "power_adapter",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "servo_latch",
+     "pin": "GND"
+    },
+    "note": "Ground connection from external adapter to SG90 micro servo GND pin"
+   }
+  ],
+  "firmware_pin_map": {
+   "RFID_SPI_MOSI": "GPIO23",
+   "RFID_SPI_MISO": "GPIO19",
+   "RFID_SPI_SCK": "GPIO18",
+   "RFID_SPI_CS": "GPIO5",
+   "RFID_RST": "GPIO4",
+   "SERVO_PWM": "GPIO32",
+   "BUZZER_PIN": "GPIO33",
+   "LED_GREEN_PIN": "GPIO25",
+   "LED_RED_PIN": "GPIO26",
+   "BUTTON_ENROLL_PIN": "GPIO27"
+  },
+  "wiring_notes": [
+   "Ensure common ground is shared between the external 5V adapter, ESP32 board, SG90 servo, RC522 reader, LEDs, active buzzer, and push button.",
+   "Connect the middle VCC pin of the KY-012 active buzzer module to 3.3V and the S pin to GPIO33 to ensure correct power delivery and transistor switching.",
+   "Configure GPIO27 as an input with internal pull-up enabled (INPUT_PULLUP) in code for proper tactile button detection when pressed to GND.",
+   "Place the 330 ohm resistors in series between the output GPIO pins (GPIO25, GPIO26) and the anodes (longer lead) of the green and red LEDs respectively to prevent LED overcurrent damage.",
+   "Drive GPIO33 HIGH to produce an active alarm/chime tone on the KY-012 active buzzer, and LOW to keep silent."
+  ],
+  "safety_warnings": [
+   "Power the SG90 micro servo motor directly from the external 5V 2A power adapter rather than the ESP32 board rails to prevent overcurrent supply degradation and random micro-controller resets during servo movement.",
+   "Connect the RC522 RFID reader strictly to the ESP32 board 3.3V rail. Exposing the RC522 VCC line to 5V will permanently damage the reader IC."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [
+    {
+     "level": "warning",
+     "code": "STRAPPING_PIN_USED",
+     "message": "board.GPIO5 is a strapping/boot-sensitive pin (Strapping pin; outputs PWM at boot).",
+     "instance_ids": [
+      "board"
+     ],
+     "pins": [
+      "board.GPIO5"
+     ]
+    }
+   ],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1031,
+    "output_tokens": 291,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 47257,
+    "initial_error_codes": [],
+    "last_model": "gemini-3.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2716,
+    "output_tokens": 763,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 13631,
+    "initial_error_codes": [],
+    "last_model": "gemini-3.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 11133,
+    "output_tokens": 1115,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 20203,
+    "initial_error_codes": [],
+    "last_model": "gemini-3.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3898,
+    "output_tokens": 201,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 29602,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13404,
+    "output_tokens": 4275,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 371124,
+    "initial_error_codes": [
+     "MISSING_POWER"
+    ],
+    "last_model": "gemini-3.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "LLM provider returned HTTP 503: Error code: 503",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-3.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 4204,
+    "output_tokens": 61,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 4312,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 490935,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}

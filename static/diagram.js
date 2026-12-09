@@ -152,7 +152,7 @@
       let bottom = -Infinity;
       list.forEach(i => {
         const c = inst[i];
-        c.y = Math.max(0, desired[i] - c.h / 2, bottom + GAP_Y);
+        c.y = Math.max(0, desired[i] - c.h / 2 + ((m.nudge || {})[i] || 0), bottom + GAP_Y);
         bottom = c.y + c.h; center[i] = c.y + c.h / 2;
       });
     };
@@ -469,9 +469,34 @@
     return issues;
   }
 
+  // A part whose pin rows happen to line up with a board pin wired elsewhere puts two horizontal runs on one
+  // line. When the checks find that, try the layout with each such part moved by part of a row and keep
+  // the one with the fewest issues (errors first). Without an overlap the first layout is kept as it is.
+  function bestLayout(m) {
+    const dropped = (m.dropped || []).length;
+    const run = nudge => {
+      m.nudge = nudge;
+      if (m.dropped) m.dropped.length = dropped;  // layout() records undrawn wires again
+      const L = layout(m), issues = checkLayout(m, L);
+      return { L, issues, nudge, score: issues.filter(i => i.level === 'error').length * 1000 + issues.length };
+    };
+    let best = run({});
+    const overlaps = best.issues.filter(i => i.code === 'LAYOUT_WIRE_OVERLAP');
+    if (overlaps.length) {
+      const movable = [...new Set(overlaps.flatMap(i => i.instance_ids))].filter(i => i !== m.boardIid && m.inst[i]);
+      for (const iid of movable) {
+        for (const dy of [PIN_ROW * 0.4, -PIN_ROW * 0.4, PIN_ROW * 0.8, -PIN_ROW * 0.8]) {
+          const c = run({ [iid]: dy });
+          if (c.score < best.score) best = c;
+        }
+      }
+      best = run(best.nudge);  // leave the model in the state of the layout that is used
+    }
+    return best;
+  }
+
   function check(resp, pinout, catalog, style = 'schematic') {
-    const m = buildModel(resp, pinout, catalog, style);
-    return checkLayout(m, layout(m));
+    return bestLayout(buildModel(resp, pinout, catalog, style)).issues;
   }
 
   // ------------------------------------------------------------------------------------------
@@ -652,8 +677,7 @@
     if (host._wwAbort) host._wwAbort.abort();  // drop the window listeners of the previous render
     const ac = (host._wwAbort = new AbortController());
     const m = buildModel(resp, pinout, catalog, style);
-    const L = layout(m);
-    const issues = checkLayout(m, L);
+    const { L, issues } = bestLayout(m);
     host.innerHTML = draw(m, L, resp, t, { title, date }) + '<div class="tip" hidden></div>';
     const svg = host.querySelector('svg'), tip = host.querySelector('.tip');
     const home = { ...L.box };

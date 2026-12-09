@@ -1,0 +1,686 @@
+{
+ "spec": {
+  "product_type": "Plant monitoring station (Wi-Fi connected sensor node)",
+  "summary": "A small station that measures soil moisture, ambient light and temperature around a houseplant and uploads the readings to a cloud service over Wi-Fi. It lets the owner check the plant's conditions from anywhere.",
+  "use": "A hobbyist or home plant owner places the station near a potted plant, with the soil probe in the pot and the light and temperature sensing on the station body, for continuous logging. It runs unattended and is checked through the cloud dashboard or phone.",
+  "environment": "Indoor, at room temperature (about 5 to 40 °C), in a home near a window. Humidity from the plant and watering can occur, so the soil probe and electronics need protection from splashes and contact with wet soil.</environment>\n<parameter name=\"inputs\">[\"Capacitive soil moisture probe inserted in the plant pot\", \"Ambient light sensor\", \"Temperature sensor\"]",
+  "inputs": [],
+  "outputs": [
+   "Periodic sensor readings uploaded to a cloud service over Wi-Fi",
+   "Status LED showing Wi-Fi connection and upload activity"
+  ],
+  "link": [
+   "wifi"
+  ],
+  "power": "usb",
+  "assumptions": [
+   "The station is indoors near a window, so it is powered from a 5 V USB supply near an outlet rather than from a battery.",
+   "Readings are taken and uploaded at a fixed interval, for example every 5 to 15 minutes.",
+   "The capacitive soil probe is used instead of a resistive one, since resistive probes corrode quickly.",
+   "The Pico W's built-in Wi-Fi is used to upload data, and the Wi-Fi credentials are set in the firmware.",
+   "The cloud service accepts plain HTTP or MQTT posts and the owner has an account on it.",
+   "A single status LED is enough feedback. No display or buttons are needed.",
+   "The soil probe is a separate cable-connected sensor, placed in the pot and kept apart from the main board."
+  ],
+  "clarifying_questions": [
+   "Will the station stay indoors on a windowsill near an outlet, or does it need to run on battery or outdoors?",
+   "How often should readings be uploaded, and should the station also work when the Wi-Fi is down (for example by storing readings locally)?",
+   "Which cloud service or dashboard will receive the data, and does it need a phone alert when soil is too dry?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Capacitive soil moisture probe with cable",
+    "why": "Measures soil moisture in the pot; capacitive probes avoid the corrosion of resistive probes.",
+    "sources": [
+     "https://plantsense.co.uk/supported-devices",
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+    ]
+   },
+   {
+    "feature": "Ambient light sensor",
+    "why": "Measures light near the plant so the owner can judge whether the light is enough.",
+    "sources": [
+     "https://lifefalcon.com/smart-plant-moisture-sensor-wifi",
+     "https://www.instructables.com/House-Plant-Monitoring-System"
+    ]
+   },
+   {
+    "feature": "Temperature sensor",
+    "why": "Logs room temperature around the plant as a core reading.",
+    "sources": [
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor",
+     "https://www.instructables.com/House-Plant-Monitoring-System"
+    ]
+   },
+   {
+    "feature": "Wi-Fi radio and antenna",
+    "why": "Uploads readings to the cloud; the wireless link is the reason the device exists.",
+    "sources": [
+     "https://vortexvitality.uk/wifi-plant-sensor-vs-bluetooth-plant-sensor",
+     "https://florasense.com/blogs/how-to-find-the-best-smart-plant-sensors"
+    ]
+   },
+   {
+    "feature": "Microcontroller with Wi-Fi (Pico W)",
+    "why": "Runs the sensor loop and Wi-Fi upload; boards with built-in Wi-Fi avoid an extra radio chip.",
+    "sources": [
+     "https://scienceinhydroponics.com/2020/09/hardware-for-building-a-wifi-connected-diy-monitoring-control-system-for-a-hydroponic-crop.html",
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+    ]
+   },
+   {
+    "feature": "USB 5 V power input with regulation",
+    "why": "Indoor station is powered from a USB supply; a regulated 3.3 V rail is needed for the MCU and sensors.",
+    "sources": [
+     "https://plantsense.co.uk/supported-devices"
+    ]
+   },
+   {
+    "feature": "Probe protection against splashes and wet soil (waterproof probe head and sealed connector)",
+    "why": "Soil and watering splashes can corrode or short the probe and electronics.",
+    "sources": [
+     "https://lifefalcon.com/smart-plant-moisture-sensor-wifi"
+    ]
+   },
+   {
+    "feature": "Status LED for Wi-Fi and upload activity",
+    "why": "Shows the owner whether the station is connected and uploading without a display.",
+    "sources": [
+     "https://www.instructables.com/House-Plant-Monitoring-System"
+    ]
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Local storage for readings when Wi-Fi is down",
+    "why": "Keeps logged data during network outages so no readings are lost.",
+    "sources": [
+     "https://www.slideshare.net/slideshow/irjet-design-and-development-of-low-power-sensor-node-for-plant-monitoring-system/129834466"
+    ]
+   },
+   {
+    "feature": "Buzzer for low-moisture alarm",
+    "why": "Gives a local alert when soil is too dry, optional beside the phone alert.",
+    "sources": [
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+    ]
+   },
+   {
+    "feature": "Air temperature and humidity sensor (DHT11/DHT22)",
+    "why": "Adds ambient humidity readings alongside temperature.",
+    "sources": [
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+    ]
+   },
+   {
+    "feature": "Small OLED display",
+    "why": "Shows readings on the station without a phone, though the spec currently omits it.",
+    "sources": [
+     "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+    ]
+   },
+   {
+    "feature": "Reverse-polarity and overcurrent protection on USB input",
+    "why": "Protects the board from miswired or faulty USB supplies.",
+    "sources": []
+   },
+   {
+    "feature": "Probe power switching (powered only during reads)",
+    "why": "Powering the probe only while reading reduces electrolytic wear and corrosion.",
+    "sources": [
+     "https://plantsense.co.uk/supported-devices"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Smart Plant Moisture Sensor WiFi Enabled & Real-Time",
+    "url": "https://lifefalcon.com/smart-plant-moisture-sensor-wifi"
+   },
+   {
+    "title": "Build your own Wi-Fi soil monitor: free firmware | PlantSense",
+    "url": "https://plantsense.co.uk/supported-devices"
+   },
+   {
+    "title": "WiFi Plant Sensor vs Bluetooth Plant Sensor: Which Is Better?",
+    "url": "https://vortexvitality.uk/wifi-plant-sensor-vs-bluetooth-plant-sensor"
+   },
+   {
+    "title": "Build your Smart Plant Monitor! - The Institution of Electronics",
+    "url": "https://institutionofelectronics.ac.uk/maker-space/build-your-smart-plant-monitor"
+   },
+   {
+    "title": "IRJET- Design and Development of Low Power Sensor Node For Plant Monitoring System | PDF",
+    "url": "https://www.slideshare.net/slideshow/irjet-design-and-development-of-low-power-sensor-node-for-plant-monitoring-system/129834466"
+   },
+   {
+    "title": "Hardware for building a wifi-connected DIY monitoring/control system for a hydroponic crop – Science in Hydroponics",
+    "url": "https://scienceinhydroponics.com/2020/09/hardware-for-building-a-wifi-connected-diy-monitoring-control-system-for-a-hydroponic-crop.html"
+   },
+   {
+    "title": "Flora | How to Find the Best Smart Plant Sensors",
+    "url": "https://florasense.com/blogs/how-to-find-the-best-smart-plant-sensors"
+   },
+   {
+    "title": "House Plant Monitoring System : 8 Steps (with Pictures) - Instructables",
+    "url": "https://www.instructables.com/House-Plant-Monitoring-System"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": "checks_failed"
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring works for a beginner: the shared I2C0 bus feeds the SHT31 and BH1750, the soil probe sits on ADC pin GP26 with 3.3 V power, and the status LED has its 330 ohm resistor in series. The firmware pin map matches the wiring, and the safety warnings cover the 5 V USB-only supply and the sealing of the probe.",
+   "issues": [
+    {
+     "severity": "minor",
+     "message": "The wiring_notes line about keeping the onboard LED separate from GP25 is confusing. Say plainly that the Pico W's onboard LED is driven through the wireless chip and that GP25 is not used in this build.",
+     "instance_ids": [
+      "board"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The soil probe cable runs into wet soil, so add a note to keep the cable connector above the soil line or use a drip loop. This helps avoid moisture wicking into the board end.",
+     "instance_ids": [
+      "soil_probe"
+     ]
+    },
+    {
+     "severity": "minor",
+     "message": "The catalog lists no splash-proof enclosure. Add a housing or plan one, since the board and breakouts sit in an indoor plant area that gets watered.",
+     "instance_ids": [
+      "board",
+      "temp_sensor",
+      "light_sensor"
+     ]
+    }
+   ],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "Indoor Wi-Fi plant station on a Raspberry Pi Pico W: a capacitive soil probe in the pot, plus a light sensor and a temperature sensor on the station body, logged and uploaded to a cloud service, with a status LED.",
+  "assumptions": [
+   "Powered from a 5 V USB supply into the Pico W's micro-USB port; the board's onboard regulator supplies the 3.3 V rail for all sensors, so no extra regulator or battery is added.",
+   "Soil moisture uses the capacitive v1.2 probe on one ADC pin (GP26-GP28); its output stays within 1.2-2.5 V, which is safe on the 3.3 V ADC.",
+   "Temperature is read with an SHT31 (I2C, 0x44), which also gives humidity as a bonus; BH1750 uses 0x23, so the two do not conflict. Both breakouts have onboard pull-ups.",
+   "Status LED with a 330 ohm series resistor on a GPIO pin shows Wi-Fi and upload activity.",
+   "Left out nice-to-haves: local storage (firmware can handle it, no extra part needed), buzzer, OLED, and probe power switching. A buzzer could be added later as a KY-012 module.",
+   "Wi-Fi credentials and upload endpoint are set in firmware; the Pico W's built-in antenna is used.",
+   "Probe head and cable connector sealing is a mechanical/finishing step done by the maker, not a catalog part."
+  ],
+  "clarifying_questions": [
+   "Which cloud service or protocol will receive the data (plain HTTP POST or MQTT), and do you need phone alerts for dry soil?",
+   "Should readings be stored on the board when Wi-Fi is down, and what upload interval do you want (for example every 5 to 15 minutes)?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "pico_w",
+    "quantity": 1,
+    "role": "Main controller: reads sensors, runs firmware, and uploads readings over Wi-Fi",
+    "interface": "i2c",
+    "why": "Built-in Wi-Fi and enough I2C and ADC pins for this station; cheap and MicroPython friendly.",
+    "name": "Raspberry Pi Pico W (RP2040 + CYW43439)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "soil_probe",
+    "id": "soil_moisture_cap",
+    "quantity": 1,
+    "role": "Capacitive soil moisture probe placed in the pot, connected by cable to the board",
+    "interface": "adc",
+    "why": "Capacitive sensing avoids the corrosion that quickly destroys resistive probes.",
+    "name": "Capacitive Soil Moisture Sensor v1.2",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "light_sensor",
+    "id": "bh1750",
+    "quantity": 1,
+    "role": "Ambient light level near the plant, read in lux",
+    "interface": "i2c",
+    "why": "Digital lux output over I2C, so no ADC pin or calibration is needed.",
+    "name": "BH1750 Ambient Light Sensor (GY-302)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_sensor",
+    "id": "sht31",
+    "quantity": 1,
+    "role": "Air temperature (and humidity) around the plant",
+    "interface": "i2c",
+    "why": "More accurate and faster than DHT22, and it works on the 3.3 V board rail with onboard pull-ups.",
+    "name": "SHT31 Temperature & Humidity Sensor (breakout)",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Status LED for Wi-Fi connection and upload activity",
+    "interface": "gpio",
+    "why": "Simple, visible indicator without a display.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "status_led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "Series resistor limiting the status LED current",
+    "interface": "gpio",
+    "why": "The LED always needs a series resistor.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "sht31",
+    "with_id": "bme280",
+    "tradeoff": "Also measures air pressure, but humidity and temperature are less accurate than SHT31 and it has a different I2C address (0x76/0x77)."
+   },
+   {
+    "replace_id": "sht31",
+    "with_id": "ds18b20_waterproof",
+    "tradeoff": "Waterproof temperature probe on one wire that can sit in the soil, but it needs a 4.7k pull-up and gives no humidity."
+   },
+   {
+    "replace_id": "pico_w",
+    "with_id": "esp32_devkitc",
+    "tradeoff": "More ADC channels and easier Arduino/IDF tooling, but a larger board with higher power use and no MicroPython-style simplicity."
+   }
+  ],
+  "power_plan": "5 V USB supply into the Pico W micro-USB port. The Pico W's onboard 3.3 V regulator powers the BH1750, the SHT31, the soil probe and the status LED (about 40 mA total at peak). No battery or extra regulator needed for indoor use.",
+  "missing_from_catalog": [
+   "Splash-proof enclosure (housing) for the board and sensors"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SDA default; shared bus to SHT31 (0x44) and BH1750 (0x23), both breakouts have onboard pull-ups"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP4"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Same I2C0 SDA net as SHT31"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C0 SCL default; shared bus"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP5"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "blue",
+    "note": "Same I2C0 SCL net as SHT31"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP26"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "AOUT"
+    },
+    "signal": "analog",
+    "via": [],
+    "wire_color": "purple",
+    "note": "ADC0; probe output 1.2-2.5 V (wetter = lower), calibrate dry/wet values in firmware"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GP15"
+    },
+    "to": {
+     "instance_id": "status_led_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "GPIO drives LED through 330 ohm series resistor"
+   },
+   {
+    "from": {
+     "instance_id": "status_led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to LED anode (long leg)"
+   },
+   {
+    "from": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "to": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "signal": "ground",
+    "via": [],
+    "wire_color": "black",
+    "note": "LED cathode (short leg, flat side) to ground"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C0",
+    "sda": "GP4",
+    "scl": "GP5",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "light_sensor",
+     "temp_sensor"
+    ],
+    "pullups": "Onboard pull-ups on BH1750 and SHT31 breakouts"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "VCC"
+    },
+    "note": "3.3 V rail from Pico W regulator to BH1750"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "VIN"
+    },
+    "note": "3.3 V rail to SHT31 breakout"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "VCC"
+    },
+    "note": "3.3 V rail to capacitive probe, keeps AOUT within 3.3 V ADC range"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "light_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_sensor",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "soil_probe",
+     "pin": "GND"
+    },
+    "note": "Common ground"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SDA": "GP4",
+   "I2C_SCL": "GP5",
+   "SOIL_ADC": "GP26",
+   "STATUS_LED": "GP15"
+  },
+  "wiring_notes": [
+   "Power the Pico W from a 5 V USB supply via micro-USB; the 3V3 pin feeds all sensors (total about 40 mA peak, well under the 300 mA limit).",
+   "Wire the I2C0 bus (GP4 SDA, GP5 SCL) to BH1750 and SHT31 in parallel; do not add extra pull-ups since breakouts already have them.",
+   "BH1750 ADDR pin left floating for 0x23; SHT31 uses default 0x44.",
+   "Route the soil probe cable to GP26 (ADC0). Seal the probe electronics and cable connector, and calibrate dry and wet ADC readings in firmware.",
+   "Status LED: GP15 -> 330 ohm -> LED anode, cathode to GND. Confirm LED polarity (long leg is anode).",
+   "Keep the Pico W's onboard LED logic separate: it is driven by the wireless chip, not GP25.",
+   "Set Wi-Fi credentials and upload endpoint in firmware; use the built-in antenna and keep the board away from metal enclosures."
+  ],
+  "safety_warnings": [
+   "Powered from 5 V USB only; no mains voltage is involved in this build.",
+   "Do not exceed the 3V3 rail limit of about 300 mA; the current load here is well below that.",
+   "Keep the soil probe electronics sealed; do not submerge the board or the breakouts."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 156,
+    "output_tokens": 1387,
+    "cache_read_tokens": 1533,
+    "cache_write_tokens": 0,
+    "latency_ms": 7925,
+    "initial_error_codes": [],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 8932,
+    "output_tokens": 3009,
+    "cache_read_tokens": 2338,
+    "cache_write_tokens": 0,
+    "latency_ms": 11206,
+    "initial_error_codes": [
+     "RESEARCH_UNKNOWN_SOURCE"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 2,
+    "calls": 3,
+    "input_tokens": 13762,
+    "output_tokens": 6363,
+    "cache_read_tokens": 45966,
+    "cache_write_tokens": 0,
+    "latency_ms": 24916,
+    "initial_error_codes": [
+     "PART_NOT_REQUESTED"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 1,
+    "calls": 2,
+    "input_tokens": 13863,
+    "output_tokens": 5324,
+    "cache_read_tokens": 4772,
+    "cache_write_tokens": 0,
+    "latency_ms": 20206,
+    "initial_error_codes": [
+     "UNKNOWN_INSTANCE",
+     "UNKNOWN_INSTANCE",
+     "UNCONNECTED_REQUIRED_PIN",
+     "UNCONNECTED_REQUIRED_PIN"
+    ],
+    "last_model": "claude-haiku-5-5",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "claude-haiku-5-5",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3798,
+    "output_tokens": 1463,
+    "cache_read_tokens": 1203,
+    "cache_write_tokens": 0,
+    "latency_ms": 7362,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 73790,
+  "est_cost_usd": 0.013382
+ },
+ "sourcing": []
+}

@@ -1,0 +1,417 @@
+{
+ "cases": {
+  "e01_button_led": {
+   "verdict": "correct",
+   "notes": "Uno R4 WiFi, button on D2 to GND (internal pull-up), LED with 330 ohm on D13. Exactly what was asked."
+  },
+  "e02_gece_lambasi_tr": {
+   "verdict": "correct",
+   "notes": "BH1750 on the default I2C pins, LED with series resistor. A 5V adapter was added although USB is enough for one LED (harmless extra)."
+  },
+  "e03_desk_thermometer": {
+   "verdict": "correct",
+   "notes": "DHT22 on GPIO4 and SSD1306 on GPIO21/22, all from 3V3. Minimal and right."
+  },
+  "e04_servo_pot_tr": {
+   "verdict": "correct",
+   "notes": "Pot wiper on GPIO32 (ADC1), SG90 signal on GPIO25 (PWM), servo on the board 5V with a RAIL_OVERCURRENT warning (stall 650 mA vs ~500 mA USB). An unrequested power LED was added."
+  },
+  "e05_ultrasonic_serial": {
+   "verdict": "correct",
+   "notes": "HC-SR04 on 5V, ECHO through the 1k/2k divider to GPIO5. GPIO5 is a strapping pin (warning given); as an input it is fine."
+  },
+  "e06_koridor_lambasi_tr": {
+   "verdict": "partial",
+   "notes": "PIR + relay + WS2812B strip + 5V adapter. The strip's 5V is switched by the relay (COM->NO): it works, but switching an addressable strip with a relay while its data line stays driven is unusual; one LED or the strip alone would do. The plan FAILED only because the validator did not follow power through relay contacts (false MISSING_POWER, issue I1); the strong model then ran out of output tokens (I2). Clarifying questions came back in English for a Turkish request (I13)."
+  },
+  "e07_plant_reminder": {
+   "verdict": "wrong",
+   "notes": "Asked: soil sensor + red LED. Got 14 parts: buzzer, sensitivity pot, battery LED, 18650 + TP4056 + MT3608, toggle switch, battery-voltage divider (over-design, I6). Real wiring bugs: a wire from power_switch.NC to itself (I4) and the switch bypassed by a direct charger->boost wire, so it switches nothing (I5). It FAILED on PIN_CONFLICT, which was a false positive for the battery-voltage divider (I3)."
+  },
+  "e09_rainbow_strip": {
+   "verdict": "correct",
+   "notes": "Strip and ESP32 both on a 5V 2A adapter, 330 ohm on DIN, 1000 uF across the strip, shared GND. Data is 3.3V into a 5V strip without a level shifter: usually works, marginal (not flagged)."
+  },
+  "e10_elektronik_zar_tr": {
+   "verdict": "partial",
+   "notes": "Button + OLED are right. Unrequested: 18650 + charger + boost, a toggle switch and a buzzer (I6); it then asks 'do you want sound?' although it already added the buzzer. The switch toggles the ESP32 EN pin, which leaves the boost, OLED and buzzer draining the battery (the wiring reviewer noticed, minor)."
+  },
+  "e11_lux_meter": {
+   "verdict": "correct",
+   "notes": "BH1750 and SSD1306 share I2C on GPIO21/22, 3V3. Minimal and right."
+  },
+  "e12_kapi_zili_tr": {
+   "verdict": "correct",
+   "notes": "Button to GPIO4, KY-012 active buzzer (learned from the web) on GPIO16. Unrequested power LED. The learned buzzer's GND pin was named with an en dash, shown as a broken character (I9)."
+  },
+  "e13_fish_tank_temp": {
+   "verdict": "partial",
+   "notes": "DS18B20 with 4.7k pull-up and the OLED are right. A buzzer and a status LED were added although the request asked only to show the temperature (I6)."
+  },
+  "e14_egim_uyari_tr": {
+   "verdict": "correct",
+   "notes": "MPU6050 on I2C, LED with 330 ohm on GPIO4. Exactly what was asked."
+  },
+  "e15_reaction_game": {
+   "verdict": "correct",
+   "notes": "LED with resistor, button to GND (internal pull-up), OLED on I2C."
+  },
+  "e16_termostat_fan_tr": {
+   "verdict": "correct",
+   "notes": "BME280 + relay on a 5V adapter, mains warning given; the fan is the user's own device behind the relay. An unrequested status LED."
+  },
+  "e17_heart_rate": {
+   "verdict": "correct",
+   "notes": "Pico W, MAX30102 and SSD1306 sharing I2C0 on GP4/GP5."
+  },
+  "e08_gaz_alarmi_tr": {
+   "verdict": "correct",
+   "notes": "MQ-2 on 5V, AOUT through the 1k/2k divider to GPIO34 (ADC1), KY-012 buzzer on GPIO32, 5V adapter for the heater. A test button and a status LED were added (common on gas alarms, but not asked)."
+  },
+  "e18_park_asistani_tr": {
+   "verdict": "correct",
+   "notes": "HC-SR04 with ECHO divider to GPIO34, three LEDs each with 330 ohm. A 5V adapter instead of USB (fine for a garage)."
+  },
+  "e19_wifi_climate_sensor": {
+   "verdict": "correct",
+   "notes": "BME280 on GPIO21/22 from 3V3, USB powered. An unrequested status LED."
+  },
+  "e20_pan_tilt_tr": {
+   "verdict": "correct",
+   "notes": "Joystick on 3V3 (right for a 3.3V ADC), VRx/VRy on GPIO32/33 (ADC1), both servos on a 5V 2A adapter with 1000 uF, grounds shared."
+  },
+  "m01_sera_tr": {
+   "verdict": "correct",
+   "notes": "DHT22, soil sensor on GPIO32 (ADC1), pump switched by the relay from a 5V 2A adapter. No diode across the pump: the catalog asks for one only with a bare transistor, but it is good practice for relay contacts. It asks 'do you want an external 5V supply for the pump?' although it already planned one (confusing question)."
+  },
+  "m02_rfid_lock": {
+   "verdict": "correct",
+   "notes": "Run on gemini-3.5-flash (free tier). RC522 on 3.3V SPI, SG90 on its own 5V adapter feed, two LEDs with 330R, all correct. Over-design (old prompts): an unrequested buzzer and an 'enroll' button. The strong model returned HTTP 503 once; the main model repaired MISSING_POWER in one round."
+  },
+  "m03_cizgi_izleyen_tr": {
+   "verdict": "partial",
+   "notes": "Claude Haiku 5.5 (old code). Line sensors and TB6612 wiring pass. The power switch has only COM wired: it is not in the supply path and switches nothing."
+  },
+  "m04_obstacle_car": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). Two TT motors on one BOM line (x2), so both driver channels go to the same motor pins (AO1 and BO1 shorted). The spec asked for a 6-7.4 V pack, the BOM has one 18650. A spare NC-COM wire on the switch is harmless."
+  },
+  "m05_eink_hava_tr": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). The power switch is named in `via` and its pins are not wired (COM/NO open, NC to a GPIO), so the battery-to-boost path is not buildable as drawn. Sensor and e-paper wiring pass."
+  },
+  "m06_alarm_clock": {
+   "verdict": "partial",
+   "notes": "Claude Haiku 5.5 (old code). Feature-complete (DS3231, TM1637, 2 buttons, buzzer). TM1637 is fed 3.3 V while its learned data says 5 V; the 1N5819 and 100 nF were asked for after the part finder ran, so they are not in the BOM; the two buttons share one BOM line."
+  },
+  "m07_pico_plant_station": {
+   "verdict": "correct",
+   "notes": "Claude Haiku 5.5 (old code). Pico W, soil probe on GP26 (ADC), BH1750 + SHT31 on I2C. Over-design: an unrequested status LED."
+  },
+  "m08_enerji_izleyici_tr": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). No 12 V battery or source in the BOM, so the buck never reaches a supply; a wire runs from ACS712 IP+ to itself; the load current path is incomplete."
+  },
+  "m09_mp3_player": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). No plan: one Haiku answer hit the 16k output limit and the error stopped the whole plan (now a repair round)."
+  },
+  "m10_tuslu_kilit_tr": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). The 4x4 keypad is missing: the part finder could not learn it (pinout only as an image), so password entry is impossible. Relay, 12 V lock with its own supply and flyback diode are right."
+  },
+  "m11_gps_logger": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). The power switch is named in `via` and also jumpered (NC-COM), so it is bypassed. GPS, SD and battery divider are fine."
+  },
+  "m12_bt_araba_tr": {
+   "verdict": "partial",
+   "notes": "Claude Haiku 5.5 (old code). Four TT motors on two TB6612 drivers, BLE board: works. The power switch only cuts motor power; the ESP32 boost is fed straight from the charger, so the board stays on and drains the cell. Spare NC-COM wire."
+  },
+  "m13_air_quality": {
+   "verdict": "correct",
+   "notes": "Claude Haiku 5.5 (old code). SCD40 (learned) + SSD1306 on one I2C bus, WiFi board. Over-design: an unrequested reset button."
+  },
+  "m14_akvaryum_tr": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). No LED strip at all (only its 12 V supply, MOSFET and capacitor); three buttons on one BOM line with one GPIO. DS18B20 + 4.7k and the heater relay are right."
+  },
+  "m15_step_counter": {
+   "verdict": "wrong",
+   "notes": "Claude Haiku 5.5 (old code). Nonsense wires on the USB-C breakout: D+ tied to D- and to the switch's NC. Accelerometer, OLED and battery divider are fine."
+  },
+  "m16_lazer_bariyer_tr": {
+   "verdict": "correct",
+   "notes": "Claude Haiku 5.5 (old code). KY-008 laser on its own 5 V adapter, KY-018 DO on an input pin, buzzer, WiFi. The GND wire between the two separate units is not needed."
+  },
+  "m17_curtain_opener": {
+   "verdict": "partial",
+   "notes": "Claude Haiku 5.5 (old code). ULN2003, BH1750, two end stops: wiring passes. The 28BYJ-48 motor never reached the BOM: the part finder took the request for the learned 'ULN2003 board (for 28BYJ-48)'."
+  }
+ },
+ "issues": [
+  {
+   "id": "I1",
+   "title": "Validator: a load whose supply is switched by a relay (COM->NO) was reported as MISSING_POWER",
+   "cases": [
+    "e06_koridor_lambasi_tr"
+   ],
+   "cause": "Power reachability followed copper only; a relay contact is a switched path.",
+   "fix": "wiring_validator: relay contacts count as a switched path to a supply (`_switched_supply`). Tests: relay-switched strip passes; a contact with nothing behind it still fails.",
+   "status": "fixed"
+  },
+  {
+   "id": "I2",
+   "title": "Strong model (gemini-pro-latest) ran out of output tokens in the wiring step",
+   "cases": [
+    "e06_koridor_lambasi_tr",
+    "e07_plant_reminder"
+   ],
+   "cause": "Gemini Pro always thinks; with a 16k budget the thinking used it up before the tool call.",
+   "fix": "chat_models.make_strong_chat: 32k output budget and medium reasoning effort on Gemini (LLM_EFFORT still wins). Test added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I3",
+   "title": "Validator: a battery-voltage divider into an ADC pin was reported as PIN_CONFLICT",
+   "cases": [
+    "e07_plant_reminder"
+   ],
+   "cause": "The logical net through the divider joined the ADC pin with every power pin on the battery rail.",
+   "fix": "Power pins reached only through the divider count as one measured signal. Tests: battery monitor passes; divider + another signal on one pin still fails.",
+   "status": "fixed"
+  },
+  {
+   "id": "I4",
+   "title": "No check for a wire from a pin to itself",
+   "cases": [
+    "e07_plant_reminder"
+   ],
+   "cause": "Missing rule.",
+   "fix": "New wiring rule SELF_CONNECTION (error), positive and negative test.",
+   "status": "fixed"
+  },
+  {
+   "id": "I5",
+   "title": "No check for a bypassed or short-circuited part (switch with a wire around it)",
+   "cases": [
+    "e07_plant_reminder"
+   ],
+   "cause": "Missing rule.",
+   "fix": "New wiring rule SHORTED_PART: two ends of a resistor/LED/button/switch/relay contact/motor output on one copper net. Tests for a bridged resistor and a bridged relay contact.",
+   "status": "fixed"
+  },
+  {
+   "id": "I6",
+   "title": "Over-design: unrequested parts (battery chain, power switch, buzzer, extra LEDs, sensitivity pot)",
+   "cases": [
+    "e07_plant_reminder",
+    "e10_elektronik_zar_tr",
+    "e13_fish_tank_temp",
+    "e04_servo_pot_tr",
+    "e12_kapi_zili_tr",
+    "e16_termostat_fan_tr"
+   ],
+   "cause": "BOM prompt said 'add nice-to-have features when cheap and simple'; the researcher listed extras as must-have; the spec writer picked battery power for desk devices.",
+   "fix": "Prompts: spec writer picks battery only for handheld/worn/moving devices, extras are asked about not added; researcher keeps unrequested extras in nice_to_have; BOM designer: every part must serve the request/spec or be needed to work, never add a part and ask about it; BOM reviewer flags over-design.",
+   "status": "fixed (prompt), check in re-run"
+  },
+  {
+   "id": "I7",
+   "title": "Researcher cited invented URLs: a whole repair round (model request) in 5 of 16 plans",
+   "cases": [
+    "e02_gece_lambasi_tr",
+    "e03_desk_thermometer",
+    "e06_koridor_lambasi_tr",
+    "e12_kapi_zili_tr",
+    "e16_termostat_fan_tr"
+   ],
+   "cause": "RESEARCH_UNKNOWN_SOURCE was an error that sent the research back.",
+   "fix": "Code maps near-miss URLs to the exact result and drops invented ones before the checks (`drop_unknown_sources`); an invented URL is still never kept, but no request is spent on it.",
+   "status": "fixed"
+  },
+  {
+   "id": "I8",
+   "title": "PART_NOT_REQUESTED sent the BOM back in 5 of 16 plans, likely for accessories that name a part ('enclosure for the board', 'USB cable', 'servo bracket')",
+   "cases": [
+    "e04_servo_pot_tr",
+    "e07_plant_reminder",
+    "e09_rainbow_strip",
+    "e14_egim_uyari_tr",
+    "e17_heart_rate"
+   ],
+   "cause": "Any electrical word in a missing item counted, even when the item is a holder/cover/cable. (The first answers are not stored, so the exact items are not known; every final missing list held such accessories.)",
+   "fix": "Accessory words (enclosure, case, bracket, holder, cable, knob, diffuser, kutu, muhafaza, kablo, ...) make the item mechanical in this rule; requests with wires are not affected. Test added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I9",
+   "title": "Learned part pin named with an en dash ('–') showed as a broken character",
+   "cases": [
+    "e07_plant_reminder",
+    "e10_elektronik_zar_tr",
+    "e12_kapi_zili_tr",
+    "e13_fish_tank_temp"
+   ],
+   "cause": "The silkscreen minus sign was stored as typed on the web page.",
+   "fix": "sourcing.pin_name stores dashes and minus signs as '-'; the local learned KY-012 entry was normalised.",
+   "status": "fixed"
+  },
+  {
+   "id": "I10",
+   "title": "Offline (mock) plans: 'Raspberry Pi Pico W' picked a Raspberry Pi 5; 'thermometer', 'potentiometer', 'MPU6050', 'red LED' were not recognised",
+   "cases": [
+    "m07_pico_plant_station (mock)",
+    "e03 (mock)"
+   ],
+   "cause": "Keyword order and missing keywords in mock_llm.",
+   "fix": "Pico and ESP32-S3 matched before 'raspberry'; keywords added. Mock hobby set 20/50 -> 24/50, original evals unchanged (21/22).",
+   "status": "fixed"
+  },
+  {
+   "id": "I11",
+   "title": "Eval runner: crashed on a `via` list (a paid run lost) and kept calling the provider after HTTP 402",
+   "cases": [
+    "run 1"
+   ],
+   "cause": "Bug in the new detail export; no stop on fatal provider errors.",
+   "fix": "Responses are saved before the record is built, --reuse scores saved responses, the run stops on HTTP 401/402/403 and marks the rest 'not run'. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I12",
+   "title": "Gemini prepaid credits ran out after 21 plans (HTTP 402)",
+   "cases": [
+    "m02 ... h10 (29 cases)"
+   ],
+   "cause": "Account balance, not code. A new free-tier key cannot use gemini-2.5-flash (404: not available to new users) and has no Pro model (429, quota 0).",
+   "fix": "The remaining 29 cases and the re-runs use the free tier: gemini-3.5-flash, strong model gemini-3.8-flash (.env). The Projects sheet shows each case's model.",
+   "status": "worked around"
+  },
+  {
+   "id": "I13",
+   "title": "Clarifying questions in English for a Turkish request",
+   "cases": [
+    "e06_koridor_lambasi_tr"
+   ],
+   "cause": "Model slip (1 of 16).",
+   "fix": "Watch in the remaining runs.",
+   "status": "open"
+  },
+  {
+   "id": "I14",
+   "title": "Cost shows $0 for Gemini runs",
+   "cases": [
+    "all"
+   ],
+   "cause": "PRICES lists Claude models only (known open item in PLAN.md).",
+   "fix": "Not changed: prices must come from Google's price page, not a guess.",
+   "status": "open"
+  },
+  {
+   "id": "I15",
+   "title": "Thinking tokens were not counted (token use and cost under-reported)",
+   "cases": [
+    "all Gemini runs"
+   ],
+   "cause": "Gemini's OpenAI-compatible endpoint leaves thinking tokens out of completion_tokens but counts (and bills) them in total_tokens. A probe answered with completion_tokens 0 and total 20 for a 3-token prompt.",
+   "fix": "chat_models.usage_of takes output = max(completion, total - input). Tests added. Token figures of run 1 (gemini-2.5-flash, old code) are therefore too low.",
+   "status": "fixed"
+  },
+  {
+   "id": "I16",
+   "title": "Eval runner did not survive free-tier per-minute limits (HTTP 429)",
+   "cases": [
+    "runner"
+   ],
+   "cause": "A 429 failed the case.",
+   "fix": "The runner waits 65/130/260 s and retries the case; if the limit still holds (daily quota) it stops and marks the rest 'not run'. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I17",
+   "title": "A power toggle switch in the supply path was not followed (MISSING_POWER false positive)",
+   "cases": [
+    "m04",
+    "m11",
+    "m15"
+   ],
+   "cause": "The switched-supply check knew relay contacts only; the learned MTS-102 has passive COM/NO/NC pins.",
+   "fix": "Switch contacts (COM + NO/NC) are joined like relay contacts. SHORTED_PART for a switch fires only when every wired throw sits on COM's net, so a spare COM-NC wire is not an error. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I18",
+   "title": "SPDT switch used as on/off: the free throw was reported as an unconnected required pin",
+   "cases": [
+    "m15"
+   ],
+   "cause": "The learned part marks NO and NC required.",
+   "fix": "One wired throw is enough for a COM/NO/NC contact. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I19",
+   "title": "A switch named in `via`: the wire was drawn straight past it and counted as copper",
+   "cases": [
+    "m05",
+    "m11"
+   ],
+   "cause": "`via` was accepted for any part.",
+   "fix": "New error VIA_NOT_HELPER: only series helpers (resistor, divider, level shifter, pull-up) go in `via`. Wiring prompt: a switch is wired with its own pins. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I20",
+   "title": "Several wired units on one BOM line (2 motors, 2-3 buttons)",
+   "cases": [
+    "m04",
+    "m06",
+    "m14"
+   ],
+   "cause": "One instance is one wiring point, so only one unit gets wires or the units are shorted.",
+   "fix": "New BOM error QUANTITY_NEEDS_INSTANCES (cell packs and parallel capacitors exempt). BOM prompt: one instance per wired unit. Tests added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I21",
+   "title": "4x4 keypad not in the catalog and not learnable (pinout only as an image)",
+   "cases": [
+    "m10"
+   ],
+   "cause": "Catalog gap.",
+   "fix": "Curated keypad_4x4_membrane (R1-R4, C1-C4, with a note to check the pin order).",
+   "status": "fixed"
+  },
+  {
+   "id": "I22",
+   "title": "Part finder matched '28BYJ-48 stepper motor' to 'ULN2003 board (for 28BYJ-48)'",
+   "cases": [
+    "m17"
+   ],
+   "cause": "The model-number match also read the model a part is made for.",
+   "fix": "Names are matched without their 'for ...' part. Curated stepper_28byj48_uln2003 kit (IN1-IN4, +, -). Test added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I23",
+   "title": "An answer cut off at the output limit stopped the whole plan",
+   "cases": [
+    "m09"
+   ],
+   "cause": "LLMError on max_tokens.",
+   "fix": "The step gets a repair round (code TRUNCATED) asking for a shorter answer; the cut-off tool call is not replayed. Test added.",
+   "status": "fixed"
+  },
+  {
+   "id": "I24",
+   "title": "Claude Haiku 5.5 is weak on medium projects (no strong model)",
+   "cases": [
+    "m03 ... m17"
+   ],
+   "cause": "5 of 15 passed the checks, 3 correct by hand; mistakes are mostly power-path wiring (switches, missing supplies).",
+   "fix": "Model choice, not code: use the strong-model route (e.g. ANTHROPIC_MODEL_STRONG=claude-sonnet-5-5) for wiring, or Sonnet as the main model. Validator now catches every one of these mistakes.",
+   "status": "open"
+  }
+ ]
+}

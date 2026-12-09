@@ -1,0 +1,663 @@
+{
+ "spec": {
+  "product_type": "Aquarium water temperature monitor",
+  "summary": "A compact device that measures fish tank water temperature with a waterproof probe and displays the real-time value on an OLED screen.",
+  "use": "Placed near an aquarium to monitor water temperature for fish health.",
+  "environment": "Indoor fish tank environment with ambient moisture",
+  "inputs": [
+   "Waterproof temperature probe"
+  ],
+  "outputs": [
+   "OLED display for temperature reading",
+   "Buzzer for temperature alerts"
+  ],
+  "link": [],
+  "power": "usb",
+  "assumptions": [
+   "Waterproof DS18B20 temperature sensor used for the probe",
+   "I2C monochrome OLED display used for showing temperature",
+   "Status indicator LED for power and system status"
+  ],
+  "clarifying_questions": [
+   "Do you want the device to alert you if the temperature goes outside a safe range for your fish?",
+   "Should the device log temperature history over time or just show the current reading?"
+  ],
+  "answers": []
+ },
+ "research": {
+  "must_have": [
+   {
+    "feature": "Waterproof temperature sensor probe",
+    "why": "A waterproof probe is necessary to directly and safely measure water temperature inside an aquarium.",
+    "sources": [
+     "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor",
+     "https://how2electronics.com/aquarium-water-quality-monitor-with-tds-sensor-esp32"
+    ]
+   },
+   {
+    "feature": "OLED or digital display",
+    "why": "A clear visual screen is required to show real-time temperature readings to the user.",
+    "sources": [
+     "https://temppro.com/blogs/news/aquarium-thermometer",
+     "https://how2electronics.com/aquarium-water-quality-monitor-with-tds-sensor-esp32"
+    ]
+   },
+   {
+    "feature": "USB power input",
+    "why": "Provides continuous and reliable power for operating the microcontroller, display, and sensors without frequent battery changes.",
+    "sources": []
+   }
+  ],
+  "nice_to_have": [
+   {
+    "feature": "Buzzer for temperature alerts",
+    "why": "Provides audible warnings when water temperature goes outside safe limits for fish.",
+    "sources": [
+     "https://www.r3uk.com/index.php/tech-tips/43-electrical-tomfoolery/177-the-aquarium-temperature-monitor"
+    ]
+   },
+   {
+    "feature": "Status indicator LED",
+    "why": "Indicates power and operational status at a glance.",
+    "sources": []
+   },
+   {
+    "feature": "Pull-up resistor for sensor communication",
+    "why": "Required for reliable 1-Wire communication with the DS18B20 temperature sensor.",
+    "sources": [
+     "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "title": "Why Every Fish Keeper Needs an Aquarium Thermometer – TempPro",
+    "url": "https://temppro.com/blogs/news/aquarium-thermometer"
+   },
+   {
+    "title": "Arduino Project 1a: Temperature Sensor - The DIY Aquarium",
+    "url": "https://thediyaquarium.com/diy-arduino-projects/arduino-project-1a-temperature-sensor"
+   },
+   {
+    "title": "Aquarium monitor: temperature, pH, CO2 and water level",
+    "url": "https://monitorakwarium.org/en"
+   },
+   {
+    "title": "The aquarium temperature monitor",
+    "url": "https://www.r3uk.com/index.php/tech-tips/43-electrical-tomfoolery/177-the-aquarium-temperature-monitor"
+   },
+   {
+    "title": "Intelligent Aquarium Water Quality and Temperature Monitoring Controller- Sensen Group Co., Ltd",
+    "url": "https://www.sunsun-china.com/news/intelligent-aquarium-water-quality-and-temperature-monitoring-controller.html"
+   },
+   {
+    "title": "Aquarium Thermometer with Water Temperature Controller » ElectroDuino",
+    "url": "https://www.electroduino.com/aquarium-thermometer-with-water-temperature-controller"
+   },
+   {
+    "title": "Top 12 Best Aquarium Thermometer for Salt Water Tank Revealed!",
+    "url": "https://weapongenetics.com/best-aquarium-thermometer-for-salt-water-tank"
+   },
+   {
+    "title": "Aquarium Water Quality Monitor with TDS Sensor & ESP32",
+    "url": "https://how2electronics.com/aquarium-water-quality-monitor-with-tds-sensor-esp32"
+   }
+  ],
+  "skipped": ""
+ },
+ "reviews": {
+  "bom": {
+   "verdict": "approve",
+   "summary": "The BOM meets all requirements for the aquarium temperature monitor using appropriate components.",
+   "issues": [],
+   "coverage": [
+    {
+     "feature": "Waterproof temperature sensor probe",
+     "status": "covered",
+     "instance_ids": [
+      "temp_probe"
+     ]
+    },
+    {
+     "feature": "OLED or digital display",
+     "status": "covered",
+     "instance_ids": [
+      "display"
+     ]
+    },
+    {
+     "feature": "USB power input",
+     "status": "covered",
+     "instance_ids": [
+      "board"
+     ]
+    }
+   ],
+   "rounds": 0,
+   "skipped": ""
+  },
+  "wiring": {
+   "verdict": "approve",
+   "summary": "The wiring plan is well-structured, complete, and safe for a beginner building a fish tank temperature monitor.",
+   "issues": [],
+   "coverage": [],
+   "rounds": 0,
+   "skipped": ""
+  }
+ },
+ "bom": {
+  "project_summary": "A fish tank water temperature monitor using an ESP32, a waterproof DS18B20 probe, an OLED display, a status LED, and an alert buzzer powered via USB.",
+  "assumptions": [
+   "Used USB power as requested in the product spec.",
+   "Added a 4.7k pull-up resistor for the DS18B20 1-Wire data line.",
+   "Included an active buzzer for temperature alerts and an LED for status indication as specified in the product spec."
+  ],
+  "clarifying_questions": [
+   "What temperature thresholds should trigger the alert buzzer for your fish species?",
+   "Would you like to connect this monitor to Wi-Fi to send alerts to your phone?"
+  ],
+  "components": [
+   {
+    "instance_id": "board",
+    "id": "esp32_devkitc",
+    "quantity": 1,
+    "role": "Main microcontroller board",
+    "interface": "i2c",
+    "why": "Reliable WiFi/BLE board with ample IO and easy programming for reading sensors and driving displays.",
+    "name": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+    "category": "board",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "temp_probe",
+    "id": "ds18b20_waterproof",
+    "quantity": 1,
+    "role": "Waterproof temperature sensor probe",
+    "interface": "onewire",
+    "why": "Safely submerges in fish tank water to measure temperature accurately.",
+    "name": "DS18B20 Waterproof Temperature Probe",
+    "category": "sensor",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "display",
+    "id": "ssd1306_oled",
+    "quantity": 1,
+    "role": "OLED display",
+    "interface": "i2c",
+    "why": "Clear I2C display for showing real-time temperature readings.",
+    "name": "SSD1306 OLED 0.96\" 128x64 (I2C, 4-pin)",
+    "category": "display",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "alert_buzzer",
+    "id": "ky_012_active_buzzer",
+    "quantity": 1,
+    "role": "Buzzer for temperature alerts",
+    "interface": "gpio",
+    "why": "Provides audible warnings when water temperature exceeds safe limits.",
+    "name": "KY-012 Active Buzzer Module",
+    "category": "actuator",
+    "learned": true,
+    "verified": false,
+    "source_url": "https://ifuturetech.org/product/ky-012-active-buzzer-alarm-module"
+   },
+   {
+    "instance_id": "status_led",
+    "id": "led_5mm",
+    "quantity": 1,
+    "role": "Status indicator LED",
+    "interface": "gpio",
+    "why": "Indicates system power and operational status.",
+    "name": "5 mm LED",
+    "category": "actuator",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "pullup_onewire",
+    "id": "resistor_4k7_pullup",
+    "quantity": 1,
+    "role": "1-Wire pull-up resistor",
+    "interface": "gpio",
+    "why": "Required for stable communication with the DS18B20 temperature probe.",
+    "name": "4.7k ohm Resistor (I2C / 1-Wire pull-up)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "led_resistor",
+    "id": "resistor_330r",
+    "quantity": 1,
+    "role": "LED current-limiting resistor",
+    "interface": "gpio",
+    "why": "Prevents damage to the status LED.",
+    "name": "330 ohm Series Resistor (220-330 ohm)",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   },
+   {
+    "instance_id": "wiring_kit",
+    "id": "breadboard_kit",
+    "quantity": 1,
+    "role": "Prototyping breadboard and wires",
+    "interface": "gpio",
+    "why": "Allows easy connections between the board, sensor, display, and buzzer.",
+    "name": "Breadboard + Jumper Wires",
+    "category": "passive_helper",
+    "learned": false,
+    "verified": false,
+    "source_url": null
+   }
+  ],
+  "alternatives": [
+   {
+    "replace_id": "esp32_devkitc",
+    "with_id": "pico_w",
+    "tradeoff": "Cheaper and simpler, but has no Wi-Fi/BLE (not needed for simple local monitoring)."
+   }
+  ],
+  "power_plan": "Powered via USB (5V) connected to the ESP32 DevKitC V4 board. The board provides 3.3V to power the OLED, DS18B20 sensor, and buzzer.",
+  "missing_from_catalog": [
+   "Aquarium enclosure or waterproof housing for electronics"
+  ],
+  "part_requests": [],
+  "connectivity": [
+   "wifi",
+   "ble"
+  ]
+ },
+ "wiring": {
+  "connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO22"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "SCL"
+    },
+    "signal": "i2c_scl",
+    "via": [],
+    "wire_color": "yellow",
+    "note": "I2C Clock for OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO21"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "SDA"
+    },
+    "signal": "i2c_sda",
+    "via": [],
+    "wire_color": "blue",
+    "note": "I2C Data for OLED"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO4"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "DATA"
+    },
+    "signal": "onewire",
+    "via": [],
+    "wire_color": "blue",
+    "note": "1-Wire data line"
+   },
+   {
+    "from": {
+     "instance_id": "pullup_onewire",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "DATA"
+    },
+    "signal": "pullup",
+    "via": [],
+    "wire_color": "red",
+    "note": "1-Wire pull-up resistor connection"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO25"
+    },
+    "to": {
+     "instance_id": "alert_buzzer",
+     "pin": "S"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "orange",
+    "note": "Buzzer control signal"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GPIO26"
+    },
+    "to": {
+     "instance_id": "led_resistor",
+     "pin": "1"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "LED control to resistor"
+   },
+   {
+    "from": {
+     "instance_id": "led_resistor",
+     "pin": "2"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "A"
+    },
+    "signal": "digital",
+    "via": [],
+    "wire_color": "green",
+    "note": "Resistor to LED anode"
+   }
+  ],
+  "buses": [
+   {
+    "type": "i2c",
+    "name": "I2C Bus",
+    "sda": "GPIO21",
+    "scl": "GPIO22",
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "board",
+     "display"
+    ],
+    "pullups": null
+   },
+   {
+    "type": "onewire",
+    "name": "1-Wire Bus",
+    "sda": null,
+    "scl": null,
+    "mosi": null,
+    "miso": null,
+    "sck": null,
+    "members": [
+     "board",
+     "temp_probe"
+    ],
+    "pullups": "pullup_onewire"
+   }
+  ],
+  "power_connections": [
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "VCC"
+    },
+    "note": "Power for OLED display"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "VDD"
+    },
+    "note": "Power for temperature probe"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "alert_buzzer",
+     "pin": "Middle"
+    },
+    "note": "Power for active buzzer"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "3V3"
+    },
+    "to": {
+     "instance_id": "pullup_onewire",
+     "pin": "1"
+    },
+    "note": "1-Wire pullup power"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "display",
+     "pin": "GND"
+    },
+    "note": "Ground for OLED display"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "temp_probe",
+     "pin": "GND"
+    },
+    "note": "Ground for temperature probe"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "alert_buzzer",
+     "pin": "–"
+    },
+    "note": "Ground for active buzzer"
+   },
+   {
+    "from": {
+     "instance_id": "board",
+     "pin": "GND"
+    },
+    "to": {
+     "instance_id": "status_led",
+     "pin": "K"
+    },
+    "note": "Ground for status LED"
+   }
+  ],
+  "firmware_pin_map": {
+   "I2C_SCL_PIN": "GPIO22",
+   "I2C_SDA_PIN": "GPIO21",
+   "ONEWIRE_DATA_PIN": "GPIO4",
+   "BUZZER_PIN": "GPIO25",
+   "STATUS_LED_PIN": "GPIO26"
+  },
+  "wiring_notes": [
+   "Mount the ESP32 and components on the breadboard.",
+   "Connect the 3.3V and GND pins from the ESP32 to the breadboard power rails.",
+   "Wire the OLED display and the DS18B20 probe to the 3.3V and GND rails.",
+   "Connect the 4.7k pull-up resistor between the DS18B20 DATA line and the 3.3V rail.",
+   "Connect the buzzer's Middle pin to 3.3V, its '-' pin to GND, and its 'S' pin to GPIO25.",
+   "Wire the 330-ohm resistor in series between GPIO26 and the LED's Anode (long leg), and connect the LED's Cathode (short leg, flat side) to GND.",
+   "Double-check the OLED pins before powering on, as some modules swap the VCC and GND pins."
+  ],
+  "safety_warnings": [
+   "Water and electronics: Ensure the waterproof DS18B20 probe is properly sealed and that no water can splash onto the ESP32 board or breadboard."
+  ]
+ },
+ "validation": {
+  "bom": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  },
+  "wiring": {
+   "errors": [],
+   "warnings": [],
+   "info": []
+  }
+ },
+ "meta": {
+  "depth": "detailed",
+  "steps": {
+   "spec": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 1020,
+    "output_tokens": 209,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1377,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "research": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2553,
+    "output_tokens": 396,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1880,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 10712,
+    "output_tokens": 789,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 3477,
+    "initial_error_codes": [],
+    "last_model": "gemini-2.5-flash",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "bom_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 3394,
+    "output_tokens": 114,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1002,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 5031,
+    "output_tokens": 1328,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 43051,
+    "initial_error_codes": [],
+    "last_model": "gemini-pro-latest",
+    "strong_model": "gemini-pro-latest",
+    "strong_reason": "complex",
+    "strong_error": "",
+    "strong_calls": 1,
+    "strong_input_tokens": 5031,
+    "strong_output_tokens": 1328,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   },
+   "wiring_review": {
+    "model": "gemini-2.5-flash",
+    "repair_rounds": 0,
+    "calls": 1,
+    "input_tokens": 2957,
+    "output_tokens": 50,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0,
+    "latency_ms": 1056,
+    "initial_error_codes": [],
+    "last_model": "",
+    "strong_model": "",
+    "strong_reason": "",
+    "strong_error": "",
+    "strong_calls": 0,
+    "strong_input_tokens": 0,
+    "strong_output_tokens": 0,
+    "strong_cache_read_tokens": 0,
+    "strong_cache_write_tokens": 0
+   }
+  },
+  "total_latency_ms": 54747,
+  "est_cost_usd": 0.0
+ },
+ "sourcing": []
+}
