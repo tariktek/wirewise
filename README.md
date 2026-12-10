@@ -10,18 +10,35 @@ catalog of real pinouts and sends any errors back to the model to fix.
 
 ## Quick start
 
-Requires Python 3.11+.
+Requires Python 3.11+ and Node.js 20+.
 
 ```bash
 git clone https://github.com/tariktek/wirewise.git && cd wirewise
 python -m venv .venv && source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
 cp .env.example .env                                    # optional: add an API key (see below)
+npm --prefix frontend ci
+npm --prefix frontend run build                         # build the Maker Desk UI
 uvicorn app.main:app --reload                           # open http://127.0.0.1:8000
 ```
 
 With no key in `.env`, the app runs in **mock mode**. A keyword-based parts picker and a
 deterministic pin allocator stand in for the model, so you can try everything offline and for free.
+
+The Maker Desk interface follows [UI_SPEC.md](UI_SPEC.md) and [ui-prototype.html](ui-prototype.html):
+the workbench is rendered once, glass panels show live agent progress and a rotatable project model,
+and the printer opens a paginated A4 report with PDF download. Unknown parts have labeled generic
+models. The schematic reuses the existing pin-level SVG renderer. PCB design is a future feature.
+The desk monitor shows real agent starts, elapsed time and live results. The oscilloscope's two
+demonstration signals animate in a separate 2D layer at 20 fps, without rerendering the workbench;
+animation pauses in hidden tabs, on mobile and when reduced motion is requested.
+
+For frontend development, run `npm --prefix frontend run dev` alongside the Python server and open
+`http://127.0.0.1:5173`. Vite proxies API and schematic requests to port 8000. Rebuild after frontend
+changes to serve them from FastAPI. Until a frontend build exists, FastAPI serves the earlier static UI.
+Open `/?demo=1` for a recorded, offline greenhouse demo; normal mode always uses live backend events.
+The last 15 completed projects stay in this browser's local storage. Fonts and the fallback background
+are served locally, so the interface and PDFs do not need a font CDN.
 
 ### Choosing a model
 
@@ -89,8 +106,9 @@ Code map: `app/graph.py` (the LangGraph workflow: designer and checks nodes, rep
 `app/pipeline.py` (runs the graph, builds the response), `app/chat_models.py` (LangChain chat models),
 `app/prompts.py` (prompts and tool schemas), `app/validator.py` and `app/wiring_validator.py`
 (rules), `app/pin_allocator.py` (deterministic wiring), `app/research.py` (Tavily search, cache and
-checks), `app/exporters.py`, and `static/` (one page with a hand-written SVG diagram that checks its
-own layout, no frameworks). [PROJECT_SPEC.md](PROJECT_SPEC.md) has the full specification.
+checks), `app/exporters.py`, `frontend/src/` (React, Three.js, live progress and paginated PDF), and
+`static/diagram.js` (the SVG diagram that checks its own layout).
+[PROJECT_SPEC.md](PROJECT_SPEC.md) has the backend specification; [UI_SPEC.md](UI_SPEC.md) describes the UI.
 
 ### The LangGraph workflow
 
@@ -247,6 +265,8 @@ and off, and LLM against allocator wiring are still to come.
 
 ```bash
 pytest
+npm --prefix frontend run build
+npm --prefix frontend test                               # Chrome, mock backend on port 8765
 ```
 
 The tests never call a real API: they use mock mode and fake clients, and need no key. Every

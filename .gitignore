@@ -15,6 +15,11 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/pytest-tmp*/
 
 # Parts the part finder learned on this machine (unverified, web-sourced; see PLAN.md decisions log)
 catalog/learned/

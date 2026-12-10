@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maker Masası – 3D konsept</title>
+<meta name="claude:search" content="A first-person 3D maker workbench, rendered once like a still photo: monitor, printer, oscilloscope, multimeter, green cutting mat, soldering station, parts drawers and a pegboard wall with tools. Floating frosted-glass windows in a spatial, VR-headset style let you describe an electronics project; only the monitor text and the printed paper animate. Click the printed paper to open a detailed parts report; a side window shows a rotatable 3D model of the project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--glass:rgba(34,36,44,.40);--line:rgba(255,255,255,.16);--txt:#F4F5F8;--mut:rgba(235,238,245,.68);--amber:#FFB547;--teal:#46E3C8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0b09;font-family:Inter,system-ui,sans-serif;color:var(--txt)}
+#scene,#fx{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+.stage{position:fixed;inset:0;pointer-events:none;perspective:1400px}
+.win{position:absolute;pointer-events:auto;background:var(--glass);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);border:1px solid var(--line);border-radius:32px;box-shadow:0 40px 90px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
+.grab{position:absolute;left:50%;bottom:-20px;width:84px;height:6px;margin-left:-42px;border-radius:3px;background:rgba(255,255,255,.55)}
+#left{left:1.5vw;top:10vh;width:315px;padding:24px;transform:rotateY(16deg);transform-origin:left center}
+#right{right:1.5vw;top:10vh;width:330px;padding:20px;transform:rotateY(-16deg);transform-origin:right center}
+h1{font-size:23px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--mut);margin:0 0 14px}
+textarea{width:100%;font:inherit;font-size:15px;line-height:1.45;color:var(--txt);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:18px;padding:14px;resize:none;outline:none}
+textarea:focus{border-color:rgba(255,255,255,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+.chip{font:inherit;font-size:13px;color:var(--txt);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#111}
+.primary{width:100%;min-height:50px;font:inherit;font-weight:600;font-size:16px;color:#1b1204;background:var(--amber);border:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary:disabled{opacity:.55;cursor:default}
+.steps{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.step{display:flex;gap:12px;align-items:flex-start;opacity:.5;transition:opacity .3s}
+.step.on,.step.done{opacity:1}
+.ico{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center}
+.step.on .ico{border-color:var(--amber);border-top-color:transparent;animation:spin 1s linear infinite}
+.step.done .ico{border-color:var(--teal);background:var(--teal)}
+.step.done .ico::after{content:"";width:9px;height:5px;border-left:2px solid #0c1513;border-bottom:2px solid #0c1513;transform:rotate(-45deg) translate(1px,-1px)}
+.step b{display:block;font-size:14px;font-weight:600}
+.step span{font-size:13px;color:var(--mut)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.openbtn{margin-top:16px;width:100%;min-height:46px;font:inherit;font-weight:600;font-size:15px;color:var(--txt);background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:999px;cursor:pointer;display:none}
+.openbtn.show{display:block}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-size:13px;color:var(--txt);background:transparent;border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.seg button[aria-selected="true"]{background:rgba(255,255,255,.9);color:#111;font-weight:600}
+#projWrap{position:relative;height:300px;border-radius:22px;overflow:hidden;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+#proj{width:100%;height:100%;display:block;cursor:grab}
+#projMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:14px;color:var(--mut);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mut);margin:14px 2px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.stat b{display:block;font-size:22px;font-weight:700}
+.stat span{font-size:12px;color:var(--mut)}
+#pill{position:fixed;top:22px;left:50%;transform:translateX(-50%);pointer-events:none;background:var(--glass);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:14px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#pill .led{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+#orn{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--glass);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--line);border-radius:999px}
+#orn button{width:48px;height:48px;border-radius:50%;border:0;background:transparent;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center}
+#orn button.cur{background:rgba(255,255,255,.16)}
+#detail{left:50%;top:50%;width:min(880px,72vw);max-height:78vh;overflow:auto;padding:34px 38px;transform:translate(-50%,-46%) scale(.92);opacity:0;pointer-events:none;z-index:5;transition:transform .35s,opacity .35s}
+#detail.open{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+.close{position:absolute;right:22px;top:22px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.kick{font:500 12px 'JetBrains Mono',monospace;color:var(--mut);letter-spacing:.06em}
+.big{font-size:30px;font-weight:700;letter-spacing:-.015em;margin:8px 60px 20px 0;line-height:1.2}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.badge{border-radius:18px;padding:12px 16px;flex:1 1 180px;border:1px solid var(--line)}
+.badge b{display:block;font-size:18px}
+.badge span{font-size:13px;color:var(--mut)}
+.bom{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,2fr) 50px minmax(0,3fr);gap:16px;padding:14px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.row span{color:var(--mut)}
+.notes{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.note{flex:1 1 280px;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.5;border:1px solid var(--line)}
+.note b{display:block;margin-bottom:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.acts button{font:inherit;font-size:15px;min-height:48px;padding:0 22px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.1);color:var(--txt)}
+.acts button.p{background:var(--amber);color:#1b1204;border:0;font-weight:600}
+#sheetWrap{position:fixed;inset:0;z-index:6;background:rgba(8,7,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s}
+#sheetWrap.open{opacity:1;pointer-events:auto}
+.a4scale{position:absolute;left:50%;top:calc(50% + 28px);width:794px;height:1123px;transform:translate(-50%,-38%) scale(calc(var(--s,1)*.9));transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:center}
+#sheetWrap.open .a4scale{transform:translate(-50%,-50%) scale(var(--s,1))}
+.a4{width:794px;height:1123px;background:#fff;color:#16191f;box-shadow:0 30px 80px rgba(0,0,0,.5);padding:46px 52px 38px;font:12px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.a4 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #16191f;padding-bottom:10px;font:600 11px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.a4 h1{font-size:28px;line-height:1.15;margin:4px 0 0;letter-spacing:-.015em;color:#16191f}
+.a4 .desc{color:#4a5260;font-size:13px;margin:0;max-width:530px}
+.a4 h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:#16191f}
+.a4 .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.a4 .st div{border:1px solid #d6d9de;border-radius:6px;padding:8px 10px}
+.a4 .st b{display:block;font-size:15px}
+.a4 .st span{color:#5a6270;font-size:11px}
+.a4 table{width:100%;border-collapse:collapse;font-size:11.5px}
+.a4 th{text-align:left;font-weight:600;color:#5a6270;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #16191f;padding:5px 6px}
+.a4 td{border-bottom:1px solid #e3e5e9;padding:5px 6px;vertical-align:top}
+.a4 td.n{width:26px;color:#8a909a}
+.a4 .mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+.a4 .w{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.a4 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.a4 .box{border:1px solid #d6d9de;border-radius:6px;padding:9px 11px;font-size:11.5px}
+.a4 .box b{display:block;margin-bottom:2px}
+.a4 ol{margin:0;padding-left:18px;font-size:11.5px}
+.a4 ol li{margin:2px 0}
+.a4 .foot{margin-top:auto;display:flex;justify-content:space-between;border-top:1px solid #d6d9de;padding-top:8px;color:#6a717c;font-size:10px}
+.a4 .stamp{position:absolute;right:56px;top:92px;transform:rotate(-8deg);border:2.5px solid #0e8a78;color:#0e8a78;border-radius:6px;padding:5px 12px;font:700 13px 'JetBrains Mono',monospace;letter-spacing:.1em}
+#sheetBar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:7;display:flex;gap:8px;padding:6px;background:var(--glass);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);border:1px solid var(--line);border-radius:999px;opacity:0;pointer-events:none;transition:opacity .4s}
+#sheetWrap.open~#sheetBar{opacity:1;pointer-events:auto}
+#sheetBar button{font:inherit;font-size:14px;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:rgba(255,255,255,.12);color:var(--txt);display:flex;align-items:center;gap:8px}
+#sheetBar button[hidden]{display:none}
+#sheetBar button.p{background:var(--amber);color:#1b1204;font-weight:600}
+#sheetBar button:disabled{opacity:.6;cursor:default}
+#dlMsg{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:7;font-size:13px;color:#fff;background:rgba(0,0,0,.55);border-radius:999px;padding:7px 14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#dlMsg.show{opacity:1}
+#hint{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);font-size:14px;color:#fff;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:999px;padding:9px 16px;opacity:0;transition:opacity .4s;pointer-events:none}
+#hint.show{opacity:1}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0d0b09;font-size:15px;color:var(--mut);transition:opacity .6s;z-index:10}
+#nogl[hidden]{display:none}
+#nogl{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:40px;text-align:center;background:#0d0b09;z-index:11}
+@media (max-width:980px){#left,#right{position:relative;left:auto;right:auto;top:auto;transform:none;width:auto;margin:16px}.stage{position:relative;overflow:auto;height:100vh;pointer-events:auto}#orn,#pill{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="fx" aria-label="Maker masası: monitör ve yazıcı"></canvas>
+<div class="vignette"></div>
+
+<div id="pill" role="status"><span class="led"></span><span id="pillTxt">Atölye hazır</span></div>
+
+<div class="stage">
+<section class="win" id="left" aria-label="Proje paneli">
+<h1>Ne yapmak istiyorsun?</h1>
+<p class="sub">Projeni anlat, atölye senin için hazırlasın.</p>
+<label for="desc" class="sub" style="display:block;margin:0 0 8px">Proje tanımı</label>
+<textarea id="desc" rows="4">Seradaki toprak kuruyunca pompayı çalıştıran, nem durumunu telefonuma bildiren bir sistem.</textarea>
+<div class="chips">
+<button class="chip" type="button" aria-pressed="true">WiFi</button>
+<button class="chip" type="button" aria-pressed="false">Pille çalışsın</button>
+<button class="chip" type="button" aria-pressed="false">Bütçe: düşük</button>
+</div>
+<button class="primary" id="go" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Masaya gönder</button>
+<div class="steps" id="steps"></div>
+<button class="openbtn" id="openBtn" type="button">Çıktıyı aç</button>
+<span class="grab"></span>
+</section>
+
+<section class="win" id="right" aria-label="Proje önizleme">
+<div class="rhead"><h2 style="margin:0;font-size:17px">Proje önizleme</h2>
+<div class="seg" role="tablist" aria-label="Görünüm"><button role="tab" aria-selected="true" type="button">3D</button><button role="tab" aria-selected="false" type="button">Şema</button><button role="tab" aria-selected="false" type="button">PCB</button></div></div>
+<div id="projWrap"><canvas id="proj" aria-label="Projenin döndürülebilir 3D modeli"></canvas><div id="projMsg">Projeni gönderdiğinde parçalar burada birleşecek.</div></div>
+<div class="legend"><span><i style="background:#e5484d"></i>3V3</span><span><i style="background:#2b2f36;outline:1px solid #666"></i>GND</span><span><i style="background:#a78bfa"></i>Analog</span><span><i style="background:#46e3c8"></i>Sinyal</span></div>
+<div class="stats"><div class="stat"><b id="sParts">–</b><span>parça</span></div><div class="stat"><b id="sWires">–</b><span>bağlantı</span></div><div class="stat"><b id="sChecks">–</b><span>kontrol</span></div></div>
+<span class="grab"></span>
+</section>
+
+
+</div>
+
+<div id="sheetWrap" aria-hidden="true"><div class="a4scale"><article class="a4" id="a4" aria-label="Proje çıktısı, A4">
+<div class="top"><span>MAKER MASASI</span><span>ÇIKTI #001 · 09.12.2026</span></div>
+<div class="stamp">KONTROL EDİLDİ</div>
+<div><h1>Sera Sulama Sistemi</h1><p class="desc">“Seradaki toprak kuruyunca pompayı çalıştıran, nem durumunu telefonuma bildiren bir sistem.”</p></div>
+<div class="st"><div><b style="color:#0b6e60">14 kontrol geçti</b><span>Voltaj, pin, güç, protokol</span></div><div><b style="color:#9a5b00">1 uyarı</b><span>Pompa ayrı beslenmeli</span></div><div><b>1 otomatik düzeltme</b><span>Röle GPIO2 → GPIO26</span></div></div>
+<section><h3>1 · Parça listesi</h3><table><thead><tr><th>#</th><th>Parça</th><th>Adet</th><th>Görevi</th></tr></thead><tbody>
+<tr><td class="n">1</td><td><b>ESP32-DevKitC</b></td><td>1</td><td>Ana kart; WiFi ile bildirim, analog girişle sensör okuma</td></tr>
+<tr><td class="n">2</td><td><b>Kapasitif toprak nem sensörü v1.2</b></td><td>1</td><td>Toprak nemini ölçer; paslanmaz</td></tr>
+<tr><td class="n">3</td><td><b>1 kanal röle modülü (optokuplörlü)</b></td><td>1</td><td>Pompayı açıp kapatır; koruma diyotu modülde</td></tr>
+<tr><td class="n">4</td><td><b>5V mini su pompası</b></td><td>1</td><td>Sulama</td></tr>
+<tr><td class="n">5</td><td><b>5V 2A adaptör</b></td><td>1</td><td>Pompanın beslemesi, karttan ayrı</td></tr>
+<tr><td class="n">6</td><td><b>Breadboard (400 delik)</b></td><td>1</td><td>Lehimsiz montaj</td></tr>
+<tr><td class="n">7</td><td><b>Jumper kablo seti</b></td><td>1</td><td>Bağlantılar</td></tr>
+</tbody></table></section>
+<section><h3>2 · Bağlantılar</h3><table><thead><tr><th>Nereden</th><th>Nereye</th><th>Sinyal</th><th>Kablo</th></tr></thead><tbody>
+<tr><td class="mono">Nem sensörü · AOUT</td><td class="mono">ESP32 · GPIO34</td><td>Analog</td><td><span class="w" style="background:#8b6cf0"></span>Mor</td></tr>
+<tr><td class="mono">Nem sensörü · VCC</td><td class="mono">ESP32 · 3V3</td><td>Besleme</td><td><span class="w" style="background:#e5484d"></span>Kırmızı</td></tr>
+<tr><td class="mono">Nem sensörü · GND</td><td class="mono">ESP32 · GND</td><td>Toprak</td><td><span class="w" style="background:#22262d"></span>Siyah</td></tr>
+<tr><td class="mono">Röle · IN</td><td class="mono">ESP32 · GPIO26</td><td>Dijital</td><td><span class="w" style="background:#18b39b"></span>Turkuaz</td></tr>
+<tr><td class="mono">Röle · VCC</td><td class="mono">ESP32 · 5V</td><td>Besleme</td><td><span class="w" style="background:#e5484d"></span>Kırmızı</td></tr>
+<tr><td class="mono">Röle · GND</td><td class="mono">ESP32 · GND</td><td>Toprak</td><td><span class="w" style="background:#22262d"></span>Siyah</td></tr>
+<tr><td class="mono">Adaptör · +5V</td><td class="mono">Röle · COM</td><td>Yük beslemesi</td><td><span class="w" style="background:#e5484d"></span>Kırmızı</td></tr>
+<tr><td class="mono">Röle · NO</td><td class="mono">Pompa · +</td><td>Yük</td><td><span class="w" style="background:#e5484d"></span>Kırmızı</td></tr>
+<tr><td class="mono">Pompa · − / Adaptör · −</td><td class="mono">ESP32 · GND (ortak)</td><td>Toprak</td><td><span class="w" style="background:#22262d"></span>Siyah</td></tr>
+</tbody></table></section>
+<div class="two">
+<section><h3>3 · Uyarı ve düzeltmeler</h3><div class="box" style="margin-bottom:8px"><b style="color:#9a5b00">Güç</b>Pompayı kartın 5V pininden besleme; kart yeniden başlayabilir. Adaptörün GND'sini karta bağla.</div><div class="box"><b>Pin</b>Röle önce GPIO2'ye atanmıştı; bu pin açılışı etkileyebilir. GPIO26'ya taşındı.</div></section>
+<section><h3>4 · Montaj sırası</h3><ol><li>Güç kapalıyken ESP32'yi breadboard'a yerleştir.</li><li>Önce tüm GND, sonra 3V3 ve 5V hatlarını bağla.</li><li>Sensör ve röle sinyal kablolarını tabloya göre tak.</li><li>Pompayı röle ve adaptör üzerinden bağla.</li><li>USB'yi tak, örnek kodu yükle, sensörü test et.</li></ol></section>
+</div>
+<div class="foot"><span>Bu çıktı planlama amaçlıdır. Bağlamadan önce parçaların datasheet'lerini kontrol edin.</span><span>Sayfa 1/1</span></div>
+</article></div></div>
+<div id="sheetBar"><button class="p" id="pdfBtn" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>PDF olarak indir</button><button id="closeSheet" type="button">Masaya dön</button></div>
+<div id="dlMsg" role="status"></div>
+<div id="hint">Yazıcıdaki kâğıda dokun</div>
+
+<nav id="orn" aria-label="Ana menü">
+<button class="cur" type="button" aria-label="Masa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10h18M5 10v9M19 10v9M8 10V6h8v4"/></svg></button>
+<button type="button" aria-label="Projelerim"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></button>
+<button type="button" aria-label="Parça kütüphanesi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></button>
+<button type="button" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</nav>
+
+<div id="loading">Atölye render ediliyor…</div>
+<div id="nogl" hidden><div style="max-width:560px;line-height:1.6"><b style="font-size:18px">3D sahne başlatılamadı</b><p style="color:var(--mut)">Tarayıcı WebGL bağlamı oluşturamadı. Genellikle donanım hızlandırma kapalı olduğunda olur. Chrome/Edge: Ayarlar → Sistem → “Mümkün olduğunda grafik hızlandırmayı kullan” seçeneğini aç ve tarayıcıyı yeniden başlat. Sonra sayfayı Ctrl+Shift+R ile yenile.</p><p style="font:12px 'JetBrains Mono',monospace;color:var(--mut)">Hata: <span id="noglErr"></span></p></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = (id) => document.getElementById(id);
+let renderer, glErr = null;
+for (const o of [{ antialias: true }, { antialias: false, powerPreference: 'default' }, { antialias: false, powerPreference: 'low-power' }]) {
+  try { renderer = new THREE.WebGLRenderer(Object.assign({ canvas: $('scene'), preserveDrawingBuffer: true }, o)); break; } catch (e) { glErr = e; }
+}
+if (!renderer) { $('noglErr').textContent = String((glErr && glErr.message) || glErr); $('nogl').hidden = false; $('loading').remove(); throw glErr; }
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x120f0c);
+scene.environment = envTex;
+scene.fog = new THREE.Fog(0x120f0c, 2.4, 5);
+
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.01, 20);
+camera.position.set(0, 1.4, 1.5);
+
+const M = (p) => new THREE.MeshStandardMaterial(Object.assign({ envMapIntensity: 0.45 }, p));
+function mesh(geo, mat, x = 0, y = 0, z = 0, parent = scene, shadow = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+function grp(x, y, z, ry = 0, parent = scene) { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; parent.add(g); return g; }
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return { t, c, g };
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const RB = (w, h, d, r = 0.004, s = 3) => new RoundedBoxGeometry(w, h, d, s, r);
+const DESK = 0.75;
+
+/* ---------- Lights ---------- */
+scene.add(new THREE.HemisphereLight(0xc9d8ff, 0x2a1c10, 0.32));
+const fill = new THREE.DirectionalLight(0xffe6c8, 0.5); fill.position.set(1.4, 2.4, 1.8);
+fill.castShadow = true; fill.shadow.mapSize.set(2048, 2048); fill.shadow.radius = 8; fill.shadow.bias = -0.0004;
+Object.assign(fill.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 6 });
+scene.add(fill);
+
+/* ---------- Room ---------- */
+mesh(new THREE.PlaneGeometry(8, 8), M({ color: 0x1b1612, roughness: 0.95 })).rotation.x = -Math.PI / 2;
+const wood = canvasTex(2048, 1024, (g, w, h) => {
+  g.fillStyle = '#7d5133'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 560; i++) {
+    const y = Math.random() * h;
+    g.strokeStyle = `hsla(${rand(20, 30)},${rand(35, 50)}%,${rand(18, 40)}%,${rand(0.15, 0.4)})`;
+    g.lineWidth = rand(1, 4); g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= w; x += 128) g.lineTo(x, y + Math.sin(x * 0.004 + i) * rand(2, 9));
+    g.stroke();
+  }
+});
+mesh(RB(3.0, 0.05, 1.0, 0.012, 4), M({ map: wood.t, roughness: 0.55 }), 0, DESK - 0.025, -0.02);
+const peg = canvasTex(2048, 1366, (g, w, h) => {
+  g.fillStyle = '#b9966c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(80,55,30,${rand(0.02, 0.07)})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  g.fillStyle = '#3a2b1e';
+  for (let y = 34; y < h; y += 54) for (let x = 34; x < w; x += 54) { g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); }
+});
+mesh(new THREE.PlaneGeometry(3.4, 1.9), M({ map: peg.t, roughness: 0.9 }), 0, 1.7, -0.5);
+
+/* ---------- Cutting mat ---------- */
+const matTex = canvasTex(2000, 1100, (g, w, h) => {
+  g.fillStyle = '#2f6a4c'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(220,255,230,.22)'; g.lineWidth = 2;
+  for (let x = 40; x < w; x += 40) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x, h - 40); g.stroke(); }
+  for (let y = 40; y < h; y += 40) { g.beginPath(); g.moveTo(40, y); g.lineTo(w - 40, y); g.stroke(); }
+  g.strokeStyle = 'rgba(240,255,245,.5)'; g.lineWidth = 3;
+  for (let x = 40; x < w; x += 200) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x, h - 40); g.stroke(); }
+  for (let y = 40; y < h; y += 200) { g.beginPath(); g.moveTo(40, y); g.lineTo(w - 40, y); g.stroke(); }
+  g.strokeStyle = 'rgba(240,255,245,.35)'; g.lineWidth = 2;
+  for (const a of [Math.PI / 4, -Math.PI / 4]) { g.beginPath(); g.moveTo(w / 2 - Math.cos(a) * 500, h / 2 - Math.sin(a) * 500); g.lineTo(w / 2 + Math.cos(a) * 500, h / 2 + Math.sin(a) * 500); g.stroke(); }
+  g.fillStyle = 'rgba(240,255,245,.75)'; g.font = '500 22px "JetBrains Mono", monospace';
+  for (let i = 1; i < 48; i++) { g.fillText(String(i), 40 + i * 40 - 8, 30); g.fillRect(40 + i * 40, h - 40, 2, i % 5 ? 10 : 22); }
+  g.font = '700 30px Inter, sans-serif'; g.fillText('SELF HEALING CUTTING MAT · A2', 60, h - 60);
+});
+mesh(RB(1.08, 0.003, 0.6, 0.004, 2), M({ map: matTex.t, roughness: 0.85 }), -0.04, DESK + 0.0015, 0.04, scene, false);
+const MAT = DESK + 0.003;
+
+/* ---------- Wall: drawer cabinet, tools, spools ---------- */
+const cab = grp(-0.8, 1.12, -0.44);
+mesh(RB(0.46, 0.36, 0.1, 0.008), M({ color: 0x2a2f38, roughness: 0.5 }), 0, 0.18, 0, cab);
+const drawerCols = [0x9fc3e8, 0xe8d39f, 0xbfe8c3, 0xe8a9a9, 0xc8b8ea];
+for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+  const d = mesh(RB(0.078, 0.07, 0.02, 0.004, 2), new THREE.MeshPhysicalMaterial({ color: drawerCols[(r + c) % 5], roughness: 0.2, transmission: 0.35, thickness: 0.01, envMapIntensity: 0.6 }), -0.17 + c * 0.085, 0.045 + r * 0.084, 0.052, cab);
+  mesh(new THREE.BoxGeometry(0.026, 0.006, 0.008), M({ color: 0x222222 }), 0, -0.02, 0.012, d);
+  mesh(new THREE.PlaneGeometry(0.04, 0.012), M({ color: 0xf4f1e8, roughness: 0.9 }), 0, 0.015, 0.0105, d, false);
+}
+function hangDriver(x, y, col) {
+  mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.1, 12), M({ color: 0xb8bec6, metalness: 1, roughness: 0.25 }), x, y - 0.05, -0.485);
+  mesh(new THREE.CylinderGeometry(0.012, 0.01, 0.09, 20), M({ color: col, roughness: 0.4 }), x, y + 0.04, -0.485);
+}
+mesh(new THREE.BoxGeometry(0.34, 0.012, 0.03), M({ color: 0x5a3c26 }), 0.62, 1.42, -0.48);
+[0xd8383d, 0x2f6fe0, 0xf2c230, 0x2a9d6a, 0x1c1c1f].forEach((c, i) => hangDriver(0.52 + i * 0.065, 1.36, c));
+function pliers(x, y, rot, col) {
+  const p = grp(x, y, -0.485); p.rotation.z = rot;
+  mesh(new THREE.BoxGeometry(0.012, 0.1, 0.006), M({ color: col, roughness: 0.5 }), -0.012, -0.06, 0, p).rotation.z = 0.12;
+  mesh(new THREE.BoxGeometry(0.012, 0.1, 0.006), M({ color: col, roughness: 0.5 }), 0.012, -0.06, 0, p).rotation.z = -0.12;
+  mesh(new THREE.BoxGeometry(0.016, 0.05, 0.007), M({ color: 0x9aa1a9, metalness: 1, roughness: 0.3 }), 0, 0.02, 0, p);
+}
+pliers(0.36, 1.38, 0.05, 0xd8383d); pliers(0.42, 1.37, -0.06, 0xf2c230);
+mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.42, 12), M({ color: 0x9aa0a6, metalness: 0.9, roughness: 0.3 }), 0.68, 1.5, -0.44).rotation.z = Math.PI / 2;
+[0xd8383d, 0x1c1c1f, 0x2f6fe0, 0xf2c230].forEach((c, i) => {
+  const s = mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.045, 32), M({ color: c, roughness: 0.45 }), 0.53 + i * 0.1, 1.5, -0.44);
+  s.rotation.z = Math.PI / 2;
+  for (const yy of [0.024, -0.024]) mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.006, 32), M({ color: 0x2a2a2a }), 0, yy, 0, s);
+});
+
+/* ---------- Monitor ---------- */
+const mon = grp(0, 1.14, -0.34);
+mesh(RB(0.64, 0.39, 0.03, 0.012, 4), M({ color: 0x121418, roughness: 0.35, metalness: 0.3 }), 0, 0, 0, mon);
+const screenMesh = mesh(new THREE.PlaneGeometry(0.6, 0.35), new THREE.MeshBasicMaterial({ color: 0x0b1a17, toneMapped: false }), 0, 0.004, 0.0158, mon, false);
+mesh(new THREE.BoxGeometry(0.05, 0.2, 0.03), M({ color: 0x8d939b, metalness: 0.85, roughness: 0.3 }), 0, 0.86, -0.365);
+mesh(RB(0.24, 0.012, 0.16, 0.005), M({ color: 0x8d939b, metalness: 0.85, roughness: 0.3 }), 0, DESK + 0.006, -0.35);
+const monGlow = new THREE.PointLight(0x5fe0d0, 0.45, 1.3, 2); monGlow.position.set(0, 1.12, -0.18); scene.add(monGlow);
+
+/* ---------- Keyboard, mouse, mug, bowl ---------- */
+const kb = mesh(RB(0.44, 0.02, 0.15, 0.007), M({ color: 0x2b2e33, roughness: 0.5 }), 0, MAT + 0.01, 0.17);
+const keys = new THREE.InstancedMesh(RB(0.024, 0.01, 0.024, 0.003, 2), M({ color: 0xd9dadc, roughness: 0.6 }), 75);
+const dm = new THREE.Object3D(); let ki = 0;
+for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) { dm.position.set(-0.193 + c * 0.0275, 0.016, -0.055 + r * 0.0275); dm.updateMatrix(); keys.setMatrixAt(ki++, dm.matrix); }
+keys.castShadow = true; kb.add(keys);
+const ms = mesh(new THREE.SphereGeometry(1, 32, 16), M({ color: 0x2b2e33, roughness: 0.4 }), 0.33, MAT + 0.008, 0.19); ms.scale.set(0.034, 0.016, 0.055);
+const mug = mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.1, 40), M({ color: 0xece6db, roughness: 0.3 }), -0.5, MAT + 0.05, 0.24);
+mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.004, 40), M({ color: 0x2a160b, roughness: 0.15 }), 0, 0.044, 0, mug);
+mesh(new THREE.TorusGeometry(0.025, 0.007, 12, 28), M({ color: 0xece6db, roughness: 0.3 }), 0.043, 0, 0, mug);
+const bowl = mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.018, 40), M({ color: 0x9aa1a9, metalness: 0.9, roughness: 0.3 }), 0.08, MAT + 0.009, -0.13);
+const ledCols = [0xe5484d, 0x46e3c8, 0xffb547, 0x3b82f6, 0xf4f4f4];
+for (let i = 0; i < 12; i++) {
+  const a = rand(0, Math.PI * 2), r = rand(0, 0.032);
+  mesh(new THREE.SphereGeometry(0.0045, 12, 10), new THREE.MeshPhysicalMaterial({ color: ledCols[i % 5], roughness: 0.1, transmission: 0.3, thickness: 0.005 }), Math.cos(a) * r, 0.011, Math.sin(a) * r, bowl);
+}
+const sd = grp(-0.22, MAT + 0.008, 0.33, 0.35);
+mesh(new THREE.CylinderGeometry(0.009, 0.008, 0.08, 16), M({ color: 0xd8383d, roughness: 0.4 }), 0, 0, 0, sd).rotation.z = Math.PI / 2;
+mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.07, 10), M({ color: 0xb8bec6, metalness: 1, roughness: 0.25 }), 0.075, 0, 0, sd).rotation.z = Math.PI / 2;
+
+/* ---------- Multimeter ---------- */
+const mm = grp(0.2, MAT, -0.06, -0.45);
+mesh(RB(0.085, 0.03, 0.15, 0.01), M({ color: 0xf2c230, roughness: 0.55 }), 0, 0.015, 0, mm);
+const mmScr = canvasTex(256, 128, (g) => { g.fillStyle = '#c9d6b8'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#1d2418'; g.font = '700 72px "JetBrains Mono", monospace'; g.fillText('3.30', 30, 92); });
+mesh(new THREE.PlaneGeometry(0.06, 0.03), M({ map: mmScr.t, roughness: 0.3 }), 0, 0.0305, -0.035, mm, false).rotation.x = -Math.PI / 2;
+mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.01, 32), M({ color: 0x222222 }), 0, 0.032, 0.025, mm);
+for (const [x, c] of [[-0.02, 0xd8383d], [0.02, 0x1c1c1f]]) {
+  const cv = new THREE.CatmullRomCurve3([new THREE.Vector3(x, 0.03, 0.07), new THREE.Vector3(x * 2, 0.02, 0.14), new THREE.Vector3(x * 4 + 0.03, 0.004, 0.2), new THREE.Vector3(x * 3 + 0.08, 0.004, 0.24)]);
+  mesh(new THREE.TubeGeometry(cv, 40, 0.0022, 8), M({ color: c, roughness: 0.5 }), 0, 0, 0, mm);
+}
+
+/* ---------- Oscilloscope ---------- */
+const osc = grp(-0.49, DESK, -0.22, 0.28);
+mesh(RB(0.31, 0.16, 0.14, 0.012), M({ color: 0x3b4452, roughness: 0.45 }), 0, 0.08, 0, osc);
+mesh(RB(0.31, 0.005, 0.14, 0.002), M({ color: 0x1b1f25 }), 0, 0.003, 0, osc);
+const oscTex = canvasTex(640, 400, (g, w, h) => {
+  g.fillStyle = '#071019'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#18324a'; g.lineWidth = 2;
+  for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x, h); g.stroke(); }
+  for (let y = 40; y <= h; y += 45) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.lineWidth = 4; g.strokeStyle = '#ffd23f'; g.shadowColor = '#ffd23f'; g.shadowBlur = 12; g.beginPath();
+  for (let x = 0; x <= w; x += 4) { const y = 150 + Math.sin(x / w * Math.PI * 6) * 60; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  g.strokeStyle = '#4ee6ff'; g.shadowColor = '#4ee6ff'; g.beginPath();
+  for (let x = 0; x <= w; x += 4) { const y = (Math.floor(x / (w / 8)) % 2) ? 280 : 340; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  g.shadowBlur = 0; g.fillStyle = '#0d1b28'; g.fillRect(0, 0, w, 36);
+  g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#ffd23f'; g.fillText('CH1 2V', 14, 26); g.fillStyle = '#4ee6ff'; g.fillText('CH2 5V', 140, 26); g.fillStyle = '#c9d6e8'; g.fillText('1ms  RUN', 470, 26);
+});
+mesh(new THREE.PlaneGeometry(0.17, 0.106), new THREE.MeshBasicMaterial({ map: oscTex.t, toneMapped: false }), -0.055, 0.088, 0.0712, osc, false);
+for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+  const k = mesh(new THREE.CylinderGeometry(0.009, 0.01, 0.012, 20), M({ color: r === 0 && c === 0 ? 0xffd23f : 0x1d2229, roughness: 0.4 }), 0.075 + c * 0.03, 0.125 - r * 0.035, 0.074, osc);
+  k.rotation.x = Math.PI / 2;
+}
+for (const [x, c] of [[0.08, 0xffd23f], [0.12, 0x4ee6ff]]) {
+  const b = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 16), M({ color: 0xc8cdd3, metalness: 1, roughness: 0.3 }), x, 0.022, 0.074, osc); b.rotation.x = Math.PI / 2;
+  mesh(new THREE.TorusGeometry(0.008, 0.002, 8, 20), M({ color: c }), x, 0.022, 0.072, osc);
+}
+{ // probe cable from scope to breadboard
+  const a = new THREE.Vector3(); osc.updateMatrixWorld(); osc.localToWorld(a.set(0.08, 0.022, 0.08));
+  const cv = new THREE.CatmullRomCurve3([a.clone(), a.clone().add(new THREE.Vector3(0.02, -0.01, 0.08)), new THREE.Vector3(-0.36, MAT + 0.004, 0.0), new THREE.Vector3(-0.3, MAT + 0.02, -0.03)]);
+  mesh(new THREE.TubeGeometry(cv, 60, 0.0025, 8), M({ color: 0x1d2229, roughness: 0.5 }));
+}
+
+/* ---------- Soldering station ---------- */
+const ss = grp(0.52, MAT, 0.1, -0.5);
+mesh(RB(0.12, 0.07, 0.13, 0.01), M({ color: 0x23272e, roughness: 0.5 }), 0, 0.035, 0, ss);
+const ssTex = canvasTex(256, 128, (g) => { g.fillStyle = '#100604'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff5a2a'; g.font = '700 74px "JetBrains Mono", monospace'; g.fillText('350°', 22, 92); });
+mesh(new THREE.PlaneGeometry(0.07, 0.035), new THREE.MeshBasicMaterial({ map: ssTex.t, toneMapped: false }), 0, 0.045, 0.0655, ss, false);
+const holder = grp(-0.12, 0, 0.02, 0, ss);
+mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.012, 32), M({ color: 0x2a2e35, roughness: 0.4 }), 0, 0.006, 0, holder);
+mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 32), M({ color: 0xd9c37a, roughness: 0.9 }), 0.03, 0.015, 0.02, holder);
+const coil = new THREE.Mesh(new THREE.TorusKnotGeometry(0.014, 0.0016, 120, 8, 1, 8), M({ color: 0xc8cdd3, metalness: 1, roughness: 0.25 }));
+coil.position.set(0, 0.06, 0); coil.rotation.x = 0.9; coil.scale.set(1, 1, 3); coil.castShadow = true; holder.add(coil);
+const iron = grp(0, 0.06, 0, 0, holder); iron.rotation.x = 0.9;
+mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.1, 20), M({ color: 0x1d2229, roughness: 0.5 }), 0, 0.03, 0, iron);
+mesh(new THREE.CylinderGeometry(0.0025, 0.0015, 0.06, 12), M({ color: 0xc8cdd3, metalness: 1, roughness: 0.25 }), 0, -0.05, 0, iron);
+mesh(new THREE.TorusGeometry(0.018, 0.008, 16, 32), M({ color: 0xcfd4da, metalness: 1, roughness: 0.3 }), 0.07, 0.008, 0.07, ss).rotation.x = Math.PI / 2;
+
+/* ---------- Lamp ---------- */
+const metal = M({ color: 0x2c2f35, metalness: 0.7, roughness: 0.35 });
+function rod(a, b, r = 0.008) {
+  const d = new THREE.Vector3().subVectors(b, a); const len = d.length();
+  const m = mesh(new THREE.CylinderGeometry(r, r, len, 16), metal);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return m;
+}
+const lb = new THREE.Vector3(-0.7, DESK + 0.02, -0.4), le = new THREE.Vector3(-0.64, 1.3, -0.42), lh = new THREE.Vector3(-0.36, 1.42, -0.12);
+mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.022, 40), metal, lb.x, DESK + 0.011, lb.z);
+rod(lb, le); rod(le, lh);
+mesh(new THREE.SphereGeometry(0.014, 16, 16), metal, le.x, le.y, le.z);
+const lampTarget = new THREE.Vector3(-0.15, DESK, 0.0);
+const head = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.11, 40, 1, true), M({ color: 0x2c2f35, metalness: 0.6, roughness: 0.4, side: THREE.DoubleSide }));
+head.position.copy(lh); head.lookAt(lampTarget); head.rotateX(-Math.PI / 2); scene.add(head);
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.026, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe2b0, toneMapped: false }));
+bulb.position.copy(lh).lerp(lampTarget, 0.04); scene.add(bulb);
+const spot = new THREE.SpotLight(0xffc98a, 13, 4, 0.85, 0.7, 2);
+spot.position.copy(lh).lerp(lampTarget, 0.06); spot.target.position.copy(lampTarget);
+spot.castShadow = true; spot.shadow.mapSize.set(4096, 4096); spot.shadow.bias = -0.0003; spot.shadow.radius = 6;
+scene.add(spot, spot.target);
+
+/* ---------- Project model ---------- */
+function holesTex() {
+  return canvasTex(660, 220, (g, w, h) => {
+    g.fillStyle = '#f2efe6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#d33'; g.fillRect(0, 8, w, 3); g.fillStyle = '#35c'; g.fillRect(0, h - 11, w, 3);
+    g.fillStyle = '#c9c3b5'; g.fillRect(0, h / 2 - 6, w, 12); g.fillStyle = '#5c584f';
+    for (let x = 12; x < w; x += 16) {
+      for (const y of [24, 38, h - 42, h - 28]) g.fillRect(x, y, 5, 5);
+      for (let y = 58; y < h / 2 - 10; y += 15) g.fillRect(x, y, 5, 5);
+      for (let y = h / 2 + 14; y < h - 50; y += 15) g.fillRect(x, y, 5, 5);
+    }
+  }).t;
+}
+function buildProject() {
+  const g = new THREE.Group();
+  mesh(RB(0.165, 0.009, 0.055, 0.002, 2), M({ map: holesTex(), roughness: 0.7 }), 0, 0.0045, 0, g);
+  const parts = [];
+  const esp = grp(-0.038, 0.009, 0, 0, g);
+  mesh(new THREE.BoxGeometry(0.052, 0.0016, 0.028), M({ color: 0x1b1f26, roughness: 0.5 }), 0, 0.006, 0, esp);
+  mesh(new THREE.BoxGeometry(0.019, 0.003, 0.017), M({ color: 0xc8cdd3, metalness: 1, roughness: 0.25 }), -0.006, 0.0085, 0, esp);
+  mesh(new THREE.BoxGeometry(0.007, 0.002, 0.012), M({ color: 0x2c2c2c }), 0.02, 0.0078, 0, esp);
+  for (const z of [-0.0115, 0.0115]) mesh(new THREE.BoxGeometry(0.048, 0.005, 0.0025), M({ color: 0x111111 }), 0, 0.0028, z, esp);
+  parts.push(esp);
+  const sen = grp(0.028, 0.009, -0.006, 0, g);
+  mesh(new THREE.BoxGeometry(0.02, 0.0016, 0.05), M({ color: 0x15171b, roughness: 0.5 }), 0, 0.004, 0.004, sen);
+  mesh(new THREE.BoxGeometry(0.008, 0.0025, 0.008), M({ color: 0x333333 }), 0, 0.0055, -0.014, sen);
+  mesh(new THREE.BoxGeometry(0.012, 0.004, 0.004), M({ color: 0xffffff, roughness: 0.4 }), 0, 0.0035, -0.022, sen);
+  parts.push(sen);
+  const rel = grp(0.064, 0.009, 0.004, 0, g);
+  mesh(new THREE.BoxGeometry(0.026, 0.0016, 0.034), M({ color: 0x1f4f9e, roughness: 0.5 }), 0, 0.003, 0, rel);
+  mesh(RB(0.015, 0.016, 0.019, 0.0015, 2), M({ color: 0x2b63c6, roughness: 0.35 }), 0, 0.0115, -0.004, rel);
+  mesh(new THREE.BoxGeometry(0.014, 0.008, 0.007), M({ color: 0x2a9d6a }), 0, 0.0075, 0.012, rel);
+  parts.push(rel);
+  const defs = [
+    [0xe5484d, [[-0.05, 0.013, 0.012], [-0.03, 0.03, 0.02], [0.02, 0.028, 0.016], [0.028, 0.012, 0.012]]],
+    [0x2b2f36, [[-0.054, 0.013, 0.012], [-0.03, 0.026, 0.026], [0.05, 0.026, 0.024], [0.064, 0.013, 0.018]]],
+    [0xa78bfa, [[-0.025, 0.013, -0.012], [-0.005, 0.03, -0.022], [0.02, 0.026, -0.02], [0.028, 0.012, -0.014]]],
+    [0x46e3c8, [[-0.015, 0.013, 0.012], [0.01, 0.035, 0.03], [0.05, 0.03, 0.03], [0.06, 0.013, 0.017]]],
+  ];
+  const wires = defs.map(([c, pts]) => {
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 48, 0.0011, 8, false);
+    const m = mesh(geo, M({ color: c, roughness: 0.4 }), 0, 0, 0, g); m.userData.full = geo.index.count; return m;
+  });
+  return { g, parts, wires };
+}
+const deskProj = buildProject();
+deskProj.g.position.set(-0.28, MAT, -0.04); deskProj.g.rotation.y = 0.25; deskProj.g.scale.setScalar(1.6); scene.add(deskProj.g);
+
+/* ---------- Printer (paper is drawn as an overlay) ---------- */
+const printer = grp(0.47, DESK, -0.2, -0.26); printer.scale.setScalar(0.88);
+mesh(RB(0.34, 0.13, 0.27, 0.02, 4), M({ color: 0xdfe2e6, roughness: 0.45 }), 0, 0.065, 0, printer);
+mesh(new THREE.BoxGeometry(0.25, 0.004, 0.022), M({ color: 0x1b1d21 }), 0, 0.1305, -0.075, printer, false);
+mesh(RB(0.2, 0.012, 0.1, 0.004, 2), M({ color: 0xc9cdd3, roughness: 0.5 }), 0, 0.03, 0.17, printer);
+mesh(new THREE.SphereGeometry(0.005, 12, 12), new THREE.MeshBasicMaterial({ color: 0x46e3c8, toneMapped: false }), 0.14, 0.1, 0.136, printer, false);
+const paperPivot = new THREE.Object3D(); paperPivot.position.set(0, 0.13, -0.075); paperPivot.rotation.x = -0.32; printer.add(paperPivot);
+const PW = 0.2, PH = 0.26;
+
+/* ---------- Overlay: monitor text + paper ---------- */
+const fx = $('fx'), fctx = fx.getContext('2d');
+const term = document.createElement('canvas'); term.width = 1240; term.height = 720; const tg = term.getContext('2d');
+const paperImg = document.createElement('canvas'); paperImg.width = 620; paperImg.height = 806;
+function drawPaperImg() { const g = paperImg.getContext('2d'), w = 620;
+  g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, 806);
+  g.fillStyle = '#5a6474'; g.font = '500 26px "JetBrains Mono", monospace'; g.fillText('ÇIKTI #001', 44, 70);
+  g.fillStyle = '#1a1f27'; g.font = '700 46px Inter, sans-serif'; g.fillText('Sera Sulama', 44, 140);
+  g.font = '400 26px Inter, sans-serif'; g.fillStyle = '#3d4a57'; g.fillText('7 parça · 18 bağlantı', 44, 186);
+  g.strokeStyle = '#0e8a78'; g.lineWidth = 4; g.save(); g.translate(470, 100); g.rotate(-0.12); g.strokeRect(-90, -30, 180, 56);
+  g.fillStyle = '#0e8a78'; g.font = '600 20px "JetBrains Mono", monospace'; g.fillText('KONTROL', -46, 4); g.restore();
+  for (let i = 0; i < 10; i++) { g.fillStyle = '#d9d6cc'; g.fillRect(44, 250 + i * 52, 260 + ((i * 97) % 260), 10); } }
+drawPaperImg();
+const logs = [];
+let cursorOn = true, paperK = 0, paperVis = false, paperReady = false;
+let scrPts = null, paperBase = null;
+function proj(v) { const p = v.clone().project(camera); return [(p.x + 1) / 2 * fx.width, (1 - p.y) / 2 * fx.height]; }
+function computeAnchors() {
+  scene.updateMatrixWorld(true);
+  const s = (x, y) => proj(screenMesh.localToWorld(new THREE.Vector3(x, y, 0.001)));
+  scrPts = [s(-0.3, 0.175), s(0.3, 0.175), s(-0.3, -0.175)];
+  paperBase = (x, y) => proj(paperPivot.localToWorld(new THREE.Vector3(x, y, 0)));
+}
+function drawTerm() {
+  tg.fillStyle = '#06110f'; tg.fillRect(0, 0, 1240, 720);
+  tg.fillStyle = '#0d1a18'; tg.fillRect(0, 0, 1240, 54);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { tg.fillStyle = c; tg.beginPath(); tg.arc(30 + i * 28, 27, 8, 0, 7); tg.fill(); });
+  tg.fillStyle = '#7f9c97'; tg.font = '500 24px "JetBrains Mono", monospace'; tg.fillText('maker — atölye', 120, 35);
+  tg.font = '400 30px "JetBrains Mono", monospace';
+  const shown = logs.slice(-14);
+  shown.forEach((l, i) => { tg.fillStyle = l.c || '#9fb8b3'; tg.fillText(l.s, 34, 104 + i * 44); });
+  if (cursorOn) { tg.fillStyle = '#46e3c8'; tg.fillRect(34, 104 + shown.length * 44 - 26, 16, 32); }
+}
+function affine(img, sw, sh, p0, p1, p2) {
+  fctx.setTransform((p1[0] - p0[0]) / sw, (p1[1] - p0[1]) / sw, (p2[0] - p0[0]) / sh, (p2[1] - p0[1]) / sh, p0[0], p0[1]);
+  fctx.drawImage(img, 0, 0, sw, sh, 0, 0, sw, sh);
+  fctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function paperQuad() {
+  const py = -0.25 + paperK * 0.22, top = py + PH;
+  return { top, bl: paperBase(-PW / 2, 0), br: paperBase(PW / 2, 0), tl: paperBase(-PW / 2, top), tr: paperBase(PW / 2, top) };
+}
+function drawFx() {
+  if (!scrPts) return;
+  fctx.clearRect(0, 0, fx.width, fx.height);
+  drawTerm(); affine(term, 1240, 720, scrPts[0], scrPts[1], scrPts[2]);
+  if (paperVis) {
+    const q = paperQuad(); if (q.top <= 0.002) return;
+    const srcH = Math.min(806, 806 * q.top / PH);
+    affine(paperImg, 620, srcH, q.tl, q.tr, q.bl);
+    fctx.fillStyle = 'rgba(0,0,0,.18)'; fctx.beginPath(); fctx.moveTo(...q.bl); fctx.lineTo(...q.br); fctx.lineTo(q.br[0], q.br[1] - 3 * devicePixelRatio); fctx.lineTo(q.bl[0], q.bl[1] - 3 * devicePixelRatio); fctx.fill();
+  }
+}
+setInterval(() => { cursorOn = !cursorOn; drawFx(); }, 530);
+
+/* ---------- Side viewer (renders on demand) ---------- */
+const pc = $('proj');
+const r2 = new THREE.WebGLRenderer({ canvas: pc, antialias: true, alpha: true });
+r2.setPixelRatio(Math.min(devicePixelRatio, 2)); r2.toneMapping = THREE.ACESFilmicToneMapping;
+const s2 = new THREE.Scene(); s2.environment = envTex;
+const c2 = new THREE.PerspectiveCamera(35, 1, 0.01, 10); c2.position.set(0.16, 0.14, 0.2);
+const k2 = new THREE.DirectionalLight(0xffffff, 1.6); k2.position.set(0.3, 0.5, 0.3); s2.add(k2, new THREE.HemisphereLight(0xffffff, 0x333333, 0.6));
+const side = buildProject(); s2.add(side.g); side.g.visible = false;
+side.parts.forEach((p) => { p.userData.y0 = p.position.y; p.visible = false; });
+side.wires.forEach((w) => w.geometry.setDrawRange(0, 0));
+const ctrl = new OrbitControls(c2, pc); ctrl.target.set(0.01, 0.01, 0); ctrl.enablePan = false; ctrl.minDistance = 0.12; ctrl.maxDistance = 0.45;
+const r2render = () => r2.render(s2, c2);
+ctrl.addEventListener('change', r2render);
+
+/* ---------- Render once ---------- */
+function renderStill() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio * 1.5, 3));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w / h < 1.3 ? 58 : 44; camera.updateProjectionMatrix();
+  camera.lookAt(0, 0.98, -0.2);
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+  fx.width = Math.round(w * devicePixelRatio); fx.height = Math.round(h * devicePixelRatio);
+  computeAnchors(); drawFx();
+  const r = pc.parentElement.getBoundingClientRect();
+  r2.setSize(r.width, r.height, false); c2.aspect = r.width / r.height; c2.updateProjectionMatrix(); r2render();
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderStill, 200); });
+
+/* ---------- Tweens (animation loop only while needed) ---------- */
+const tweens = []; let rafOn = false;
+function tick(now) {
+  for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; const k = Math.min(1, (now - t.t0) / t.ms); t.fn(k); if (k >= 1) { tweens.splice(i, 1); t.res(); } }
+  if (tweens.length) requestAnimationFrame(tick); else rafOn = false;
+}
+function tween(ms, fn) { return new Promise((res) => { tweens.push({ t0: performance.now(), ms, fn, res }); if (!rafOn) { rafOn = true; requestAnimationFrame(tick); } }); }
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = (s, c) => { logs.push({ s, c }); drawFx(); };
+
+/* ---------- Interaction ---------- */
+function inPaper(x, y) {
+  if (!paperReady) return false;
+  const q = paperQuad(), P = [q.bl, q.br, q.tr, q.tl]; let ins = false;
+  for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; }
+  return ins;
+}
+fx.addEventListener('click', (e) => { if (inPaper(e.clientX * devicePixelRatio, e.clientY * devicePixelRatio)) openDetail(); });
+fx.addEventListener('pointermove', (e) => { fx.style.cursor = inPaper(e.clientX * devicePixelRatio, e.clientY * devicePixelRatio) ? 'pointer' : 'default'; });
+function fitSheet() { const sc = Math.min((innerHeight - 110) / 1123, (innerWidth - 32) / 794, 1.1); $('sheetWrap').style.setProperty('--s', sc.toFixed(4)); }
+addEventListener('resize', fitSheet); fitSheet();
+function openDetail() { fitSheet(); $('sheetWrap').classList.add('open'); $('sheetWrap').setAttribute('aria-hidden', 'false'); $('hint').classList.remove('show'); }
+function closeSheet() { $('sheetWrap').classList.remove('open'); $('sheetWrap').setAttribute('aria-hidden', 'true'); }
+$('closeSheet').onclick = closeSheet;
+$('sheetWrap').addEventListener('click', (e) => { if (e.target === $('sheetWrap')) closeSheet(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+let downloads = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { downloads = d; if (d) $('pdfBtn').hidden = false; }).catch(() => {});
+function loadScript(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+function flash(t) { $('dlMsg').textContent = t; $('dlMsg').classList.add('show'); setTimeout(() => $('dlMsg').classList.remove('show'), 3200); }
+$('pdfBtn').onclick = async () => {
+  if (!downloads) return;
+  const btn = $('pdfBtn'); btn.disabled = true; flash('PDF hazırlanıyor…');
+  try {
+    if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const shot = await window.html2canvas($('a4'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true,
+      onclone: (doc) => { const w = doc.querySelector('.a4scale'); w.style.transition = 'none'; w.style.transform = 'none'; w.style.left = '0'; w.style.top = '0'; } });
+    const pdf = new window.jspdf.jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+    pdf.addImage(shot.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+    await downloads.save({ filename: 'sera-sulama-cikti.pdf', data: pdf.output('arraybuffer') });
+    flash('PDF kaydedildi');
+  } catch (err) {
+    const c = err && err.code;
+    flash(c === 'declined' ? 'İndirme iptal edildi' : c === 'unavailable' || c === 'host_unavailable' ? 'Bu görünümde indirme kullanılamıyor' : 'PDF oluşturulamadı, tekrar dene');
+    if (c === 'unavailable' || c === 'host_unavailable') btn.hidden = true;
+  } finally { btn.disabled = false; }
+};
+$('openBtn').onclick = openDetail;
+document.querySelectorAll('.chip').forEach((b) => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
+document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  const is3d = b.textContent === '3D'; pc.style.visibility = is3d ? 'visible' : 'hidden';
+  $('projMsg').textContent = is3d ? 'Projeni gönderdiğinde parçalar burada birleşecek.' : b.textContent + ' görünümü bir sonraki sürümde.';
+  $('projMsg').style.display = (is3d && side.g.visible) ? 'none' : 'flex';
+});
+
+/* ---------- Agent flow ---------- */
+const STEPS = [
+  { n: 'Parça seçici', w: 'Katalog taranıyor…', d: '7 parça seçildi' },
+  { n: 'Kablolama planlayıcı', w: 'Pinler eşleniyor…', d: '18 bağlantı planlandı' },
+  { n: 'Kontrolcü', w: 'Voltaj ve pinler kontrol ediliyor…', d: '14 kontrol geçti · 1 uyarı' },
+  { n: 'Yazıcı', w: 'Çıktı yazdırılıyor…', d: 'Çıktı hazır' },
+];
+function renderSteps(active, done) {
+  $('steps').innerHTML = STEPS.map((s, i) => {
+    const st = i < done ? 'done' : i === active ? 'on' : '';
+    return `<div class="step ${st}"><span class="ico"></span><div><b>${s.n}</b><span>${i < done ? s.d : i === active ? s.w : 'Sırada'}</span></div></div>`;
+  }).join('');
+}
+renderSteps(-1, 0);
+let running = false;
+async function run() {
+  if (running) return; running = true; $('go').disabled = true; $('openBtn').classList.remove('show'); $('hint').classList.remove('show');
+  paperReady = false; paperVis = false; paperK = 0; logs.length = 0; drawFx();
+  side.g.visible = false; side.parts.forEach((p) => p.visible = false); side.wires.forEach((w) => w.geometry.setDrawRange(0, 0)); r2render();
+  $('projMsg').style.display = 'flex'; $('projMsg').textContent = 'Parçalar seçiliyor…';
+  ['sParts', 'sWires', 'sChecks'].forEach((id) => $(id).textContent = '–');
+  const pill = (t) => $('pillTxt').textContent = t; closeSheet();
+  log('$ maker run sera-sulama', '#eef3f2');
+  renderSteps(0, 0); pill('Parça seçici çalışıyor'); log('[parça] katalog taranıyor…'); await wait(1100);
+  log('[parça] ESP32-DevKitC, nem sensörü, röle, pompa…'); await wait(800);
+  log('[parça] 7 parça seçildi  OK', '#46e3c8'); $('sParts').textContent = '7';
+  $('projMsg').style.display = 'none'; side.g.visible = true;
+  for (const p of side.parts) { p.visible = true; await tween(450, (k) => { p.position.y = p.userData.y0 + (1 - ease(k)) * 0.06; r2render(); }); }
+  renderSteps(1, 1); pill('Kablolama planlanıyor'); log('[kablolama] pin haritası çıkarılıyor…'); await wait(900);
+  await Promise.all(side.wires.map((w, i) => wait(i * 220).then(() => tween(700, (k) => { w.geometry.setDrawRange(0, Math.floor(w.userData.full * k)); r2render(); }))));
+  log('[kablolama] 18 bağlantı  OK', '#46e3c8'); $('sWires').textContent = '18';
+  renderSteps(2, 2); pill('Kontrolcü çalışıyor'); log('[kontrol] voltaj seviyeleri…'); await wait(900);
+  log('[kontrol] GPIO2 açılış pini → GPIO26  düzeltildi', '#46e3c8'); await wait(700);
+  log('[kontrol] UYARI: pompa ayrı beslenmeli', '#ffb547'); await wait(700);
+  log('[kontrol] 14/15 kontrol geçti  OK', '#46e3c8'); $('sChecks').textContent = '14/15';
+  renderSteps(3, 3); pill('Yazıcı çalışıyor'); log('[yazıcı] çıktı yazdırılıyor…');
+  paperVis = true;
+  await tween(2600, (k) => { paperK = ease(k); drawFx(); });
+  log('[yazıcı] hazır → kâğıda dokun', '#ffb547');
+  renderSteps(-1, 4); pill('Çıktı hazır'); paperReady = true; $('openBtn').classList.add('show');
+  await wait(500); openDetail();
+  $('go').disabled = false; running = false;
+}
+$('go').onclick = run;
+
+document.fonts.ready.then(() => {
+  drawPaperImg();
+  renderStill(); renderStill();
+  const l = $('loading'); l.style.opacity = 0; setTimeout(() => l.remove(), 700);
+  setTimeout(run, 1000);
+});
+</script>
+</body>
+</html>

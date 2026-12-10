@@ -41,11 +41,23 @@ def _log_result(kind: str, resp: RecommendResponse, chars: int = 0) -> None:
     log.info("%s chars=%d parts=%d wires=%d errors=%d cost=$%.4f %s", kind, chars, len(resp.bom.components),
              len(resp.wiring.connections), errors, resp.meta.est_cost_usd, steps)
 STATIC = Path(__file__).resolve().parent.parent / "static"
+FRONTEND = STATIC.parent / "frontend" / "dist"
 
 app = FastAPI(title="Wirewise", version="0.1.0",
               description="Describe an embedded project, get a validated BOM and wiring plan.")
 if STATIC.is_dir():
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.mount("/assets", StaticFiles(directory=FRONTEND / "assets", check_dir=False), name="frontend-assets")
+
+
+@app.get("/desk-fallback.jpg", include_in_schema=False)
+def desk_fallback():
+    return FileResponse(FRONTEND.parent / "public" / "desk-fallback.jpg")
+
+
+@app.get("/demo-events.json", include_in_schema=False)
+def desk_demo():
+    return FileResponse(FRONTEND.parent / "public" / "demo-events.json")
 
 
 # --- rate limit (simple in-memory, per client IP) ------------------------------------------------
@@ -93,6 +105,8 @@ class ValidateRequest(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def index():
+    if (FRONTEND / "index.html").exists():
+        return FileResponse(FRONTEND / "index.html")
     page = STATIC / "index.html"
     if page.exists():
         return FileResponse(page)
@@ -201,52 +215,64 @@ def _sse(event: dict) -> str:
     return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
 
 
-def _event_stream(events, kind: str, chars: int = 0) -> StreamingResponse:
+def _event_stream(events, kind: str, chars: int = 0, named: bool = False) -> StreamingResponse:
     """Server-Sent Events: `progress` per graph node, then `result`, `interrupt` (paused for the user)
     or `error`. Headers are sent before the graph runs, so failures arrive as an `error` event."""
     def gen():
         try:
             for ev in events:
-                if ev["type"] == "result":
+                if ev["type"] in ("result", "done"):
                     _log_result(kind, RecommendResponse.model_validate(ev["data"]), chars)
                 elif ev["type"] == "interrupt":
                     log.info("%s paused for approval: stage=%s", kind, ev.get("stage"))
-                yield _sse(ev)
+                yield (f"event: {ev['type']}\n" if named else "") + _sse(ev)
         except Exception as e:
             log.exception("%s stream failed", kind)
-            yield _sse({"type": "error", "message": f"Generation failed: {e}"})
+            yield ("event: error\n" if named else "") + _sse({"type": "error", "message": f"Generation failed: {e}"})
 
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.post("/api/recommend/stream")
-def recommend_stream(req: RecommendRequest, request: Request):
+def recommend_stream(req: RecommendRequest, request: Request, format: Literal["nodes", "desk"] = "nodes"):
     """Same as /api/recommend, streamed. The page shows the progress live in its log panel."""
     limiter.check(_client(request))
     _check_board(req)
-    return _event_stream(pipeline.recommend_events(req.description, req.constraints, depth=req.depth), "recommend",
-                         len(req.description))
+    events = pipeline.recommend_events(req.description, req.constraints, depth=req.depth, snapshots=format == "desk")
+    if format == "desk":
+        from app.desk_stream import desk_events
+        events = desk_events(events)
+    return _event_stream(events, "recommend", len(req.description), named=format == "desk")
 
 
 @app.post("/api/plan")
-def plan(req: PlanRequest, request: Request):
+def plan(req: PlanRequest, request: Request, format: Literal["nodes", "desk"] = "nodes"):
     """Step by step: streams like /api/recommend/stream, but pauses at each step in `approve` with an
     `interrupt` event that carries a `thread_id`. Continue with POST /api/plan/{thread_id}/resume."""
     limiter.check(_client(request))
     _check_board(req)
-    return _event_stream(pipeline.plan_events(req.description, req.constraints, req.approve, depth=req.depth), "plan",
-                         len(req.description))
+    desk = format == "desk"
+    events = pipeline.plan_events(req.description, req.constraints, req.approve, depth=req.depth, snapshots=desk)
+    if desk:
+        from app.desk_stream import desk_events
+        events = desk_events(events)
+    return _event_stream(events, "plan", len(req.description), named=desk)
 
 
 @app.post("/api/plan/{thread_id}/resume")
-def plan_resume(thread_id: str, req: ResumeRequest, request: Request):
+def plan_resume(thread_id: str, req: ResumeRequest, request: Request, format: Literal["nodes", "desk"] = "nodes"):
     limiter.check(_client(request))
     if thread_id not in pipeline.THREADS:
         raise HTTPException(404, "This plan has expired or does not exist: start it again.")
     if thread_id in pipeline.THREADS.running:
         raise HTTPException(409, "This plan is already running: wait for its result.")
-    return _event_stream(pipeline.resume_events(thread_id, req.spec, bom=req.bom), "plan")
+    desk = format == "desk"
+    events = pipeline.resume_events(thread_id, req.spec, bom=req.bom, snapshots=desk)
+    if desk:
+        from app.desk_stream import desk_events
+        events = desk_events(events, resumed=True)
+    return _event_stream(events, "plan", named=desk)
 
 
 @app.post("/api/wiring", response_model=RecommendResponse)

@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,9 +44,128 @@ def test_index_without_frontend(client):
 
 def test_frontend_files_served(client):
     html = client.get("/").text
-    for path in ("/static/diagram.js", "/static/app.js", "/static/styles.css"):
-        assert path in html
+    paths = re.findall(r'(?:src|href)="((?:/assets/|/static/)[^"]+)"', html)
+    assert paths
+    for path in ["/static/diagram.js", *paths]:
         assert client.get(path).status_code == 200
+
+
+def test_desk_stream_uses_real_plan_data_without_changing_default_protocol(client):
+    r = client.post("/api/recommend/stream?format=desk", json={"description": GREENHOUSE_TR})
+    assert r.status_code == 200
+    events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
+    assert "event: bom\n" in r.text and "event: done\n" in r.text
+    assert events[0] == {"type": "step", "step": "parts", "status": "start"}
+    assert events[-1]["type"] == "done"
+    result = events[-1]["data"]
+    boms = [e["data"] for e in events if e["type"] == "bom"]
+    wirings = [e["data"] for e in events if e["type"] == "wiring"]
+    assert boms and all(part["name"] for part in boms[0]["components"])
+    assert boms[-1] == result["bom"] and wirings[-1] == result["wiring"]
+    assert next(e["data"] for e in events if e["type"] == "validation") == result["validation"]
+    agents = [e for e in events if e["type"] == "agent"]
+    assert agents[0] == {"type": "agent", "node": "spec_designer", "status": "start"}
+    # No UI text from the server: the page words every log line from its en/tr i18n object.
+    logs = [e for e in events if e["type"] == "log"]
+    assert logs and all("key" in e and "text" not in e for e in logs)
+    assert logs[-1] == {"type": "log", "level": "ok", "key": "summary", "errors": 0, "warnings": 0}
+    assert any(e["node"] == "wiring_designer" and e["status"] == "start" for e in agents)
+    assert sum(e["status"] == "start" for e in agents) == sum(e["status"] == "done" for e in agents)
+    assert '"input"' not in r.text and '"triggers"' not in r.text
+    assert '"messages"' not in r.text and '"reply"' not in r.text
+
+
+def test_desk_logs_real_repair_feedback():
+    from app.desk_stream import desk_events
+
+    events = list(desk_events(iter([
+        {"type": "progress", "node": "wiring_checks", "step": "wiring", "retry": True,
+         "codes": ["PIN_CONFLICT"], "round": 1},
+        {"type": "error", "message": "Model unavailable"},
+    ])))
+    assert {"type": "log", "level": "fix", "key": "retry", "step": "wiring", "node": "wiring_checks",
+            "codes": ["PIN_CONFLICT"]} in events
+    assert events[-1] == {"type": "error", "message": "Model unavailable"}
+
+
+def test_desk_announces_agent_before_its_work_runs():
+    from app import pipeline
+
+    events = pipeline.recommend_events(GREENHOUSE_EN, generator=pipeline.MockGenerator(), snapshots=True)
+    # The first real graph event is the start, before the designer produces any plan data.
+    assert next(events) == {"type": "agent", "node": "spec_designer", "status": "start"}
+    following = next(events)
+    assert following["type"] == "progress" and following["node"] == "spec_designer"
+    events.close()
+
+
+def _desk(text: str) -> list[dict]:
+    return [json.loads(line[6:]) for line in text.splitlines() if line.startswith("data: ")]
+
+
+def test_desk_plan_pauses_for_spec_questions_and_resumes_with_answers(client):
+    keyboard = "Bilgisayarım için 4 tuşlu bir makro klavye yapmak istiyorum, tuşlara basınca kısayol göndersin."
+    r = client.post("/api/plan?format=desk", json={"description": keyboard, "approve": ["spec"]})
+    assert r.status_code == 200 and "event: interrupt\n" in r.text
+    events = _desk(r.text)
+    pause = events[-1]
+    assert pause["type"] == "interrupt" and pause["stage"] == "spec" and pause["thread_id"]
+    questions = pause["spec"]["clarifying_questions"]
+    assert questions and not any(e["type"] in ("bom", "wiring", "done") for e in events)
+    assert {"type": "log", "level": "warn", "key": "paused", "stage": "spec", "questions": len(questions)} in events
+    assert '"messages"' not in r.text
+
+    spec = {**pause["spec"], "answers": [{"question": q, "answer": "USB kablo"} for q in questions]}
+    r = client.post(f"/api/plan/{pause['thread_id']}/resume?format=desk", json={"spec": spec})
+    assert r.status_code == 200
+    events = _desk(r.text)
+    assert events[0] == {"type": "step", "step": "parts", "status": "start"}
+    assert {"type": "log", "level": "info", "key": "start", "resumed": True} in events
+    assert {"type": "log", "level": "ok", "key": "approved", "step": "spec", "node": "spec_approval", "edited": True} in events
+    assert any(e["type"] == "agent" and e["node"] == "spec_approval" for e in events)
+    done = events[-1]
+    assert done["type"] == "done" and done["data"]["spec"]["answers"][0]["answer"] == "USB kablo"
+    assert any(e["type"] == "bom" for e in events[:-1])
+
+
+def test_desk_resume_of_unknown_plan_is_404(client):
+    r = client.post("/api/plan/nope/resume?format=desk", json={"spec": None})
+    assert r.status_code == 404
+
+
+def test_desk_plan_pauses_for_parts_approval_and_resumes_with_edited_bom(client):
+    r = client.post("/api/plan?format=desk", json={"description": GREENHOUSE_TR, "approve": ["bom"]})
+    pause = _desk(r.text)[-1]
+    assert pause["type"] == "interrupt" and pause["stage"] == "bom"
+    bom = pause["data"]["bom"]
+    assert bom["components"] and not pause["data"]["wiring"]["connections"]
+    dropped = next(c for c in bom["components"] if c["instance_id"] != "board")
+    bom["components"] = [c for c in bom["components"] if c is not dropped]
+    events = _desk(client.post(f"/api/plan/{pause['thread_id']}/resume?format=desk", json={"bom": bom}).text)
+    assert {"type": "log", "level": "ok", "key": "approved", "step": "bom", "node": "bom_approval", "edited": True} in events
+    done = events[-1]
+    assert done["type"] == "done"
+    assert dropped["instance_id"] not in {c["instance_id"] for c in done["data"]["bom"]["components"]}
+
+
+def test_desk_logs_part_finder_and_reviewer_results():
+    from app.desk_stream import desk_events
+
+    events = list(desk_events(iter([
+        {"type": "progress", "node": "parts_finder", "step": "parts", "found": ["bts7960"], "failed": ["x"]},
+        {"type": "progress", "node": "bom_reviewer", "step": "bom", "verdict": "approve", "major": 0, "minor": 2,
+         "retry": False, "skipped": ""},
+    ])))
+    assert {"type": "log", "level": "warn", "key": "finder", "node": "parts_finder", "found": ["bts7960"],
+            "failed": ["x"]} in events
+    assert {"type": "log", "level": "ok", "key": "reviewed", "step": "bom", "node": "bom_reviewer", "major": 0,
+            "minor": 2} in events
+
+
+def test_desk_plan_without_approval_runs_through(client):
+    r = client.post("/api/plan?format=desk", json={"description": GREENHOUSE_TR, "approve": []})
+    events = _desk(r.text)
+    assert events[-1]["type"] == "done" and not any(e["type"] == "interrupt" for e in events)
 
 
 def test_catalog(client):

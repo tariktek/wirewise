@@ -3,6 +3,43 @@
 Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; each phase ends with
 `pytest` green. Notes record decisions that are not in the spec.
 
+## Maker Desk UI — ui-redesign branch
+
+- [x] React 18 + TypeScript + Vite shell and prototype glass panels, status and ornament menu
+- [x] Prototype desk geometry, fixed camera, render twice initially and on debounced resize only
+- [x] Affine monitor / printer overlay; finite print animation and clickable paper
+- [x] Live monitor dashboard with actual agent starts, completion count, elapsed time and logs
+- [x] Animated 2D oscilloscope display at 20 fps; paused when hidden, on mobile or with reduced motion
+- [x] Opt-in named SSE protocol (`?format=desk`), real plan snapshots and repair feedback
+- [x] BOM-driven model registry, generic labeled modules and wires from all connection records
+- [x] Existing interactive SVG schematic in the preview; PCB tab reserved for later
+- [x] Measured A4 pagination with repeating table headers, error-aware stamp and lazy PDF export
+- [x] Dedicated first PDF page with the full schematic; parts and connections follow on later pages
+- [x] Local project history, catalog search, board/depth settings and recorded `?demo=1` mode
+- [x] Captured desk fallback, stacked mobile cards, reduced motion and modal focus restoration
+- [x] Backend regression tests; browser checks for SSE, report overflow, PDF, errors, mobile and demo
+- [x] Ask first (default, Settings → Ek sorular): the plan pauses after the spec writer
+  (`/api/plan?format=desk`, `approve: ["spec"]`); its questions are answered in the prompt panel and the
+  plan resumes (`/resume?format=desk`). A spec without questions goes on by itself.
+- [x] Parts approval (Settings → Parça onayı, off by default): the plan pauses at `bom_approval`; the parts
+  list dialog removes or swaps parts (catalog alternatives) and resumes with the edited BOM. After a plan,
+  "Edit parts" re-plans the wiring through `/api/wiring`. Learned parts show their source and pins and
+  can be marked checked or deleted (`/api/learned`).
+- [x] The report's "5 · What the agents did": spec (with the user's answers), research features and
+  sources, part finder lookups, reviewer verdicts and coverage, alternatives; learned parts are marked
+- [x] UI strings in one `en`/`tr` object (`frontend/src/i18n.ts`, EN/TR toggle, saved as `ww-lang`).
+  The desk stream sends no UI text: `log` events carry a `key` and data, worded by the page.
+- [x] The monitor shows the agent flow (spec → research → parts → wiring → output): the working agent pulses,
+  repairs sent back show as ↺n, skipped agents are greyed; desk logs carry their `node`.
+- [x] Without WebGL the monitor overlay is placed on the 2D still (`fallbackAnchors`, the still's camera).
+- [x] PDF export no longer fades: the html2canvas clone turns off the sheet's fade-in; report greys darkened.
+
+The control statistic counts successful **validator reports** (BOM and wiring, e.g. 2/2), because
+the backend does not report individual rule executions. Repair totals are labeled repair rounds,
+not claimed pin changes. Fonts are bundled locally to keep offline rendering and PDFs deterministic.
+The original node-event SSE protocol is unchanged for existing clients. Run the frontend build before
+starting FastAPI to serve Maker Desk at `/`; the earlier static UI remains the pre-build fallback.
+
 ## Phase 1 — Skeleton & catalog
 - [x] Folder structure, `requirements.txt`, `.gitignore`, `.env.example`
 - [x] `app/models.py` — catalog models (Component, Pin, BoardPinout) + BOM / wiring / response models

@@ -1,0 +1,63 @@
+import type { CatalogPart, Result } from '../api/types';
+import type { Dict } from '../i18n';
+import '../styles/schematic.css';
+
+type DiagramHost = HTMLElement & { _wwAbort?: AbortController };
+type DiagramView = { svgText: () => string; fit?: () => void };
+type DiagramEdge = { a: { i: string; p: string }; b: { i: string; p: string }; signal: string; note?: string };
+export type SchematicImage = { src: string; width: number; height: number };
+declare global { interface Window { WirewiseDiagram?: { render: (host: HTMLElement, options: Record<string, unknown>) => DiagramView } } }
+
+let diagramLoading: Promise<void> | undefined;
+async function loadDiagram() {
+  if (window.WirewiseDiagram) return;
+  if (!diagramLoading) diagramLoading = new Promise<void>((resolve, reject) => {
+    const script = document.createElement('script'); script.src = '/static/diagram.js';
+    script.onload = () => resolve(); script.onerror = () => { diagramLoading = undefined; script.remove(); reject(new Error('Diagram unavailable')); };
+    document.head.append(script);
+  });
+  await diagramLoading;
+}
+
+export async function renderSchematic(host: HTMLElement, result: Result, catalog: CatalogPart[], date: string, L: Dict, signal: AbortSignal) {
+  const board = result.bom.components.find(part => part.instance_id === 'board' || part.category === 'board');
+  if (!board) throw new Error('No board in this plan');
+  const [pinout, , latestCatalog] = await Promise.all([
+    fetch(`/api/pinout/${encodeURIComponent(board.id)}`, { signal }).then(r => { if (!r.ok) throw new Error('Pinout unavailable'); return r.json(); }),
+    loadDiagram(),
+    fetch('/api/catalog', { signal }).then(r => r.ok ? r.json() as Promise<CatalogPart[]> : catalog).catch(() => catalog),
+  ]);
+  signal.throwIfAborted();
+  if (!window.WirewiseDiagram) throw new Error('Diagram unavailable');
+  const names = Object.fromEntries(result.bom.components.map(part => [part.instance_id, part.name ?? part.id]));
+  return window.WirewiseDiagram.render(host, {
+    resp: result, pinout, catalog: Object.fromEntries(latestCatalog.map(part => [part.id, part])),
+    t: (key: string) => key === 'diagramAria' ? L.schematic.aria : key,
+    describeWire: (wire: DiagramEdge) => [`${names[wire.a.i] ?? wire.a.i} · ${wire.a.p} → ${names[wire.b.i] ?? wire.b.i} · ${wire.b.p}`, wire.signal, wire.note].filter(Boolean).join('\n'),
+    style: 'schematic', title: result.bom.project_summary, date: new Date(date).toLocaleDateString(L.locale),
+  });
+}
+
+export function disposeSchematic(host: HTMLElement) { (host as DiagramHost)._wwAbort?.abort(); }
+
+/** Capture the full, unzoomed schematic with the preview's computed print styles. */
+export async function captureSchematic(result: Result, date: string, L: Dict, signal: AbortSignal): Promise<SchematicImage> {
+  const host = document.createElement('div'); host.className = 'schematic-host';
+  Object.assign(host.style, { position: 'fixed', inset: 'auto', left: '-10000px', top: '0', width: '1400px', height: '1000px', background: '#f5f4ef' });
+  document.body.append(host);
+  let url: string | undefined;
+  try {
+    const view = await renderSchematic(host, result, [], date, L, signal);
+    const svg = host.querySelector('svg')!;
+    const width = Number(svg.getAttribute('viewBox')!.split(/\s+/)[2]);
+    const height = Number(svg.getAttribute('viewBox')!.split(/\s+/)[3]);
+    url = URL.createObjectURL(new Blob([view.svgText()], { type: 'image/svg+xml;charset=utf-8' }));
+    const image = new Image();
+    const loaded = new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Schematic image unavailable')); });
+    image.src = url; await loaded; signal.throwIfAborted();
+    const scale = Math.min(3, 4096 / Math.max(width, height));
+    const canvas = document.createElement('canvas'); canvas.width = Math.ceil(width * scale); canvas.height = Math.ceil(height * scale);
+    const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#f5f4ef'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return { src: canvas.toDataURL('image/png'), width, height };
+  } finally { if (url) URL.revokeObjectURL(url); disposeSchematic(host); host.remove(); }
+}

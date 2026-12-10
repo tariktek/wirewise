@@ -232,29 +232,47 @@ def progress_event(node: str, update: dict) -> dict:
     return ev
 
 
-def _stream(graph: Any, graph_input: Any, config: dict | None, state: dict) -> Iterator[dict]:
+def _stream(graph: Any, graph_input: Any, config: dict | None, state: dict,
+            snapshots: bool = False, snapshot_catalog: Catalog | None = None) -> Iterator[dict]:
     """Yield one progress event per node and keep `state` up to date. Stops at an interrupt and yields
     {"type": "interrupt", "value": ...}."""
-    for chunk in graph.stream(graph_input, config, stream_mode="updates"):
+    modes = ["updates", "tasks"] if snapshots else "updates"
+    for streamed in graph.stream(graph_input, config, stream_mode=modes):
+        if snapshots:
+            mode, chunk = streamed
+            if mode == "tasks":
+                if "input" in chunk:
+                    # Task inputs contain private graph state: forward the node name only.
+                    yield {"type": "agent", "node": chunk["name"], "status": "start"}
+                continue
+        else:
+            chunk = streamed
         for node, update in chunk.items():
             if node == "__interrupt__":
                 yield {"type": "interrupt", "value": update[0].value}
                 return
             if update:
                 state.update(update)
-                yield progress_event(node, update)
+                event = progress_event(node, update)
+                if snapshots and node.endswith(("_checks", "_designer")):
+                    # Only public plan data; never include messages, prompts or tool replies.
+                    if node.startswith("bom_") and state.get("bom"):
+                        event["bom"] = enrich(Bom.model_validate(state["bom"]), snapshot_catalog or get_catalog()).model_dump(mode="json")
+                    if node.startswith("wiring_") and state.get("wiring"):
+                        event["wiring"] = Wiring.model_validate(state["wiring"]).model_dump(mode="json", by_alias=True)
+                yield event
 
 
 def recommend_events(description: str, constraints: Constraints | None = None, generator: Generator | None = None,
                      catalog: Catalog | None = None, bom: Bom | None = None,
-                     depth: Depth = "detailed") -> Iterator[dict]:
+                     depth: Depth = "detailed", snapshots: bool = False) -> Iterator[dict]:
     """Run the graph and yield one progress event per node, then {"type": "result", "data": ...}."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     generator = generator or get_generator(catalog=catalog)
     started = time.perf_counter()
     state = _initial(description, constraints, bom, depth=depth)
-    yield from _stream(_graph(generator, catalog), state, None, state)
+    yield from _stream(_graph(generator, catalog), state, None, state, snapshots=snapshots, snapshot_catalog=catalog)
     yield {"type": "result", "data": _response(state, catalog, started).model_dump(mode="json", by_alias=True)}
 
 
@@ -319,14 +337,15 @@ class PlanBusy(RuntimeError):
     """A second resume of a plan that is already running."""
 
 
-def _run_thread(tid: str, graph_input: Any, generator: Generator | None, catalog: Catalog | None) -> Iterator[dict]:
+def _run_thread(tid: str, graph_input: Any, generator: Generator | None, catalog: Catalog | None,
+                snapshots: bool = False) -> Iterator[dict]:
     catalog = catalog or get_catalog()
     generator = generator or get_generator(catalog=catalog)
     graph = _graph(generator, catalog, THREADS.saver)
     config = {"configurable": {"thread_id": tid}}
     started = time.perf_counter()
     state: dict = {}
-    for ev in _stream(graph, graph_input, config, state):
+    for ev in _stream(graph, graph_input, config, state, snapshots=snapshots, snapshot_catalog=catalog):
         if ev["type"] == "interrupt":
             THREADS.elapsed_ms[tid] = THREADS.elapsed_ms.get(tid, 0) + _ms(started)
             out = {"type": "interrupt", "thread_id": tid, **(ev["value"] or {})}
@@ -351,20 +370,20 @@ def _partial(state: dict, catalog: Catalog) -> RecommendResponse:
 
 def plan_events(description: str, constraints: Constraints | None = None, approve: list[str] | None = None,
                 generator: Generator | None = None, catalog: Catalog | None = None,
-                depth: Depth = "detailed") -> Iterator[dict]:
+                depth: Depth = "detailed", snapshots: bool = False) -> Iterator[dict]:
     """Like `recommend_events`, but pauses at each step in `approve` with
     {"type": "interrupt", "thread_id": ..., "stage": "spec", "spec": {...}}."""
     tid = THREADS.new()
     state = _initial(description, constraints or Constraints(), approve=approve, depth=depth)
     try:
-        yield from _run_thread(tid, state, generator, catalog)
+        yield from _run_thread(tid, state, generator, catalog, snapshots=snapshots)
     except Exception:
         THREADS.drop(tid)
         raise
 
 
 def resume_events(thread_id: str, spec: ProductSpec | None = None, generator: Generator | None = None,
-                  catalog: Catalog | None = None, bom: Bom | None = None) -> Iterator[dict]:
+                  catalog: Catalog | None = None, bom: Bom | None = None, snapshots: bool = False) -> Iterator[dict]:
     """Go on with a paused plan. `spec` / `bom` are the user's edits for the stage it paused at
     (None keeps the model's answer)."""
     from langgraph.types import Command
@@ -376,7 +395,7 @@ def resume_events(thread_id: str, spec: ProductSpec | None = None, generator: Ge
     value = {"spec": spec.model_dump(mode="json") if spec else None,
              "bom": bom.model_dump(mode="json", by_alias=True) if bom else None}
     try:
-        yield from _run_thread(thread_id, Command(resume=value), generator, catalog)
+        yield from _run_thread(thread_id, Command(resume=value), generator, catalog, snapshots=snapshots)
     except Exception:
         THREADS.drop(thread_id)
         raise

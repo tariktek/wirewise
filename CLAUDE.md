@@ -35,8 +35,13 @@ refuses requests without wires (`connects`) or with only mechanical words before
 marks learned parts checked or deletes them via `/api/learned` (localhost or `CATALOG_EDIT_TOKEN`).
 `depth: "fast"` in the request skips the researcher and both reviewers (skip reason `fast_mode`). `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
-the page's log panel. The frontend is one static page; `diagram.js` draws the wiring as hand-made SVG and checks its own
-layout (`checkLayout`, tested in Node by `tests/test_layout.py`).
+the page's log panel. `?format=desk` (also on `/api/plan` and its resume) adapts these events into named steps, keyed logs (no UI text) and public plan snapshots;
+Maker Desk asks the spec writer's questions by default through the `spec_approval` pause and, when
+set, pauses at `bom_approval` for the parts; its strings live in `frontend/src/i18n.ts` (`en`/`tr`).
+The Maker Desk frontend lives in `frontend/` (React 18 + TypeScript); `static/diagram.js` draws the wiring
+as hand-made SVG and checks its own layout (`checkLayout`, tested in Node by `tests/test_layout.py`).
+Build with `npm --prefix frontend run build`; FastAPI serves the build and keeps the earlier static UI
+as a fallback when the build is absent.
 The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in PLAN.md.
 
 ## Rules that are easy to break
@@ -64,8 +69,9 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
 
 - Python 3.11+, Pydantic v2 models in `app/models.py`; type hints everywhere.
 - Keep modules to the responsibilities listed in PROJECT_SPEC.md §3. LangChain + LangGraph are the
-  only orchestration frameworks (chosen by the user to learn them); no React, no diagram libraries,
-  no database (checkpoints stay in memory).
+  only orchestration frameworks (chosen by the user to learn them); no diagram libraries,
+  no database (checkpoints stay in memory). The Maker Desk UI uses React 18 + Vite + TypeScript
+  in `frontend/`, following `UI_SPEC.md` and `ui-prototype.html`; `static/diagram.js` is reused.
 - Default model: `claude-sonnet-5-5`; cheap experiments: `claude-haiku-5-5`. Read from `ANTHROPIC_MODEL`.
   `LLM_PROVIDER=openai` switches to an OpenAI-compatible endpoint (free Gemini key during development);
   see `.env.example`. Do not use forced `tool_choice` with Claude 5.5 models (400).
