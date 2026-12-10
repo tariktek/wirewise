@@ -2,8 +2,11 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeTextureFactory } from './textures';
 
+/** Words drawn on the desk's screens (the laptop's code folder and the 3D printer), in the page language. */
+export type DeskLabels = { codeTitle: string; codeFolder: string; codeSub: string; soon: string; printing: (percent: number) => string };
+
 /** Geometry and coordinates ported directly from ui-prototype.html. */
-export function buildDesk() {
+export function buildDesk(labels: DeskLabels) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x120f0c);
   scene.fog = new THREE.Fog(0x120f0c, 2.4, 5);
@@ -133,7 +136,7 @@ export function buildDesk() {
   }
 
   /* ---------- Oscilloscope ---------- */
-  const osc = grp(-0.49, DESK, -0.22, 0.28);
+  const osc = grp(-0.75, DESK, -0.05, 0.45);
   mesh(RB(0.31, 0.16, 0.14, 0.012), M({ color: 0x3b4452, roughness: 0.45 }), 0, 0.08, 0, osc);
   mesh(RB(0.31, 0.005, 0.14, 0.002), M({ color: 0x1b1f25 }), 0, 0.003, 0, osc);
   const oscTex = canvasTex(640, 400, (g, w, h) => {
@@ -159,12 +162,83 @@ export function buildDesk() {
   }
   { // probe cable from scope to breadboard
     const a = new THREE.Vector3(); osc.updateMatrixWorld(); osc.localToWorld(a.set(0.08, 0.022, 0.08));
-    const cv = new THREE.CatmullRomCurve3([a.clone(), a.clone().add(new THREE.Vector3(0.02, -0.01, 0.08)), new THREE.Vector3(-0.36, MAT + 0.004, 0.0), new THREE.Vector3(-0.3, MAT + 0.02, -0.03)]);
+    const cv = new THREE.CatmullRomCurve3([a.clone(), a.clone().add(new THREE.Vector3(0.04, -0.012, 0.06)), new THREE.Vector3(-0.45, MAT + 0.004, 0.06), new THREE.Vector3(-0.34, MAT + 0.02, -0.02)]);
     mesh(new THREE.TubeGeometry(cv, 60, 0.0025, 8), M({ color: 0x1d2229, roughness: 0.5 }));
   }
 
+  /* ---------- Laptop on a stand (left of the monitor): the code folder, coming soon ---------- */
+  const drawLaptop = (g: CanvasRenderingContext2D, w: number, h: number) => {
+    const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#171a2b'); bg.addColorStop(1, '#0c0d14');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const cx = w * 0.6, cy = h * 0.47;
+    const glow = g.createRadialGradient(cx, cy - 120, 10, cx, cy - 120, 420);
+    glow.addColorStop(0, 'rgba(255,138,61,.38)'); glow.addColorStop(1, 'rgba(255,138,61,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, w, h);
+    // window chrome
+    g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, 0, w, 56);
+    ([['#ff5f57', 30], ['#febc2e', 62], ['#28c840', 94]] as const).forEach(([c, x]) => { g.fillStyle = c; g.beginPath(); g.arc(x, 28, 10, 0, Math.PI * 2); g.fill(); });
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 26px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(labels.codeTitle, w / 2, 37);
+    // faint sidebar
+    g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(0, 56, 230, h - 56);
+    g.fillStyle = 'rgba(255,255,255,.12)';
+    [96, 146, 196, 246].forEach((y, i) => { g.beginPath(); g.roundRect(30, y, i ? 150 : 120, 18, 9); g.fill(); });
+    // folder icon
+    const fw = 260, fh = 190, fx = cx - fw / 2, fy = cy - 250;
+    const fg = g.createLinearGradient(0, fy, 0, fy + fh); fg.addColorStop(0, '#ffb066'); fg.addColorStop(1, '#ff7a2f');
+    g.fillStyle = '#e0651f'; g.beginPath(); g.roundRect(fx, fy, fw * 0.42, 50, 16); g.fill();
+    g.shadowColor = 'rgba(255,122,47,.55)'; g.shadowBlur = 50;
+    g.fillStyle = fg; g.beginPath(); g.roundRect(fx, fy + 28, fw, fh - 28, 22); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = '#2a1405'; g.font = '800 84px "JetBrains Mono", monospace'; g.fillText('</>', cx, fy + 140);
+    // text
+    g.fillStyle = '#ffffff'; g.font = '800 96px Inter, sans-serif'; g.fillText(labels.codeFolder, cx, cy + 70);
+    g.fillStyle = '#b9bfcc'; g.font = '500 42px Inter, sans-serif'; g.fillText(labels.codeSub, cx, cy + 135);
+    // pill, as wide as its word
+    g.font = '800 40px Inter, sans-serif';
+    const pw = Math.max(300, g.measureText(labels.soon).width + 90), ph = 78, px = cx - pw / 2, py = cy + 180;
+    const pg = g.createLinearGradient(px, 0, px + pw, 0); pg.addColorStop(0, '#ff9a52'); pg.addColorStop(1, '#ff6a2a');
+    g.shadowColor = 'rgba(255,122,47,.6)'; g.shadowBlur = 30;
+    g.fillStyle = pg; g.beginPath(); g.roundRect(px, py, pw, ph, ph / 2); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = '#1c0d03'; g.fillText(labels.soon, cx, py + 53);
+    g.textAlign = 'left';
+  };
+  const lapTex = canvasTex(1280, 800, drawLaptop);
+  const lap = grp(-0.45, MAT, -0.24, 0.4);
+  const alu = M({ color: 0xc3c8cf, metalness: 0.85, roughness: 0.28 });
+  function beam(a: THREE.Vector3, b: THREE.Vector3, w = 0.012, d = 0.006, parent: THREE.Object3D = lap) {
+    const dir = new THREE.Vector3().subVectors(b, a); const len = dir.length();
+    const m = mesh(new THREE.BoxGeometry(w, len, d), alu, 0, 0, 0, parent);
+    m.position.copy(a).addScaledVector(dir, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()); return m;
+  }
+  const TILT = 0.4, TY = 0.085;
+  const trayPt = (z: number) => new THREE.Vector3(0, TY - Math.sin(TILT) * z, Math.cos(TILT) * z);
+  for (const x of [-0.115, 0.115]) {
+    const v = (p: THREE.Vector3) => p.clone().setX(x);
+    mesh(RB(0.016, 0.006, 0.22, 0.002, 2), alu, x, 0.003, -0.005, lap);
+    beam(v(new THREE.Vector3(0, 0.006, 0.1)), v(trayPt(-0.07)));
+    beam(v(new THREE.Vector3(0, 0.006, -0.11)), v(trayPt(0.06)));
+    mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.01, 16), alu, x + Math.sign(x) * 0.006, TY - 0.03, -0.01, lap).rotation.z = Math.PI / 2;
+    beam(v(trayPt(-0.1)), v(trayPt(0.1)), 0.02, 0.006);
+  }
+  const lt = grp(0, TY + 0.006, 0, 0, lap); lt.rotation.x = TILT;
+  for (const x of [-0.115, 0.115]) mesh(RB(0.024, 0.012, 0.014, 0.003, 2), M({ color: 0x55595f, roughness: 0.6 }), x, 0.004, 0.103, lt);
+  const shell = M({ color: 0x9a9fa7, metalness: 0.8, roughness: 0.33 });
+  mesh(RB(0.34, 0.014, 0.23, 0.007, 3), shell, 0, 0.007, -0.01, lt);
+  mesh(RB(0.3, 0.002, 0.115, 0.002, 2), M({ color: 0x141518, roughness: 0.7 }), 0, 0.0145, -0.045, lt, false);
+  {
+    const lk = new THREE.InstancedMesh(RB(0.0165, 0.003, 0.0165, 0.002, 2), M({ color: 0x232428, roughness: 0.55 }), 70);
+    const o = new THREE.Object3D(); let n = 0;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 14; c++) { o.position.set(-0.1365 + c * 0.021, 0.0165, -0.09 + r * 0.021); o.updateMatrix(); lk.setMatrixAt(n++, o.matrix); }
+    lk.castShadow = true; lt.add(lk);
+  }
+  mesh(RB(0.12, 0.001, 0.07, 0.004, 2), M({ color: 0x8a8f97, roughness: 0.25, metalness: 0.6 }), 0, 0.0145, 0.058, lt, false);
+  const hinge = grp(0, 0.014, -0.123, 0, lt); hinge.rotation.x = -0.6;
+  mesh(RB(0.34, 0.225, 0.008, 0.007, 3), shell, 0, 0.1125, -0.004, hinge);
+  mesh(new THREE.PlaneGeometry(0.332, 0.217), M({ color: 0x0b0b0d, roughness: 0.2 }), 0, 0.1125, 0.0003, hinge, false);
+  mesh(new THREE.PlaneGeometry(0.316, 0.1975), new THREE.MeshBasicMaterial({ map: lapTex.t, toneMapped: false }), 0, 0.115, 0.0006, hinge, false);
+  const lapGlow = new THREE.PointLight(0x8fb4ff, 0.2, 0.7, 2); lapGlow.position.set(-0.4, 1.02, -0.1); scene.add(lapGlow);
+
   /* ---------- Soldering station ---------- */
-  const ss = grp(0.52, MAT, 0.1, -0.5);
+  const ss = grp(0.54, MAT, 0.14, -0.5);
   mesh(RB(0.12, 0.07, 0.13, 0.01), M({ color: 0x23272e, roughness: 0.5 }), 0, 0.035, 0, ss);
   const ssTex = canvasTex(256, 128, (g) => { g.fillStyle = '#100604'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff5a2a'; g.font = '700 74px "JetBrains Mono", monospace'; g.fillText('350°', 22, 92); });
   mesh(new THREE.PlaneGeometry(0.07, 0.035), new THREE.MeshBasicMaterial({ map: ssTex.t, toneMapped: false }), 0, 0.045, 0.0655, ss, false);
@@ -247,8 +321,50 @@ export function buildDesk() {
   const deskProj = buildProject();
   deskProj.g.position.set(-0.28, MAT, -0.04); deskProj.g.rotation.y = 0.25; deskProj.g.scale.setScalar(1.6); scene.add(deskProj.g);
 
+  /* ---------- 3D printer (bed-slinger, mid-print) ---------- */
+  const p3 = grp(0.86, DESK, -0.27, -0.6);
+  const p3dark = M({ color: 0x3b3f47, roughness: 0.42 });
+  const steel = M({ color: 0xc8cdd3, metalness: 1, roughness: 0.25 });
+  mesh(RB(0.3, 0.05, 0.2, 0.01), p3dark, 0, 0.025, 0, p3);
+  const drawP3Screen = (g: CanvasRenderingContext2D) => {
+    g.fillStyle = '#0b0f14'; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = '#46e3c8'; g.font = '700 30px "JetBrains Mono", monospace'; g.fillText(labels.printing(62), 18, 50, 220);
+    g.fillStyle = '#1d2a33'; g.fillRect(18, 74, 220, 16); g.fillStyle = '#ff8a3d'; g.fillRect(18, 74, 136, 16);
+  };
+  const p3Scr = canvasTex(256, 128, drawP3Screen);
+  mesh(new THREE.PlaneGeometry(0.064, 0.032), new THREE.MeshBasicMaterial({ map: p3Scr.t, toneMapped: false }), 0.085, 0.026, 0.1005, p3, false);
+  mesh(new THREE.BoxGeometry(0.03, 0.01, 0.2), M({ color: 0x9aa1a9, metalness: 0.9, roughness: 0.3 }), 0.02, 0.055, 0, p3);
+  const bedTex = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#2c2b2e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(255,240,220,${rand(0.02, 0.08)})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2; g.strokeRect(12, 12, w - 24, h - 24);
+  });
+  mesh(RB(0.18, 0.008, 0.18, 0.003, 2), M({ map: bedTex.t, roughness: 0.6 }), 0.02, 0.064, 0, p3);
+  const layerTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ff7a2f'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 5) { g.fillStyle = 'rgba(110,35,0,.28)'; g.fillRect(0, y, w, 2); } });
+  const pm = M({ map: layerTex.t, roughness: 0.5 });
+  const part = grp(0.03, 0.068, 0.0, 0.15, p3);
+  mesh(new THREE.BoxGeometry(0.075, 0.003, 0.055), pm, 0, 0.0015, 0, part);
+  for (const [x, z, sx, sz] of [[0, -0.0255, 0.075, 0.004], [0, 0.0255, 0.075, 0.004], [-0.0355, 0, 0.004, 0.055], [0.0355, 0, 0.004, 0.055]]) mesh(new THREE.BoxGeometry(sx, 0.03, sz), pm, x, 0.015, z, part);
+  mesh(RB(0.04, 0.28, 0.05, 0.006), p3dark, -0.13, 0.19, -0.06, p3);
+  mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.26, 10), steel, -0.104, 0.19, -0.06, p3);
+  mesh(RB(0.25, 0.026, 0.04, 0.006), p3dark, 0.0, 0.2, -0.06, p3);
+  mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.22, 10), steel, 0.01, 0.2, -0.037, p3).rotation.z = Math.PI / 2;
+  const th = grp(0.03, 0.15, 0.0, 0, p3);
+  mesh(RB(0.05, 0.06, 0.05, 0.008), M({ color: 0xdfe3e8, roughness: 0.4 }), 0, 0.005, 0, th);
+  mesh(RB(0.03, 0.025, 0.006, 0.004), M({ color: 0xff7a2f, roughness: 0.45 }), 0, 0.0, 0.026, th);
+  mesh(new THREE.ConeGeometry(0.006, 0.014, 16), M({ color: 0xd4a64a, metalness: 1, roughness: 0.3 }), 0, -0.032, 0, th).rotation.x = Math.PI;
+  mesh(new THREE.SphereGeometry(0.003, 10, 10), new THREE.MeshBasicMaterial({ color: 0x46e3c8, toneMapped: false }), 0.018, 0.02, 0.026, th, false);
+  const spool = grp(-0.13, 0.395, -0.06, 0, p3); spool.rotation.z = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.042, 40), M({ color: 0xff7a2f, roughness: 0.55 }), 0, 0, 0, spool);
+  for (const yy of [0.023, -0.023]) mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.004, 40), M({ color: 0x1c1d21, roughness: 0.4 }), 0, yy, 0, spool);
+  mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.06, 16), steel, 0, 0, 0, spool);
+  {
+    const cv = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.13, 0.35, -0.02), new THREE.Vector3(-0.07, 0.33, 0.04), new THREE.Vector3(0.02, 0.27, 0.03), new THREE.Vector3(0.03, 0.185, 0.0)]);
+    mesh(new THREE.TubeGeometry(cv, 40, 0.0028, 8), M({ color: 0xeef0f2, roughness: 0.35, transparent: true, opacity: 0.85 }), 0, 0, 0, p3);
+  }
+
   /* ---------- Printer (paper is drawn as an overlay) ---------- */
-  const printer = grp(0.47, DESK, -0.2, -0.26); printer.scale.setScalar(0.88);
+  const printer = grp(0.41, DESK, -0.19, -0.22); printer.scale.setScalar(0.88);
   mesh(RB(0.34, 0.13, 0.27, 0.02, 4), M({ color: 0xdfe2e6, roughness: 0.45 }), 0, 0.065, 0, printer);
   mesh(new THREE.BoxGeometry(0.25, 0.004, 0.022), M({ color: 0x1b1d21 }), 0, 0.1305, -0.075, printer, false);
   mesh(RB(0.2, 0.012, 0.1, 0.004, 2), M({ color: 0xc9cdd3, roughness: 0.5 }), 0, 0.03, 0.17, printer);
@@ -257,5 +373,12 @@ export function buildDesk() {
   const PW = 0.2, PH = 0.26;
 
 
-  return { scene, screenMesh, scopeMesh, paperPivot };
+  /** Redraw the screens' words, e.g. when the page language changes. */
+  const setLabels = (next: DeskLabels) => {
+    labels = next;
+    drawLaptop(lapTex.g, lapTex.c.width, lapTex.c.height); lapTex.t.needsUpdate = true;
+    drawP3Screen(p3Scr.g); p3Scr.t.needsUpdate = true;
+  };
+
+  return { scene, screenMesh, scopeMesh, paperPivot, setLabels };
 }

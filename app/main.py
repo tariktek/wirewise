@@ -70,6 +70,11 @@ def desk_fallback():
     return FileResponse(FRONTEND.parent / "public" / "desk-fallback.jpg")
 
 
+@app.get("/desk-fallback.tr.jpg", include_in_schema=False)
+def desk_fallback_tr():
+    return FileResponse(FRONTEND.parent / "public" / "desk-fallback.tr.jpg")
+
+
 @app.get("/demo-events.json", include_in_schema=False)
 def desk_demo():
     return FileResponse(FRONTEND.parent / "public" / "demo-events.json")

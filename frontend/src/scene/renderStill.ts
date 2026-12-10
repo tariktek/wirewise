@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildDesk } from './buildDesk';
+import { buildDesk, type DeskLabels } from './buildDesk';
 import { disposeObject } from './textures';
+import type { Quad } from './quad';
 
 export type Point = [number, number];
-export type Anchors = { screen: [Point, Point, Point]; scope: [Point, Point, Point, Point]; paperBase: (x: number, y: number) => Point };
+export type Anchors = { screen: Quad; scope: Quad; paperBase: (x: number, y: number) => Point };
 
 type DeskMeshes = Pick<ReturnType<typeof buildDesk>, 'screenMesh' | 'scopeMesh' | 'paperPivot'>;
 
@@ -14,18 +15,19 @@ function anchorsFor(meshes: DeskMeshes, camera: THREE.Camera, toScreen: (x: numb
   const project = (v: THREE.Vector3): Point => { const p = v.project(camera); return toScreen(p.x, p.y); };
   const screen = (x: number, y: number) => project(meshes.screenMesh.localToWorld(new THREE.Vector3(x, y, 0.001)));
   const scope = (x: number, y: number) => project(meshes.scopeMesh.localToWorld(new THREE.Vector3(x, y, 0.0001)));
-  return { screen: [screen(-0.3, 0.175), screen(0.3, 0.175), screen(-0.3, -0.175)], scope: [scope(-0.085, 0.053), scope(0.085, 0.053), scope(-0.085, -0.053), scope(0.085, -0.053)], paperBase: (x, y) => project(meshes.paperPivot.localToWorld(new THREE.Vector3(x, y, 0))) };
+  return { screen: [screen(-0.3, 0.175), screen(0.3, 0.175), screen(-0.3, -0.175), screen(0.3, -0.175)], scope: [scope(-0.085, 0.053), scope(0.085, 0.053), scope(-0.085, -0.053), scope(0.085, -0.053)], paperBase: (x, y) => project(meshes.paperPivot.localToWorld(new THREE.Vector3(x, y, 0))) };
 }
 
 const FALLBACK = { width: 2160, height: 1350 }; // public/desk-fallback.jpg, a still of this scene and camera
+const CAMERA = new THREE.Vector3(0, 1.37, 1.32);
 
 /** Without WebGL the desk is the captured still (CSS `cover`). The scene is built without rendering
  * and projected with the still's camera, so the monitor, scope and paper still line up with it. */
-export function fallbackAnchors(): () => Anchors {
-  const desk = buildDesk();
+export function fallbackAnchors(labels: DeskLabels): () => Anchors {
+  const desk = buildDesk(labels);
   desk.scene.updateMatrixWorld(true);
   const camera = new THREE.PerspectiveCamera(44, FALLBACK.width / FALLBACK.height, 0.01, 20);
-  camera.position.set(0, 1.4, 1.5); camera.updateProjectionMatrix(); camera.lookAt(0, 0.98, -0.2); camera.updateMatrixWorld(true);
+  camera.position.copy(CAMERA); camera.updateProjectionMatrix(); camera.lookAt(0, 0.98, -0.2); camera.updateMatrixWorld(true);
   disposeObject(desk.scene); // only the transforms are needed
   return () => {
     const w = innerWidth, h = innerHeight, k = Math.max(w / FALLBACK.width, h / FALLBACK.height);
@@ -34,26 +36,30 @@ export function fallbackAnchors(): () => Anchors {
   };
 }
 
-export function renderDesk(canvas: HTMLCanvasElement, onAnchors: (anchors: Anchors) => void) {
-  let renderer: THREE.WebGLRenderer | undefined;
+/** Renders the desk on demand only (first paint, resize, a language change); returns `dispose` and `setLabels`. */
+export function renderDesk(canvas: HTMLCanvasElement, onAnchors: (anchors: Anchors) => void, labels: DeskLabels) {
+  let renderer: THREE.WebGLRenderer | undefined, msaa = false;
   for (const options of [{ antialias: true }, { antialias: false, powerPreference: 'default' as const }, { antialias: false, powerPreference: 'low-power' as const }]) {
-    try { renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, ...options }); break; } catch { /* Try the next context configuration. */ }
+    try { renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, ...options }); msaa = options.antialias; break; } catch { /* Try the next context configuration. */ }
   }
   if (!renderer) throw new Error('WebGL unavailable');
   const r = renderer;
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.shadowMap.autoUpdate = false;
-  const { scene, screenMesh, scopeMesh, paperPivot } = buildDesk();
+  const { scene, screenMesh, scopeMesh, paperPivot, setLabels } = buildDesk(labels);
   const environment = new RoomEnvironment();
   const pmrem = new THREE.PMREMGenerator(r);
   const env = pmrem.fromScene(environment, 0.04);
   scene.environment = env.texture;
   const camera = new THREE.PerspectiveCamera(44, 1, 0.01, 20);
-  camera.position.set(0, 1.4, 1.5);
+  camera.position.copy(CAMERA);
   const still = () => {
     const w = innerWidth, h = innerHeight;
-    r.setPixelRatio(Math.min(devicePixelRatio * 1.5, 3)); r.setSize(w, h, false);
+    // The still stays on screen as a composited layer behind blurred glass: a canvas larger than the
+    // screen costs memory and GPU time on every frame (and a slow resize). With MSAA the screen's own
+    // resolution is enough; without it, a little supersampling smooths the edges.
+    r.setPixelRatio(Math.min(devicePixelRatio * (msaa ? 1 : 1.5), 2)); r.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w / h < 1.3 ? 58 : 44;
     camera.updateProjectionMatrix(); camera.lookAt(0, 0.98, -0.2);
     r.shadowMap.needsUpdate = true; r.render(scene, camera); scene.updateMatrixWorld(true);
@@ -63,8 +69,11 @@ export function renderDesk(canvas: HTMLCanvasElement, onAnchors: (anchors: Ancho
   let timer: ReturnType<typeof setTimeout>;
   const resize = () => { clearTimeout(timer); timer = setTimeout(still, 200); };
   still(); still(); window.addEventListener('resize', resize);
-  return () => {
-    clearTimeout(timer); window.removeEventListener('resize', resize);
-    disposeObject(scene); environment.dispose(); env.dispose(); pmrem.dispose(); r.dispose();
+  return {
+    dispose: () => {
+      clearTimeout(timer); window.removeEventListener('resize', resize);
+      disposeObject(scene); environment.dispose(); env.dispose(); pmrem.dispose(); r.dispose();
+    },
+    setLabels: (next: DeskLabels) => { setLabels(next); still(); },
   };
 }

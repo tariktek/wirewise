@@ -40,7 +40,8 @@ export async function renderSchematic(host: HTMLElement, result: Result, catalog
 
 export function disposeSchematic(host: HTMLElement) { (host as DiagramHost)._wwAbort?.abort(); }
 
-/** Capture the full, unzoomed schematic with the preview's computed print styles. */
+/** Capture the full, unzoomed schematic with the preview's computed print styles. `src` is an object
+ *  URL: the caller revokes it when the sheet closes. */
 export async function captureSchematic(result: Result, date: string, L: Dict, signal: AbortSignal): Promise<SchematicImage> {
   const host = document.createElement('div'); host.className = 'schematic-host';
   Object.assign(host.style, { position: 'fixed', inset: 'auto', left: '-10000px', top: '0', width: '1400px', height: '1000px', background: '#f5f4ef' });
@@ -52,12 +53,19 @@ export async function captureSchematic(result: Result, date: string, L: Dict, si
     const width = Number(svg.getAttribute('viewBox')!.split(/\s+/)[2]);
     const height = Number(svg.getAttribute('viewBox')!.split(/\s+/)[3]);
     url = URL.createObjectURL(new Blob([view.svgText()], { type: 'image/svg+xml;charset=utf-8' }));
+    // The hidden diagram is no longer needed: take it out before the slow raster and encode steps.
+    disposeSchematic(host); host.remove();
     const image = new Image();
     const loaded = new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error('Schematic image unavailable')); });
     image.src = url; await loaded; signal.throwIfAborted();
-    const scale = Math.min(3, 4096 / Math.max(width, height));
+    // About 2.5 device pixels per CSS pixel of the A4 page (the PDF's own scale) is all the sheet uses.
+    const scale = Math.min(3, 2400 / Math.max(width, height));
     const canvas = document.createElement('canvas'); canvas.width = Math.ceil(width * scale); canvas.height = Math.ceil(height * scale);
     const ctx = canvas.getContext('2d')!; ctx.fillStyle = '#f5f4ef'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    return { src: canvas.toDataURL('image/png'), width, height };
+    // toBlob encodes off the main thread; toDataURL froze the page for a fifth of a second.
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Schematic image unavailable');
+    signal.throwIfAborted();
+    return { src: URL.createObjectURL(blob), width, height };
   } finally { if (url) URL.revokeObjectURL(url); disposeSchematic(host); host.remove(); }
 }

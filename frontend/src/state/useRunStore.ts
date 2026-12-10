@@ -2,6 +2,12 @@ import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { AgentNode, AgentProgress, Bom, Wiring, Validation, Result, Phase, LogLine, StreamEvent, Constraints, Pending, ProductSpec, ErrorInfo } from '../api/types';
 import { DeskError, replanWiring, streamResume, streamRun } from '../api/stream';
 
+const STOP_WORDS = new Set(['a', 'an', 'the', 'that', 'with', 'and', 'for', 'my', 'to', 'of', 'in', 'on', 'when', 'bir', 've', 'ile', 'icin', 'bu', 'olan']);
+/** The terminal's `$ maker run <slug>`: the description's first three words, ASCII, kebab-case. */
+export const runSlug = (description: string) => description.toLocaleLowerCase('tr')
+  .replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c] ?? c)
+  .normalize('NFKD').replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(w => w && !STOP_WORDS.has(w)).slice(0, 3).join('-').slice(0, 32) || 'project';
+
 type State = { phase: Phase; agent: AgentProgress | null; nodes: Record<string, AgentNode>; bom: Bom | null; wiring: Wiring | null; validation: Validation | null; result: Result | null; logs: LogLine[]; error: ErrorInfo | null; completed: string[]; description: string; pending: Pending | null };
 const initial: State = { phase: 'idle', agent: null, nodes: {}, bom: null, wiring: null, validation: null, result: null, logs: [{ key: 'idle', level: 'ok' }], error: null, completed: [], description: '', pending: null };
 type Action = Exclude<StreamEvent, { type: 'agent' } | { type: 'error' }> | (Extract<StreamEvent, { type: 'agent' }> & { at: number })
@@ -16,7 +22,7 @@ const settle = (nodes: Record<string, AgentNode>) => Object.fromEntries(Object.e
 
 function reducer(state: State, event: Action): State {
   switch (event.type) {
-    case 'start': return { ...initial, description: event.description, phase: 'selecting_parts', logs: [{ key: 'run', level: 'info' }] };
+    case 'start': return { ...initial, description: event.description, phase: 'selecting_parts', logs: [{ key: 'run', level: 'info', slug: runSlug(event.description) }] };
     case 'agent': return { ...state, nodes: trackNode(state.nodes, event.node, old => event.status === 'start' ? { ...old, status: 'running', runs: old.runs + 1 } : { ...old, status: 'done' }), agent: { node: event.node, status: event.status, startedAt: event.status === 'start' ? event.at : state.agent?.startedAt ?? event.at, completed: (state.agent?.completed ?? 0) + (event.status === 'done' ? 1 : 0) } };
     case 'step': return event.status === 'done' ? { ...state, completed: [...new Set([...state.completed, event.step])] } : { ...state, phase: ({ parts: 'selecting_parts', wiring: 'planning_wiring', validate: 'validating', print: 'printing' } as const)[event.step] };
     case 'log': {

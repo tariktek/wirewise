@@ -23,6 +23,14 @@ test('live monitor shows an in-flight agent while the scope animates without rer
   await page.goto('/');
   await expect(page.locator('#loading')).toHaveCount(0);
   const renders = await page.locator('#scene').getAttribute('data-render-count');
+  // At 1440x900 the left panel covers the scope: it shows one still frame, so the blurred glass is not
+  // redrawn 20 times a second. Without the panel over it, the wave moves.
+  await expect(page.locator('#scopeFx')).toHaveAttribute('data-covered', 'true');
+  const coveredFrames = await page.locator('#scopeFx').getAttribute('data-frame-count');
+  await page.waitForTimeout(300);
+  expect(await page.locator('#scopeFx').getAttribute('data-frame-count')).toBe(coveredFrames);
+  await page.locator('#left').evaluate((el: HTMLElement) => { el.style.display = 'none'; });
+  await expect(page.locator('#scopeFx')).toHaveAttribute('data-covered', 'false');
   const firstWave = await page.locator('#scopeFx').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   await expect.poll(() => page.locator('#scopeFx').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(firstWave);
   expect(await page.locator('#scene').getAttribute('data-render-count')).toBe(renders);
@@ -37,6 +45,7 @@ test('live monitor shows an in-flight agent while the scope animates without rer
   const reducedFrames = await page.locator('#scopeFx').getAttribute('data-frame-count');
   await page.waitForTimeout(250);
   expect(await page.locator('#scopeFx').getAttribute('data-frame-count')).toBe(reducedFrames);
+  await page.locator('#left').evaluate((el: HTMLElement) => { el.style.display = ''; });
   await page.locator('#go').click();
   await page.evaluate(() => {
     const runtime = window as unknown as { deskTestEmit: (event: unknown) => void };
@@ -138,9 +147,38 @@ test('mobile + no WebGL stays usable, honors reduced motion and shows stream err
   await expect(page.locator('#go')).toBeEnabled();
   await page.locator('#go').click();
   await expect.poll(() => attempts).toBe(2);
-  await expect(page.locator('.viewer-fallback')).toBeVisible();
+  // No monitor on a phone: the agent steps stay in the left panel. The preview opens on request.
+  await expect(page.locator('#left .steps')).toBeVisible();
+  await expect(page.locator('#right')).toHaveClass(/closed/);
+  await page.locator('#previewToggle').click();
+  await expect(page.locator('#right .schematic-view')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+  // The still's laptop and 3D printer screens carry words: the Turkish page shows the Turkish still.
+  expect(await page.locator('.desk-background').evaluate(el => getComputedStyle(el).backgroundImage)).toContain('desk-fallback.tr.jpg');
   await page.screenshot({ path: 'test-results/mobile-no-webgl.png', fullPage: true });
+});
+
+test('the preview starts closed with the schematic first, 3D and PCB marked as coming soon', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('#loading')).toHaveCount(0, { timeout: 60000 });
+  // The monitor shows the agents' progress on a desktop, so the left panel has no step list.
+  await expect(page.locator('#left .steps')).toBeHidden();
+  const toggle = page.getByRole('button', { name: 'Önizlemeyi aç' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#preview-body')).toHaveCount(0);
+  const tabs = page.getByRole('tablist', { name: 'Görünüm' }).getByRole('tab');
+  await expect(tabs).toHaveText(['Şema', '3DYakında', 'PCBYakında']);
+  await expect(page.locator('#tab-3d')).toHaveAttribute('aria-disabled', 'true');
+  await page.locator('#tab-3d').click({ force: true });
+  await expect(page.locator('#preview-body')).toHaveCount(0);
+  await toggle.click();
+  await expect(page.locator('#right .schematic-view')).toBeVisible();
+  await page.getByRole('button', { name: 'Önizlemeyi kapat' }).click();
+  await expect(page.locator('#preview-body')).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Şema' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Şema' }).click();
+  await expect(page.locator('#preview-body')).toBeVisible();
 });
 
 test('demo replays locally without a recommendation request', async ({ page }) => {
@@ -152,7 +190,7 @@ test('demo replays locally without a recommendation request', async ({ page }) =
   expect(requests).toBe(0);
 });
 
-test('five eval projects and an unknown part produce complete 3D models', async ({ page, request }) => {
+test('five eval projects and an unknown part produce complete schematics', async ({ page, request }) => {
   await page.setViewportSize({ width: 960, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
@@ -161,6 +199,7 @@ test('five eval projects and an unknown part produce complete 3D models', async 
   let result: any;
   await page.route(deskStream, route => route.fulfill({ contentType: 'text/event-stream', body: `event: done\ndata: ${JSON.stringify({ type: 'done', data: result })}\n\n` }));
   await page.goto('/');
+  await page.locator('#previewToggle').click();
   for (const id of ids) {
     const data = cases.find((entry: { id: string }) => entry.id === id);
     const response = await request.post('/api/recommend', { data: { description: data.description, constraints: data.constraints ?? {} } });
@@ -170,8 +209,10 @@ test('five eval projects and an unknown part produce complete 3D models', async 
     await page.locator('#go').click();
     await expect(page.getByRole('dialog', { name: 'Proje çıktısı' })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#proj')).toHaveAttribute('data-parts', String(result.bom.components.length));
-    await expect(page.locator('#proj')).toHaveAttribute('data-wires', String(result.wiring.connections.length + result.wiring.power_connections.length));
+    await expect(page.locator('#right')).toHaveAttribute('data-parts', String(result.bom.components.length));
+    await expect(page.locator('#right')).toHaveAttribute('data-wires', String(result.wiring.connections.length + result.wiring.power_connections.length));
+    await expect(page.locator('.schematic-host svg')).toBeVisible();
+    await expect(page.locator('.schematic-view .preview-message')).toHaveCount(0);
   }
   expect(errors).toEqual([]);
 });
@@ -260,7 +301,7 @@ test('parts approval: the plan pauses with its parts, an edited list resumes it'
   const card = page.getByRole('group', { name: 'Parçalar onayını bekliyor' });
   await expect(card).toBeVisible();
   await expect(page.locator('#pill')).toHaveAttribute('data-phase', 'approving');
-  await expect(page.locator('#proj')).not.toHaveAttribute('data-parts', '0');
+  await expect(page.locator('#right')).not.toHaveAttribute('data-parts', '0');
   expect(bodies[0].body.approve).toEqual(['spec', 'bom']);
   await page.locator('#approveOpen').click();
   const dialog = page.getByRole('dialog', { name: 'Parçaları onayla' });
@@ -276,7 +317,7 @@ test('parts approval: the plan pauses with its parts, an edited list resumes it'
   expect(resume.url).toMatch(/\/resume\?format=desk$/);
   const kept = resume.body.bom.components.length;
   await page.keyboard.press('Escape');
-  await expect(page.locator('#proj')).toHaveAttribute('data-parts', String(kept));
+  await expect(page.locator('#right')).toHaveAttribute('data-parts', String(kept));
   await expect(page.locator('.activity li').filter({ hasText: 'Düzenlediğin liste onaylandı' })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
@@ -325,7 +366,8 @@ test('the whole desk works in English, and the language choice is kept', async (
   await expect(page.locator('#desc')).toHaveValue(/greenhouse/);
   await expect(page.locator('#pill')).toContainText('Workshop ready');
   await page.getByRole('button', { name: 'Send to the desk', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Project output' })).toBeVisible();
+  // The mock run takes about 13 s on its own and longer when the machine is busy.
+  await expect(page.getByRole('dialog', { name: 'Project output' })).toBeVisible({ timeout: 45000 });
   const report = page.locator('.sheet-pages');
   await expect(report).toContainText('1 · Parts list');
   await expect(report).toContainText('5 · What the agents did');

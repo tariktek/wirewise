@@ -12,16 +12,18 @@ export function PrintSheet({ run, onClose }: { run: SavedRun; onClose: () => voi
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   useLayoutEffect(() => {
     const abort = new AbortController();
+    let imageUrl: string | undefined;
     setReady(false); setFailed(false); setMessage(L.sheet.preparing);
     const fit = () => { if (container.current) container.current.style.zoom = String(Math.min((innerWidth - 32) / 794, innerWidth >= 980 ? (innerHeight - 125) / 1123 : 0.8, 1)); };
     Promise.all([document.fonts.ready, captureSchematic(run.result, run.date, L, abort.signal)]).then(async ([, schematic]) => {
-      if (abort.signal.aborted || !container.current) return;
+      imageUrl = schematic.src;
+      if (abort.signal.aborted || !container.current) { URL.revokeObjectURL(imageUrl); return; }
       container.current.replaceChildren(...paginateReport(run.result, run.description, run.date, run.id.slice(-6).toUpperCase(), schematic, L));
       await Promise.all(Array.from(container.current.querySelectorAll('img')).map(image => image.decode()));
       if (!abort.signal.aborted) { setReady(true); setMessage(''); }
     }).catch(() => { if (!abort.signal.aborted) { setFailed(true); setMessage(L.sheet.failed); } });
     fit(); window.addEventListener('resize', fit);
-    return () => { abort.abort(); window.removeEventListener('resize', fit); };
+    return () => { abort.abort(); window.removeEventListener('resize', fit); if (imageUrl) URL.revokeObjectURL(imageUrl); };
   }, [run, attempt, L]);
   const download = async () => {
     if (!container.current || !ready) return;

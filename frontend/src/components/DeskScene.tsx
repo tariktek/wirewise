@@ -10,22 +10,24 @@ export function DeskScene({ logs, result, phase, agent, completed, nodes, onPrin
   const { L } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null), fx = useRef<HTMLCanvasElement>(null), scopeFx = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<ReturnType<typeof createOverlay>>();
+  const labels = useRef(L.desk.scene); labels.current = L.desk.scene;
+  const setDeskLabels = useRef<(next: typeof L.desk.scene) => void>();
   const [loading, setLoading] = useState(true), [fallback, setFallback] = useState(false);
   useEffect(() => {
     const drawing = createOverlay(fx.current!); overlay.current = drawing;
-    const scope = createOscilloscope(scopeFx.current!);
+    const scope = createOscilloscope(scopeFx.current!, () => [...document.querySelectorAll('.stage > .win')]);
     let dispose = () => {}, cancelled = false, started = false;
     const desktop = matchMedia('(min-width: 980px)');
     const start = () => {
       if (cancelled || started || !desktop.matches) { setLoading(false); return; }
       started = true;
       const place = (anchors: ReturnType<ReturnType<typeof fallbackAnchors>>) => { drawing.setAnchors(anchors); scope.setAnchors(anchors); };
-      try { dispose = renderDesk(canvas.current!, place); setFallback(false); }
+      try { const desk = renderDesk(canvas.current!, place, labels.current); dispose = desk.dispose; setDeskLabels.current = desk.setLabels; setFallback(false); }
       catch {
         setFallback(true);
         // The captured still keeps the live monitor, scope and printer paper on top of it.
         try {
-          const anchors = fallbackAnchors();
+          const anchors = fallbackAnchors(labels.current);
           let timer: ReturnType<typeof setTimeout>;
           const resize = () => { clearTimeout(timer); timer = setTimeout(() => place(anchors()), 200); };
           place(anchors()); window.addEventListener('resize', resize);
@@ -37,11 +39,13 @@ export function DeskScene({ logs, result, phase, agent, completed, nodes, onPrin
     // Let fonts load, but never hold the interface behind a blocked font request.
     const timer = setTimeout(start, 1200);
     document.fonts.ready.then(() => { clearTimeout(timer); if (canvas.current?.dataset.renderCount) return; start(); });
-    const mediaChange = () => { if (desktop.matches) start(); else { dispose(); dispose = () => {}; started = false; drawing.setAnchors(null); scope.setAnchors(null); } };
+    const mediaChange = () => { if (desktop.matches) start(); else { dispose(); dispose = () => {}; setDeskLabels.current = undefined; started = false; drawing.setAnchors(null); scope.setAnchors(null); } };
     desktop.addEventListener('change', mediaChange);
     return () => { cancelled = true; clearTimeout(timer); desktop.removeEventListener('change', mediaChange); dispose(); drawing.dispose(); scope.dispose(); overlay.current = undefined; };
   }, []);
   useEffect(() => { overlay.current?.setStrings(L); }, [L]);
+  // The laptop and the 3D printer screens are part of the scene: one new render when the language changes.
+  useEffect(() => { setDeskLabels.current?.(L.desk.scene); }, [L]);
   useEffect(() => { overlay.current?.setLogs(logs.map(line => ({ text: logText(L, line), level: line.level }))); }, [logs, L]);
   useEffect(() => { overlay.current?.setRun({ phase, agent, completed, nodes }); }, [phase, agent, completed, nodes]);
   useEffect(() => { overlay.current?.setResult(result); }, [result]);

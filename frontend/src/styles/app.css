@@ -7,30 +7,40 @@ button{touch-action:manipulation}
 input,select{width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;color:var(--txt);background:rgba(255,255,255,.08)}
 select option{color:#f4f5f8;background:#292b31}
 .desk-background{position:fixed;inset:0;background:#120f0c url('/desk-fallback.jpg') center/cover no-repeat}
+html[lang=tr] .desk-background{background-image:url('/desk-fallback.tr.jpg')} /* the laptop and 3D printer screens carry words */
 #scopeFx{position:fixed;inset:0;width:100vw;height:100vh;display:block;pointer-events:none}
 @media print{#scopeFx{display:none!important}}
 .brand{position:fixed;top:24px;left:28px;font-size:18px;letter-spacing:-.04em;font-weight:700;color:rgba(255,255,255,.75);pointer-events:none}
 .brand span{display:block;font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-top:2px;color:rgba(255,255,255,.4)}
 .description-label{display:block;font-size:13px;color:var(--mut);margin:0 0 8px}
 #left .notice{font-size:13px;line-height:1.4;color:var(--txt);margin:10px 0 0}
-#left{max-height:calc(90vh - 34px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+/* #left scrolls on short windows, but without a scrollbar: on Windows the bar takes ~15px of the
+   tilted panel's right side, so the content looked cut off at the edge. Wheel, touch and keys still scroll. */
+#left{max-height:calc(90vh - 24px);overflow-y:auto;scrollbar-width:none}
+#left::-webkit-scrollbar{display:none}
 #left:has(.activity[open]){padding-bottom:24px}
 #left>.grab{display:none} /* #left scrolls: the handle would scroll into the content and is clipped otherwise */
 #right h2{margin:0;font-size:17px;white-space:nowrap}
-#right .rhead{gap:6px;flex-wrap:wrap}
-.seg button{min-height:44px;padding:7px 10px}
+#right .rhead{gap:6px;margin-bottom:12px}
+#right .seg button{min-height:44px;padding:7px 10px;flex:1}
+#right .seg button[aria-disabled="true"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;color:var(--mut);cursor:not-allowed}
+#right .seg button small{font-size:11px;color:var(--amber,#ffb547)}
+.panel-toggle{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);cursor:pointer}
+.panel-toggle:hover{background:rgba(255,255,255,.16)}
+.panel-toggle svg{transition:transform .2s}
+#right.open .panel-toggle svg{transform:rotate(180deg)}
+#preview-body{margin-top:14px}
+#preview-body .stats{margin-top:12px}
+@media(min-width:980px){#left .steps{display:none}} /* the monitor shows the agents' progress */
 .chip{min-height:44px;padding:8px 12px}
 .viewer-layer{position:absolute;inset:0}
 .viewer-fallback{position:absolute;inset:0;background:#1c2425;padding:20px;overflow:auto;font-size:13px;color:var(--mut)}
 .viewer-fallback ul{padding-left:18px;text-align:left;line-height:1.7}
 .preview-message{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-size:13px;line-height:1.6;color:var(--mut)}
 .preview-message b{color:var(--txt)}
-.pcb-symbol{font-size:50px;color:var(--teal)}
 .schematic-view,.schematic-host{position:absolute;inset:0;overflow:hidden}
 .schematic-host svg{width:100%;height:100%;display:block;background:#f5f4ef;touch-action:none}
 .schematic-host .wire:hover{filter:drop-shadow(0 0 2px #46e3c8)}
-.legend{max-height:72px;overflow:auto}
-.legend i{outline:1px solid rgba(255,255,255,.2)}
 .stats .stat{padding:12px}
 .mode-label{font:500 9px 'JetBrains Mono',monospace;letter-spacing:.08em;border-left:1px solid var(--line);padding-left:10px;color:var(--mut)}
 #pill[data-phase="ready"] .led{background:var(--teal);box-shadow:0 0 10px var(--teal)}
@@ -142,6 +152,8 @@ select option{color:#f4f5f8;background:#292b31}
 #hint{pointer-events:none}
 @keyframes sheet-in{from{opacity:0;translate:0 60px}to{opacity:1;translate:0 0}}
 @media(min-width:980px) and (max-height:850px){#left,#right{top:9vh}#left{padding:20px}#left textarea{font-size:14px}#left .steps{gap:8px;margin-top:16px}#projWrap{height:260px}.activity{margin-top:8px}}
+/* Short laptop windows: the whole form, the notice and the log still fit without scrolling. */
+@media(min-width:980px) and (max-height:700px){#left{max-height:calc(91vh - 16px)}#left h1{font-size:20px}#left .sub{margin-bottom:10px}#left textarea{height:92px;padding:10px 12px}#left .chips{margin:10px 0}#left .chip{min-height:38px;padding:6px 12px}#left .primary{min-height:44px}#left .notice{font-size:12px}.activity summary{min-height:36px}#projWrap{height:220px}}
 @media(min-width:980px){.sheet-pages{--sheet-scale:min(1,calc((100vh - 125px)/1123px))}}
 @media(max-width:979px){
   html,body{overflow:auto;min-height:100%;height:auto}
@@ -159,7 +171,7 @@ select option{color:#f4f5f8;background:#292b31}
   .menu-dialog{padding:24px;max-height:85dvh}
   .big{font-size:26px}
 }
-@media(max-width:660px){#left,#right{margin:12px 16px}#right .rhead{flex-wrap:nowrap}#right h2{font-size:15px}.seg button{padding:6px 9px}#sheetBar button{font-size:12px;padding:0 12px}#projWrap{height:300px}}
+@media(max-width:660px){#left,#right{margin:12px 16px}#right h2{font-size:15px}#right .seg button{padding:6px 9px}#sheetBar button{font-size:12px;padding:0 12px}#projWrap{height:300px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body{background:white}.brand,.stage,#scene,#fx,#pill,#orn,#sheetBar,#dlMsg,.vignette,.desk-background{display:none!important}.sheet-dialog{display:block;position:static;overflow:visible}.sheet-dialog #sheetWrap{position:static;overflow:visible;padding:0}.sheet-pages{zoom:1;margin:0;gap:0}.a4{break-after:page;box-shadow:none}}
 /* Stacked layout: room above the first card for the fixed language toggle. */

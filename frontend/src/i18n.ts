@@ -101,9 +101,8 @@ const en = {
   output: { open: 'Open the output', hint: 'Tap the paper in the printer', activity: 'Workshop log' },
   preview: {
     title: 'Project preview', view: 'View', tabs: { '3d': '3D', schematic: 'Schematic', pcb: 'PCB' },
-    picking: 'Picking parts…', empty: 'Once you send your project, its parts come together here.',
-    pcbTitle: 'PCB design', pcbText: 'In a later version. For now, check the connections in the Schematic tab.',
-    signal: 'Signal', parts: 'parts', wires: 'connections', checks: 'checks', checksTitle: 'Results of the parts list and wiring checks',
+    soon: 'Soon', soonTitle: 'Coming in a later version', open: 'Show the preview', close: 'Hide the preview',
+    parts: 'parts', wires: 'connections', checks: 'checks', checksTitle: 'Results of the parts list and wiring checks',
   },
   viewer: { aria: 'Rotatable 3D model of the project', unavailable: '3D preview is not available in this browser.', partsHere: 'Your parts are listed here.', useSchematic: 'Use the Schematic tab for the connections.' },
   schematic: { aria: 'Pin connection diagram of the project', failed: 'Could not load the diagram. The connection table is in the output.', empty: 'The connection diagram of your project shows up here.' },
@@ -114,14 +113,8 @@ const en = {
   },
   desk: {
     loading: 'Preparing the workshop…', fallback: 'Desk · 2D view', header: 'maker — workshop',
+    scene: { codeTitle: 'Wirewise · Code', codeFolder: 'Code folder', codeSub: 'Firmware that matches the wiring', soon: 'COMING SOON', printing: (n: number) => `PRINTING ${n}%` },
     titles: { idle: 'Workshop ready', asking: 'I have a question', approving: 'Approve the parts', selecting_parts: 'Parts designer', planning_wiring: 'Wiring planner', validating: 'Checker', printing: 'Printer working', ready: 'Project done', error: 'Stopped' } satisfies Record<Phase, string>,
-    progress: (n: number, elapsed: string, working: boolean) => `${plural(n, 'step', 'steps')} done  ·  ${elapsed}  ·  ${working ? 'working' : 'preparing'}`,
-    asking: 'Answer the questions in the panel and the agents go on.', approving: 'Approve the parts in the panel and the wiring is planned.',
-    ready: 'Your output is in the printer. Tap the paper to open it.', error: 'Details below. You can try again.', idle: 'Describe your project and the agents start working.',
-    stages: { parts: 'PARTS', wiring: 'WIRING', validate: 'CHECKS', print: 'OUTPUT' }, logTitle: 'AGENT LOG',
-    flow: { spec: 'SPEC', research: 'RESEARCH', parts: 'PARTS', wiring: 'WIRING' } as Record<string, string>,
-    short: { spec_designer: 'Spec writer', spec_checks: 'Checks', spec_approval: 'You: answers', research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Checks', parts_finder: 'Part finder', bom_designer: 'Parts designer', bom_checks: 'Checks', bom_reviewer: 'Reviewer', bom_approval: 'You: approve', wiring_designer: 'Wiring planner', wiring_checks: 'Checks', wiring_reviewer: 'Reviewer' } as Record<string, string>,
-    skipped: 'skipped', validating: 'Final checks', printing: 'Printing',
     paperHead: 'MAKER DESK', paperCounts: (p: number, w: number) => `${plural(p, 'part', 'parts')} · ${plural(w, 'connection', 'connections')}`, stamp: 'CHECKED',
   },
   report: {
@@ -158,7 +151,6 @@ const en = {
     alternatives: 'Alternatives', instead: 'instead of',
   },
   colors: { red: 'Red', black: 'Black', purple: 'Purple', green: 'Green', teal: 'Teal', blue: 'Blue', yellow: 'Yellow', orange: 'Orange', white: 'White' } as Record<string, string>,
-  legend: { supply: '3V3', ground: 'GND', analog: 'Analog', signal: 'Signal' },
   codes: {
     UNKNOWN_COMPONENT: 'Part not in the catalog', DUPLICATE_INSTANCE_ID: 'Duplicate instance id', NO_BOARD: 'No board',
     MULTIPLE_BOARDS: 'More than one board', LOGIC_LEVEL_MISMATCH: 'Logic level mismatch', I2C_ADDRESS_CONFLICT: 'I2C address conflict',
@@ -271,9 +263,8 @@ const tr: Dict = {
   output: { open: 'Çıktıyı aç', hint: 'Yazıcıdaki kâğıda dokun', activity: 'Atölye günlüğü' },
   preview: {
     title: 'Proje önizleme', view: 'Görünüm', tabs: { '3d': '3D', schematic: 'Şema', pcb: 'PCB' },
-    picking: 'Parçalar seçiliyor…', empty: 'Projeni gönderdiğinde parçalar burada birleşecek.',
-    pcbTitle: 'PCB tasarımı', pcbText: 'Bir sonraki sürümde. Şimdilik Şema sekmesinden bağlantıları inceleyebilirsin.',
-    signal: 'Sinyal', parts: 'parça', wires: 'bağlantı', checks: 'kontrol', checksTitle: 'Parça listesi ve kablolama doğrulamalarının sonucu',
+    soon: 'Yakında', soonTitle: 'Sonraki sürümde gelecek', open: 'Önizlemeyi aç', close: 'Önizlemeyi kapat',
+    parts: 'parça', wires: 'bağlantı', checks: 'kontrol', checksTitle: 'Parça listesi ve kablolama doğrulamalarının sonucu',
   },
   viewer: { aria: 'Projenin döndürülebilir 3D modeli', unavailable: '3D önizleme bu tarayıcıda kullanılamıyor.', partsHere: 'Parçaların burada listelenecek.', useSchematic: 'Bağlantılar için Şema sekmesini kullanabilirsin.' },
   schematic: { aria: 'Projenin pin bağlantı şeması', failed: 'Şema yüklenemedi. Bağlantı tablosu çıktıda mevcut.', empty: 'Projenin bağlantı şeması burada görünecek.' },
@@ -284,14 +275,8 @@ const tr: Dict = {
   },
   desk: {
     loading: 'Atölye hazırlanıyor…', fallback: 'Masa · 2D görünüm', header: 'maker — atölye',
+    scene: { codeTitle: 'Wirewise · Kod', codeFolder: 'Kod klasörü', codeSub: 'Bağlantılarla uyumlu firmware', soon: 'YAKINDA', printing: (n: number) => `BASKI %${n}` },
     titles: { idle: 'Atölye hazır', asking: 'Sorum var', approving: 'Parçaları onayla', selecting_parts: 'Parça seçici', planning_wiring: 'Kablolama planlayıcı', validating: 'Kontrolcü', printing: 'Yazıcı çalışıyor', ready: 'Proje tamamlandı', error: 'İşlem durduruldu' },
-    progress: (n: number, elapsed: string, working: boolean) => `${n} adım tamamlandı  ·  ${elapsed}  ·  ${working ? 'çalışıyor' : 'hazırlanıyor'}`,
-    asking: 'Paneldeki soruları cevapla, ajanlar devam etsin.', approving: 'Paneldeki parçaları onayla, kablolama planlansın.',
-    ready: 'Çıktın yazıcıda. Kâğıda dokunarak açabilirsin.', error: 'Ayrıntılar aşağıda. Tekrar deneyebilirsin.', idle: 'Projeni anlat, ajanlar çalışmaya başlasın.',
-    stages: { parts: 'PARÇA', wiring: 'KABLOLAMA', validate: 'KONTROL', print: 'ÇIKTI' }, logTitle: 'AJAN GÜNLÜĞÜ',
-    flow: { spec: 'PROJE', research: 'ARAŞTIRMA', parts: 'PARÇA', wiring: 'KABLOLAMA' },
-    short: { spec_designer: 'Analist', spec_checks: 'Kontrol', spec_approval: 'Sen: cevaplar', research_search: 'Web araması', research_designer: 'Araştırmacı', research_checks: 'Kontrol', parts_finder: 'Parça bulucu', bom_designer: 'Parça seçici', bom_checks: 'Kontrol', bom_reviewer: 'İnceleyici', bom_approval: 'Sen: onay', wiring_designer: 'Planlayıcı', wiring_checks: 'Kontrol', wiring_reviewer: 'İnceleyici' },
-    skipped: 'atlandı', validating: 'Son kontrol', printing: 'Yazdırılıyor',
     paperHead: 'MAKER MASASI', paperCounts: (p: number, w: number) => `${p} parça · ${w} bağlantı`, stamp: 'KONTROL',
   },
   report: {
@@ -328,7 +313,6 @@ const tr: Dict = {
     alternatives: 'Alternatifler', instead: 'yerine',
   },
   colors: { red: 'Kırmızı', black: 'Siyah', purple: 'Mor', green: 'Yeşil', teal: 'Turkuaz', blue: 'Mavi', yellow: 'Sarı', orange: 'Turuncu', white: 'Beyaz' },
-  legend: { supply: '3V3', ground: 'GND', analog: 'Analog', signal: 'Sinyal' },
   codes: {
     UNKNOWN_COMPONENT: 'Parça katalogda yok', DUPLICATE_INSTANCE_ID: 'Tekrarlanan örnek kimliği', NO_BOARD: 'Kart yok',
     MULTIPLE_BOARDS: 'Birden fazla kart', LOGIC_LEVEL_MISMATCH: 'Mantık seviyesi uyuşmazlığı', I2C_ADDRESS_CONFLICT: 'I2C adres çakışması',
@@ -379,7 +363,7 @@ export function logText(L: Dict, line: LogLine): string {
   const codes = Array.isArray(d.codes) ? (d.codes as string[]).join(', ') : '';
   switch (line.key) {
     case 'idle': return L.log.idle;
-    case 'run': return L.log.run;
+    case 'run': return d.slug ? `${L.log.run} ${String(d.slug)}` : L.log.run;
     case 'start': return tag(L.stepLabels.workshop) + L.log.start(!!d.resumed);
     case 'working': return tag(nodeName(L, String(d.node))) + L.log.working;
     case 'paused': return d.stage === 'bom' ? tag(L.stepLabels.bom) + L.log.pausedBom : tag(L.stepLabels.spec) + L.log.pausedSpec(Number(d.questions) || 0);

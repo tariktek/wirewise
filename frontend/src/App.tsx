@@ -107,7 +107,7 @@ export default function App() {
         {state.phase === 'ready' && <div className="out-actions"><button className="openbtn show" id="openBtn" type="button" onClick={openSheet}>{L.output.open}</button>{!demo && <button className="openbtn show" id="editParts" type="button" onClick={() => setPartsOpen('edit')}>{L.parts.edit}</button>}</div>}
         <details className="activity"><summary>{L.output.activity} <span>{state.logs.length}</span></summary><ol>{state.logs.map((line, i) => <li key={i} data-level={line.level}>{logText(L, line)}</li>)}</ol></details>
       </PromptPanel>
-      <PreviewPanel bom={state.bom} wiring={state.wiring} validation={state.validation} result={state.result} catalog={catalog} phase={state.phase} />
+      <PreviewPanel bom={state.bom} wiring={state.wiring} validation={state.validation} result={state.result} catalog={catalog} />
       <div className="mobile-menu"><button type="button" onClick={() => setActive('projects')}>{L.menu.projects}</button><button type="button" onClick={() => setActive('catalog')}>{L.menu.catalog}</button><button type="button" onClick={() => setActive('settings')}>{L.menu.settings}</button></div>
     </main>
     {state.phase === 'ready' && !sheetOpen && <div id="hint" className="show">{L.output.hint}</div>}

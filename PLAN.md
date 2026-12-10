@@ -48,6 +48,32 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   `.dockerignore`, GitHub Actions (pytest, mock evals, frontend build, image build).
 - [x] The notice shows only before a run; `/?demo=1` replays an English or Turkish recording to match the page.
 - [x] README: new screenshot of the desk, the Maker Desk features, the classic page at `/static/index.html`.
+- [x] New desk background from the user's updated prototype (now `ui-prototype.html`): closer camera, a laptop
+  on a stand showing the code folder ("coming soon"), a 3D printer mid-print, the scope, soldering station and
+  paper printer moved. The laptop and printer screens are worded in en/tr and redrawn on a language change;
+  the 2D still comes in both languages (`desk-fallback.jpg`, `desk-fallback.tr.jpg`).
+- [x] The monitor is the prototype's terminal (user's choice; it replaces the agent flow diagram): a
+  `maker — workshop` title bar with the running agent and elapsed time, `$ maker run <slug>` kept on top,
+  then the run's log lines coloured by level (OK/fixed teal, warnings amber) and a blinking cursor.
+- [x] The left panel's agent step list is hidden on desktops (the monitor shows it); phones, which have no
+  monitor, keep it.
+- [x] Project preview: the schematic is the only view; 3D and PCB tabs are marked "coming soon" (the 3D
+  viewer, `ProjectViewer.tsx`, stays in the code, unused). The panel starts closed with only its title and
+  view options; the button at its top right opens and closes it. The wire colour legend went with the 3D
+  view (the schematic draws every wire in one colour).
+- [x] Idle lag fixed: the scope wave, now behind the left glass panel, redrew 20 times a second and made the
+  browser redo the panel's blur each time (219–416 ms of CPU per second at idle, mostly GPU). The scope now
+  shows one still frame while panels cover 60% of it (`data-covered`), and the monitor's cursor blink clears
+  only the monitor and paper area. Idle cost after the fix: about 25 ms per second.
+- [x] The monitor's terminal and the printer paper are drawn on all four projected corners (narrow strips,
+  clipped; `scene/quad.ts`): the three-corner affine map pushed the terminal's bottom-right corner past
+  the bezel. The left panel scrolls without a scrollbar (on Windows the bar took the tilted panel's
+  right padding and looked like a cut edge) and is compact on windows under 700px tall.
+- [x] Run-time stutter on integrated graphics (measured on Intel UHD 630, demo run): the schematic capture
+  encodes with `toBlob` off the main thread at up to 2400px (was a 4096px `toDataURL`, ~260 ms freeze);
+  the WebGL still renders at the screen's pixel ratio when MSAA is on (was 1.5×, up to 3×); the scope glow
+  no longer uses `shadowBlur`; the paper animation repaints only the paper. Worst frame 367 → 83 ms,
+  frames over 25 ms 30 → 11.
 
 ### Go live (user decisions 2026-12-10)
 
@@ -108,6 +134,9 @@ Other gaps found on the way:
 - [ ] The Playwright tests run only locally (Windows paths, Chrome channel); CI runs pytest, the mock
   evals and the builds.
 - [ ] Mock eval `lora_remote_sensor` fails (the keyword planner skips the waterproof DS18B20).
+- [ ] With the new camera the oscilloscope sits behind the left glass panel and the 3D printer behind the
+  right one (as in the prototype), so the scope's animated waves are hidden on a desktop: move the scope
+  into view or stop animating it there.
 
 The control statistic counts successful **validator reports** (BOM and wiring, e.g. 2/2), because
 the backend does not report individual rule executions. Repair totals are labeled repair rounds,
