@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import secrets
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -45,6 +46,20 @@ FRONTEND = STATIC.parent / "frontend" / "dist"
 
 app = FastAPI(title="Wirewise", version="0.1.0",
               description="Describe an embedded project, get a validated BOM and wiring plan.")
+
+# What a failed generation tells the page. The exception itself goes to the server log only: it can
+# carry provider details (model names, request ids, quota text) that are no business of a visitor.
+GENERATION_FAILED = "Generation failed. Try again in a moment."
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    return response
+
 if STATIC.is_dir():
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.mount("/assets", StaticFiles(directory=FRONTEND / "assets", check_dir=False), name="frontend-assets")
@@ -58,6 +73,11 @@ def desk_fallback():
 @app.get("/demo-events.json", include_in_schema=False)
 def desk_demo():
     return FileResponse(FRONTEND.parent / "public" / "demo-events.json")
+
+
+@app.get("/demo-events.en.json", include_in_schema=False)
+def desk_demo_en():
+    return FileResponse(FRONTEND.parent / "public" / "demo-events.en.json")
 
 
 # --- rate limit (simple in-memory, per client IP) ------------------------------------------------
@@ -135,16 +155,23 @@ class VerifyRequest(BaseModel):
 
 
 _LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+# A request that passed a reverse proxy (nginx, a hosting platform, a tunnel) reaches the app from the
+# proxy, often from 127.0.0.1: it is not "this machine" even when the address says so.
+_PROXY_HEADERS = ("x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-host", "cf-connecting-ip")
+
+
+def _is_local(request: Request) -> bool:
+    return _client(request) in _LOCAL_HOSTS and not any(h in request.headers for h in _PROXY_HEADERS)
 
 
 def _check_catalog_edit(request: Request) -> None:
     """Catalog edits change every later plan. With CATALOG_EDIT_TOKEN set, the X-Catalog-Token header
-    must match it; without it, only a browser on this machine may edit."""
+    must match it; without it, only a browser on this machine (no proxy in between) may edit."""
     token = os.getenv("CATALOG_EDIT_TOKEN", "")
     if token:
-        if request.headers.get("X-Catalog-Token", "") != token:
+        if not secrets.compare_digest(request.headers.get("X-Catalog-Token", ""), token):
             raise HTTPException(403, "Editing the catalog needs the catalog edit token.")
-    elif _client(request) not in _LOCAL_HOSTS:
+    elif not _is_local(request):
         raise HTTPException(403, "The catalog can be edited only from this machine (or set CATALOG_EDIT_TOKEN).")
 
 
@@ -206,7 +233,7 @@ def recommend(req: RecommendRequest, request: Request):
         raise
     except Exception as e:  # keep the UI informative instead of a bare 500
         log.exception("recommend failed")
-        raise HTTPException(502, f"Generation failed: {e}") from e
+        raise HTTPException(502, GENERATION_FAILED) from e
     _log_result("recommend", resp, len(req.description))
     return resp
 
@@ -226,9 +253,10 @@ def _event_stream(events, kind: str, chars: int = 0, named: bool = False) -> Str
                 elif ev["type"] == "interrupt":
                     log.info("%s paused for approval: stage=%s", kind, ev.get("stage"))
                 yield (f"event: {ev['type']}\n" if named else "") + _sse(ev)
-        except Exception as e:
+        except Exception:
             log.exception("%s stream failed", kind)
-            yield ("event: error\n" if named else "") + _sse({"type": "error", "message": f"Generation failed: {e}"})
+            yield ("event: error\n" if named else "") + _sse({"type": "error", "code": "generation_failed",
+                                                              "message": GENERATION_FAILED})
 
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -282,7 +310,7 @@ def wiring(req: WiringRequest, request: Request):
         resp = pipeline.replan_wiring(req.bom, req.constraints, depth=req.depth)
     except Exception as e:
         log.exception("wiring failed")
-        raise HTTPException(502, f"Wiring failed: {e}") from e
+        raise HTTPException(502, GENERATION_FAILED) from e
     _log_result("wiring", resp)
     return resp
 

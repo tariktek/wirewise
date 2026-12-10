@@ -59,7 +59,7 @@ export function useRunStore() {
     const abort = fresh();
     let paused: Pending | null = null;
     const handle = (event: StreamEvent) => {
-      if (event.type === 'error') { busyRef.current = false; dispatch({ type: 'fail', error: { code: 'server', detail: event.message } }); return; }
+      if (event.type === 'error') { busyRef.current = false; dispatch({ type: 'fail', error: event.code === 'generation_failed' ? { code: 'generation' } : { code: 'server', detail: event.message } }); return; }
       if (event.type === 'interrupt') paused = event.stage === 'spec' && event.spec ? { thread_id: event.thread_id, stage: 'spec', spec: event.spec } : event.stage === 'bom' && event.data ? { thread_id: event.thread_id, stage: 'bom', plan: event.data } : null;
       dispatch(event.type === 'agent' ? { ...event, at: performance.now() } : event);
     };
@@ -81,13 +81,14 @@ export function useRunStore() {
     await follow((signal, onEvent) => streamResume(threadId, edits, signal, onEvent));
   };
 
-  const start = async (description: string, constraints: Constraints, depth: string, demo: boolean, approve: ('spec' | 'bom')[]) => {
+  /** `demo`: the URL of a recorded stream to replay instead of a request. */
+  const start = async (description: string, constraints: Constraints, depth: string, demo: string | null, approve: ('spec' | 'bom')[]) => {
     if (busyRef.current) return;
     busyRef.current = true;
     dispatch({ type: 'start', description });
     if (!demo) { await follow((signal, onEvent) => streamRun(description, constraints, depth, approve, signal, onEvent)); return; }
     await follow(async (signal, onEvent) => {
-      const response = await fetch('/demo-events.json', { signal });
+      const response = await fetch(demo, { signal });
       if (!response.ok) throw new DeskError({ code: 'demo' });
       const events: StreamEvent[] = await response.json();
       for (const event of events) {

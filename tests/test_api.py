@@ -286,7 +286,8 @@ def test_recommend_stream_reports_errors_as_events(client, monkeypatch):
     monkeypatch.setattr(main.pipeline, "recommend_events", boom)
     r = client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN, "constraints": {}})
     last = json.loads(r.text.strip().splitlines()[-1][6:])
-    assert last == {"type": "error", "message": "Generation failed: provider down"}
+    assert last == {"type": "error", "code": "generation_failed", "message": main.GENERATION_FAILED}
+    assert "provider down" not in r.text  # provider details stay in the server log
     assert client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN,
                                                       "constraints": {"board": "esp8266"}}).status_code == 422
 
@@ -424,6 +425,30 @@ def test_learned_edit_refused_without_token_or_from_another_machine(client, lear
 def test_learned_edit_allowed_from_this_machine(learned_part):
     local = TestClient(main.app, client=("127.0.0.1", 50000))
     assert local.post(f"/api/learned/{learned_part.id}/verify", json={}).json()["source"]["verified"] is True
+
+
+@pytest.mark.parametrize("header", ["X-Forwarded-For", "Forwarded", "X-Real-IP"])
+def test_learned_edit_refused_through_a_proxy_on_this_machine(learned_part, header):
+    """A reverse proxy on the same machine connects from 127.0.0.1: its visitors are not local."""
+    local = TestClient(main.app, client=("127.0.0.1", 50000))
+    r = local.post(f"/api/learned/{learned_part.id}/verify", json={}, headers={header: "203.0.113.7"})
+    assert r.status_code == 403
+    assert get_catalog().get(learned_part.id).source.verified is False
+
+
+def test_failed_generation_hides_provider_details(client, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("quota exceeded for key sk-123")
+
+    monkeypatch.setattr(main.pipeline, "recommend", boom)
+    r = recommend(client)
+    assert r.status_code == 502 and r.json() == {"detail": main.GENERATION_FAILED}
+
+
+def test_security_headers(client):
+    r = client.get("/api/health")
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["X-Frame-Options"] == "DENY"
 
 
 def test_curated_and_unknown_parts_are_not_learned(client, monkeypatch):

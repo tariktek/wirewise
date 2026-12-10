@@ -14,6 +14,7 @@ pip install -r requirements.txt
 pytest                                   # must pass with no API key
 MOCK_LLM=1 uvicorn app.main:app --reload # run without API calls (Phase 4+)
 python evals/run_evals.py --mode mock    # evals (Phase 7+)
+docker build -t wirewise . && docker run -p 8000:8000 --env-file .env -v wirewise-data:/data wirewise  # public site: one worker only
 ```
 
 ## Architecture in one paragraph

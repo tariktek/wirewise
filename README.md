@@ -6,7 +6,7 @@ materials** and a **pin-by-pin wiring plan** with an interactive wiring diagram.
 Claude picks the parts and wires them. Plain Python code then checks every answer against a parts
 catalog of real pinouts and sends any errors back to the model to fix.
 
-![Wiring diagram for a door alarm on an ESP32](docs/screenshot.png)
+![Maker Desk after a greenhouse project: the agents' steps on the left and on the monitor, the 3D preview on the right, the printed report in the printer](docs/screenshot.png)
 
 ## Quick start
 
@@ -167,6 +167,29 @@ flowchart TD
 
 ## The web page
 
+The Maker Desk (`/`) is a workbench where the agents do the work in front of you:
+
+- **Ask first:** describe the project (WiFi, battery and low-budget chips add constraints). When the
+  spec writer needs more, its questions appear in the panel; answer them or go on with its assumptions.
+- **The monitor** draws the agent flow live: spec → research → parts → wiring → output. The working
+  agent pulses, a step sent back by the checks or a reviewer shows ↺ with its round count, skipped
+  agents are greyed, and the agent log scrolls below.
+- **Project preview:** a 3D breadboard model built from the parts list and every connection (unknown
+  parts get a labelled generic module), and the pin-level schematic with zoom and click-to-trace.
+- **The printer** hands out an A4 report: the full schematic, the parts list, the connection table
+  with wire colours, warnings and repairs, power plan, assembly order, firmware pin map and what each
+  agent did. Download it as a PDF.
+- **Parts approval** (Settings, off by default): the plan stops after the parts; remove or swap parts
+  from the catalog, then approve. "Edit parts" after a plan re-plans the wiring.
+- **My projects** keeps the last 15 plans in the browser; the **parts library** searches the catalog.
+- English and Turkish; `/?demo=1` replays a recorded project with no requests. Without WebGL the desk
+  falls back to a still image, and it stacks into cards on a phone.
+
+### Classic page (`/static/index.html`)
+
+The earlier single-page UI is still served. It has tabbed views, JSON / Markdown / Wokwi exports and
+deep links such as `/static/index.html?q=weather%20station&board=pico_w&lang=en`:
+
 - **Parts beyond the catalog:** when a project needs a part the catalog does not have, the part
   finder looks it up on the web, reads its pinout page or datasheet, and adds it to the catalog
   (`catalog/learned/`) after code checks that every pin is quoted from the page. The part is then
@@ -193,7 +216,7 @@ flowchart TD
 - **Exports:** JSON, Markdown, and a Wokwi `diagram.json`.
 - **Log panel** under the form: each request with its model, repair rounds, tokens, timing, check
   results, parts missing from the catalog and errors. You can copy or clear it.
-- English and Turkish UI. Deep links work, e.g. `/?q=weather%20station&board=pico_w&lang=en`.
+- English and Turkish UI.
 
 ### Wokwi export
 
@@ -272,6 +295,31 @@ npm --prefix frontend test                               # Chrome, mock backend 
 The tests never call a real API: they use mock mode and fake clients, and need no key. Every
 validator rule has a positive and a negative test. `tests/test_layout.py` runs the diagram's layout
 checks in Node.js over every eval case and every board; it is skipped when Node is not installed.
+
+## Running it as a public site
+
+The image builds the Maker Desk page and serves it with the API from one container:
+
+```bash
+docker build -t wirewise .
+docker run -p 8000:8000 --env-file .env -v wirewise-data:/data wirewise
+```
+
+- **One process, one worker.** Paused plans (the spec writer's questions, the parts approval) live in
+  memory for an hour. A second worker or instance would not find them on resume, and a restart drops
+  them (the page then asks to send the project again).
+- **Learned parts** are kept on the `/data` volume (`WIREWISE_LEARNED_DIR`). Without a volume they are
+  lost on every redeploy. They stay marked unverified until a person checks them.
+- **Set `CATALOG_EDIT_TOKEN`.** Without it only a browser on the server itself may check or delete
+  learned parts, and a request that came through a proxy never counts as local.
+- **Behind a proxy**, the image trusts `X-Forwarded-For` (`FORWARDED_ALLOW_IPS=*`) so the rate limit
+  counts visitors, not the proxy. If the container can be reached directly, set it to the proxy's address.
+- **Use a paid key on a public site.** On Google's free Gemini tier the prompts may be used to improve
+  Google's models and the quota runs out quickly; set a spending limit in the provider's console.
+- Failed generations show visitors a short message; the details go to the server log only.
+
+`.github/workflows/tests.yml` runs pytest, the mock evals, the frontend build and the image build on
+every push. The Playwright tests need Chrome and run locally (`npm --prefix frontend test`).
 
 ## Safety
 

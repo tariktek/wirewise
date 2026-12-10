@@ -343,3 +343,21 @@ test('the whole desk works in English, and the language choice is kept', async (
   await expect(page.getByRole('heading', { name: 'Atölye ayarları' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('failed generations and rate limits are worded in the page language, and the AI notice is shown', async ({ page }) => {
+  let attempts = 0;
+  await page.route(deskStream, route => {
+    attempts++;
+    return attempts === 1
+      ? route.fulfill({ contentType: 'text/event-stream', body: 'event: error\ndata: {"type":"error","code":"generation_failed","message":"Generation failed. Try again in a moment."}\n\n' })
+      : route.fulfill({ status: 429, contentType: 'application/json', body: '{"detail":"Too many requests: try again in a minute."}' });
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('#loading')).toHaveCount(0);
+  await expect(page.locator('#left .notice')).toContainText('yapay zekâ modeli');
+  await page.getByRole('button', { name: 'Masaya gönder', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Plan oluşturulamadı. Biraz sonra tekrar dene.');
+  await page.locator('#go').click();
+  await expect(page.getByRole('alert')).toHaveText('Kısa sürede çok fazla istek geldi. Bir dakika bekleyip tekrar dene.');
+});

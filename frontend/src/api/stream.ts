@@ -7,6 +7,8 @@ export class DeskError extends Error {
 
 async function failure(response: Response, url: string): Promise<DeskError> {
   if (response.status === 404 && url.includes('/resume')) return new DeskError({ code: 'expired' });
+  if (response.status === 429) return new DeskError({ code: 'rateLimited' });
+  if (response.status >= 500) return new DeskError({ code: 'generation' }); // details stay in the server log
   const error = await response.json().catch(() => null);
   // FastAPI details are English server messages (rate limit, unknown board, …): shown as they are.
   return new DeskError(typeof error?.detail === 'string' ? { code: 'server', detail: error.detail } : { code: 'status', detail: String(response.status) });

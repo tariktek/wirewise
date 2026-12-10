@@ -34,6 +34,81 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
 - [x] Without WebGL the monitor overlay is placed on the 2D still (`fallbackAnchors`, the still's camera).
 - [x] PDF export no longer fades: the html2canvas clone turns off the sheet's fade-in; report greys darkened.
 
+### Before going public (user request 2026-12-10)
+
+- [x] Catalog edits: a request that came through a proxy (X-Forwarded-For, Forwarded, X-Real-IP, …) never
+  counts as local; the edit token is compared in constant time.
+- [x] Failed generations send a fixed message (`generation_failed`), the exception goes to the log only;
+  the page words 429 and 5xx in the user's language.
+- [x] `WIREWISE_LEARNED_DIR` keeps learned parts on a persistent volume (seeded from catalog/learned/).
+- [x] Security headers (nosniff, frame DENY, same-origin referrer).
+- [x] Prompt panel note: plans are made by an AI model and checked by code; the description goes to the
+  model and a web search.
+- [x] `Dockerfile` (frontend build + one uvicorn worker, proxy headers, `/data` volume, health check),
+  `.dockerignore`, GitHub Actions (pytest, mock evals, frontend build, image build).
+- [x] The notice shows only before a run; `/?demo=1` replays an English or Turkish recording to match the page.
+- [x] README: new screenshot of the desk, the Maker Desk features, the classic page at `/static/index.html`.
+
+### Go live (user decisions 2026-12-10)
+
+The user hosts the site with their own key for about **2 days to collect data**, then keeps the link
+alive at no API cost. Limit: **3 plans a day per visitor**. The user does the last UI updates first.
+
+Cost (measured on the 50 hobby projects, Claude Haiku 5.5, detailed mode): about **$0.019 a plan**
+($0.03-0.05 for hard ones); Sonnet 5.5 would be about $0.35. Two days at about 400 plans is about $8;
+with `DAILY_BUDGET_USD=5` the worst case is $10. Suggested Console limit: $15. Hosting for 2 days is
+under a few dollars; a domain is about $12-15 a year.
+
+Code (Claude):
+- [ ] Usage limits in `app/usage.py`: `PLANS_PER_VISITOR_PER_DAY=3`, `DAILY_BUDGET_USD`, `MAX_CONCURRENT_PLANS`.
+  A plan counts when it starts (`/api/plan`, `/api/recommend*`, `/api/wiring`); resume does not; a
+  `generation_failed` plan is given back. Visitor = salted hash of the IP plus a signed cookie (no raw IP
+  stored); counters in `/data/usage.json`, reset at midnight (Europe/Istanbul). Over the limit: 429 with
+  `code` (`visitor_limit`, `daily_budget`, `busy`), worded in en/tr; the page shows plans left today and
+  offers the demo. Tests for each limit.
+- [ ] Data collection (the point of the 2 days): each plan appended to `/data/runs.jsonl` (description,
+  language, settings, the spec answers, parts, wiring, check results, repair rounds, time, cost, hashed
+  visitor id); a 👍/👎 + optional comment on the result; a line by the send button saying the text and
+  results are kept to improve the project (KVKK); a script that exports the runs to Excel
+  (reuse `evals/export_xlsx.py`). Today nothing a visitor types is stored, on purpose.
+- [ ] `DEMO_ONLY=1`: after the 2 days the site stays up and only replays the demo, with no model calls,
+  so the LinkedIn link keeps working.
+- [ ] Optional bot check: Cloudflare Turnstile on plan start (`TURNSTILE_SECRET`; off when unset).
+- [ ] Admin: a catalog token field in Settings (kept in this browser) so the owner can check or delete
+  learned parts on the live site; today the page never sends `X-Catalog-Token`.
+- [ ] Share preview: Open Graph / Twitter tags with absolute URLs on the chosen domain, a 1200×630
+  preview image and a favicon (LinkedIn card; check with LinkedIn Post Inspector).
+- [ ] Privacy note page (what is sent to Anthropic / Tavily, what the 2-day run keeps and for how long,
+  no raw IPs) and a footer link to it and the GitHub repo.
+- [ ] Visitor address behind Cloudflare: read `CF-Connecting-IP` and trust only the platform's proxy and
+  Cloudflare's ranges, so the per-visitor limit cannot be dodged with a forged header.
+- [ ] Rename if the user picks a new name: wordmark, `<title>`, i18n `pageTitle`, README (the repo
+  name can stay; GitHub redirects).
+
+The user:
+- [ ] Name and domain: buy it at least a day before the post (DNS can take hours); `.app` / `.dev`
+  if the `.com` is taken. Check the name for trademarks first.
+- [ ] Anthropic Console: a workspace and API key for the site, with a monthly spending limit ($15).
+- [ ] Tavily key. The free tier (~1000 searches a month) covers about 400-500 plans; past that the
+  researcher is skipped, which would change the collected data, so take a small paid plan if more is expected.
+- [ ] Hosting with a persistent disk and one instance (Render / Railway / Fly.io / a small VPS).
+- [ ] License choice (MIT suggested), then push `main` so the platform deploys from GitHub.
+
+Launch:
+- [ ] One real-model run of the new desk locally (needs the user's OK; about 8-12 model requests).
+- [ ] Deploy with `ANTHROPIC_MODEL=claude-haiku-5-5`, the strong model off, the limits and
+  `CATALOG_EDIT_TOKEN` set; smoke test on the live URL (health, demo, one real plan, the 4th plan refused).
+- [ ] Uptime check on `/api/health`; read the per-plan cost log and the Console usage during the 2 days.
+- [ ] After 2 days: export the runs, switch to `DEMO_ONLY=1`, delete the raw runs once analysed.
+
+Other gaps found on the way:
+- [ ] GitHub `main` is at Phase 9: push the merged work before the post, or the repo link shows an old version.
+- [ ] Branch `phase-16-part-finder` holds three unpushed Phase 18 commits (firmware code writer) that are
+  not in `ui-redesign`: decide whether they ship.
+- [ ] The Playwright tests run only locally (Windows paths, Chrome channel); CI runs pytest, the mock
+  evals and the builds.
+- [ ] Mock eval `lora_remote_sensor` fails (the keyword planner skips the waterproof DS18B20).
+
 The control statistic counts successful **validator reports** (BOM and wiring, e.g. 2/2), because
 the backend does not report individual rule executions. Repair totals are labeled repair rounds,
 not claimed pin changes. Fonts are bundled locally to keep offline rendering and PDFs deterministic.

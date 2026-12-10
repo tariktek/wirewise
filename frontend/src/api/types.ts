@@ -22,7 +22,7 @@ export type Result = {
   sourcing?: PartLookup[];
 };
 export type CatalogPart = { id: string; name: string; category: string; pins: { name: string; type: string; voltage?: number[] }[]; notes: string[]; source?: { urls: string[]; verified?: boolean } | null };
-export type ErrorInfo = { code: 'cancelled' | 'interrupted' | 'noStream' | 'status' | 'expired' | 'demo' | 'failed' | 'server'; detail?: string };
+export type ErrorInfo = { code: 'cancelled' | 'interrupted' | 'noStream' | 'status' | 'expired' | 'demo' | 'failed' | 'server' | 'rateLimited' | 'generation'; detail?: string };
 /** An activity line: a `key` the page words in the current language (with its data), or a recorded `text`. */
 export type LogLine = { level: 'info' | 'ok' | 'warn' | 'fix'; key?: string; text?: string; error?: ErrorInfo; [data: string]: unknown };
 export type StreamEvent =
@@ -34,7 +34,7 @@ export type StreamEvent =
   | { type: 'validation'; data: Validation }
   | { type: 'done'; data: Result }
   | { type: 'interrupt'; thread_id: string; stage: 'spec' | 'bom'; spec?: ProductSpec; data?: Result }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string; code?: string };
 /** A plan paused for the user: the spec writer's questions, or the parts list to approve. */
 export type Pending = { thread_id: string; stage: 'spec'; spec: ProductSpec } | { thread_id: string; stage: 'bom'; plan: Result };
 export type Phase = 'idle' | 'asking' | 'approving' | 'selecting_parts' | 'planning_wiring' | 'validating' | 'printing' | 'ready' | 'error';

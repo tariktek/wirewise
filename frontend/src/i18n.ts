@@ -18,6 +18,7 @@ const en = {
     panel: 'Project panel', label: 'Project description',
     chips: { wifi: 'WiFi', battery: 'Runs on battery', budget: 'Budget: low' },
     submit: 'Send to the desk', running: 'The workshop is working…', waiting: 'Waiting for you…', demo: 'Play the demo', cancel: 'Cancel',
+    notice: 'An AI model makes the plan and code checks it. Check the datasheets before you power anything. Your description goes to the AI model and a web search.',
   },
   menu: { label: 'Main menu', desk: 'Desk', projects: 'My projects', catalog: 'Parts library', settings: 'Settings', settingsTitle: 'Workshop settings', kick: 'WIREWISE · WORKSHOP', back: 'Back to the desk' },
   projects: { sub: 'Your last 15 projects are kept in this browser.', empty: 'Your first project shows up here once you send it to the desk.', partTypes: (n: number) => plural(n, 'part type', 'part types'), storageError: 'Could not save in this browser. You can download your output as a PDF.' },
@@ -73,6 +74,7 @@ const en = {
     noStream: 'Could not start the live connection.', status: (code: string) => `The request could not be completed (${code}).`,
     expired: 'This plan has expired. Send your project to the desk again.', demo: 'Could not load the demo recording.',
     failed: 'The request could not be completed.', server: (detail: string) => detail,
+    rateLimited: 'Too many requests in a short time. Wait a minute and try again.', generation: 'The plan could not be generated. Try again in a moment.',
   },
   ask: {
     titleOne: 'One question before I start', titleMany: (n: number) => `${n} questions before I start`,
@@ -186,6 +188,7 @@ const tr: Dict = {
     panel: 'Proje paneli', label: 'Proje tanımı',
     chips: { wifi: 'WiFi', battery: 'Pille çalışsın', budget: 'Bütçe: düşük' },
     submit: 'Masaya gönder', running: 'Atölye çalışıyor…', waiting: 'Seni bekliyor…', demo: 'Demoyu oynat', cancel: 'İptal et',
+    notice: 'Planı yapay zekâ modeli hazırlar, kod kontrol eder. Enerji vermeden önce datasheet’lere bak. Tanımın yapay zekâ modeline ve web aramasına gider.',
   },
   menu: { label: 'Ana menü', desk: 'Masa', projects: 'Projelerim', catalog: 'Parça kütüphanesi', settings: 'Ayarlar', settingsTitle: 'Atölye ayarları', kick: 'WIREWISE · ATÖLYE', back: 'Masaya dön' },
   projects: { sub: 'Son 15 proje bu tarayıcıda saklanır.', empty: 'İlk projeni masaya gönderdiğinde burada görünecek.', partTypes: (n: number) => trPlural(n, 'parça türü'), storageError: 'Tarayıcıya kaydedilemedi. Çıktını PDF olarak indirebilirsin.' },
@@ -241,6 +244,7 @@ const tr: Dict = {
     noStream: 'Canlı bağlantı başlatılamadı.', status: (code: string) => `İstek tamamlanamadı (${code}).`,
     expired: 'Bu planın süresi doldu. Projeni yeniden masaya gönder.', demo: 'Demo kaydı yüklenemedi.',
     failed: 'İstek tamamlanamadı.', server: (detail: string) => detail,
+    rateLimited: 'Kısa sürede çok fazla istek geldi. Bir dakika bekleyip tekrar dene.', generation: 'Plan oluşturulamadı. Biraz sonra tekrar dene.',
   },
   ask: {
     titleOne: 'Başlamadan önce bir sorum var', titleMany: (n: number) => `Başlamadan önce ${n} sorum var`,

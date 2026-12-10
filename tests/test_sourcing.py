@@ -191,6 +191,28 @@ def test_learned_parts_are_saved_and_loaded(tmp_path):
     assert "source" not in again.prompt_summary() and "source" not in again.wiring_context("esp32_devkitc", [comp.id])
 
 
+def test_learned_dir_starts_from_the_repository_and_keeps_its_own_parts(tmp_path):
+    """WIREWISE_LEARNED_DIR (a server's persistent volume): the first load reads catalog/learned/,
+    newly learned parts go to the volume only, and later loads read the volume."""
+    root = tmp_path / "catalog"
+    (root / "pinouts").mkdir(parents=True)
+    src = load_catalog(learn=False)
+    (root / "components.json").write_text(json.dumps([c.model_dump(mode="json", exclude_defaults=True)
+                                                      for c in src.components.values() if c.source is None]),
+                                          encoding="utf-8")
+    for po in src.pinouts.values():
+        (root / "pinouts" / f"{po.board_id}.json").write_text(po.model_dump_json(), encoding="utf-8")
+    first = load_catalog(root).learn(to_component(part_args(), REQ, PAGES, load_catalog(root), "fake-model"))
+    volume = tmp_path / "volume"
+    cat = load_catalog(root, learned_dir=volume)
+    assert cat.get(first.id) is not None  # seeded from the repository
+    other = cat.learn(to_component(dict(part_args(), name="Second sensor"), REQ, PAGES, cat, "fake-model"))
+    assert (volume / "components.json").exists()
+    assert load_catalog(root).get(other.id) is None  # the repository file is untouched
+    again = load_catalog(root, learned_dir=volume)
+    assert again.get(first.id) is not None and again.get(other.id) is not None
+
+
 def test_learn_refuses_boards_unsourced_parts_and_taken_ids():
     cat = load_catalog(learn=False)
     with pytest.raises(ValueError):

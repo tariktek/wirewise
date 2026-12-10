@@ -149,8 +149,10 @@ class Catalog:
         return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def load_catalog(root: Path = CATALOG_DIR, learn: bool = True) -> Catalog:
-    """`learn`: load catalog/learned/ and save newly learned parts there."""
+def load_catalog(root: Path = CATALOG_DIR, learn: bool = True, learned_dir: Path | None = None) -> Catalog:
+    """`learn`: load the learned parts and save newly learned ones. They live in `learned_dir`
+    (default catalog/learned/). A new, empty `learned_dir` starts from the parts in catalog/learned/,
+    so a server can keep them on a persistent volume and still begin with the ones in the repository."""
     raw = json.loads((root / "components.json").read_text(encoding="utf-8"))
     components = [Component.model_validate(c) for c in raw]
     pinouts = [
@@ -159,13 +161,16 @@ def load_catalog(root: Path = CATALOG_DIR, learn: bool = True) -> Catalog:
     ]
     if not learn:
         return Catalog(components, pinouts)
-    path = root / "learned" / "components.json"
-    learned = ([Component.model_validate(c) for c in json.loads(path.read_text(encoding="utf-8"))]
-               if path.exists() else [])
+    path = (learned_dir or root / "learned") / "components.json"
+    seed = path if path.exists() else root / "learned" / "components.json"
+    learned = ([Component.model_validate(c) for c in json.loads(seed.read_text(encoding="utf-8"))]
+               if seed.exists() else [])
     return Catalog(components, pinouts, learned, learned_path=path)
 
 
 @lru_cache(maxsize=1)
 def get_catalog() -> Catalog:
-    """The process-wide catalog. WIREWISE_LEARNED=0 leaves learned parts out (tests: curated only, no writes)."""
-    return load_catalog(learn=os.getenv("WIREWISE_LEARNED", "1") != "0")
+    """The process-wide catalog. WIREWISE_LEARNED=0 leaves learned parts out (tests: curated only, no writes);
+    WIREWISE_LEARNED_DIR moves the learned parts to another folder (a server's persistent volume)."""
+    folder = os.getenv("WIREWISE_LEARNED_DIR", "").strip()
+    return load_catalog(learn=os.getenv("WIREWISE_LEARNED", "1") != "0", learned_dir=Path(folder) if folder else None)

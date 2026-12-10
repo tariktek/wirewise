@@ -1,0 +1,31 @@
+# Secrets: keys come from the host (--env-file / the platform's settings), never from the image.
+.env
+.env.*
+!.env.example
+
+.git
+.github
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+.vscode
+.idea
+
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+frontend/tests
+frontend/pytest-tmp*
+frontend/*.log
+
+# Parts learned on a developer's machine are unverified: a server learns its own (WIREWISE_LEARNED_DIR).
+catalog/learned
+
+tests
+evals
+*.md
+ui-prototype.html

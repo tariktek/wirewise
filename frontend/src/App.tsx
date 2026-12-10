@@ -79,7 +79,8 @@ export default function App() {
     setSheetOpen(false); setActive('desk');
     lastRun.current = { constraints, depth };
     const approve = [...(askFirst ? ['spec' as const] : []), ...(approveFirst ? ['bom' as const] : [])];
-    void start(description.trim(), constraints, depth, demo, approve);
+    // The recording matches the page language (the mock planner answers in the language it is given).
+    void start(description.trim(), constraints, depth, demo ? (lang === 'en' ? '/demo-events.en.json' : '/demo-events.json') : null, approve);
   };
   const applyParts = (bom: Bom | null) => {
     const mode = partsOpen; setPartsOpen(null);
@@ -98,7 +99,7 @@ export default function App() {
     <div className="lang-toggle" role="group" aria-label={L.lang.label}>{(['en', 'tr'] as const).map(code => <button key={code} type="button" lang={code} aria-pressed={lang === code} title={DICTS[code].lang[code]} onClick={() => changeLang(code)}>{code.toUpperCase()}</button>)}</div>
     <StatusPill phase={state.phase} demo={demo} mock={mock} />
     <main className="stage">
-      <PromptPanel description={description} onDescription={setDescription} constraints={constraints} onConstraints={setConstraints} busy={busy} waiting={state.phase === 'asking' || state.phase === 'approving'} onSubmit={submit} onCancel={cancel} demo={demo}>
+      <PromptPanel description={description} onDescription={setDescription} constraints={constraints} onConstraints={setConstraints} busy={busy} waiting={state.phase === 'asking' || state.phase === 'approving'} onSubmit={submit} onCancel={cancel} demo={demo} notice={state.phase === 'idle' || state.phase === 'error'}>
         {state.phase === 'asking' && pending?.stage === 'spec' && <SpecQuestions key={pending.thread_id} spec={pending.spec} onAnswer={answer} onCancel={cancel} />}
         {state.phase === 'approving' && pending?.stage === 'bom' && <PartsApproval key={pending.thread_id} bom={pending.plan.bom} onApprove={() => approveParts(null)} onOpen={() => setPartsOpen('approve')} onCancel={cancel} />}
         <AgentSteps phase={state.phase} completed={state.completed} agent={state.agent} bom={state.bom} wiring={state.wiring} validation={state.validation} />
