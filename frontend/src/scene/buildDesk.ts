@@ -71,8 +71,11 @@ export function buildDesk(labels: DeskLabels) {
   const cab = grp(-0.8, 1.12, -0.44);
   mesh(RB(0.46, 0.36, 0.1, 0.008), M({ color: 0x2a2f38, roughness: 0.5 }), 0, 0.18, 0, cab);
   const drawerCols = [0x9fc3e8, 0xe8d39f, 0xbfe8c3, 0xe8a9a9, 0xc8b8ea];
+  // Glossy plastic, not `transmission`: a transmissive material makes three.js draw the whole scene a
+  // second time on every frame, which halved the frame rate of the opening camera move.
+  const drawerMats = drawerCols.map(color => M({ color, roughness: 0.2, envMapIntensity: 0.6 }));
   for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
-    const d = mesh(RB(0.078, 0.07, 0.02, 0.004, 2), new THREE.MeshPhysicalMaterial({ color: drawerCols[(r + c) % 5], roughness: 0.2, transmission: 0.35, thickness: 0.01, envMapIntensity: 0.6 }), -0.17 + c * 0.085, 0.045 + r * 0.084, 0.052, cab);
+    const d = mesh(RB(0.078, 0.07, 0.02, 0.004, 2), drawerMats[(r + c) % 5], -0.17 + c * 0.085, 0.045 + r * 0.084, 0.052, cab);
     mesh(new THREE.BoxGeometry(0.026, 0.006, 0.008), M({ color: 0x222222 }), 0, -0.02, 0.012, d);
     mesh(new THREE.PlaneGeometry(0.04, 0.012), M({ color: 0xf4f1e8, roughness: 0.9 }), 0, 0.015, 0.0105, d, false);
   }
@@ -116,9 +119,10 @@ export function buildDesk(labels: DeskLabels) {
   mesh(new THREE.TorusGeometry(0.025, 0.007, 12, 28), M({ color: 0xece6db, roughness: 0.3 }), 0.043, 0, 0, mug);
   const bowl = mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.018, 40), M({ color: 0x9aa1a9, metalness: 0.9, roughness: 0.3 }), 0.08, MAT + 0.009, -0.13);
   const ledCols = [0xe5484d, 0x46e3c8, 0xffb547, 0x3b82f6, 0xf4f4f4];
+  const ledMats = ledCols.map(color => new THREE.MeshPhysicalMaterial({ color, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 }));
   for (let i = 0; i < 12; i++) {
     const a = rand(0, Math.PI * 2), r = rand(0, 0.032);
-    mesh(new THREE.SphereGeometry(0.0045, 12, 10), new THREE.MeshPhysicalMaterial({ color: ledCols[i % 5], roughness: 0.1, transmission: 0.3, thickness: 0.005 }), Math.cos(a) * r, 0.011, Math.sin(a) * r, bowl);
+    mesh(new THREE.SphereGeometry(0.0045, 12, 10), ledMats[i % 5], Math.cos(a) * r, 0.011, Math.sin(a) * r, bowl);
   }
   const sd = grp(-0.22, MAT + 0.008, 0.33, 0.35);
   mesh(new THREE.CylinderGeometry(0.009, 0.008, 0.08, 16), M({ color: 0xd8383d, roughness: 0.4 }), 0, 0, 0, sd).rotation.z = Math.PI / 2;

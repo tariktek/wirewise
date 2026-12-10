@@ -176,3 +176,42 @@ html[lang=tr] .desk-background{background-image:url('/desk-fallback.tr.jpg')} /*
 @media print{body{background:white}.brand,.stage,#scene,#fx,#pill,#orn,#sheetBar,#dlMsg,.vignette,.desk-background{display:none!important}.sheet-dialog{display:block;position:static;overflow:visible}.sheet-dialog #sheetWrap{position:static;overflow:visible;padding:0}.sheet-pages{zoom:1;margin:0;gap:0}.a4{break-after:page;box-shadow:none}}
 /* Stacked layout: room above the first card for the fixed language toggle. */
 @media(max-width:980px){#left{margin-top:64px}}
+/* Landing page: the monitor's own screen filling the window (the 3D camera starts on it, see
+   renderDesk). "Try the demo" fades the words, then the screen, and the camera pulls back to the desk. */
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:96px 24px 56px;overflow:auto;background:radial-gradient(ellipse at 50% 40%,#0a1916 0%,#06110f 70%);color:#eef3f2;transition:opacity .4s ease}
+#intro.reveal{opacity:0;pointer-events:none}
+.intro-traces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro-traces path{fill:none;stroke:rgba(70,227,200,.13);stroke-width:1.6}
+.intro-traces circle{fill:#06110f;stroke:rgba(70,227,200,.24);stroke-width:1.6}
+.intro-traces circle.via{fill:rgba(70,227,200,.12)}
+.intro-content{position:relative;max-width:1080px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:opacity .3s ease,translate .4s ease}
+#intro.leaving .intro-content{opacity:0;translate:0 -12px}
+.intro-eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 28px;font:500 12px/1.4 'JetBrains Mono',monospace;letter-spacing:.32em;text-transform:uppercase;color:rgba(214,232,228,.72)}
+.intro-eyebrow .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.intro-title{margin:0;font-size:clamp(44px,7.4vw,112px);font-weight:700;line-height:1.02;letter-spacing:-.045em}
+.intro-title span{display:block}
+.intro-title span+span{color:#8d9b98}
+.intro-lead{max-width:640px;margin:32px 0 0;font-size:clamp(16px,1.35vw,19px);line-height:1.65;color:rgba(214,232,228,.76)}
+.intro-cta{margin-top:40px;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:#eef3f2;color:#0b1513;font:600 17px Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,translate .2s}
+.intro-cta svg{color:#0e8a78}
+.intro-cta:hover{background:#fff;translate:0 -1px}
+.intro-cta:active{translate:0 1px}
+.intro-cta:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+.intro-meta{margin:28px 0 0;font:400 13px/1.6 'JetBrains Mono',monospace;color:rgba(214,232,228,.5)}
+.intro-wait{position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;white-space:nowrap;font:400 15px 'JetBrains Mono',monospace;color:#9fb8b3}
+html[data-intro] body{overflow:hidden}
+/* The desk view kept for GPUs too slow to draw the camera move: it stands in for the live canvas. */
+#sceneShot{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#sceneShot[hidden],#scene[data-shot]{visibility:hidden}
+@media(max-width:979px){#sceneShot{display:none}}
+/* The desk's panels wait for the camera, then come in one after another. During the camera move the
+   logo and language toggle step aside too: the terminal's own title bar fills the top of the window. */
+.stage>.win,#pill,#orn,.vignette,.brand,.lang-toggle{transition:opacity .5s ease,translate .7s cubic-bezier(.2,.8,.2,1)}
+html[data-intro=leaving] .brand,html[data-intro=leaving] .lang-toggle{opacity:0;pointer-events:none;transition-duration:.25s}
+#right{transition-delay:.08s}#pill{transition-delay:.16s}#orn{transition-delay:.24s}
+html[data-intro] .stage>.win,html[data-intro] #pill,html[data-intro] #orn,html[data-intro] .vignette{opacity:0;pointer-events:none}
+html[data-intro] #left{translate:-48px 0}
+html[data-intro] #right{translate:48px 0}
+html[data-intro] #pill{translate:0 -16px}
+html[data-intro] #orn{translate:0 16px}
+@media(max-width:979px){html[data-intro] .brand{display:block;z-index:1}#intro{padding:88px 20px 40px}.intro-eyebrow{letter-spacing:.2em;font-size:11px}.intro-cta{width:100%;max-width:340px;justify-content:center}}

@@ -14,7 +14,7 @@ export function createOscilloscope(canvas: HTMLCanvasElement, blockers: () => El
   for (let x = 0; x <= 640; x += 64) { bg.beginPath(); bg.moveTo(x, 40); bg.lineTo(x, 400); bg.stroke(); }
   for (let y = 40; y <= 400; y += 45) { bg.beginPath(); bg.moveTo(0, y); bg.lineTo(640, y); bg.stroke(); }
   let points: Anchors['scope'] | null = null, timer: ReturnType<typeof setInterval> | undefined;
-  let bounds = { x: 0, y: 0, w: 0, h: 0 }, frames = 0, lastPhase = -1;
+  let bounds = { x: 0, y: 0, w: 0, h: 0 }, frames = 0, lastPhase = -1, paused = false;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 980px)');
   // Covered when panels hide at least 60% of the scope's box (panels never overlap each other).
@@ -52,7 +52,7 @@ export function createOscilloscope(canvas: HTMLCanvasElement, blockers: () => El
   const sync = (force = false) => {
     clearInterval(timer); timer = undefined;
     if (!points || document.hidden || !desktop.matches) return;
-    const still = motion.matches || covered();
+    const still = motion.matches || paused || covered();
     canvas.dataset.covered = String(still && !motion.matches);
     if (force || !motion.matches || lastPhase !== 0) draw();
     // Each tick re-reads the media query: a late `change` event must not keep the wave moving.
@@ -65,10 +65,14 @@ export function createOscilloscope(canvas: HTMLCanvasElement, blockers: () => El
   return {
     setAnchors(anchors: Anchors | null) {
       points = anchors?.scope ?? null;
-      canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = Math.round(innerHeight * devicePixelRatio);
+      const w = Math.round(innerWidth * devicePixelRatio), h = Math.round(innerHeight * devicePixelRatio);
+      // The same size (the camera moving): clear the old picture instead of reallocating the canvas.
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } else { ctx.resetTransform(); ctx.clearRect(bounds.x, bounds.y, bounds.w, bounds.h); }
       if (points) { const xs = points.map(p => p[0]), ys = points.map(p => p[1]); bounds = { x: Math.min(...xs) - 2, y: Math.min(...ys) - 2, w: Math.max(...xs) - Math.min(...xs) + 4, h: Math.max(...ys) - Math.min(...ys) + 4 }; }
       sync(true);
     },
+    /** Hold one still frame, e.g. while the landing page covers the desk. */
+    setPaused(value: boolean) { if (value !== paused) { paused = value; sync(); } },
     dispose() { clearInterval(timer); panels.disconnect(); document.removeEventListener('visibilitychange', onChange); motion.removeEventListener('change', onChange); desktop.removeEventListener('change', onChange); ctx.resetTransform(); ctx.clearRect(0, 0, canvas.width, canvas.height); },
   };
 }

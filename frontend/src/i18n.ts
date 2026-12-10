@@ -10,6 +10,12 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const en = {
   locale: 'en-GB',
   pageTitle: 'Maker Desk · Wirewise',
+  intro: {
+    label: 'Welcome to Wirewise', eyebrow: 'Maker desk', title: ['Describe the idea.', 'The desk wires it.'],
+    lead: 'Turns your project into a checked parts list and a pin-by-pin wiring plan. AI plans it; code checks every pin against the catalog.',
+    cta: 'Try the demo', loading: 'Loading the desk…', boards: 'ESP32 · Raspberry Pi Pico W · Arduino Uno R4',
+    parts: (n: number) => `${n} parts`,
+  },
   brandSub: 'maker desk',
   example: 'A system that runs a pump when the soil in my greenhouse gets dry and sends the moisture level to my phone.',
   lang: { label: 'Language', en: 'English', tr: 'Türkçe', switchTo: 'Switch language' },
@@ -51,6 +57,11 @@ const en = {
   skip: { fast_mode: 'fast mode', offline: 'offline', allocator: 'pin allocator', no_board: 'no board', checks_failed: 'checks still failing', unusable: 'no usable answer', no_search_key: 'no TAVILY_API_KEY', no_results: 'no results', search_failed: 'search failed' } as Record<string, string>,
   log: {
     idle: '$ maker — workshop ready', run: '$ maker run',
+    boot: '$ maker boot', bootReady: '✓ workshop ready',
+    bootCatalog: (parts: number, boards: number) => `catalog · ${plural(parts, 'part', 'parts')}, ${plural(boards, 'board', 'boards')}`,
+    bootCatalogFail: 'catalog · unavailable',
+    bootPlanner: (model: string, mock: boolean) => `planner · ${mock ? 'offline (mock)' : model}`,
+    bootDesk: (mode: string) => `desk · ${mode === '3d' ? '3D scene ready' : mode === '2d' ? '2D view' : 'compact view'}`,
     start: (resumed: boolean): string => resumed ? 'Going on from where it paused…' : 'Preparing the project…',
     working: 'Working…',
     pausedSpec: (n: number) => n ? `${plural(n, 'question waits', 'questions wait')} for your answer` : 'Waiting for your approval',
@@ -112,7 +123,7 @@ const en = {
     retry: 'Try again', close: 'Back to the desk', fileSuffix: 'output',
   },
   desk: {
-    loading: 'Preparing the workshop…', fallback: 'Desk · 2D view', header: 'maker — workshop',
+    loading: 'Preparing the workshop…', fallback: 'Desk · 2D view', header: 'maker — workshop', booting: 'Starting…',
     scene: { codeTitle: 'Wirewise · Code', codeFolder: 'Code folder', codeSub: 'Firmware that matches the wiring', soon: 'COMING SOON', printing: (n: number) => `PRINTING ${n}%` },
     titles: { idle: 'Workshop ready', asking: 'I have a question', approving: 'Approve the parts', selecting_parts: 'Parts designer', planning_wiring: 'Wiring planner', validating: 'Checker', printing: 'Printer working', ready: 'Project done', error: 'Stopped' } satisfies Record<Phase, string>,
     paperHead: 'MAKER DESK', paperCounts: (p: number, w: number) => `${plural(p, 'part', 'parts')} · ${plural(w, 'connection', 'connections')}`, stamp: 'CHECKED',
@@ -172,6 +183,12 @@ const trPlural = (n: number, word: string) => `${n} ${word}`;
 const tr: Dict = {
   locale: 'tr-TR',
   pageTitle: 'Maker Masası · Wirewise',
+  intro: {
+    label: 'Wirewise\'a hoş geldin', eyebrow: 'Maker masası', title: ['Fikrini anlat.', 'Kabloları masa çizsin.'],
+    lead: 'Yazdığın projeyi doğrulanmış bir parça listesine ve pin pin bağlantı şemasına çevirir. Yapay zekâ planlar; her pini kod, katalogla tek tek kontrol eder.',
+    cta: 'Demoyu dene', loading: 'Masa hazırlanıyor…', boards: 'ESP32 · Raspberry Pi Pico W · Arduino Uno R4',
+    parts: (n: number) => `${n} parça`,
+  },
   brandSub: 'maker masası',
   example: 'Seradaki toprak kuruyunca pompayı çalıştıran, nem durumunu telefonuma bildiren bir sistem.',
   lang: { label: 'Dil', en: 'English', tr: 'Türkçe', switchTo: 'Dili değiştir' },
@@ -213,6 +230,11 @@ const tr: Dict = {
   skip: { fast_mode: 'hızlı mod', offline: 'çevrimdışı', allocator: 'pin dağıtıcı', no_board: 'kart yok', checks_failed: 'kontroller hâlâ hatalı', unusable: 'kullanılabilir cevap yok', no_search_key: 'TAVILY_API_KEY yok', no_results: 'sonuç yok', search_failed: 'arama başarısız' },
   log: {
     idle: '$ maker — atölye hazır', run: '$ maker run',
+    boot: '$ maker boot', bootReady: '✓ atölye hazır',
+    bootCatalog: (parts: number, boards: number) => `katalog · ${parts} parça, ${boards} kart`,
+    bootCatalogFail: 'katalog · ulaşılamıyor',
+    bootPlanner: (model: string, mock: boolean) => `planlayıcı · ${mock ? 'çevrimdışı (mock)' : model}`,
+    bootDesk: (mode: string) => `masa · ${mode === '3d' ? '3D sahne hazır' : mode === '2d' ? '2D görünüm' : 'kompakt görünüm'}`,
     start: (resumed: boolean) => resumed ? 'Kaldığı yerden devam ediliyor…' : 'Proje hazırlanıyor…',
     working: 'Çalışıyor…',
     pausedSpec: (n: number) => n ? `${n} soru cevabını bekliyor` : 'Onayını bekliyor',
@@ -274,7 +296,7 @@ const tr: Dict = {
     retry: 'Tekrar dene', close: 'Masaya dön', fileSuffix: 'cikti',
   },
   desk: {
-    loading: 'Atölye hazırlanıyor…', fallback: 'Masa · 2D görünüm', header: 'maker — atölye',
+    loading: 'Atölye hazırlanıyor…', fallback: 'Masa · 2D görünüm', header: 'maker — atölye', booting: 'Başlatılıyor…',
     scene: { codeTitle: 'Wirewise · Kod', codeFolder: 'Kod klasörü', codeSub: 'Bağlantılarla uyumlu firmware', soon: 'YAKINDA', printing: (n: number) => `BASKI %${n}` },
     titles: { idle: 'Atölye hazır', asking: 'Sorum var', approving: 'Parçaları onayla', selecting_parts: 'Parça seçici', planning_wiring: 'Kablolama planlayıcı', validating: 'Kontrolcü', printing: 'Yazıcı çalışıyor', ready: 'Proje tamamlandı', error: 'İşlem durduruldu' },
     paperHead: 'MAKER MASASI', paperCounts: (p: number, w: number) => `${p} parça · ${w} bağlantı`, stamp: 'KONTROL',
@@ -331,10 +353,8 @@ const tr: Dict = {
 export const DICTS: Record<Lang, Dict> = { en, tr };
 const langKey = 'ww-lang'; // shared with the earlier static UI
 
-export function initialLang(): Lang {
-  try { const saved = localStorage.getItem(langKey); if (saved === 'en' || saved === 'tr') return saved; } catch { /* private mode */ }
-  return (navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en';
-}
+/** The page always opens in English (user decision, 2026-12-10); Turkish is one click away. */
+export function initialLang(): Lang { return 'en'; }
 export function saveLang(lang: Lang) {
   try { localStorage.setItem(langKey, lang); } catch { /* private mode */ }
   document.documentElement.lang = lang;
@@ -363,6 +383,12 @@ export function logText(L: Dict, line: LogLine): string {
   const codes = Array.isArray(d.codes) ? (d.codes as string[]).join(', ') : '';
   switch (line.key) {
     case 'idle': return L.log.idle;
+    case 'boot': return L.log.boot;
+    case 'bootCatalog': return L.log.bootCatalog(Number(d.parts) || 0, Number(d.boards) || 0);
+    case 'bootCatalogFail': return L.log.bootCatalogFail;
+    case 'bootPlanner': return L.log.bootPlanner(String(d.model ?? ''), !!d.mock);
+    case 'bootDesk': return L.log.bootDesk(String(d.mode));
+    case 'bootReady': return L.log.bootReady;
     case 'run': return d.slug ? `${L.log.run} ${String(d.slug)}` : L.log.run;
     case 'start': return tag(L.stepLabels.workshop) + L.log.start(!!d.resumed);
     case 'working': return tag(nodeName(L, String(d.node))) + L.log.working;

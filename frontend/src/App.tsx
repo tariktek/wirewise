@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Bom, CatalogPart, Constraints, SavedRun } from './api/types';
+import type { Bom, CatalogPart, Constraints, LogLine, SavedRun } from './api/types';
 import { useRunStore } from './state/useRunStore';
 import { DeskScene } from './components/DeskScene';
+import type { DeskMode, IntroState } from './components/DeskScene';
+import { Intro } from './components/Intro';
 import { PromptPanel } from './components/PromptPanel';
 import { AgentSteps } from './components/AgentSteps';
 import { PreviewPanel } from './components/PreviewPanel';
@@ -33,10 +35,15 @@ export default function App() {
   const L = DICTS[lang];
   useEffect(() => saveLang(lang), [lang]);
   const i18n = useMemo(() => ({ lang, L, setLang }), [lang, L]);
-  const { state, busy, start, answer, approveParts, replan, cancel, printed, restore } = useRunStore();
+  const { state, busy, start, answer, approveParts, replan, cancel, printed, restore, boot } = useRunStore();
   const [description, setDescription] = useState(L.example), [constraints, setConstraints] = useState<Constraints>({ wireless: 'wifi' });
   const [depth, setDepth] = useState('detailed'), [catalog, setCatalog] = useState<CatalogPart[]>([]);
-  const [mock, setMock] = useState(false), [serviceError, setServiceError] = useState(false);
+  const [mock, setMock] = useState(false), [serviceError, setServiceError] = useState(false), [model, setModel] = useState<string | null>(null);
+  // The landing page sits on the monitor; "Try the demo" pulls the camera back to the desk while the
+  // terminal boots, and the panels come in once it has arrived. Shown on every visit.
+  const [intro, setIntro] = useState<IntroState>('shown'), [deskMode, setDeskMode] = useState<DeskMode | null>(null);
+  const [arrived, setArrived] = useState(false), [bootStep, setBootStep] = useState(0);
+  const onArrived = useCallback(() => setArrived(true), []);
   const [active, setActive] = useState('desk'), [sheetOpen, setSheetOpen] = useState(false);
   const [projects, setProjects] = useState<SavedRun[]>(loadProjects), [currentRun, setCurrentRun] = useState<SavedRun | null>(null);
   const [search, setSearch] = useState(''), [storageError, setStorageError] = useState(false);
@@ -52,7 +59,7 @@ export default function App() {
     Promise.all([
       fetch('/api/catalog', { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
       fetch('/api/health', { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
-    ]).then(([parts, health]) => { setCatalog(parts); setMock(health.mock); }).catch(() => { if (!abort.signal.aborted) setServiceError(true); });
+    ]).then(([parts, health]) => { setCatalog(parts); setMock(health.mock); setModel(health.model); }).catch(() => { if (!abort.signal.aborted) setServiceError(true); });
     return () => abort.abort();
   }, []);
   useEffect(() => {
@@ -67,6 +74,30 @@ export default function App() {
     catch { setStorageError(true); }
   }, [projects]);
   useEffect(() => { if (state.phase === 'ready') setSheetOpen(true); }, [state.phase]);
+  // The boot lines say what really loaded, one after another (each waits for its fact), then the
+  // workshop is ready when the camera has arrived. Without the camera move they come at once.
+  useEffect(() => {
+    if (intro !== 'leaving') return;
+    const facts: (LogLine | 'skip' | null)[] = [
+      { key: 'boot', level: 'info' },
+      catalog.length ? { key: 'bootCatalog', level: 'ok', parts: catalog.length, boards: catalog.filter(part => part.category === 'board').length } : serviceError ? { key: 'bootCatalogFail', level: 'warn' } : null,
+      model ? { key: 'bootPlanner', level: 'ok', model, mock } : serviceError ? 'skip' : null, // one "unavailable" line is enough
+      deskMode ? { key: 'bootDesk', level: 'ok', mode: deskMode } : null,
+      arrived ? { key: 'bootReady', level: 'ok' } : null,
+    ];
+    if (bootStep >= facts.length) { setIntro('done'); return; }
+    const line = facts[bootStep];
+    if (line === 'skip') { setBootStep(step => step + 1); return; }
+    if (!line) return;
+    const still = deskMode === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => { boot(line); setBootStep(step => step + 1); }, bootStep === 0 || still ? 0 : 380);
+    return () => clearTimeout(timer);
+  }, [intro, bootStep, catalog, model, mock, serviceError, deskMode, arrived, boot]);
+  // Until then the panels are hidden and out of the tab order (CSS reads `data-intro`).
+  useEffect(() => {
+    if (intro === 'done') delete document.documentElement.dataset.intro; else document.documentElement.dataset.intro = intro;
+    document.querySelectorAll('.stage, #orn, #pill').forEach(element => element.toggleAttribute('inert', intro !== 'done'));
+  }, [intro]);
   useEffect(() => { if (state.phase !== 'approving' && partsOpen === 'approve') setPartsOpen(null); }, [state.phase, partsOpen]);
   const openSheet = useCallback(() => setSheetOpen(true), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -94,7 +125,8 @@ export default function App() {
   const partsBom = partsOpen === 'approve' ? (pending?.stage === 'bom' ? pending.plan.bom : null) : partsOpen === 'edit' ? state.result?.bom ?? null : null;
   const menuTitle = active === 'projects' ? L.menu.projects : active === 'catalog' ? L.menu.catalog : L.menu.settingsTitle;
   return <LangContext.Provider value={i18n}>
-    <DeskScene logs={state.logs} result={state.result} phase={state.phase} agent={state.agent} completed={state.completed} nodes={state.nodes} onPrinted={printed} onOpen={openSheet} />
+    <DeskScene logs={state.logs} result={state.result} phase={state.phase} agent={state.agent} completed={state.completed} nodes={state.nodes} onPrinted={printed} onOpen={openSheet} intro={intro} onMode={setDeskMode} onArrived={onArrived} />
+    {intro !== 'done' && <Intro state={intro} mode={deskMode} catalog={catalog} onStart={() => setIntro('leaving')} />}
     <div className="brand" aria-label="Wirewise">wirewise<span>{L.brandSub}</span></div>
     <div className="lang-toggle" role="group" aria-label={L.lang.label}>{(['en', 'tr'] as const).map(code => <button key={code} type="button" lang={code} aria-pressed={lang === code} title={DICTS[code].lang[code]} onClick={() => changeLang(code)}>{code.toUpperCase()}</button>)}</div>
     <StatusPill phase={state.phase} demo={demo} mock={mock} />

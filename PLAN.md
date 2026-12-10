@@ -74,6 +74,18 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   the WebGL still renders at the screen's pixel ratio when MSAA is on (was 1.5×, up to 3×); the scope glow
   no longer uses `shadowBlur`; the paper animation repaints only the paper. Worst frame 367 → 83 ms,
   frames over 25 ms 30 → 11.
+- [x] Landing page (user decisions 2026-12-10: shown on every visit; "Try the demo" opens the live desk;
+  the boot lines are real; the page always opens in English, Turkish one click away). The 3D camera
+  starts on the monitor's screen, which fills the window; the landing page (`Intro.tsx`) sits on it in
+  the terminal's colours with faint PCB traces. "Try the demo" fades the words, the camera pulls back to
+  the desk in 2.2 s while the terminal boots (`$ maker boot`, catalog and board count, planner model,
+  desk mode, `✓ workshop ready`), then the panels come in. Phones and the 2D still skip the move.
+  Flight cost on Intel UHD 630: every shader is compiled behind the landing page (one frame of the desk
+  view first: 3.3 s of mid-flight compile stalls otherwise), moving frames at 60% resolution, shadow maps
+  drawn once, and the drawers and LEDs lost `transmission` (a second scene pass per frame): 8 → ~38 fps.
+  The move never skips: each frame advances at most 1/30 s, and a GPU too slow to draw it (software
+  WebGL, or under ~10 fps for two frames) shows a copy of the desk view kept at start, zoomed out from the
+  screen by the compositor (`#scene[data-flight]` = `3d` or `zoom`); without WebGL the 2D still zooms out.
 
 ### Go live (user decisions 2026-12-10)
 

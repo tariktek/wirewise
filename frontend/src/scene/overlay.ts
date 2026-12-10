@@ -18,7 +18,7 @@ export function createOverlay(canvas: HTMLCanvasElement) {
   let anchors: Anchors | null = null, logs: MonitorLine[] = [], L: Dict = DICTS.tr, cursor = true, paperK = 0, result: Result | null = null;
   let phase: Phase = 'idle', agent: AgentProgress | null = null, completed: string[] = [], nodes: Record<string, AgentNode> = {};
   // `dirty`: the terminal's words changed; `paperDirty`: the paper moved or changed.
-  let dirty = true, paperDirty = true, lastSecond = -1;
+  let dirty = true, paperDirty = true, moved = false, booting = false, lastSecond = -1;
   // The areas drawn last time. A redraw clears only what changed (and whatever overlaps it), so a
   // cursor blink does not repaint the paper and the paper rising does not repaint the terminal: less
   // of the canvas changes, so less of the blurred glass over it is blurred again.
@@ -51,12 +51,12 @@ export function createOverlay(canvas: HTMLCanvasElement) {
     tg.fillStyle = '#7f9c97'; tg.font = '500 24px "JetBrains Mono", monospace'; tg.fillText(L.desk.header, 120, 35);
     // Header status: the agent at work and the time, or what the desk waits for. The log below is the story.
     const elapsed = `${String(Math.floor(second / 60)).padStart(2, '0')}:${String(second % 60).padStart(2, '0')}`;
-    const status = working() && phase !== 'printing' && agent ? `${nodeName(L, agent.node)} · ${elapsed}` : L.desk.titles[phase];
-    const tone = phase === 'ready' ? '#46e3c8' : phase === 'idle' ? '#7f9c97' : '#ffb547';
+    const status = booting ? L.desk.booting : working() && phase !== 'printing' && agent ? `${nodeName(L, agent.node)} · ${elapsed}` : L.desk.titles[phase];
+    const tone = booting ? '#ffb547' : phase === 'ready' ? '#46e3c8' : phase === 'idle' ? '#7f9c97' : '#ffb547';
     tg.font = '600 24px "JetBrains Mono", monospace'; tg.textAlign = 'right';
     const statusW = Math.min(tg.measureText(status).width, 760);
     tg.fillStyle = tone; tg.fillText(status, 1206, 36, 760);
-    if (phase !== 'idle' && (phase === 'ready' || cursor)) { tg.beginPath(); tg.arc(1206 - statusW - 20, 28, 7, 0, 7); tg.fill(); }
+    if ((booting || phase !== 'idle') && (phase === 'ready' || cursor)) { tg.beginPath(); tg.arc(1206 - statusW - 20, 28, 7, 0, 7); tg.fill(); }
     tg.textAlign = 'left';
     trackFlow();
     // The terminal: the `$ maker run` line stays on top, then the run's newest lines wrapped to the
@@ -81,7 +81,8 @@ export function createOverlay(canvas: HTMLCanvasElement) {
     }
     const q = result && paperK > 0 ? quad() : null;
     const termBox = boxOf(anchors.screen), paperBox = q && boxOf([q.tl, q.tr, q.bl, q.br]);
-    let box = union(termChanged ? union(termDrawn, termBox) : null, paperDirty ? union(paperDrawn, paperBox) : null);
+    let box = union(termChanged || moved ? union(termDrawn, termBox) : null, paperDirty ? union(paperDrawn, paperBox) : null);
+    moved = false;
     // Whatever the cleared area touches is drawn again whole, so its edges are never painted twice.
     for (let pass = 0; pass < 2; pass++) { if (meets(box, termBox)) box = union(box, termBox); if (meets(box, paperBox)) box = union(box, paperBox); }
     paperDirty = false; termDrawn = termBox; paperDrawn = paperBox;
@@ -105,7 +106,15 @@ export function createOverlay(canvas: HTMLCanvasElement) {
   };
   const timer = setInterval(() => { if (!anchors || document.hidden) return; cursor = !cursor; dirty = true; draw(); }, 530);
   return {
-    setAnchors(value: Anchors | null) { anchors = value; canvas.dataset.anchored = value ? 'true' : 'false'; canvas.width = Math.round(innerWidth * devicePixelRatio); canvas.height = Math.round(innerHeight * devicePixelRatio); termDrawn = paperDrawn = null; dirty = paperDirty = true; draw(); },
+    setAnchors(value: Anchors | null) {
+      anchors = value; canvas.dataset.anchored = value ? 'true' : 'false';
+      const w = Math.round(innerWidth * devicePixelRatio), h = Math.round(innerHeight * devicePixelRatio);
+      // A new size clears the canvas; the same size (the camera moving) only moves what is drawn.
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; termDrawn = paperDrawn = null; dirty = true; } else moved = true;
+      paperDirty = true; draw();
+    },
+    /** While the landing page covers the desk, the monitor's header says the workshop is starting. */
+    setBooting(value: boolean) { if (value !== booting) { booting = value; dirty = true; draw(); } },
     setLogs(value: MonitorLine[]) { logs = value; dirty = true; draw(); },
     setStrings(value: Dict) { L = value; dirty = paperDirty = true; redrawPaper(); draw(); },
     setRun(value: { phase: Phase; agent: AgentProgress | null; completed: string[]; nodes: Record<string, AgentNode> }) { phase = value.phase; agent = value.agent; completed = value.completed; nodes = value.nodes; dirty = true; canvas.dataset.agentName = agent ? nodeName(L, agent.node) : ''; canvas.dataset.phase = phase; canvas.dataset.completedSteps = String(agent?.completed ?? 0); draw(); },

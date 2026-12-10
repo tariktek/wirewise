@@ -5,6 +5,15 @@ import path from 'node:path';
 // Both the one-shot run and the ask-first plan (the default) stream desk events.
 const deskStream = /\/api\/(recommend\/stream|plan)\?format=desk$/;
 
+/** Open the page and pass its landing page: the page always opens in English, so Turkish (the language
+ *  most tests read) is chosen on the landing page first, then "Try the demo" until the panels are in. */
+async function openDesk(page: import('@playwright/test').Page, url = '/', lang: 'tr' | 'en' = 'tr') {
+  await page.goto(url);
+  if (lang === 'tr') await page.locator('.lang-toggle').getByRole('button', { name: 'TR', exact: true }).click();
+  await page.locator('.intro-cta').click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', /./);
+}
+
 test('live monitor shows an in-flight agent while the scope animates without rerendering the desk', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const result = JSON.parse(fs.readFileSync('public/demo-events.json', 'utf8')).find((event: { type: string }) => event.type === 'done').data;
@@ -20,7 +29,7 @@ test('live monitor shows an in-flight agent while the scope animates without rer
       } }), { headers: { 'Content-Type': 'text/event-stream' } });
     };
   });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#loading')).toHaveCount(0);
   const renders = await page.locator('#scene').getAttribute('data-render-count');
   // At 1440x900 the left panel covers the scope: it shows one still frame, so the blurred glass is not
@@ -75,7 +84,7 @@ test('live monitor shows an in-flight agent while the scope animates without rer
 
 test('real mock stream drives the desk, report, schematic and PDF', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#loading')).toHaveCount(0);
   await expect(page.locator('#go')).toBeEnabled();
   await page.screenshot({ path: 'test-results/desk-idle-1440.png' });
@@ -116,7 +125,7 @@ test('25+ connections paginate, preserve rows, and never stamp an invalid plan',
   result.wiring.connections = Array.from({ length: 40 }, (_, i) => ({ ...original, note: `Bağlantı ${i + 1}: Türkçe karakterler şğüçöı ve gerçek pin bilgileri.` }));
   result.validation.wiring.errors = [{ code: 'TEST_ERROR', level: 'error', message: 'Invalid wiring for report test', instance_ids: [] }];
   await page.route(deskStream, route => route.fulfill({ contentType: 'text/event-stream', body: `event: done\ndata: ${JSON.stringify({ type: 'done', data: result })}\n\n` }));
-  await page.goto('/');
+  await openDesk(page);
   await page.getByRole('button', { name: 'Masaya gönder', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Proje çıktısı' })).toBeVisible();
   await expect.poll(() => page.locator('.a4').count()).toBeGreaterThan(1);
@@ -139,7 +148,7 @@ test('mobile + no WebGL stays usable, honors reduced motion and shows stream err
   });
   let attempts = 0;
   await page.route(deskStream, route => { attempts++; return route.fulfill({ contentType: 'text/event-stream', body: 'event: error\ndata: {"type":"error","message":"Sunucu bağlantısı kesildi"}\n\n' }); });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#loading')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Ne yapmak istiyorsun?' })).toBeVisible();
   await page.getByRole('button', { name: 'Masaya gönder', exact: true }).click();
@@ -160,7 +169,7 @@ test('mobile + no WebGL stays usable, honors reduced motion and shows stream err
 
 test('the preview starts closed with the schematic first, 3D and PCB marked as coming soon', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#loading')).toHaveCount(0, { timeout: 60000 });
   // The monitor shows the agents' progress on a desktop, so the left panel has no step list.
   await expect(page.locator('#left .steps')).toBeHidden();
@@ -184,7 +193,7 @@ test('the preview starts closed with the schematic first, 3D and PCB marked as c
 test('demo replays locally without a recommendation request', async ({ page }) => {
   let requests = 0; page.on('request', request => { if (/\/api\/(recommend|plan)/.test(request.url())) requests++; });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?demo=1');
+  await openDesk(page, '/?demo=1');
   await page.getByRole('button', { name: 'Demoyu oynat', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Proje çıktısı' })).toBeVisible();
   expect(requests).toBe(0);
@@ -198,7 +207,7 @@ test('five eval projects and an unknown part produce complete schematics', async
   const ids = ['greenhouse_irrigation', 'door_motion_alarm', 'robot_araba_tr', 'led_effects', 'plant_monitor_pico'];
   let result: any;
   await page.route(deskStream, route => route.fulfill({ contentType: 'text/event-stream', body: `event: done\ndata: ${JSON.stringify({ type: 'done', data: result })}\n\n` }));
-  await page.goto('/');
+  await openDesk(page);
   await page.locator('#previewToggle').click();
   for (const id of ids) {
     const data = cases.find((entry: { id: string }) => entry.id === id);
@@ -226,7 +235,7 @@ test('desktop WebGL failure preserves the desk, live run and printable report', 
       return original.call(this, type as '2d', ...args as []) as never;
     } as typeof original;
   });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('.fallback-label')).toBeVisible();
   await expect(page.locator('#scene')).toBeHidden();
   // The monitor overlay is placed on the 2D still, so the agent flow still shows.
@@ -243,7 +252,7 @@ test('ask first: the spec writer\'s questions pause the plan and the answers res
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const bodies: { url: string; body: unknown }[] = [];
   page.on('request', request => { if (request.url().includes('/api/plan')) bodies.push({ url: request.url(), body: request.postDataJSON() }); });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#go')).toBeEnabled();
   // The offline spec writer asks how a keyboard should connect when the text does not say.
   await page.locator('#desc').fill('Bilgisayarım için 4 tuşlu bir makro klavye yapmak istiyorum, tuşlara basınca kısayol göndersin.');
@@ -270,7 +279,7 @@ test('ask first: the spec writer\'s questions pause the plan and the answers res
 
 test('ask first goes on by itself when the spec has no questions, and can be turned off', async ({ page }) => {
   const plans: string[] = []; page.on('request', request => { if (/\/api\/(plan|recommend)/.test(request.url())) plans.push(new URL(request.url()).pathname); });
-  await page.goto('/');
+  await openDesk(page);
   await page.locator('#go').click();
   await expect(page.getByRole('dialog', { name: 'Proje çıktısı' })).toBeVisible();
   expect(plans[0]).toBe('/api/plan'); expect(plans[1]).toMatch(/\/resume$/);
@@ -292,7 +301,7 @@ test('parts approval: the plan pauses with its parts, an edited list resumes it'
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const bodies: { url: string; body: any }[] = [];
   page.on('request', request => { if (request.url().includes('/api/plan')) bodies.push({ url: request.url(), body: request.postDataJSON() }); });
-  await page.goto('/');
+  await openDesk(page);
   await openSettings(page);
   await page.locator('#approve-parts').selectOption('approve');
   await page.keyboard.press('Escape');
@@ -335,7 +344,7 @@ test('edit parts after a plan: swap or remove, then re-plan the wiring; learned 
   await page.route(deskStream, route => route.fulfill({ contentType: 'text/event-stream', body: `event: done\ndata: ${JSON.stringify({ type: 'done', data: result })}\n\n` }));
   let wiringBody: any = null;
   page.on('request', r => { if (r.url().endsWith('/api/wiring')) wiringBody = r.postDataJSON(); });
-  await page.goto('/');
+  await openDesk(page);
   await page.locator('#go').click();
   await expect(page.getByRole('dialog', { name: 'Proje çıktısı' })).toBeVisible();
   // The report names what each agent did and marks the unchecked learned part.
@@ -357,12 +366,29 @@ test('edit parts after a plan: swap or remove, then re-plan the wiring; learned 
   expect(errors).toEqual([]);
 });
 
-test('the whole desk works in English, and the language choice is kept', async ({ page }) => {
+test('the page opens in English every time, behind a landing page, and the whole desk works in English', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+  // A Turkish browser that chose Turkish before still opens in English (user decision, 2026-12-10).
+  await page.addInitScript(() => localStorage.setItem('ww-lang', 'tr'));
   await page.goto('/');
-  await page.getByRole('group', { name: 'Dil' }).getByRole('button', { name: 'EN' }).click();
-  await expect(page.getByRole('heading', { name: 'What do you want to build?' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { name: 'Describe the idea. The desk wires it.' })).toBeVisible();
+  await expect(page.locator('.intro-meta')).toContainText(/\d+ parts/);
+  // The desk's panels wait behind the landing page, out of the tab order.
+  await expect(page.locator('.stage')).toHaveAttribute('inert', '');
+  await page.getByRole('button', { name: 'Try the demo' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', /./);
+  await expect(page.locator('#intro')).toHaveCount(0);
+  // The camera moved: drawn in 3D, or (software WebGL here) the kept desk view zoomed out.
+  await expect(page.locator('#scene')).toHaveAttribute('data-flight', /^(3d|zoom)$/);
+  await expect(page.locator('.stage')).not.toHaveAttribute('inert', '');
+  // The terminal booted with what really loaded.
+  await expect(page.locator('.activity li').first()).toHaveText('$ maker boot');
+  await expect(page.locator('.activity li').filter({ hasText: /^catalog · \d+ parts, \d+ boards$/ })).toHaveCount(1);
+  await expect(page.locator('.activity li').filter({ hasText: 'planner · offline (mock)' })).toHaveCount(1);
+  await expect(page.locator('.activity li').filter({ hasText: /^desk · / })).toHaveCount(1);
+  await expect(page.locator('.activity li').last()).toHaveText('✓ workshop ready');
+  await expect(page.getByRole('heading', { name: 'What do you want to build?' })).toBeVisible();
   await expect(page.locator('#desc')).toHaveValue(/greenhouse/);
   await expect(page.locator('#pill')).toContainText('Workshop ready');
   await page.getByRole('button', { name: 'Send to the desk', exact: true }).click();
@@ -378,11 +404,13 @@ test('the whole desk works in English, and the language choice is kept', async (
   await expect(page.locator('.activity li').filter({ hasText: '[parts] Checks passed' })).toHaveCount(1);
   await expect(page.locator('.activity')).not.toContainText('Kontrol tamamlandı');
   await page.screenshot({ path: 'test-results/desk-en.png' });
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'What do you want to build?' })).toBeVisible();
+  // Choosing Turkish works, and the next visit is English again, landing page first.
   await openSettings(page, 'Settings');
   await page.locator('#lang').selectOption('tr');
   await expect(page.getByRole('heading', { name: 'Atölye ayarları' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Try the demo' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -395,7 +423,7 @@ test('failed generations and rate limits are worded in the page language, and th
       : route.fulfill({ status: 429, contentType: 'application/json', body: '{"detail":"Too many requests: try again in a minute."}' });
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await openDesk(page);
   await expect(page.locator('#loading')).toHaveCount(0);
   await expect(page.locator('#left .notice')).toContainText('yapay zekâ modeli');
   await page.getByRole('button', { name: 'Masaya gönder', exact: true }).click();

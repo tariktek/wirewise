@@ -11,7 +11,7 @@ export const runSlug = (description: string) => description.toLocaleLowerCase('t
 type State = { phase: Phase; agent: AgentProgress | null; nodes: Record<string, AgentNode>; bom: Bom | null; wiring: Wiring | null; validation: Validation | null; result: Result | null; logs: LogLine[]; error: ErrorInfo | null; completed: string[]; description: string; pending: Pending | null };
 const initial: State = { phase: 'idle', agent: null, nodes: {}, bom: null, wiring: null, validation: null, result: null, logs: [{ key: 'idle', level: 'ok' }], error: null, completed: [], description: '', pending: null };
 type Action = Exclude<StreamEvent, { type: 'agent' } | { type: 'error' }> | (Extract<StreamEvent, { type: 'agent' }> & { at: number })
-  | { type: 'fail'; error: ErrorInfo } | { type: 'start'; description: string } | { type: 'resume' } | { type: 'replan' } | { type: 'printed' } | { type: 'restore'; result: Result; description: string };
+  | { type: 'fail'; error: ErrorInfo } | { type: 'start'; description: string } | { type: 'resume' } | { type: 'replan' } | { type: 'printed' } | { type: 'restore'; result: Result; description: string } | { type: 'boot'; line: LogLine };
 const log = (state: State, line: LogLine): LogLine[] => [...state.logs.slice(-199), line];
 /** Track each node for the monitor's agent flow: starts, repairs sent back, skips. */
 function trackNode(nodes: Record<string, AgentNode>, node: string, change: (old: AgentNode) => AgentNode) {
@@ -45,6 +45,8 @@ function reducer(state: State, event: Action): State {
     case 'done': return { ...state, phase: 'printing', nodes: settle(state.nodes), result: event.data, bom: event.data.bom, wiring: event.data.wiring, validation: event.data.validation };
     case 'printed': return { ...state, phase: 'ready', completed: ['parts', 'wiring', 'validate', 'print'], logs: log(state, { key: 'printed', level: 'ok' }) };
     case 'fail': return { ...state, phase: 'error', pending: null, nodes: settle(state.nodes), error: event.error, logs: log(state, { key: 'error', level: 'warn', error: event.error }) };
+    // The opening boot lines replace the idle line; once a run has started they are not added.
+    case 'boot': return state.phase !== 'idle' ? state : { ...state, logs: state.logs.length === 1 && state.logs[0].key === 'idle' ? [event.line] : log(state, event.line) };
     case 'restore': return { ...initial, phase: 'ready', description: event.description, result: event.result, bom: event.result.bom, wiring: event.result.wiring, validation: event.result.validation, completed: ['parts', 'wiring', 'validate', 'print'] };
   }
 }
@@ -146,5 +148,5 @@ export function useRunStore() {
   };
   const printed = useCallback(() => { busyRef.current = false; dispatch({ type: 'printed' }); }, []);
   const cancel = () => { controller.current?.abort(); busyRef.current = false; dispatch({ type: 'fail', error: { code: 'cancelled' } }); };
-  return { state, busy, start, answer, approveParts, replan, cancel, printed, restore: (result: Result, description: string) => dispatch({ type: 'restore', result, description }) };
+  return { state, busy, start, answer, approveParts, replan, cancel, printed, restore: (result: Result, description: string) => dispatch({ type: 'restore', result, description }), boot: useCallback((line: LogLine) => dispatch({ type: 'boot', line }), []) };
 }
