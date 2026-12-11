@@ -29,15 +29,32 @@
   // ------------------------------------------------------------------------------------------
   // Model: instances, edges, board pins
   // ------------------------------------------------------------------------------------------
-  function buildModel(resp, pinout, catalog, style = 'schematic') {
+  // A second board (a companion computer beside the main board) is drawn as a part: a box with the pins the
+  // wiring uses, typed from its pinout's capabilities.
+  const BOARD_PIN_TYPE = [['ground', 'ground'], ['power', 'power_in'], ['csi', 'csi'], ['uart_tx', 'uart_tx'],
+    ['uart_rx', 'uart_rx'], ['i2c_sda_default', 'i2c_sda'], ['i2c_scl_default', 'i2c_scl']];
+  function boardAsPart(bc, po, comp, resp) {
+    const used = new Set();
+    [...(resp.wiring.connections || []), ...(resp.wiring.power_connections || [])].forEach(c =>
+      [c.from, c.to].forEach(r => { if (r.instance_id === bc.instance_id) used.add(r.pin); }));
+    const names = [...new Set(po.pins.map(p => p.name))].filter(n => used.has(n));
+    const typeOf = caps => (BOARD_PIN_TYPE.find(([cap]) => caps.includes(cap)) || [0, 'digital_io'])[1];
+    return { ...(comp || {}), id: bc.id, name: (comp && comp.name) || bc.name || bc.id, category: 'board', provides: [],
+      pins: names.map(n => ({ name: n, type: typeOf(po.pins.find(p => p.name === n).caps) })) };
+  }
+
+  function buildModel(resp, pinout, catalog, style = 'schematic', boards = {}) {
     // The board sits in the middle; a plan without one (a plain circuit) puts its main part there instead
-    // (resp.layout_hub: the main IC or the supply), drawn from the drawing-only pinout the server gives it.
-    const boardBc = resp.bom.components.find(c => (catalog[c.id] || {}).category === 'board')
+    // (resp.layout_hub: the main board, the main IC or the supply), drawn from the pinout given.
+    const isBoard = c => (catalog[c.id] || {}).category === 'board';
+    const boardBc = resp.bom.components.find(c => c.instance_id === resp.layout_hub && isBoard(c))
+      || resp.bom.components.find(isBoard)
       || resp.bom.components.find(c => c.instance_id === resp.layout_hub);
     const boardIid = boardBc ? boardBc.instance_id : 'board';
     const inst = {};
     resp.bom.components.forEach(bc => {
-      const comp = catalog[bc.id];
+      let comp = catalog[bc.id];
+      if (bc.instance_id !== boardIid && isBoard(bc) && boards[bc.id]) comp = boardAsPart(bc, boards[bc.id], comp, resp);
       if (bc.instance_id !== boardIid && comp && comp.pins.length) inst[bc.instance_id] = { iid: bc.instance_id, comp, bc };
     });
     const pinType = (i, p) => { const c = inst[i]; const pin = c && c.comp.pins.find(x => x.name === p); return pin ? pin.type : null; };
@@ -499,8 +516,8 @@
     return best;
   }
 
-  function check(resp, pinout, catalog, style = 'schematic') {
-    return bestLayout(buildModel(resp, pinout, catalog, style)).issues;
+  function check(resp, pinout, catalog, style = 'schematic', boards = {}) {
+    return bestLayout(buildModel(resp, pinout, catalog, style, boards)).issues;
   }
 
   // ------------------------------------------------------------------------------------------
@@ -677,10 +694,10 @@
   // ------------------------------------------------------------------------------------------
   // Controller: render, hover, select, zoom/pan, export
   // ------------------------------------------------------------------------------------------
-  function render(host, { resp, pinout, catalog, t, describeWire, onSelect, style = 'schematic', title = '', date = '' }) {
+  function render(host, { resp, pinout, catalog, t, describeWire, onSelect, style = 'schematic', title = '', date = '', boards = {} }) {
     if (host._wwAbort) host._wwAbort.abort();  // drop the window listeners of the previous render
     const ac = (host._wwAbort = new AbortController());
-    const m = buildModel(resp, pinout, catalog, style);
+    const m = buildModel(resp, pinout, catalog, style, boards);
     const { L, issues } = bestLayout(m);
     host.innerHTML = draw(m, L, resp, t, { title, date }) + '<div class="tip" hidden></div>';
     const svg = host.querySelector('svg'), tip = host.querySelector('.tip');

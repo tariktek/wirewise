@@ -6,10 +6,12 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
+from app import devices
 from app.catalog import Catalog, get_catalog
 from app.models import (Bom, BomComponent, Component, Constraints, PartRequest, ValidationIssue,
                         ValidationResult)
 from app.units import parse_value
+from app.wiring_validator import is_companion
 
 HIGH_CURRENT_MA = 300
 USB_BUDGET_MA = 500
@@ -35,8 +37,14 @@ class _Ctx:
         self.architecture = architecture or ("mcu_less" if self.constraints.board == "none" else "mcu")
         self.parts = [_Part(bc, catalog.get(bc.id)) for bc in bom.components if bc.id in catalog]
         boards = [p for p in self.parts if p.comp.category == "board"]
-        self.board = boards[0] if boards else None
-        self.others = [p for p in self.parts if p is not self.board and p.comp.category != "board"]
+        # The main board (microcontroller / flight controller) and, in one device, a companion computer wired
+        # to it (a Linux board: Raspberry Pi beside a Pixhawk or an Arduino).
+        self.board = next((p for p in boards if not is_companion(p.comp)), boards[0] if boards else None)
+        rest = [p for p in boards if p is not self.board]
+        self.companion = rest[0] if len(rest) == 1 and is_companion(rest[0].comp) and self.board.bc.quantity == 1 \
+            and rest[0].bc.quantity == 1 and not is_companion(self.board.comp) else None
+        self.boards = [p for p in (self.board, self.companion) if p is not None]
+        self.others = [p for p in self.parts if p.comp.category != "board"]
         self.provided = {f for p in self.parts for f in p.comp.provides}
 
     @property
@@ -166,9 +174,13 @@ def _boards(ctx: _Ctx) -> list[ValidationIssue]:
                        "(timer, comparator, logic, transistor, switch).", [p.bc.instance_id]) for p in boards]
     if not boards:
         return [_issue("error", "NO_BOARD", "The BOM has no development board.")]
+    if ctx.companion is not None:
+        return []  # main board + companion computer, wired to each other
     if len(boards) > 1 or boards[0].bc.quantity > 1:
         return [_issue("warning", "MULTIPLE_BOARDS",
-                       "More than one board; only the first is used for wiring.",
+                       "More than one board. A second board is planned only as a companion computer (a Linux "
+                       "board such as a Raspberry Pi) wired to one microcontroller or flight controller; units "
+                       "that are not wired to each other (transmitter and receiver) are separate devices.",
                        [p.bc.instance_id for p in boards])]
     return []
 
@@ -239,32 +251,33 @@ def _adc(ctx: _Ctx) -> list[ValidationIssue]:
                  for p in needers)
     if not needed:
         return []
-    facts = ctx.catalog.board_facts(ctx.board.bc.id)
-    available = facts["adc_channels_with_wifi"] if ctx.uses_wifi else facts["adc_channels"]
+    facts = [ctx.catalog.board_facts(b.bc.id) for b in ctx.boards if b.bc.id in ctx.catalog.pinouts]
+    available = sum(f["adc_channels_with_wifi"] if ctx.uses_wifi else f["adc_channels"] for f in facts)
     if needed <= available:
         return []
-    why = " usable while WiFi is on" if ctx.uses_wifi and facts["adc_channels"] != available else ""
+    why = " usable while WiFi is on" if ctx.uses_wifi and sum(f["adc_channels"] for f in facts) != available else ""
+    names = " and ".join(b.comp.name for b in ctx.boards)
     return [_issue("error", "INSUFFICIENT_ADC",
-                   f"{needed} analog input(s) needed but {ctx.board.comp.name} has {available} ADC channel(s){why}.",
-                   [p.bc.instance_id for p in needers])]
+                   f"{needed} analog input(s) needed but {names} {'have' if ctx.companion else 'has'} {available} "
+                   f"ADC channel(s){why}.", [p.bc.instance_id for p in needers])]
 
 
 def _missing_interface(ctx: _Ctx) -> list[ValidationIssue]:
     if not ctx.board:
         return []
-    board_id = ctx.board.bc.id
-    po = ctx.catalog.pinout(board_id)
-    has = {
-        "i2s": bool(po and po.pins_with("i2s_capable")),
-        "csi": "csi" in ctx.board.comp.provides,
-        "camera": "camera" in ctx.board.comp.provides,
+    pinouts = [ctx.catalog.pinout(b.bc.id) for b in ctx.boards]
+    has = {  # a camera on the companion computer is fine: it is wired there
+        "i2s": any(po and po.pins_with("i2s_capable") for po in pinouts),
+        "csi": any("csi" in b.comp.provides for b in ctx.boards),
+        "camera": any("camera" in b.comp.provides for b in ctx.boards),
     }
+    names = " or ".join(b.comp.name for b in ctx.boards)
     issues = []
     for p in ctx.others:
         for need in p.comp.needs:
             if need in has and not has[need]:
                 issues.append(_issue("error", "MISSING_INTERFACE",
-                                     f"{p.comp.name} needs {need.upper()} but {ctx.board.comp.name} has none.",
+                                     f"{p.comp.name} needs {need.upper()} but {names} has none.",
                                      [p.bc.instance_id]))
     return issues
 
@@ -276,12 +289,16 @@ def _uart(ctx: _Ctx) -> list[ValidationIssue]:
     # A part with several analog outputs (e.g. a 2-axis joystick) needs one channel per output.
     needed = sum(p.bc.quantity * max(1, sum(pin.type == "analog_out" and pin.required for pin in p.comp.pins))
                  for p in needers)
-    available = ctx.catalog.pinout(ctx.board.bc.id).uart_count
+    pinouts = [ctx.catalog.pinout(b.bc.id) for b in ctx.boards if b.bc.id in ctx.catalog.pinouts]
+    # The link between the main board and its companion takes one UART at each end.
+    available = max(0, sum(po.uart_count for po in pinouts) - (2 if ctx.companion else 0))
     if needed <= available:
         return []
+    names = " and ".join(b.comp.name for b in ctx.boards)
     return [_issue("warning", "UART_SHORTAGE",
-                   f"{needed} UART device(s) but {ctx.board.comp.name} has {available} free hardware UART(s); "
-                   "a software UART or another board may be needed.", [p.bc.instance_id for p in needers])]
+                   f"{needed} UART device(s) but {names} {'have' if ctx.companion else 'has'} {available} free "
+                   "hardware UART(s)" + (" besides their link" if ctx.companion else "")
+                   + "; a software UART or another board may be needed.", [p.bc.instance_id for p in needers])]
 
 
 def _high_current(ctx: _Ctx) -> list[ValidationIssue]:
@@ -296,8 +313,7 @@ def _high_current(ctx: _Ctx) -> list[ValidationIssue]:
 
 
 def _total_typ_ma(ctx: _Ctx) -> float:
-    board = [ctx.board] if ctx.board else []
-    return sum(p.comp.typ_current_ma * p.bc.quantity for p in board + ctx.others)
+    return sum(p.comp.typ_current_ma * p.bc.quantity for p in ctx.boards + ctx.others)
 
 
 def _power_budget(ctx: _Ctx) -> list[ValidationIssue]:
@@ -320,10 +336,10 @@ def _battery_runtime(ctx: _Ctx) -> list[ValidationIssue]:
     if total <= 0:
         return []
     hours = capacity * 0.8 / total  # ~80% usable capacity
-    when = f"~{hours:.0f} h" if hours < 48 else f"~{hours / 24:.1f} days"
+    when = f"~{hours * 60:.0f} min" if hours < 1 else f"~{hours:.0f} h" if hours < 48 else f"~{hours / 24:.1f} days"
     return [_issue("info", "BATTERY_RUNTIME",
-                   f"Rough runtime {when} ({capacity:.0f} mAh at ~{total:.0f} mA average, no sleep modes). "
-                   "Deep sleep can extend this a lot.", [p.bc.instance_id for p in batteries])]
+                   f"Rough runtime {when} ({capacity:.0f} mAh at ~{total:.0f} mA average, no sleep modes)."
+                   + (" Deep sleep can extend this a lot." if hours >= 1 else ""), [p.bc.instance_id for p in batteries])]
 
 
 def _supply(ctx: _Ctx) -> list[ValidationIssue]:
@@ -408,9 +424,23 @@ RULES = [
 def validate_bom(bom: Bom, catalog: Catalog | None = None, constraints: Constraints | None = None,
                  architecture: str | None = None) -> ValidationResult:
     """`architecture`: "mcu" (a board is required), "mcu_less" (a board is refused: architecture lock) or
-    None (from the form: board "none" means mcu_less, anything else mcu)."""
-    ctx = _Ctx(bom, catalog or get_catalog(), constraints, architecture)
+    None (from the form: board "none" means mcu_less, anything else mcu). A plan of separate devices is
+    checked device by device (`app.devices`)."""
+    catalog = catalog or get_catalog()
+    if devices.is_multi(bom):
+        issues = devices.unassigned_parts(bom) + devices.unpaired_radios(bom, catalog)
+        names = devices.device_names(bom)
+        for d in bom.devices:
+            issues += devices.tag(_bom_issues(devices.split_bom(bom, d.id), catalog, constraints, architecture),
+                                  names[d.id])
+        return ValidationResult.from_issues(issues)
+    return ValidationResult.from_issues(_bom_issues(bom, catalog, constraints, architecture))
+
+
+def _bom_issues(bom: Bom, catalog: Catalog, constraints: Constraints | None,
+                architecture: str | None) -> list[ValidationIssue]:
+    ctx = _Ctx(bom, catalog, constraints, architecture)
     issues: list[ValidationIssue] = []
     for rule in RULES:
         issues.extend(rule(ctx))
-    return ValidationResult.from_issues(issues)
+    return issues

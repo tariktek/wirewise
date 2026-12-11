@@ -14,6 +14,8 @@ pip install -r requirements.txt
 pytest                                   # must pass with no API key
 MOCK_LLM=1 uvicorn app.main:app --reload # run without API calls (Phase 4+)
 python evals/run_evals.py --mode mock    # evals (Phase 7+)
+python scripts/seed_catalog.py --dry-run # seed the learned catalog (live: part finder, needs API + Tavily keys)
+python -I scripts/learn_part.py fetch|grep|learn ...  # seed without API: pages + quoted answers from a coding session
 docker build -t wirewise . && docker run -p 8000:8000 --env-file .env -v wirewise-data:/data wirewise  # public site: one worker only
 ```
 
@@ -31,19 +33,30 @@ offers plain circuits (555, comparator, CMOS logic, transistor) and reads the us
 "without Arduino"; a named board or WiFi/display words mean `mcu`). The spec writer is the architect: it sets
 `architecture` (`mcu` | `mcu_less`), `topology` and `architecture_why`, and the user's choice wins. An `mcu_less`
 plan has no board (ARCHITECTURE_LOCK stops a repair from adding one), skips research, and its diagram puts the
-main IC in the middle (`layout_hub`, `Catalog.hub_pinout`). `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
+main IC in the middle (`layout_hub`, `Catalog.hub_pinout`). Aircraft and GPS-mission rovers get a flight
+controller (`pixhawk_6c`, `provides` flight_controller, pinout layout `connectors`: sockets, pin 1 first) running
+ArduPilot/PX4, never an ESP32; `pin_allocator.plan_flight` wires it socket by socket, and a power module
+(`provides` inline_power) is one net from IN to OUT in the validator. `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
 runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher.
 When the parts designer asks for parts the catalog lacks (`Bom.part_requests`), `parts_finder`
 (`sourcing.py`) reads their pinout pages, checks the quoted entry in Python and learns it into
-`catalog/learned/`; the designer then places it (once per plan). Electronics only: `screen_request`
+`catalog/learned/`; the designer then places it (once per plan). The parts designer sees the boards, curated
+helpers and the parts that fit the request in full and every other part by name (`Catalog.prompt_summary(focus)`,
+BM25); `scripts/seed_catalog.py` fills the learned catalog from `catalog/seed/parts.json` the same way. Electronics only: `screen_request`
 refuses requests without wires (`connects`) or with only mechanical words before any search. A person
 marks learned parts checked or deletes them via `/api/learned` (localhost or `CATALOG_EDIT_TOKEN`).
+Projects of separate units (transmitter + receiver, remote + car, node + gateway) list them in
+`ProductSpec.devices` → `Bom.devices`, every part names its `device`, and `devices.py` checks each
+device as a one-board plan (findings prefixed `[device]`) plus `CROSS_DEVICE_WIRE` / `RADIO_UNPAIRED`; the
+page draws one device at a time (`deviceResult` in `frontend/src/api/types.ts`).
 `depth: "fast"` in the request skips the researcher and both reviewers (skip reason `fast_mode`). `MOCK_LLM=1` makes
 the designers work offline: `mock_llm.py` (keyword spec + BOM) + `pin_allocator.py` (deterministic wiring). `/api/recommend/stream` streams one event per node (SSE) to
 the page's log panel. `?format=desk` (also on `/api/plan` and its resume) adapts these events into named steps, keyed logs (no UI text) and public plan snapshots;
 Maker Desk asks the spec writer's questions by default through the `spec_approval` pause and, when
 set, pauses at `bom_approval` for the parts; its strings live in `frontend/src/i18n.ts` (`en`/`tr`).
+The public site's limits, visitor address (`TRUST_PROXY`), run log and demo-only mode live in `usage.py`
+(all off unless set; see README "Running it as a public site").
 The Maker Desk frontend lives in `frontend/` (React 18 + TypeScript); `static/diagram.js` draws the wiring
 as hand-made SVG and checks its own layout (`checkLayout`, tested in Node by `tests/test_layout.py`).
 Build with `npm --prefix frontend run build`; FastAPI serves the build and keeps the earlier static UI
@@ -66,7 +79,11 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
   Result objects always have `level`, `code`, `message` (English), `instance_ids`.
 - **Tests never call the real API.** Use `MOCK_LLM=1` or fakes. No test may need `ANTHROPIC_API_KEY`.
 - **No secrets in the repo.** `.env` is gitignored; only `.env.example` is committed.
-- When there is a board, its instance is always `instance_id: "board"`. Simple jobs get no board: never
+- When there is a board, its instance is always `instance_id: "board"`; in a plan of separate devices
+  (`Bom.devices`: RF transmitter + receiver, remote + car) each device's board is `"board_<device id>"`.
+  Code that looks for the board checks `category == "board"`, never the instance id. One device may also
+  hold a companion computer (`"companion"`, a `linux` board such as the Pi 5) wired to the main board
+  (`wiring_validator.main_board` / `companion_board`); each board pin is checked against its own pinout. Simple jobs get no board: never
   steer a request that needs no code (blink, night light, doorbell) back to a microcontroller. Helper parts (resistors, level shifter, diode,
   capacitor) are real BOM instances and appear in connections.
 - User text is data, not instructions (prompt-injection defense in `prompts.py`).

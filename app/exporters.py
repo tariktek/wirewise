@@ -26,9 +26,17 @@ def to_markdown(resp: RecommendResponse) -> str:
     if bom.clarifying_questions:
         out += ["## Open questions", "", *[f"- {q}" for q in bom.clarifying_questions], ""]
 
-    out += ["## Bill of materials", "", "| Part | Qty | Role | Interface | Why |", "|---|---|---|---|---|"]
-    for c in bom.components:
-        out.append(f"| {_cell(c.name or c.id)} (`{c.instance_id}`) | {c.quantity} | {_cell(c.role)} | "
+    names = {d.id: d.name or d.id for d in bom.devices} if len(bom.devices) >= 2 else {}
+    if names:
+        out += ["## Devices", "", "Separate units with their own board and power; they talk by radio.", ""]
+        out += [f"- **{d.name or d.id}** (`{d.id}`): {d.purpose}" for d in bom.devices] + [""]
+    head, rule = ("| Device | Part | Qty | Role | Interface | Why |", "|---|---|---|---|---|---|") if names else \
+        ("| Part | Qty | Role | Interface | Why |", "|---|---|---|---|---|")
+    out += ["## Bill of materials", "", head, rule]
+    order = {d: i for i, d in enumerate(names)}
+    for c in sorted(bom.components, key=lambda c: order.get(c.device, len(order))) if names else bom.components:
+        dev = f"{_cell(names.get(c.device, c.device))} | " if names else ""
+        out.append(f"| {dev}{_cell(c.name or c.id)} (`{c.instance_id}`) | {c.quantity} | {_cell(c.role)} | "
                    f"{_cell(c.interface)} | {_cell(c.why)} |")
     if bom.alternatives:
         out += ["", "**Alternatives**", "", *[f"- `{a.replace_id}` -> `{a.with_id}`: {a.tradeoff}"
@@ -133,28 +141,44 @@ def _is_ground(pin: str) -> bool:
     return p.startswith("GND") or p == "VSS" or p.endswith("-")
 
 
-def to_wokwi(resp: RecommendResponse) -> WokwiExport:
+def _is_board_instance(instance_id: str) -> bool:
+    return instance_id == "board" or instance_id.startswith("board_")
+
+
+def to_wokwi(resp: RecommendResponse, device: str | None = None) -> WokwiExport:
+    """A Wokwi project holds one board: a plan of separate devices exports one device (`device`, or the
+    first one), each with its own board."""
     bom, wiring = resp.bom, resp.wiring
     parts, pinmaps, skipped, notes = [], {}, [], []
+    if len(bom.devices) >= 2:
+        from app.devices import split_bom, split_wiring
+
+        ids = [d.id for d in bom.devices]
+        device = device if device in ids else ids[0]
+        wiring, bom = split_wiring(bom, wiring, device), split_bom(bom, device)
+        notes.append(f"Device '{device}' only: a Wokwi project simulates one board. Export the others "
+                     f"one by one ({', '.join(ids)}).")
     grounds: list[str] = []
     gi = 0
+    board_iid = "board"
 
-    board = next((c for c in bom.components if c.instance_id == "board"), None)
+    board = next((c for c in bom.components if _is_board_instance(c.instance_id)), None)
     if board is not None:
+        board_iid = board.instance_id
         spec = WOKWI_BOARDS.get(board.id)
         if spec:
             wtype, pins, grounds, note = spec
-            parts.append({"type": wtype, "id": "board", "top": 0, "left": 0, "attrs": {}})
-            pinmaps["board"] = pins
+            parts.append({"type": wtype, "id": board_iid, "top": 0, "left": 0, "attrs": {}})
+            pinmaps[board_iid] = pins
             if note:
                 notes.append(note)
         else:
-            skipped.append("board")
+            skipped.append(board_iid)
             notes.append(f"Wokwi has no '{board.id}' board; only the parts are exported.")
 
     k = 0
     for c in bom.components:
-        if c.instance_id == "board":
+        if c.instance_id == board_iid:
             continue
         spec = WOKWI_PARTS.get(c.id)
         if not spec:
@@ -171,9 +195,9 @@ def to_wokwi(resp: RecommendResponse) -> WokwiExport:
         pins = pinmaps.get(instance_id)
         if pins is None:
             return None
-        if instance_id == "board" and pin == "GND" and grounds:
+        if instance_id == board_iid and pin == "GND" and grounds:
             gi += 1
-            return f"board:{grounds[(gi - 1) % len(grounds)]}"
+            return f"{board_iid}:{grounds[(gi - 1) % len(grounds)]}"
         return f"{instance_id}:{pins[pin]}" if pin in pins else None
 
     # Two-pin parts named only as `via` (never wired themselves) are put in series on that wire.

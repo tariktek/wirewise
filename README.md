@@ -317,8 +317,23 @@ docker run -p 8000:8000 --env-file .env -v wirewise-data:/data wirewise
   lost on every redeploy. They stay marked unverified until a person checks them.
 - **Set `CATALOG_EDIT_TOKEN`.** Without it only a browser on the server itself may check or delete
   learned parts, and a request that came through a proxy never counts as local.
-- **Behind a proxy**, the image trusts `X-Forwarded-For` (`FORWARDED_ALLOW_IPS=*`) so the rate limit
-  counts visitors, not the proxy. If the container can be reached directly, set it to the proxy's address.
+- **Visitor address.** The app reads it itself (`app/usage.py`): `TRUST_PROXY=platform` takes the
+  address the hosting platform's proxy appended to `X-Forwarded-For` (never the left side, which a
+  visitor can write), `TRUST_PROXY=cloudflare` also trusts `CF-Connecting-IP`, but only when the request
+  came from a Cloudflare edge address. Empty = the socket's address (no proxy).
+- **Limits** (all off unless set): `PLANS_PER_VISITOR_PER_DAY` (signed cookie), `PLANS_PER_IP_PER_DAY`
+  (salted, daily-rotating address hash; no raw address is stored), `DAILY_BUDGET_USD` (estimated model
+  cost for the whole site), `MAX_CONCURRENT_PLANS`. A plan counts when it starts, a resume does not, a
+  failed plan is given back; the day ends at midnight Istanbul time. Over a limit the API answers 429
+  with a `code` the page words in English or Turkish, and the page shows the plans left today. Set
+  `VISITOR_SECRET` so cookies survive a restart.
+- **Collecting plans for a test period.** `COLLECT_RUNS=1` appends each plan (description, settings,
+  answers, parts, wiring, checks, time, cost, hashed visitor) and each 👍/👎 to `/data/runs.jsonl`; the
+  page says so by the send button and links the privacy page (`/privacy`). Export with
+  `python evals/export_runs.py runs.jsonl`. Afterwards `DEMO_ONLY=1` keeps the site up with no model
+  calls: the page only replays the recorded demo.
+- **Share card.** Set `PUBLIC_URL` (e.g. `https://wirewise.app`) so the Open Graph / X tags carry absolute
+  URLs to `/og.png`; check the card with LinkedIn's Post Inspector after deploying.
 - **Use a paid key on a public site.** On Google's free Gemini tier the prompts may be used to improve
   Google's models and the quota runs out quickly; set a spending limit in the provider's console.
 - Failed generations show visitors a short message; the details go to the server log only.

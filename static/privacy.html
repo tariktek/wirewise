@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120f0c">
+<title>Privacy · Wirewise</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#120f0c;--ink:#efe6d8;--dim:#b9ab96;--line:#3a3027;--accent:#f2b84b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px max(16px,5vw) 64px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.01em}
+.langs button{background:none;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:20px;margin:32px 0 8px}
+p,li{color:var(--ink)}
+.lead{color:var(--dim);margin:0 0 8px}
+ul{padding-left:20px}
+li{margin:4px 0}
+a{color:var(--accent)}
+.updated{color:var(--dim);font-size:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+section[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="/">wirewise</a><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button> <button type="button" data-lang="tr" aria-pressed="false">TR</button></div></nav>
+
+<section lang="en" data-lang="en">
+<h1>Privacy</h1>
+<p class="lead">What happens to what you type on this site, in plain words.</p>
+
+<h2>What leaves this site</h2>
+<ul>
+<li>Your project description, your answers to the planner's questions and any parts you edit go to <b>Anthropic</b> (the Claude model that writes the plan).</li>
+<li>Short search phrases made from your description go to <b>Tavily</b> (web search for the researcher and for parts the catalog lacks), and the part finder reads the public pinout pages it finds.</li>
+<li>Neither receives your address, your cookie or anything that names you. Do not put personal details in a project description.</li>
+</ul>
+
+<h2>What this site keeps</h2>
+<ul>
+<li><b>During the test period only</b>, each plan is kept so the project can be improved: the description, the settings, your answers, the parts, the wiring, the check results, how long it took, its cost, and your 👍/👎 with any comment. The page says so next to the send button while this is on.</li>
+<li>Plans are stored under a random visitor id. Your IP address is never stored: it is only turned into a salted hash that changes every day, to count plans.</li>
+<li>The kept plans are deleted once they have been analysed, at the latest 30 days after the test period ends. After that the site only replays its demo and keeps nothing.</li>
+<li>Your own projects list lives in your browser (local storage), not on the server. Clearing site data removes it.</li>
+</ul>
+
+<h2>Cookies</h2>
+<p>One cookie, <code>ww_vid</code>: a signed random id that counts today's plans (a few a day per visitor). No tracking, no advertising, no analytics cookies.</p>
+
+<h2>Your rights</h2>
+<p>You can ask for a plan you made to be deleted, or ask what is kept: open an issue on <a href="https://github.com/tariktek/wirewise">GitHub</a> with the time of your plan and its first words. The source code of this site is public there too.</p>
+
+<p class="updated">Last updated 11 December 2026.</p>
+</section>
+
+<section lang="tr" data-lang="tr">
+<h1>Gizlilik</h1>
+<p class="lead">Bu sitede yazdıklarına ne olduğu, sade bir dille.</p>
+
+<h2>Siteden ne çıkar</h2>
+<ul>
+<li>Proje tanımın, planlayıcının sorularına verdiğin cevaplar ve düzenlediğin parçalar <b>Anthropic</b>'e (planı yazan Claude modeline) gider.</li>
+<li>Tanımından çıkarılan kısa arama ifadeleri <b>Tavily</b>'ye (araştırmacı ve katalogda olmayan parçalar için web araması) gider; parça bulucu bulduğu herkese açık pinout sayfalarını okur.</li>
+<li>Hiçbiri IP adresini, çerezini ya da seni tanıtan bir bilgiyi almaz. Proje tanımına kişisel bilgi yazma.</li>
+</ul>
+
+<h2>Site ne saklar</h2>
+<ul>
+<li><b>Yalnızca test döneminde</b>, projeyi geliştirmek için her plan saklanır: tanım, ayarlar, cevapların, parçalar, bağlantılar, kontrol sonuçları, süre, maliyet ve varsa 👍/👎 ile yorumun. Bu açıkken gönder düğmesinin yanında yazar.</li>
+<li>Planlar rastgele bir ziyaretçi kimliğiyle saklanır. IP adresin hiç saklanmaz: yalnızca planları saymak için her gün değişen, tuzlanmış bir özete (hash) çevrilir.</li>
+<li>Saklanan planlar incelendikten sonra, en geç test dönemi bittikten 30 gün sonra silinir. Sonrasında site yalnızca demosunu oynatır ve hiçbir şey saklamaz.</li>
+<li>Kendi proje listen sunucuda değil, tarayıcında (local storage) durur. Site verilerini silince o da silinir.</li>
+</ul>
+
+<h2>Çerezler</h2>
+<p>Tek bir çerez var, <code>ww_vid</code>: bugünkü planları saymak için imzalı rastgele bir kimlik (ziyaretçi başına günde birkaç plan). İzleme, reklam ya da analiz çerezi yok.</p>
+
+<h2>Hakların (KVKK)</h2>
+<p>Yaptığın bir planın silinmesini ya da neyin saklandığını isteyebilirsin: <a href="https://github.com/tariktek/wirewise">GitHub</a>'da planının saatini ve ilk kelimelerini yazarak bir issue aç. Sitenin kaynak kodu da orada açık.</p>
+
+<p class="updated">Son güncelleme 11 Aralık 2026.</p>
+</section>
+</main>
+<script>
+{
+  const params = new URLSearchParams(location.search);
+  let saved = null;
+  try { saved = localStorage.getItem('ww-lang'); } catch (e) { /* private mode */ }
+  const show = lang => {
+    document.documentElement.lang = lang;
+    document.querySelectorAll('section[data-lang]').forEach(s => { s.hidden = s.dataset.lang !== lang; });
+    document.querySelectorAll('.langs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    document.title = lang === 'tr' ? 'Gizlilik · Wirewise' : 'Privacy · Wirewise';
+  };
+  const first = params.get('lang') || saved || (navigator.language || '').slice(0, 2);
+  show(first === 'tr' ? 'tr' : 'en');
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => show(b.dataset.lang)));
+}
+</script>
+</body>
+</html>

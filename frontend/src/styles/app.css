@@ -14,6 +14,14 @@ html[lang=tr] .desk-background{background-image:url('/desk-fallback.tr.jpg')} /*
 .brand span{display:block;font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-top:2px;color:rgba(255,255,255,.4)}
 .description-label{display:block;font-size:13px;color:var(--mut);margin:0 0 8px}
 #left .notice{font-size:13px;line-height:1.4;color:var(--txt);margin:10px 0 0}
+#left .site-note b{font-weight:700}
+#left .legal{font-size:13px;line-height:1.4;color:var(--txt);margin:8px 0 0;opacity:.85}
+#left .legal a{color:inherit;text-underline-offset:2px}
+.feedback{margin-top:14px}
+.feedback>p{margin:0 0 6px;font-size:14px;font-weight:600}
+.feedback .chips{margin:0 0 8px}
+.feedback textarea{width:100%;min-height:64px;margin:4px 0 6px}
+.feedback-done{font-size:14px;margin:10px 0 0}
 /* #left scrolls on short windows, but without a scrollbar: on Windows the bar takes ~15px of the
    tilted panel's right side, so the content looked cut off at the edge. Wheel, touch and keys still scroll. */
 #left{max-height:calc(90vh - 24px);overflow-y:auto;scrollbar-width:none}
@@ -41,6 +49,8 @@ html[lang=tr] .desk-background{background-image:url('/desk-fallback.tr.jpg')} /*
 .schematic-view,.schematic-host{position:absolute;inset:0;overflow:hidden}
 .schematic-host svg{width:100%;height:100%;display:block;background:#f5f4ef;touch-action:none}
 .schematic-host .wire:hover{filter:drop-shadow(0 0 2px #46e3c8)}
+.device-tabs{position:absolute;top:8px;left:8px;z-index:2;background:rgba(17,19,24,.72)}
+.device-tabs button{min-height:44px;padding:7px 14px}
 .stats .stat{padding:12px}
 .mode-label{font:500 9px 'JetBrains Mono',monospace;letter-spacing:.08em;border-left:1px solid var(--line);padding-left:10px;color:var(--mut)}
 #pill[data-phase="ready"] .led{background:var(--teal);box-shadow:0 0 10px var(--teal)}
@@ -96,6 +106,7 @@ html[lang=tr] .desk-background{background-image:url('/desk-fallback.tr.jpg')} /*
 .parts-actions .primary{width:auto;padding:0 24px}
 @media(max-width:600px){.parts-edit thead{display:none}.parts-edit tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.parts-edit td{border:0;padding:4px 0}.parts-edit td[data-l]:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut)}.row-actions{justify-content:flex-start}.parts-actions{flex-direction:column;align-items:stretch}.parts-actions .primary{width:100%}.lang-toggle{top:12px;right:12px}}
 .error-message{background:rgba(255,80,90,.12);border:1px solid rgba(255,80,90,.3);padding:12px;border-radius:12px;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.error-message a{color:inherit;font-weight:700;text-underline-offset:2px}
 .fallback-label{position:fixed;bottom:25px;right:24px;font-size:10px;color:var(--mut);pointer-events:none}
 .mobile-menu{display:none}
 .menu-dialog{position:fixed;inset:0;transform:none;width:min(720px,calc(100vw - 40px));max-height:80vh;padding:32px;border-radius:32px;color:var(--txt);overflow:auto}

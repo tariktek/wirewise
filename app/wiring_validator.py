@@ -13,6 +13,7 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
+from app import devices
 from app.catalog import Catalog, get_catalog
 from app.models import (
     Bom, BoardPin, BoardPinout, Component, ComponentPin, Constraints, ValidationIssue, ValidationResult, Wiring,
@@ -49,6 +50,13 @@ _PAIRS = [
 COMPATIBLE = {frozenset(p) for p in _PAIRS} | {
     frozenset({t}) for t in SHAREABLE | {"csi", "digital_io", "digital_in", "analog_in", "ground", "power_in",
                                          "load_plus", "load_minus"}
+}
+
+# A dedicated function pin (flight-controller socket: UART, motor output, I2C) is not a GPIO but takes
+# exactly this signal.
+DEDICATED_CAPS = {
+    "uart_tx": {"uart_tx", "uart_rx"}, "uart_rx": {"uart_tx", "uart_rx"}, "pwm_in": {"pwm"},
+    "i2c_sda": {"i2c_sda_default"}, "i2c_scl": {"i2c_scl_default"},
 }
 
 BUS_DEFAULT_CAP = {
@@ -112,14 +120,20 @@ class _Ctx:
             bc.instance_id: catalog.get(bc.id) for bc in bom.components if bc.id in catalog
         }
         self.qty = {bc.instance_id: bc.quantity for bc in bom.components}
-        self.board_iid: str | None = next(
-            (bc.instance_id for bc in bom.components if bc.id in catalog and catalog.get(bc.id).category == "board"),
-            None,
-        )
+        # Every board of the plan: the main board (the microcontroller or flight controller) and, in one
+        # device, a companion computer wired to it (a Linux board: Raspberry Pi). Each board pin is checked
+        # against its own board's pinout.
+        self.boards: dict[str, BoardPinout] = {}
+        for bc in bom.components:
+            comp = catalog.get(bc.id) if bc.id in catalog else None
+            if comp is not None and comp.category == "board" and catalog.pinout(bc.id) is not None:
+                self.boards.setdefault(bc.instance_id, catalog.pinout(bc.id))
+        self.board_iid: str | None = main_board(bom, catalog)
         self.board: Component | None = self.parts.get(self.board_iid) if self.board_iid else None
-        self.pinout: BoardPinout | None = catalog.pinout(self.board.id) if self.board else None
+        self.pinout: BoardPinout | None = self.boards.get(self.board_iid) if self.board_iid else None
 
         self.edges: list[_Edge] = []
+        self._roles: dict[Node, str] = {}
         self.via_only: set[str] = set()
         self._collect_edges()
         self.connected: set[Node] = {n for e in self.edges for n in (e.a, e.b)}
@@ -139,8 +153,8 @@ class _Ctx:
     # --- construction -----------------------------------------------------------------------
     def _known(self, node: Node) -> bool:
         iid, pin = node
-        if iid == self.board_iid:
-            return bool(self.pinout and self.pinout.pins_named(pin))
+        if iid in self.boards:
+            return bool(self.boards[iid].pins_named(pin))
         comp = self.parts.get(iid)
         return bool(comp and comp.pin(pin))
 
@@ -151,7 +165,7 @@ class _Ctx:
                                       f"'{iid}' is not an instance in the BOM.", instance_ids=[iid]))
             return False
         if not self._known(node):
-            what = "the board" if iid == self.board_iid else self.parts[iid].name
+            what = f"the board {iid}" if iid in self.boards else self.parts[iid].name
             self.issues.append(_issue("error", "UNKNOWN_PIN", f"{what} has no pin '{pin}'.", [node]))
             return False
         return True
@@ -172,8 +186,16 @@ class _Ctx:
         self.via_only = {v for e in self.edges for v in e.vias} - wired
 
     def _pass_through(self):
-        """Join logical nets across dividers, level shifters and series resistors."""
+        """Join logical nets across dividers, level shifters and series resistors. An inline power module
+        (current sensor between battery and ESCs) is copper from IN to OUT: one electrical net."""
         for iid, comp in self.parts.items():
+            if "inline_power" in comp.provides:
+                for x, y in (("IN+", "OUT+"), ("IN-", "OUT-")):
+                    a, b = (iid, x), (iid, y)
+                    if a in self.connected and b in self.connected:
+                        self.elec.union(a, b)
+                        self.logic.union(a, b)
+                continue
             pairs = []
             if "voltage_divider" in comp.provides:
                 pairs = [("IN", "OUT")]
@@ -188,10 +210,14 @@ class _Ctx:
 
     # --- node helpers -------------------------------------------------------------------------
     def is_board(self, n: Node) -> bool:
-        return n[0] == self.board_iid
+        return n[0] in self.boards
+
+    def pinout_of(self, n: Node) -> BoardPinout | None:
+        return self.boards.get(n[0])
 
     def board_pins(self, n: Node) -> list[BoardPin]:
-        return self.pinout.pins_named(n[1]) if self.pinout and self.is_board(n) else []
+        po = self.boards.get(n[0])
+        return po.pins_named(n[1]) if po else []
 
     def board_caps(self, n: Node) -> set[str]:
         return {c for p in self.board_pins(n) for c in p.caps}
@@ -211,8 +237,33 @@ class _Ctx:
         return comp.pin(n[1]) if comp and not self.is_board(n) else None
 
     def ptype(self, n: Node) -> str | None:
+        """The pin's type; for a dual-role pin ('RXD/SDA') the role the wiring gives it."""
         p = self.comp_pin(n)
-        return p.type if p else None
+        if p is None:
+            return None
+        if not p.alt_types:
+            return p.type
+        if n not in self._roles:
+            self._roles[n] = self._pick_role(n, [p.type, *p.alt_types])
+        return self._roles[n]
+
+    def _pick_role(self, n: Node, roles: list[str]) -> str:
+        """The first role that the rest of the net takes: a board pin with that bus capability, or a part
+        pin of a matching type (single-role pins only, so this never recurses). Otherwise the main type."""
+        caps = {c for m in self.lnet(n) if self.is_board(m) for c in self.board_caps(m)}
+        others = set()
+        for m in self.lnet(n):
+            q = self.comp_pin(m) if m != n else None
+            if q is not None and not q.alt_types:
+                others.add(q.type)
+        for t in roles:
+            if t in BUS_DEFAULT_CAP and BUS_DEFAULT_CAP[t] in caps:
+                return t
+            if t in DEDICATED_CAPS and caps & DEDICATED_CAPS[t] and not t.startswith("i2c"):
+                return t
+            if any(frozenset({t, o}) in COMPATIBLE and o not in NEUTRAL_TYPES for o in others):
+                return t
+        return roles[0]
 
     def net(self, n: Node) -> set[Node]:
         return self.elec_groups.get(self.elec.find(n), {n})
@@ -228,7 +279,7 @@ class _Ctx:
         out = []
         for n in net:
             if self.is_board(n):
-                rail = self.pinout.rail(n[1]) if self.pinout else None
+                rail = self.boards[n[0]].rail(n[1])
                 if rail and rail.voltage and self.board_role(n) == "power":
                     out.append((n, [rail.voltage]))
             else:
@@ -244,9 +295,38 @@ class _Ctx:
     def uses_wifi(self) -> bool:
         return "wifi" in self.bom.connectivity or self.constraints.wireless == "wifi"
 
-    @property
-    def board_is_3v3_only(self) -> bool:
-        return bool(self.pinout) and self.pinout.logic_v < LOGIC_5V and not self.pinout.five_v_tolerant
+    def is_3v3_only(self, iid: str) -> bool:
+        po = self.boards.get(iid)
+        return bool(po) and po.logic_v < LOGIC_5V and not po.five_v_tolerant
+
+    def board_uart_dir(self, n: Node) -> str | None:
+        """'uart_tx' / 'uart_rx' for a board pin that is one hardware UART line, else None."""
+        caps = self.board_caps(n) & {"uart_tx", "uart_rx"}
+        return next(iter(caps)) if len(caps) == 1 else None
+
+
+def main_board(bom: Bom, catalog: Catalog) -> str | None:
+    """The instance of the plan's main board: the first board that is not a companion computer (a Linux
+    board wired to a microcontroller or flight controller), else the first board."""
+    boards = [bc for bc in bom.components if bc.id in catalog and catalog.get(bc.id).category == "board"]
+    main = next((bc for bc in boards if not is_companion(catalog.get(bc.id))), None) or (boards[0] if boards else None)
+    return main.instance_id if main else None
+
+
+def companion_board(bom: Bom, catalog: Catalog) -> str | None:
+    """The instance of the companion computer wired to the main board, if the plan has exactly that pair."""
+    main = main_board(bom, catalog)
+    boards = [bc for bc in bom.components if bc.id in catalog and catalog.get(bc.id).category == "board"
+              and bc.instance_id != main]
+    if len(boards) == 1 and main and is_companion(catalog.get(boards[0].id)) \
+            and not is_companion(catalog.get(next(bc.id for bc in bom.components if bc.instance_id == main))):
+        return boards[0].instance_id
+    return None
+
+
+def is_companion(comp: Component | None) -> bool:
+    """A board that can run beside the main board as its companion computer (vision, logging, links)."""
+    return comp is not None and comp.category == "board" and "linux" in comp.provides
 
 
 # ---------------------------------------------------------------------------------------------
@@ -274,11 +354,10 @@ def _via_not_helper(ctx: _Ctx):
 
 
 def _forbidden(ctx: _Ctx):
-    forbidden = set(ctx.pinout.forbidden_pins) if ctx.pinout else set()
     for n in sorted(ctx.connected):
-        if ctx.is_board(n) and n[1] in forbidden:
+        if ctx.is_board(n) and n[1] in set(ctx.pinout_of(n).forbidden_pins):
             note = next((p.note for p in ctx.board_pins(n) if p.note), "reserved on this board")
-            ctx.issues.append(_issue("error", "FORBIDDEN_PIN", f"board.{n[1]} must not be used: {note}.", [n]))
+            ctx.issues.append(_issue("error", "FORBIDDEN_PIN", f"{_fmt(n)} must not be used: {note}.", [n]))
 
 
 def _pin_conflict(ctx: _Ctx):
@@ -297,13 +376,15 @@ def _pin_conflict(ctx: _Ctx):
             continue  # report each net once
         types = {ctx.ptype(n) for n in comp_nodes}
         shared_ok = len(types) == 1 and types <= SHAREABLE
-        if len(board_nodes) > 1:
+        # Two boards may share a net (flight controller TX to the companion's RX); two pins of one board may not.
+        same = next((g for g in (sorted(n for n in board_nodes if n[0] == iid) for iid in ctx.boards) if len(g) > 1), None)
+        if same:
             ctx.issues.append(_issue("error", "PIN_CONFLICT",
-                                     "Board pins " + ", ".join(n[1] for n in board_nodes) + " are wired together.",
-                                     board_nodes))
+                                     "Board pins " + ", ".join(_fmt(n) for n in same) + " are wired together.",
+                                     same))
         elif len(comp_nodes) > 1 and not shared_ok and not _is_level_shift_pair(ctx, comp_nodes):
             ctx.issues.append(_issue("error", "PIN_CONFLICT",
-                                     f"board.{b[1]} carries several different signals: "
+                                     f"{_fmt(b)} carries several different signals: "
                                      + ", ".join(_fmt(n) for n in comp_nodes) + ".", [b, *comp_nodes]))
 
 
@@ -321,7 +402,7 @@ def _input_only(ctx: _Ctx):
             t = ctx.ptype(n)
             if t in BOARD_DRIVES and "level_shift" not in ctx.parts[n[0]].provides:
                 ctx.issues.append(_issue("error", "INPUT_ONLY_AS_OUTPUT",
-                                         f"board.{b[1]} is input-only but {_fmt(n)} ({t}) must be driven by the board.",
+                                         f"{_fmt(b)} is input-only but {_fmt(n)} ({t}) must be driven by the board.",
                                          [b, n]))
         # A switch to GND needs a pull-up; input-only pins (ESP32 GPIO34-39) have no internal one.
         switches = [n for n in sorted(ctx.lnet(b)) if (p := ctx.comp_pin(n)) and p.needs_pullup]
@@ -329,14 +410,14 @@ def _input_only(ctx: _Ctx):
         pulled = any("pullup" in ctx.parts[m[0]].provides for m in net if not ctx.is_board(m))             or any("pullup" in ctx.parts[v].provides for v in ctx.net_vias(net))
         if switches and not pulled:
             ctx.issues.append(_issue("warning", "INPUT_ONLY_NO_PULLUP",
-                                     f"{_fmt(switches[0])} is a switch to GND on board.{b[1]}, which is input-only "
+                                     f"{_fmt(switches[0])} is a switch to GND on {_fmt(b)}, which is input-only "
                                      "and has no internal pull-up: add a 10k pull-up to 3V3 or use another GPIO.",
                                      [b, switches[0]]))
 
 
 def _capability(ctx: _Ctx):
-    matrix = bool(ctx.pinout and ctx.pinout.pin_matrix)
     for b in ctx.board_signal_nodes():
+        matrix = ctx.pinout_of(b).pin_matrix
         caps = ctx.board_caps(b)
         for n in sorted(ctx.lnet(b)):
             t = ctx.ptype(n)
@@ -353,11 +434,11 @@ def _capability(ctx: _Ctx):
                 need = "I2S"
             elif t in BUS_DEFAULT_CAP and not matrix and BUS_DEFAULT_CAP[t] not in caps:
                 need = f"the board's fixed {t.replace('_', ' ').upper()} pin"
-            elif t in SIGNAL_TYPES - {"analog_out", "csi"} and not caps & {"gpio", "input_only"}:
+            elif t in SIGNAL_TYPES - {"analog_out", "csi"} and not caps & ({"gpio", "input_only"} | DEDICATED_CAPS.get(t, set())):
                 need = "a GPIO"
             if need:
                 ctx.issues.append(_issue("error", "CAPABILITY_MISMATCH",
-                                         f"{_fmt(n)} ({t}) is on board.{b[1]}, which lacks {need}.", [b, n]))
+                                         f"{_fmt(n)} ({t}) is on {_fmt(b)}, which lacks {need}.", [b, n]))
 
 
 def _adc2_wifi(ctx: _Ctx):
@@ -369,7 +450,7 @@ def _adc2_wifi(ctx: _Ctx):
             for n in sorted(ctx.lnet(b)):
                 if ctx.ptype(n) == "analog_out":
                     ctx.issues.append(_issue("warning", "ADC2_WITH_WIFI",
-                                             f"{_fmt(n)} is read on board.{b[1]} (ADC2), which does not work while "
+                                             f"{_fmt(n)} is read on {_fmt(b)} (ADC2), which does not work while "
                                              "WiFi is on; use an ADC1 pin.", [b, n]))
 
 
@@ -379,28 +460,38 @@ def _strapping(ctx: _Ctx):
         if caps & {"strapping", "boot_sensitive"}:
             note = next((p.note for p in ctx.board_pins(b) if p.note), "affects boot")
             ctx.issues.append(_issue("warning", "STRAPPING_PIN_USED",
-                                     f"board.{b[1]} is a strapping/boot-sensitive pin ({note}).", [b]))
+                                     f"{_fmt(b)} is a strapping/boot-sensitive pin ({note}).", [b]))
 
 
 def _non_default_bus(ctx: _Ctx):
-    matrix = bool(ctx.pinout and ctx.pinout.pin_matrix)
     for b in ctx.board_signal_nodes():
+        matrix = ctx.pinout_of(b).pin_matrix
         caps = ctx.board_caps(b)
         for n in sorted(ctx.lnet(b)):
             t = ctx.ptype(n)
             if matrix and t in BUS_DEFAULT_CAP and BUS_DEFAULT_CAP[t] not in caps:
                 ctx.issues.append(_issue("info", "NON_DEFAULT_BUS_PIN",
-                                         f"{t.upper()} on board.{b[1]} is not the default pin; "
+                                         f"{t.upper()} on {_fmt(b)} is not the default pin; "
                                          "set the pins explicitly in firmware.", [b, n]))
             elif t in ("uart_tx", "uart_rx") and not caps & {"uart_tx", "uart_rx"}:
                 how = "set the pins explicitly in firmware" if matrix else "use a software serial port"
                 ctx.issues.append(_issue("info", "NON_DEFAULT_BUS_PIN",
-                                         f"UART on board.{b[1]} is not a hardware UART pin; {how}.", [b, n]))
+                                         f"UART on {_fmt(b)} is not a hardware UART pin; {how}.", [b, n]))
 
 
 def _bus_split(ctx: _Ctx):
+    """One I2C bus per board. A board with several I2C sockets (a flight controller: GPS1, I2C) has one bus
+    per default pin pair, so parts on different sockets are not split."""
+    for iid, po in ctx.boards.items():
+        _bus_split_on(ctx, iid, len(po.pins_with("i2c_sda_default")) > 1)
+
+
+def _bus_split_on(ctx: _Ctx, iid: str, sockets: bool):
     for sig in ("i2c_sda", "i2c_scl"):
-        pins = sorted({b for b in ctx.board_signal_nodes() if any(ctx.ptype(n) == sig for n in ctx.lnet(b))})
+        pins = sorted({b for b in ctx.board_signal_nodes()
+                       if b[0] == iid and any(ctx.ptype(n) == sig for n in ctx.lnet(b))})
+        if sockets and all(BUS_DEFAULT_CAP[sig] in ctx.board_caps(b) for b in pins):
+            continue
         if len(pins) > 1:
             ctx.issues.append(_issue("warning", "BUS_SPLIT",
                                      f"I2C devices use several {sig[-3:].upper()} pins (" + ", ".join(p[1] for p in pins)
@@ -410,6 +501,8 @@ def _bus_split(ctx: _Ctx):
 def _edge_types_ok(ctx: _Ctx, a: Node, b: Node) -> bool:
     if ctx.is_board(a) and ctx.is_board(b):
         ra, rb = ctx.board_role(a), ctx.board_role(b)
+        if a[0] != b[0]:  # a link between two boards: signal to signal, rail to rail, ground to ground
+            return ra == rb and ra != "control"
         return not ({ra, rb} == {"power", "ground"} or (ra != rb and "ground" in {ra, rb}))
     if ctx.is_board(b):
         a, b = b, a
@@ -456,6 +549,14 @@ def _signal_types(ctx: _Ctx):
 def _uart_crossed(ctx: _Ctx):
     seen = set()
     for e in ctx.edges:
+        if ctx.is_board(e.a) and ctx.is_board(e.b) and e.a[0] != e.b[0]:
+            da, db = ctx.board_uart_dir(e.a), ctx.board_uart_dir(e.b)
+            if da and da == db:  # flight controller TELEM1_TX to the companion's TX
+                want = "RX" if da == "uart_tx" else "TX"
+                ctx.issues.append(_issue("error", "UART_NOT_CROSSED",
+                                         f"{_fmt(e.a)} ({da[-2:].upper()}) must go to the other board's {want}, "
+                                         f"not {_fmt(e.b)}.", [e.a, e.b]))
+            continue
         for a, b in ((e.a, e.b), (e.b, e.a)):
             t = ctx.ptype(a)
             if t not in ("uart_tx", "uart_rx"):
@@ -493,13 +594,13 @@ def _voltage(ctx: _Ctx):
                                              f"from {_fmt(src)}.", [n, src]))
         if p and p.type == "power_out" and p.voltage:
             for m in ctx.net(n):
-                rail = ctx.pinout.rail(m[1]) if ctx.is_board(m) and ctx.pinout else None
+                rail = ctx.pinout_of(m).rail(m[1]) if ctx.is_board(m) else None
                 if not rail or ctx.board_role(m) != "power":
                     continue
                 accepts = rail.accepts or ([rail.voltage] if rail.voltage else None)
                 if accepts and not _in_range(p.voltage, accepts, 0 if rail.accepts else VOLTAGE_TOLERANCE):
                     ctx.issues.append(_issue("error", "VOLTAGE_MISMATCH",
-                                             f"{_fmt(n)} supplies {_vtext(p.voltage)} but board.{m[1]} accepts "
+                                             f"{_fmt(n)} supplies {_vtext(p.voltage)} but {_fmt(m)} accepts "
                                              f"{_vtext(accepts)}.", [n, m]))
 
 
@@ -508,18 +609,30 @@ def _vtext(v: list[float]) -> str:
 
 
 def _unsafe_logic(ctx: _Ctx):
-    if not ctx.board_is_3v3_only:
+    if not any(ctx.is_3v3_only(iid) for iid in ctx.boards):
         return
+    for e in ctx.edges:  # a 5V board's signal straight into a 3.3V board (Arduino TX into a Raspberry Pi RX)
+        if not (ctx.is_board(e.a) and ctx.is_board(e.b) and e.a[0] != e.b[0]):
+            continue
+        for hi, lo in ((e.a, e.b), (e.b, e.a)):
+            if ctx.board_uart_dir(hi) == "uart_rx" or ctx.board_uart_dir(lo) == "uart_tx":
+                continue  # the 5V side only listens here
+            if ctx.board_role(hi) == "signal" and ctx.pinout_of(hi).logic_v >= LOGIC_5V and ctx.is_3v3_only(lo[0]) \
+                    and not any(LEVEL_FIX & set(ctx.parts[v].provides) for v in e.vias):
+                ctx.issues.append(_issue("error", "UNSAFE_LOGIC_LEVEL",
+                                         f"{_fmt(hi)} drives {ctx.pinout_of(hi).logic_v:g}V logic straight into "
+                                         f"{_fmt(lo)} (3.3V, not 5V tolerant); put a level shifter between the boards.",
+                                         [hi, lo]))
     for n in sorted(ctx.connected):
         p = ctx.comp_pin(n)
         if not p or (p.output_v or 0) < LOGIC_5V:
             continue
         net = ctx.net(n)
-        board_hits = sorted(m for m in net if ctx.is_board(m) and ctx.board_role(m) == "signal")
+        board_hits = sorted(m for m in net if ctx.is_board(m) and ctx.board_role(m) == "signal" and ctx.is_3v3_only(m[0]))
         fixed = any(LEVEL_FIX & set(ctx.parts[v].provides) for v in ctx.net_vias(net))
         if board_hits and not fixed:
             ctx.issues.append(_issue("error", "UNSAFE_LOGIC_LEVEL",
-                                     f"{_fmt(n)} outputs {p.output_v:g}V straight into board.{board_hits[0][1]} "
+                                     f"{_fmt(n)} outputs {p.output_v:g}V straight into {_fmt(board_hits[0])} "
                                      "(3.3V, not 5V tolerant); add a voltage divider or level shifter.",
                                      [n, *board_hits]))
 
@@ -566,9 +679,9 @@ def _supply_hint(ctx: _Ctx, iid: str, pins: list[ComponentPin]) -> str:
     for p in ctx.parts[iid].pins:
         if p.type == "power_out" and (iid, p.name) in ctx.connected:
             own |= ctx.net((iid, p.name))
-    feeds_board = any(ctx.is_board(n) and ctx.board_role(n) == "power" for n in own)
-    rails = [(f"board.{r.pin}", [r.voltage]) for r in (ctx.pinout.power_rails if ctx.pinout and not feeds_board else [])
-             if r.voltage]
+    fed = {n[0] for n in own if ctx.is_board(n) and ctx.board_role(n) == "power"}
+    rails = [(f"{b}.{r.pin}", [r.voltage]) for b, po in ctx.boards.items() if b not in fed
+             for r in po.power_rails if r.voltage]
     outs = [(f"{i}.{p.name}", p.voltage) for i, c in ctx.parts.items() if i != iid for p in c.pins
             if p.type == "power_out" and p.voltage and (i, p.name) not in own]
     fits = [(n, v) for n, v in rails + outs if not want or _in_range(v, sorted(want))]
@@ -581,7 +694,7 @@ def _supply_hint(ctx: _Ctx, iid: str, pins: list[ComponentPin]) -> str:
 def _power_ground_required(ctx: _Ctx):
     sw: _UF | None = None
     for iid, comp in ctx.parts.items():
-        if iid == ctx.board_iid or iid in ctx.via_only or not comp.pins:
+        if iid in ctx.boards or iid in ctx.via_only or not comp.pins:
             continue
         pins = comp.pins
         power_in = [p for p in pins if p.type == "power_in"]
@@ -631,19 +744,27 @@ def _floating_ground(ctx: _Ctx):
         for a in gpins[1:]:
             g.union(gpins[0], a)
     board_gnd = (ctx.board_iid, "GND")
+    # A second board wired to the main board shares its ground, or the signals between them have no reference.
+    for iid in ctx.boards:
+        linked = any(e for e in ctx.edges if {e.a[0], e.b[0]} == {iid, ctx.board_iid}
+                     and ctx.board_role(e.a) == ctx.board_role(e.b) == "signal")
+        if iid != ctx.board_iid and linked and g.find((iid, "GND")) != g.find(board_gnd):
+            ctx.issues.append(_issue("error", "FLOATING_GROUND",
+                                     f"{iid} talks to {ctx.board_iid} but their grounds are not tied: wire "
+                                     f"{iid}.GND to {ctx.board_iid}.GND.", [(iid, "GND"), board_gnd]))
     for iid, comp in ctx.parts.items():
-        if iid == ctx.board_iid or not any(p.type == "power_out" for p in comp.pins):
+        if iid in ctx.boards or not any(p.type == "power_out" for p in comp.pins):
             continue
         gpins = [(iid, p.name) for p in comp.pins if p.type == "ground"]
         if not gpins or not any((iid, p.name) in ctx.connected for p in comp.pins):
             continue
-        if not any(g.find(x) == g.find(board_gnd) for x in gpins):
+        if not any(g.find(x) == g.find((b, "GND")) for x in gpins for b in ctx.boards):
             ctx.issues.append(_issue("error", "FLOATING_GROUND",
                                      f"{comp.name} ({iid}) ground is not tied to the board GND.", gpins[:1]))
 
 
 def _rail_current(ctx: _Ctx):
-    if not ctx.pinout:
+    if not ctx.boards:
         return
     cur = _UF()
     for e in ctx.edges:
@@ -658,26 +779,49 @@ def _rail_current(ctx: _Ctx):
         elif loads and all(p.type == "load_plus" for p in loads):  # relay contacts pass current through
             for p in loads[1:]:
                 cur.union((iid, loads[0].name), (iid, p.name))
-    for rail in ctx.pinout.power_rails:
-        if not rail.max_current_ma or not rail.voltage:
-            continue
-        rail_node = (ctx.board_iid, rail.pin)
-        if any(not ctx.is_board(src) for src, _ in ctx.sources(ctx.net(rail_node))):
-            continue  # rail is fed by an external supply, not the board's regulator
-        root = cur.find(rail_node)
-        total, users = 0.0, []
-        for iid, comp in ctx.parts.items():
-            if iid == ctx.board_iid:
+    for b, po in ctx.boards.items():
+        for rail in po.power_rails:
+            if not rail.max_current_ma or not rail.voltage:
                 continue
-            feeds = [p for p in comp.pins if p.type == "power_in"] or [p for p in comp.pins if p.type == "load_plus"]
-            if any((iid, p.name) in ctx.connected and cur.find((iid, p.name)) == root for p in feeds):
-                total += comp.peak_current_ma * ctx.qty.get(iid, 1)
-                users.append(iid)
-        if total > rail.max_current_ma:
-            ctx.issues.append(_issue("warning", "RAIL_OVERCURRENT",
-                                     f"Parts on board.{rail.pin} can draw ~{total:.0f} mA at peak, above its "
-                                     f"~{rail.max_current_ma:.0f} mA limit; use an external supply.",
-                                     [(ctx.board_iid, rail.pin)], users))
+            rail_node = (b, rail.pin)
+            if any(not ctx.is_board(src) for src, _ in ctx.sources(ctx.net(rail_node))):
+                continue  # rail is fed by an external supply, not the board's regulator
+            root = cur.find(rail_node)
+            total, users = 0.0, []
+            for iid, comp in ctx.parts.items():
+                if iid == b:
+                    continue
+                if iid in ctx.boards:  # a second board fed from this rail is a load like any part
+                    feeds = [p for p in ctx.boards[iid].power_rails if p.accepts or p.voltage]
+                    on = [r for r in feeds if ctx.board_role((iid, r.pin)) == "power" and (iid, r.pin) in ctx.connected
+                          and cur.find((iid, r.pin)) == root]
+                    hit = bool(on)
+                else:
+                    pins = [p for p in comp.pins if p.type == "power_in"] or [p for p in comp.pins if p.type == "load_plus"]
+                    hit = any((iid, p.name) in ctx.connected and cur.find((iid, p.name)) == root for p in pins)
+                if hit:
+                    total += comp.peak_current_ma * ctx.qty.get(iid, 1)
+                    users.append(iid)
+            if total > rail.max_current_ma:
+                ctx.issues.append(_issue("warning", "RAIL_OVERCURRENT",
+                                         f"Parts on {b}.{rail.pin} can draw ~{total:.0f} mA at peak, above its "
+                                         f"~{rail.max_current_ma:.0f} mA limit; use an external supply.",
+                                         [rail_node], users))
+
+
+def _companion_power(ctx: _Ctx):
+    """A companion computer (Raspberry Pi) beside the main board needs its own supply: on a drone or robot
+    there is no wall socket for its USB-C adapter, and the main board's 5V rail cannot carry it."""
+    for iid in ctx.boards:
+        if iid == ctx.board_iid or not ctx.board_iid:
+            continue
+        rails = [(iid, r.pin) for r in ctx.boards[iid].power_rails if r.accepts]
+        if not any(n in ctx.connected and any(not ctx.is_board(s) for s, _ in ctx.sources(ctx.net(n))) for n in rails):
+            need = " / ".join(f"{_fmt(n)} ({_vtext(ctx.boards[iid].rail(n[1]).accepts)})" for n in rails) or "its power input"
+            ctx.issues.append(_issue("warning", "COMPANION_POWER",
+                                     f"{ctx.parts[iid].name} ({iid}) has no supply of its own in the wiring: feed "
+                                     f"{need} from a regulator or BEC sized for it (a Raspberry Pi 5 wants 5V 5A), "
+                                     f"or say it runs from its own USB-C adapter.", instance_ids=[iid]))
 
 
 def _pullups(ctx: _Ctx):
@@ -718,7 +862,7 @@ def _shorted_part(ctx: _Ctx):
     """Two ends of a two-terminal path (resistor, LED, button, switch, relay contact, motor output) on one copper
     net: the part is bypassed or short-circuited, e.g. a power switch with a wire around it."""
     for iid, comp in ctx.parts.items():
-        if iid == ctx.board_iid:
+        if iid in ctx.boards:
             continue
         if contacts := _switch_throws(comp):
             # A changeover contact still switches while one throw is open: a spare wire from COM to the
@@ -773,8 +917,8 @@ def _net_voltage(ctx: _Ctx, net: set[Node]) -> float | None:
     for _, v in ctx.sources(net):
         best = max(best or 0, max(v))
     for n in net:
-        if ctx.is_board(n) and ctx.board_role(n) == "signal" and ctx.pinout:
-            best = max(best or 0, ctx.pinout.logic_v)
+        if ctx.is_board(n) and ctx.board_role(n) == "signal":
+            best = max(best or 0, ctx.pinout_of(n).logic_v)
         p = ctx.comp_pin(n)
         if p and p.type in ("digital_out", "analog_out", "digital_io") and not p.needs_pullup:
             for q in ctx.parts[n[0]].pins:
@@ -990,7 +1134,7 @@ def _timing_555(ctx: _Ctx):
 RULES = [
     _self_connection, _shorted_part, _via_not_helper, _forbidden, _pin_conflict, _input_only, _capability, _adc2_wifi, _strapping, _non_default_bus, _bus_split,
     _signal_types, _uart_crossed, _voltage, _unsafe_logic, _power_ground_required, _floating_ground,
-    _rail_current, _pullups, _led_resistor, _output_drive, _open_collector, _unused_cmos_inputs, _flyback,
+    _rail_current, _companion_power, _pullups, _led_resistor, _output_drive, _open_collector, _unused_cmos_inputs, _flyback,
     _timing_555,
 ]
 
@@ -998,12 +1142,26 @@ RULES = [
 def validate_wiring(bom: Bom, wiring: Wiring, catalog: Catalog | None = None,
                     constraints: Constraints | None = None) -> ValidationResult:
     """All rules run with or without a board: the board rules find no board pins in a plain circuit,
-    and the circuit rules (LEDs, 555, comparators, CMOS inputs, ground return) apply to both."""
-    ctx = _Ctx(bom, wiring, catalog or get_catalog(), constraints)
+    and the circuit rules (LEDs, 555, comparators, CMOS inputs, ground return) apply to both. A plan of
+    separate devices is checked device by device (`app.devices`); a wire between devices is an error."""
+    catalog = catalog or get_catalog()
+    if devices.is_multi(bom):
+        issues = devices.cross_device_wires(bom, wiring)
+        names = devices.device_names(bom)
+        for d in bom.devices:
+            sub = devices.split_bom(bom, d.id)
+            issues += devices.tag(_wiring_issues(sub, devices.split_wiring(bom, wiring, d.id), catalog, constraints),
+                                  names[d.id])
+        return ValidationResult.from_issues(issues)
+    return ValidationResult.from_issues(_wiring_issues(bom, wiring, catalog, constraints))
+
+
+def _wiring_issues(bom: Bom, wiring: Wiring, catalog: Catalog, constraints: Constraints | None) -> list[ValidationIssue]:
+    ctx = _Ctx(bom, wiring, catalog, constraints)
     if ctx.board_iid or wiring.connections or wiring.power_connections:
         for rule in RULES:
             rule(ctx)
-    return ValidationResult.from_issues(ctx.issues)
+    return ctx.issues
 
 
 def board_caps_reached(bom: Bom, wiring: Wiring, instance_id: str, pin: str,

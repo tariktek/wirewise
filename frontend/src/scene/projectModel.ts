@@ -51,7 +51,8 @@ export function buildProjectModel(bom: Bom, wiring?: Wiring | null, catalog: Cat
   const group = new THREE.Group();
   const wires = connections(wiring);
   const degree = (part: Part) => wires.filter(w => w.from.instance_id === part.instance_id || w.to.instance_id === part.instance_id).length;
-  const parts = [...bom.components].sort((a, b) => (a.instance_id === 'board' ? -1 : b.instance_id === 'board' ? 1 : degree(b) - degree(a)));
+  const first = (part: Part) => part.instance_id === 'board' || part.category === 'board';
+  const parts = [...bom.components].sort((a, b) => (first(a) ? -1 : first(b) ? 1 : degree(b) - degree(a)));
   const columns = Math.max(3, Math.ceil(Math.sqrt(parts.length * 1.6))), rows = Math.ceil(parts.length / columns);
   const width = columns * 0.09, depth = Math.max(0.09, rows * 0.085);
   const tex = makeTextureFactory()(1000, 500, (ctx, w, h) => {

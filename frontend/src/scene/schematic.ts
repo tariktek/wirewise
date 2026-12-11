@@ -20,14 +20,20 @@ async function loadDiagram() {
 }
 
 export async function renderSchematic(host: HTMLElement, result: Result, catalog: CatalogPart[], date: string, L: Dict, signal: AbortSignal) {
-  // The board, or for a plain circuit without one the part the diagram draws in the middle.
-  const board = result.bom.components.find(part => part.category === 'board')
+  // The main board (with a companion computer, the server's layout_hub), or for a plain circuit without one
+  // the part the diagram draws in the middle.
+  const boards = result.bom.components.filter(part => part.category === 'board');
+  const board = boards.find(part => part.instance_id === result.layout_hub) ?? boards[0]
     ?? result.bom.components.find(part => part.instance_id === (result.layout_hub ?? 'board'));
   if (!board) throw new Error('No board in this plan');
-  const [pinout, , latestCatalog] = await Promise.all([
-    fetch(`/api/pinout/${encodeURIComponent(board.id)}`, { signal }).then(r => { if (!r.ok) throw new Error('Pinout unavailable'); return r.json(); }),
+  const pinoutOf = (id: string) => fetch(`/api/pinout/${encodeURIComponent(id)}`, { signal }).then(r => { if (!r.ok) throw new Error('Pinout unavailable'); return r.json(); });
+  // A second board (companion computer) is drawn as a part box from its own pinout.
+  const others = [...new Set(boards.filter(part => part.instance_id !== board.instance_id).map(part => part.id))];
+  const [pinout, , latestCatalog, otherPinouts] = await Promise.all([
+    pinoutOf(board.id),
     loadDiagram(),
     fetch('/api/catalog', { signal }).then(r => r.ok ? r.json() as Promise<CatalogPart[]> : catalog).catch(() => catalog),
+    Promise.all(others.map(id => pinoutOf(id).then(po => [id, po] as const).catch(() => null))),
   ]);
   signal.throwIfAborted();
   if (!window.WirewiseDiagram) throw new Error('Diagram unavailable');
@@ -37,6 +43,7 @@ export async function renderSchematic(host: HTMLElement, result: Result, catalog
     t: (key: string) => key === 'diagramAria' ? L.schematic.aria : key,
     describeWire: (wire: DiagramEdge) => [`${names[wire.a.i] ?? wire.a.i} · ${wire.a.p} → ${names[wire.b.i] ?? wire.b.i} · ${wire.b.p}`, wire.signal, wire.note].filter(Boolean).join('\n'),
     style: 'schematic', title: result.bom.project_summary, date: new Date(date).toLocaleDateString(L.locale),
+    boards: Object.fromEntries(otherPinouts.filter(entry => entry !== null)),
   });
 }
 

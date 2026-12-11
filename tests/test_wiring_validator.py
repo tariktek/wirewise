@@ -642,3 +642,96 @@ def test_bridge_fed_above_its_range_is_still_an_error():
     bom = make_bom("esp32_devkitc", {"hx": "hx711", "cell": "test_cell", "ps": "test_12v"})
     wires = HX_WIRED + [edge("cell.+E", "ps.+"), edge("ps.-", "board.GND")]
     assert "VOLTAGE_MISMATCH" in codes(validate_wiring(bom, Wiring(connections=wires), catalog=cat), "error")
+
+
+# --- Flight controller: dedicated socket pins, inline power module ------------------------------
+
+QUAD = {"pm": "holybro_pm02_v3", "lipo": "lipo_3s_2200", "esc": "esc_30a_blheli", "m": "brushless_2212_920kv"}
+QUAD_POWER = [edge("lipo.BAT+", "pm.IN+"), edge("lipo.BAT-", "pm.IN-"), edge("pm.OUT+", "esc.BAT+"),
+              edge("pm.OUT-", "esc.BAT-"), edge("pm.5V", "board.POWER1_5V"), edge("pm.GND", "board.GND"),
+              edge("pm.CURRENT", "board.POWER1_CURRENT"), edge("pm.VOLTAGE", "board.POWER1_VOLTAGE"),
+              edge("esc.GND", "board.GND"), edge("esc.A", "m.A"), edge("esc.B", "m.B"), edge("esc.C", "m.C")]
+
+
+def test_esc_on_a_motor_output_and_receiver_on_a_uart_socket():
+    parts = QUAD | {"rx": "elrs_receiver"}
+    r = check("pixhawk_6c", parts, QUAD_POWER + [edge("esc.SIG", "board.MAIN1"), edge("rx.TX", "board.TELEM2_RX"),
+                                                 edge("rx.RX", "board.TELEM2_TX")] + powered("rx", "5V", "5V"))
+    assert codes(r, "error") == []
+
+
+@pytest.mark.parametrize("sig_pin", ["TELEM2_TX", "RC_IN"])
+def test_esc_on_a_socket_pin_that_is_not_a_motor_output(sig_pin):
+    r = check("pixhawk_6c", QUAD, QUAD_POWER + [edge("esc.SIG", f"board.{sig_pin}")])
+    assert "CAPABILITY_MISMATCH" in codes(r, "error")
+
+
+def test_digital_input_on_a_motor_output_is_not_a_gpio():
+    r = check("pixhawk_6c", {"us": "hc_sr04"}, powered("us", "VCC", "5V") + [edge("us.TRIG", "board.MAIN5")])
+    assert "CAPABILITY_MISMATCH" in codes(r, "error")
+    r = check("pixhawk_6c", {"us": "hc_sr04"}, powered("us", "VCC", "5V") + [edge("us.TRIG", "board.AUX5")])
+    assert "CAPABILITY_MISMATCH" not in codes(r)  # AUX outputs can be GPIOs
+
+
+def test_esc_fed_through_the_power_module_reaches_the_battery():
+    r = check("pixhawk_6c", QUAD, QUAD_POWER + [edge("esc.SIG", "board.MAIN1")])
+    assert "MISSING_POWER" not in codes(r) and codes(r, "error") == []
+
+
+def test_power_module_without_a_battery_feeds_nothing():
+    wiring = [e for e in QUAD_POWER if e.from_.instance_id != "lipo"] + [edge("esc.SIG", "board.MAIN1")]
+    assert "MISSING_POWER" in codes(check("pixhawk_6c", QUAD, wiring), "error")
+
+
+# --- Dual-role pins (alt_types) and I2C sockets ---------------------------------------------------
+
+def _lidar_catalog():
+    """A TF-Luna-like part: RXD/SDA and TXD/SCL are UART or I2C, picked by the wiring."""
+    from app.catalog import load_catalog
+    from app.models import Component, ComponentPin
+    cat = load_catalog(learn=False)
+    cat.components["lidar_dual"] = Component(
+        id="lidar_dual", name="Dual-role lidar", category="sensor", price_tier="medium", i2c_addresses=["0x10"],
+        supply_v=[5.0], pins=[
+            ComponentPin(name="VCC", type="power_in", voltage=[5.0]), ComponentPin(name="GND", type="ground"),
+            ComponentPin(name="RXD/SDA", type="uart_rx", alt_types=["i2c_sda"]),
+            ComponentPin(name="TXD/SCL", type="uart_tx", alt_types=["i2c_scl"])])
+    return cat
+
+
+def _lidar_check(edges, board="esp32_devkitc"):
+    bom = make_bom(board, {"lidar": "lidar_dual"})
+    return validate_wiring(bom, Wiring(connections=edges), catalog=_lidar_catalog())
+
+
+def test_dual_role_pin_takes_the_role_its_wiring_gives():
+    """On flight-controller sockets (no GPIO) the pin must take the socket's role: I2C or UART."""
+    power = [edge("lidar.VCC", "board.5V"), edge("lidar.GND", "board.GND")]
+    i2c = _lidar_check(power + [edge("lidar.RXD/SDA", "board.I2C_SDA"), edge("lidar.TXD/SCL", "board.I2C_SCL")],
+                       board="pixhawk_6c")
+    assert "CAPABILITY_MISMATCH" not in codes(i2c) and "PIN_CONFLICT" not in codes(i2c)
+    uart = _lidar_check(power + [edge("lidar.RXD/SDA", "board.TELEM1_TX"), edge("lidar.TXD/SCL", "board.TELEM1_RX")],
+                        board="pixhawk_6c")
+    assert "CAPABILITY_MISMATCH" not in codes(uart) and "UART_NOT_CROSSED" not in codes(uart)
+
+
+def test_dual_role_pin_still_checked_on_a_pin_that_fits_no_role():
+    """Negative: on a flight-controller motor output neither UART nor I2C fits."""
+    r = _lidar_check([edge("lidar.VCC", "board.POWER1_5V"), edge("lidar.GND", "board.GND"),
+                      edge("lidar.RXD/SDA", "board.MAIN5")], board="pixhawk_6c")
+    assert "CAPABILITY_MISMATCH" in codes(r, "error")
+
+
+def test_separate_i2c_sockets_are_not_a_bus_split():
+    gps_and_lidar = QUAD_POWER + [edge("gps.SDA", "board.GPS1_SDA"), edge("gps.SCL", "board.GPS1_SCL"),
+                                  edge("gps.VCC", "board.5V"), edge("gps.GND", "board.GND"),
+                                  edge("tof.SDA", "board.I2C_SDA"), edge("tof.SCL", "board.I2C_SCL"),
+                                  edge("tof.VIN", "board.5V"), edge("tof.GND", "board.GND")]
+    r = check("pixhawk_6c", {**QUAD, "gps": "holybro_m10_gps", "tof": "vl53l0x"}, gps_and_lidar)
+    assert "BUS_SPLIT" not in codes(r)
+
+
+def test_one_bus_board_still_reports_a_split():
+    r = check("esp32_devkitc", {"bme1": "bme280", "bh": "bh1750"},
+              BME_WIRED + powered("bh") + [edge("bh.SDA", "board.GPIO25"), edge("bh.SCL", "board.GPIO26")])
+    assert "BUS_SPLIT" in codes(r, "warning")

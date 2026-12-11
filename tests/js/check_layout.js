@@ -20,7 +20,7 @@ function stubHost() {
 function draw(j) {
   const host = stubHost();
   const view = D.render(host, { resp: j.resp, pinout: j.pinout, catalog: j.catalog, t: k => k, describeWire: () => '',
-    style: j.style || 'schematic', title: 'Test plan', date: '2026-12-08' });
+    style: j.style || 'schematic', title: 'Test plan', date: '2026-12-08', boards: j.boards || {} });
   const wires = (host.innerHTML.match(/<g class="wire[ "]/g) || []).length;
   if (!host.innerHTML.startsWith('<svg') || host.innerHTML.includes('undefined')) throw new Error('bad SVG');
   return { issues: view.issues, wires };

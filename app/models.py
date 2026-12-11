@@ -72,6 +72,9 @@ class ComponentPin(BaseModel):
     tie_to: Literal["GND", "VCC"] | None = Field(
         default=None, description="Configuration pin that is strapped to a rail instead of a GPIO."
     )
+    alt_types: list[PinType] = Field(
+        default_factory=list,
+        description="Other signal types of a dual-role pin ('RXD/SDA': uart_rx, alt i2c_sda); the wiring picks one.")
     note: str | None = None
 
 
@@ -150,7 +153,7 @@ class BoardPin(BaseModel):
 class BoardLayout(BaseModel):
     model_config = _STRICT
 
-    type: Literal["dual_row", "header_2x20", "arduino"]
+    type: Literal["dual_row", "header_2x20", "arduino", "connectors"]  # connectors: flight controller sockets, grouped
     rows: list[str]
     pins_per_row: dict[str, int]
 
@@ -194,9 +197,18 @@ class BoardPinout(BaseModel):
 # LLM tool outputs (spec §5.2, §5.3)
 # ---------------------------------------------------------------------------
 
+class Device(BaseModel):
+    """One physical unit of a project made of separate units with no wire between them (a remote and the
+    car it drives, an RF transmitter and its receiver, a sensor node and its gateway)."""
+    id: str = Field(description="Short snake_case id, e.g. 'remote', 'car', 'tx', 'rx'.")
+    name: str = Field("", description="Name in the user's language, e.g. 'Kumanda'.")
+    purpose: str = ""
+
+
 class BomComponent(BaseModel):
     instance_id: str
     id: str
+    device: str = Field("", description="Multi-device plans: the id of the device this part is built into.")
     quantity: int = Field(default=1, ge=1)
     role: str = ""
     interface: str = ""
@@ -237,6 +249,7 @@ class Bom(BaseModel):
     connectivity: list[Literal["wifi", "ble", "lora", "lte"]] = Field(
         default_factory=list, description="Wireless links the design uses (not in spec §5.2, see PLAN.md)."
     )
+    devices: list[Device] = Field(default_factory=list, description="Two or more separate units; [] = one device.")
 
 
 # ---------------------------------------------------------------------------
@@ -269,6 +282,7 @@ class ProductSpec(BaseModel):
     architecture_why: str = ""
     assumptions: list[str] = []
     clarifying_questions: list[str] = Field(default_factory=list, max_length=3)
+    devices: list[Device] = Field(default_factory=list, description="Two or more separate units; [] = one device.")
     # Filled only by the user in the approval step, never by the model.
     answers: list[SpecAnswer] = []
 

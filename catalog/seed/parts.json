@@ -1,0 +1,3773 @@
+[
+{
+"what": "AHT20 temperature and humidity sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "AHT10 temperature and humidity sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "DHT11 temperature and humidity sensor module (3-pin)",
+"connects": [
+"VCC",
+"GND",
+"DATA"
+],
+"group": "environment"
+},
+{
+"what": "SHT40 temperature and humidity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "SHTC3 temperature and humidity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "Si7021 temperature and humidity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "HTU21D temperature and humidity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "BMP280 barometric pressure and temperature sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "BME680 gas, pressure, humidity and temperature sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "BME688 gas sensor breakout with AI",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "MS5611 GY-63 barometric pressure sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "DPS310 barometric pressure sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "LPS22HB barometric pressure sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "LM35 analog temperature sensor (TO-92)",
+"connects": [
+"VS",
+"GND",
+"VOUT"
+],
+"group": "environment"
+},
+{
+"what": "TMP36 analog temperature sensor (TO-92)",
+"connects": [
+"VS",
+"GND",
+"VOUT"
+],
+"group": "environment"
+},
+{
+"what": "MAX6675 K-type thermocouple amplifier module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"CS",
+"SO"
+],
+"group": "environment"
+},
+{
+"what": "MAX31855 K-type thermocouple amplifier breakout",
+"connects": [
+"VIN",
+"GND",
+"CLK",
+"CS",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MAX31865 PT100 RTD amplifier breakout",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS"
+],
+"group": "environment"
+},
+{
+"what": "MLX90614 infrared thermometer module (GY-906)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "AMG8833 8x8 thermal camera sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "MLX90640 32x24 thermal camera breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "CCS811 eCO2 and TVOC air quality sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "SGP30 air quality sensor breakout (TVOC, eCO2)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "SGP40 VOC index sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "ENS160 air quality sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "MH-Z19B NDIR CO2 sensor",
+"connects": [
+"VIN",
+"GND",
+"TX",
+"RX"
+],
+"group": "environment"
+},
+{
+"what": "SenseAir S8 NDIR CO2 sensor",
+"connects": [
+"G+",
+"G0",
+"TXD",
+"RXD"
+],
+"group": "environment"
+},
+{
+"what": "MQ-135 air quality gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-7 carbon monoxide sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-3 alcohol gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-4 methane gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-5 LPG gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-9 CO and flammable gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "MQ-8 hydrogen gas sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "Grove Multichannel Gas Sensor V2 (101020820)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "Nova Fitness SDS011 laser dust sensor",
+"connects": [
+"5V",
+"GND",
+"TXD",
+"RXD"
+],
+"group": "environment"
+},
+{
+"what": "PMSA003I particulate matter sensor breakout (I2C)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "GP2Y1010AU0F optical dust sensor",
+"connects": [
+"V-LED",
+"LED-GND",
+"LED",
+"S-GND",
+"VO",
+"VCC"
+],
+"group": "environment"
+},
+{
+"what": "SPS30 particulate matter sensor",
+"connects": [
+"VDD",
+"GND",
+"RX",
+"TX",
+"SEL"
+],
+"group": "environment"
+},
+{
+"what": "TSL2561 luminosity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "TSL2591 high dynamic range light sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "VEML7700 ambient light sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "VEML6070 UV light sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "LTR390 UV light sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "MAX44009 ambient light sensor module (GY-49)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "TEMT6000 ambient light sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SIG"
+],
+"group": "environment"
+},
+{
+"what": "BPW34 silicon PIN photodiode",
+"connects": [
+"A",
+"K"
+],
+"group": "environment"
+},
+{
+"what": "APDS-9960 gesture, proximity and color sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "TCS34725 RGB color sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "TCS3200 color sensor module",
+"connects": [
+"VCC",
+"GND",
+"S0",
+"S1",
+"S2",
+"S3",
+"OUT"
+],
+"group": "environment"
+},
+{
+"what": "AS7341 11-channel spectral sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "environment"
+},
+{
+"what": "FC-37 rain drop sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "YL-69 resistive soil moisture sensor with comparator board",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "XKC-Y25 non-contact liquid level sensor",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "environment"
+},
+{
+"what": "ZP4510 vertical float switch",
+"connects": [
+"1",
+"2"
+],
+"group": "environment"
+},
+{
+"what": "PH-4502C pH sensor module",
+"connects": [
+"V+",
+"GND",
+"PO",
+"DO"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot SEN0161 analog pH meter kit",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot SEN0244 Gravity TDS sensor",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot SEN0189 turbidity sensor",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot SEN0237 analog dissolved oxygen sensor",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot DFR0300 analog EC meter",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "DFRobot SEN0257 water pressure sensor (0-1.6 MPa)",
+"connects": [
+"VCC",
+"GND",
+"AOUT"
+],
+"group": "environment"
+},
+{
+"what": "YF-S401 water flow sensor (small)",
+"connects": [
+"VCC",
+"GND",
+"PULSE"
+],
+"group": "environment"
+},
+{
+"what": "SparkFun SEN-15901 weather meter kit (anemometer, wind vane, rain gauge)",
+"connects": [
+"WIND",
+"VANE",
+"RAIN",
+"GND"
+],
+"group": "environment"
+},
+{
+"what": "Adafruit 1733 anemometer wind speed sensor",
+"connects": [
+"PWR",
+"GND",
+"SIG"
+],
+"group": "environment"
+},
+{
+"what": "AS3935 lightning sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL",
+"IRQ"
+],
+"group": "environment"
+},
+{
+"what": "RadiationD-v1.1 CAJOE Geiger counter kit",
+"connects": [
+"5V",
+"GND",
+"VIN"
+],
+"group": "environment"
+},
+{
+"what": "MPU-9250 9-axis IMU module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "ICM-20948 9-axis IMU breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "BNO055 absolute orientation sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "BNO085 9-DoF orientation IMU breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "LSM6DS3 6-axis IMU breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "LSM6DSOX 6-axis IMU breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "LIS3DH triple-axis accelerometer breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "ADXL335 analog triple-axis accelerometer module",
+"connects": [
+"VCC",
+"GND",
+"X",
+"Y",
+"Z"
+],
+"group": "motion_position"
+},
+{
+"what": "MMA8452Q triple-axis accelerometer breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "BMI160 6-axis IMU module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "QMC5883L GY-271 3-axis compass module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "HMC5883L 3-axis magnetometer module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "LIS3MDL triple-axis magnetometer breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "NEO-M8N GPS module (GY-GPSV3)",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "Beitian BN-880 GPS and compass module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "ATGM336H GPS module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "Quectel L76K GPS module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "SparkFun NEO-M9N GPS breakout",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "BN-220 GPS module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "SparkFun ZED-F9P RTK GPS breakout",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "US-100 ultrasonic distance sensor (UART/GPIO)",
+"connects": [
+"VCC",
+"GND",
+"TRIG",
+"ECHO"
+],
+"group": "motion_position"
+},
+{
+"what": "DFRobot SEN0311 A02YYUW waterproof ultrasonic sensor",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "MB1010 LV-MaxSonar-EZ1 ultrasonic range finder",
+"connects": [
+"+5",
+"GND",
+"AN",
+"PW"
+],
+"group": "motion_position"
+},
+{
+"what": "VL53L1X time-of-flight distance sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "VL6180X time-of-flight proximity sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "Garmin LIDAR-Lite v3 laser range finder",
+"connects": [
+"5V",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "Sharp GP2Y0A21YK0F IR distance sensor (10-80 cm)",
+"connects": [
+"VCC",
+"GND",
+"VO"
+],
+"group": "motion_position"
+},
+{
+"what": "Sharp GP2Y0A02YK0F IR distance sensor (20-150 cm)",
+"connects": [
+"VCC",
+"GND",
+"VO"
+],
+"group": "motion_position"
+},
+{
+"what": "RCWL-0516 microwave radar motion sensor",
+"connects": [
+"VIN",
+"GND",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "HLK-LD2410 24GHz mmWave human presence sensor",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "HLK-LD2450 24GHz mmWave tracking sensor",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX"
+],
+"group": "motion_position"
+},
+{
+"what": "AM312 mini PIR motion sensor",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "HC-SR505 mini PIR motion sensor",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "Pololu QTR-8RC reflectance sensor array",
+"connects": [
+"VCC",
+"GND",
+"LEDON",
+"1",
+"2",
+"3"
+],
+"group": "motion_position"
+},
+{
+"what": "Pololu QTR-8A analog reflectance sensor array",
+"connects": [
+"VCC",
+"GND",
+"LEDON",
+"1",
+"2",
+"3"
+],
+"group": "motion_position"
+},
+{
+"what": "KY-033 line tracking sensor module",
+"connects": [
+"VCC",
+"GND",
+"S"
+],
+"group": "motion_position"
+},
+{
+"what": "Adafruit 2167 IR break beam sensor (3 mm LEDs)",
+"connects": [
+"VCC",
+"GND",
+"SIG"
+],
+"group": "motion_position"
+},
+{
+"what": "SS49E linear hall effect sensor",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "KY-024 linear magnetic hall sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "motion_position"
+},
+{
+"what": "US1881 latching hall effect sensor",
+"connects": [
+"VDD",
+"GND",
+"OUT"
+],
+"group": "motion_position"
+},
+{
+"what": "KY-040 rotary encoder module",
+"connects": [
+"+",
+"GND",
+"CLK",
+"DT",
+"SW"
+],
+"group": "motion_position"
+},
+{
+"what": "AS5600 magnetic rotary encoder module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "motion_position"
+},
+{
+"what": "LPD3806-600BM incremental rotary encoder",
+"connects": [
+"VCC",
+"GND",
+"A",
+"B"
+],
+"group": "motion_position"
+},
+{
+"what": "FC-03 slotted optical speed sensor module",
+"connects": [
+"VCC",
+"GND",
+"DO",
+"AO"
+],
+"group": "motion_position"
+},
+{
+"what": "SW-520D ball tilt switch",
+"connects": [
+"1",
+"2"
+],
+"group": "motion_position"
+},
+{
+"what": "KY-020 tilt switch module",
+"connects": [
+"+",
+"GND",
+"S"
+],
+"group": "motion_position"
+},
+{
+"what": "SW-420 vibration sensor module",
+"connects": [
+"VCC",
+"GND",
+"DO"
+],
+"group": "motion_position"
+},
+{
+"what": "801S vibration sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "motion_position"
+},
+{
+"what": "Murata 7BB-27-4 piezo disc (27 mm)",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_position"
+},
+{
+"what": "TE LDT0-028K piezo film vibration sensor",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_position"
+},
+{
+"what": "TTP229 16-key capacitive touch keypad module",
+"connects": [
+"VCC",
+"GND",
+"SCL",
+"SDO"
+],
+"group": "input"
+},
+{
+"what": "TTP224 4-channel capacitive touch module",
+"connects": [
+"VCC",
+"GND",
+"OUT1",
+"OUT2",
+"OUT3",
+"OUT4"
+],
+"group": "input"
+},
+{
+"what": "MPR121 12-key capacitive touch sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "input"
+},
+{
+"what": "Interlink FSR 402 force sensing resistor",
+"connects": [
+"1",
+"2"
+],
+"group": "input"
+},
+{
+"what": "Interlink FSR 406 square force sensing resistor",
+"connects": [
+"1",
+"2"
+],
+"group": "input"
+},
+{
+"what": "SparkFun SEN-10264 flex sensor 2.2 inch",
+"connects": [
+"1",
+"2"
+],
+"group": "input"
+},
+{
+"what": "SparkFun SEN-10245 50 kg load sensor (half bridge)",
+"connects": [
+"RED",
+"BLACK",
+"WHITE"
+],
+"group": "input"
+},
+{
+"what": "MPS20N0040D-S air pressure sensor with HX710B module",
+"connects": [
+"VCC",
+"GND",
+"OUT",
+"SCK"
+],
+"group": "input"
+},
+{
+"what": "Sanwa OBSF-30 arcade push button",
+"connects": [
+"COM",
+"NO"
+],
+"group": "input"
+},
+{
+"what": "KCD1-101 rocker switch",
+"connects": [
+"1",
+"2"
+],
+"group": "input"
+},
+{
+"what": "KW11-3Z micro limit switch",
+"connects": [
+"COM",
+"NO",
+"NC"
+],
+"group": "input"
+},
+{
+"what": "Omron SS-5GL micro switch",
+"connects": [
+"COM",
+"NO",
+"NC"
+],
+"group": "input"
+},
+{
+"what": "SS12D00 slide switch",
+"connects": [
+"1",
+"2",
+"3"
+],
+"group": "input"
+},
+{
+"what": "B10K slide potentiometer 60 mm",
+"connects": [
+"1",
+"2",
+"3"
+],
+"group": "input"
+},
+{
+"what": "Bourns 3590S 10-turn potentiometer",
+"connects": [
+"1",
+"2",
+"3"
+],
+"group": "input"
+},
+{
+"what": "PS2 wireless controller receiver module",
+"connects": [
+"DAT",
+"CMD",
+"ATT",
+"CLK",
+"VCC",
+"GND"
+],
+"group": "input"
+},
+{
+"what": "FlySky FS-iA6B 6-channel RC receiver",
+"connects": [
+"5V",
+"GND",
+"IBUS",
+"CH1"
+],
+"group": "input"
+},
+{
+"what": "1x4 membrane keypad (4 keys)",
+"connects": [
+"1",
+"2",
+"3",
+"4",
+"5"
+],
+"group": "input"
+},
+{
+"what": "3x4 matrix membrane keypad",
+"connects": [
+"R1",
+"R2",
+"C1",
+"C2"
+],
+"group": "input"
+},
+{
+"what": "R307 optical fingerprint sensor",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX"
+],
+"group": "input"
+},
+{
+"what": "AS608 optical fingerprint sensor module",
+"connects": [
+"3V3",
+"GND",
+"TX",
+"RX"
+],
+"group": "input"
+},
+{
+"what": "R503 capacitive fingerprint sensor with LED ring",
+"connects": [
+"3V3",
+"GND",
+"TX",
+"RX"
+],
+"group": "input"
+},
+{
+"what": "PN532 NFC RFID module V3",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "input"
+},
+{
+"what": "RDM6300 125 kHz RFID reader module",
+"connects": [
+"5V",
+"GND",
+"TX"
+],
+"group": "input"
+},
+{
+"what": "GM65 barcode and QR code scanner module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "input"
+},
+{
+"what": "KY-037 high sensitivity sound sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "input"
+},
+{
+"what": "KY-038 microphone sound sensor module",
+"connects": [
+"VCC",
+"GND",
+"AO",
+"DO"
+],
+"group": "input"
+},
+{
+"what": "MAX9814 microphone amplifier with AGC breakout",
+"connects": [
+"VDD",
+"GND",
+"OUT"
+],
+"group": "input"
+},
+{
+"what": "MAX4466 electret microphone amplifier breakout",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "input"
+},
+{
+"what": "SPH0645LM4H I2S MEMS microphone breakout",
+"connects": [
+"3V",
+"GND",
+"BCLK",
+"LRCL",
+"DOUT"
+],
+"group": "input"
+},
+{
+"what": "ICS-43434 I2S MEMS microphone breakout",
+"connects": [
+"3V",
+"GND",
+"SCK",
+"WS",
+"SD"
+],
+"group": "input"
+},
+{
+"what": "KY-022 infrared receiver module",
+"connects": [
+"+",
+"GND",
+"S"
+],
+"group": "input"
+},
+{
+"what": "TSOP38238 IR receiver 38 kHz",
+"connects": [
+"OUT",
+"GND",
+"VS"
+],
+"group": "input"
+},
+{
+"what": "KY-005 infrared transmitter module",
+"connects": [
+"+",
+"GND",
+"S"
+],
+"group": "input"
+},
+{
+"what": "MAX30100 pulse oximeter and heart rate sensor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "health_wearable"
+},
+{
+"what": "SparkFun SEN-11574 Pulse Sensor (optical heart rate)",
+"connects": [
+"+",
+"-",
+"S"
+],
+"group": "health_wearable"
+},
+{
+"what": "AD8232 ECG heart monitor module",
+"connects": [
+"3.3V",
+"GND",
+"OUTPUT",
+"LO+",
+"LO-"
+],
+"group": "health_wearable"
+},
+{
+"what": "Grove GSR sensor (101020052)",
+"connects": [
+"VCC",
+"GND",
+"SIG"
+],
+"group": "health_wearable"
+},
+{
+"what": "MAX17048 LiPo fuel gauge breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "health_wearable"
+},
+{
+"what": "1027 coin vibration motor (10 mm)",
+"connects": [
+"M+",
+"M-"
+],
+"group": "health_wearable"
+},
+{
+"what": "OV7670 camera module (no FIFO)",
+"connects": [
+"3V3",
+"GND",
+"SIOC",
+"SIOD",
+"VSYNC",
+"HREF",
+"PCLK",
+"XCLK",
+"D0"
+],
+"group": "camera_vision"
+},
+{
+"what": "ArduCAM Mini 2MP Plus SPI camera (B0067)",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"SDA",
+"SCL"
+],
+"group": "camera_vision"
+},
+{
+"what": "Raspberry Pi Camera Module 2 (IMX219)",
+"connects": [
+"CSI",
+"GND"
+],
+"group": "camera_vision"
+},
+{
+"what": "Pixy2 CMUcam5 smart vision sensor",
+"connects": [
+"5V",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "camera_vision"
+},
+{
+"what": "DFRobot SEN0305 HuskyLens AI vision sensor",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "camera_vision"
+},
+{
+"what": "SH1106 1.3 inch 128x64 OLED module (I2C)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "display"
+},
+{
+"what": "SSD1309 2.42 inch 128x64 OLED module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS"
+],
+"group": "display"
+},
+{
+"what": "SSD1351 1.5 inch RGB OLED breakout",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS"
+],
+"group": "display"
+},
+{
+"what": "SSD1331 0.95 inch RGB OLED module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS"
+],
+"group": "display"
+},
+{
+"what": "PCF8574 8-bit I/O expander module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "display"
+},
+{
+"what": "LCD1602 I2C character display module (PCF8574 backpack)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "display"
+},
+{
+"what": "LCD2004 I2C character display module (PCF8574 backpack)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "display"
+},
+{
+"what": "HD44780 16x2 character LCD (parallel)",
+"connects": [
+"VSS",
+"VDD",
+"V0",
+"RS",
+"E",
+"D4",
+"D5",
+"D6",
+"D7"
+],
+"group": "display"
+},
+{
+"what": "Nokia 5110 PCD8544 LCD module",
+"connects": [
+"VCC",
+"GND",
+"CLK",
+"DIN",
+"DC",
+"CE",
+"RST"
+],
+"group": "display"
+},
+{
+"what": "ST7735 1.8 inch 128x160 TFT module",
+"connects": [
+"VCC",
+"GND",
+"SCL",
+"SDA",
+"RES",
+"DC",
+"CS"
+],
+"group": "display"
+},
+{
+"what": "ST7789 1.3 inch 240x240 IPS TFT module",
+"connects": [
+"VCC",
+"GND",
+"SCL",
+"SDA",
+"RES",
+"DC"
+],
+"group": "display"
+},
+{
+"what": "ILI9341 2.8 inch TFT with XPT2046 touch (SPI)",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"DC",
+"RESET",
+"T_CS"
+],
+"group": "display"
+},
+{
+"what": "ILI9488 3.5 inch TFT module (SPI)",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"DC",
+"RESET"
+],
+"group": "display"
+},
+{
+"what": "GC9A01 1.28 inch round TFT module",
+"connects": [
+"VCC",
+"GND",
+"SCL",
+"SDA",
+"DC",
+"CS",
+"RST"
+],
+"group": "display"
+},
+{
+"what": "MAX7219 8x8 LED dot matrix module",
+"connects": [
+"VCC",
+"GND",
+"DIN",
+"CS",
+"CLK"
+],
+"group": "display"
+},
+{
+"what": "TM1638 LED and key module (8 digits, 8 keys)",
+"connects": [
+"VCC",
+"GND",
+"STB",
+"CLK",
+"DIO"
+],
+"group": "display"
+},
+{
+"what": "HT16K33 14-segment alphanumeric display backpack (Adafruit 1911)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "display"
+},
+{
+"what": "Waveshare 1.54 inch e-Paper module (SSD1681)",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"DC",
+"RST",
+"BUSY"
+],
+"group": "display"
+},
+{
+"what": "Waveshare 7.5 inch e-Paper HAT (800x480)",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"DC",
+"RST",
+"BUSY"
+],
+"group": "display"
+},
+{
+"what": "SK6812 RGBW addressable LED strip",
+"connects": [
+"5V",
+"GND",
+"DIN"
+],
+"group": "display"
+},
+{
+"what": "APA102 addressable LED strip",
+"connects": [
+"5V",
+"GND",
+"DI",
+"CI"
+],
+"group": "display"
+},
+{
+"what": "P10 32x16 single-color LED panel (HUB12)",
+"connects": [
+"A",
+"B",
+"CLK",
+"LAT",
+"OE",
+"R"
+],
+"group": "display"
+},
+{
+"what": "64x32 RGB LED matrix panel P4 (HUB75)",
+"connects": [
+"R1",
+"G1",
+"B1",
+"A",
+"B",
+"CLK",
+"LAT",
+"OE"
+],
+"group": "display"
+},
+{
+"what": "5161AS single-digit 7-segment display (common cathode)",
+"connects": [
+"A",
+"B",
+"C",
+"D",
+"COM"
+],
+"group": "display"
+},
+{
+"what": "5641AS 4-digit 7-segment display (common cathode)",
+"connects": [
+"A",
+"B",
+"C",
+"D1",
+"D2"
+],
+"group": "display"
+},
+{
+"what": "Nextion NX4832T035 3.5 inch HMI touch display",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX"
+],
+"group": "display"
+},
+{
+"what": "ST7920 128x64 graphic LCD (12864)",
+"connects": [
+"VCC",
+"GND",
+"RS",
+"RW",
+"E",
+"PSB"
+],
+"group": "display"
+},
+{
+"what": "MG90S metal gear micro servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "MG996R high torque servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "MG995 servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DS3218 20 kg digital servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "FS90R continuous rotation micro servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DS04-NFC continuous rotation servo",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "N20 6V micro gear motor with magnetic encoder",
+"connects": [
+"M1",
+"M2",
+"VCC",
+"GND",
+"C1",
+"C2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "JGA25-370 12V gear motor with encoder",
+"connects": [
+"M1",
+"M2",
+"VCC",
+"GND",
+"A",
+"B"
+],
+"group": "motion_actuator"
+},
+{
+"what": "RF-300 solar DC motor",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "RS-550 12V brushed DC motor",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "RS-385 12V brushed DC motor",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "NEMA 23 23HS22-2804S stepper motor",
+"connects": [
+"A+",
+"A-",
+"B+",
+"B-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "NEMA 17 17HS08-1004S pancake stepper motor",
+"connects": [
+"A+",
+"A-",
+"B+",
+"B-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Emax ECO II 2306 2400KV brushless motor",
+"connects": [
+"A",
+"B",
+"C"
+],
+"group": "motion_actuator"
+},
+{
+"what": "RC 540 27T brushed motor",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Hobbywing QuicRun 1060 brushed ESC",
+"connects": [
+"BAT+",
+"BAT-",
+"M+",
+"M-",
+"SIG"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DRV8825 stepper motor driver module",
+"connects": [
+"VMOT",
+"GND",
+"STEP",
+"DIR",
+"EN",
+"A1",
+"A2",
+"B1",
+"B2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "TMC2209 silent stepper driver module",
+"connects": [
+"VM",
+"GND",
+"STEP",
+"DIR",
+"EN",
+"A1",
+"A2",
+"B1",
+"B2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "TMC2208 silent stepper driver module",
+"connects": [
+"VM",
+"GND",
+"STEP",
+"DIR",
+"EN",
+"A1",
+"A2",
+"B1",
+"B2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "TB6600 stepper motor driver",
+"connects": [
+"PUL+",
+"PUL-",
+"DIR+",
+"DIR-",
+"A+",
+"A-",
+"B+",
+"B-",
+"VCC",
+"GND"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DM542 digital stepper driver",
+"connects": [
+"PUL+",
+"PUL-",
+"DIR+",
+"DIR-",
+"A+",
+"A-",
+"B+",
+"B-",
+"+V",
+"GND"
+],
+"group": "motion_actuator"
+},
+{
+"what": "L298N dual H-bridge motor driver module",
+"connects": [
+"12V",
+"GND",
+"5V",
+"ENA",
+"IN1",
+"IN2",
+"OUT1",
+"OUT2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "L293D quadruple half-H driver IC",
+"connects": [
+"VCC1",
+"VCC2",
+"GND",
+"1A",
+"2A",
+"1Y",
+"2Y",
+"EN"
+],
+"group": "motion_actuator"
+},
+{
+"what": "L9110S dual motor driver module",
+"connects": [
+"VCC",
+"GND",
+"A-IA",
+"A-IB",
+"OA1",
+"OB1"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DRV8833 dual motor driver module",
+"connects": [
+"VM",
+"GND",
+"AIN1",
+"AIN2",
+"AOUT1",
+"AOUT2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DRV8871 brushed DC motor driver breakout",
+"connects": [
+"POWER",
+"GND",
+"IN1",
+"IN2",
+"OUT1",
+"OUT2"
+],
+"group": "motion_actuator"
+},
+{
+"what": "MX1508 dual DC motor driver module",
+"connects": [
+"+",
+"-",
+"IN1",
+"IN2",
+"MOTOR-A"
+],
+"group": "motion_actuator"
+},
+{
+"what": "VNH2SP30 monster moto motor driver",
+"connects": [
+"VIN",
+"GND",
+"INA",
+"INB",
+"PWM",
+"OUTA",
+"OUTB"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Cytron MD10C 13A motor driver",
+"connects": [
+"V+",
+"V-",
+"PWM",
+"DIR",
+"GND",
+"MA",
+"MB"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Cytron MDD10A dual 10A motor driver",
+"connects": [
+"V+",
+"V-",
+"PWM1",
+"DIR1",
+"GND",
+"M1A",
+"M1B"
+],
+"group": "motion_actuator"
+},
+{
+"what": "R385 12V diaphragm water pump",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "JT-180 mini submersible pump (3-6V)",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "DFRobot DFR0523 Gravity digital peristaltic pump",
+"connects": [
+"VCC",
+"GND",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "370 12V mini air pump",
+"connects": [
+"M+",
+"M-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "JF-0530B push-pull solenoid",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "JF-0826B push-pull solenoid",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "LY-03 12V solenoid lock",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "CWX-15 motorized ball valve",
+"connects": [
+"+",
+"-",
+"COM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "KK-P20/15 electromagnet",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "TEC1-12706 Peltier module",
+"connects": [
+"+",
+"-"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Noctua NF-A4x10 5V PWM fan",
+"connects": [
+"GND",
+"+5V",
+"TACH",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "Arctic P12 PWM 120 mm fan",
+"connects": [
+"GND",
+"+12V",
+"TACH",
+"PWM"
+],
+"group": "motion_actuator"
+},
+{
+"what": "4-channel 5V relay module with optocouplers (JQC-3FF-S-Z)",
+"connects": [
+"VCC",
+"GND",
+"IN1",
+"IN2",
+"COM1",
+"NO1"
+],
+"group": "switching"
+},
+{
+"what": "8-channel 5V relay module (Songle relays, ULN2803 driven)",
+"connects": [
+"VCC",
+"GND",
+"IN1",
+"IN2",
+"COM1",
+"NO1"
+],
+"group": "switching"
+},
+{
+"what": "Omron G3MB-202P solid state relay module",
+"connects": [
+"DC+",
+"DC-",
+"CH1",
+"LOAD"
+],
+"group": "switching"
+},
+{
+"what": "Fotek SSR-40DA solid state relay",
+"connects": [
+"3",
+"4",
+"1",
+"2"
+],
+"group": "switching"
+},
+{
+"what": "IRF520 MOSFET driver module",
+"connects": [
+"SIG",
+"VCC",
+"GND",
+"VIN",
+"V+",
+"V-"
+],
+"group": "switching"
+},
+{
+"what": "D4184 MOSFET switch module",
+"connects": [
+"TRIG",
+"GND",
+"OUT+",
+"OUT-",
+"VIN+",
+"VIN-"
+],
+"group": "switching"
+},
+{
+"what": "IRF540N N-channel MOSFET",
+"connects": [
+"G",
+"D",
+"S"
+],
+"group": "switching"
+},
+{
+"what": "IRF3205 N-channel MOSFET",
+"connects": [
+"G",
+"D",
+"S"
+],
+"group": "switching"
+},
+{
+"what": "IRL540N logic-level N-channel MOSFET",
+"connects": [
+"G",
+"D",
+"S"
+],
+"group": "switching"
+},
+{
+"what": "2N7000 N-channel MOSFET",
+"connects": [
+"G",
+"D",
+"S"
+],
+"group": "switching"
+},
+{
+"what": "BS170 N-channel MOSFET",
+"connects": [
+"G",
+"D",
+"S"
+],
+"group": "switching"
+},
+{
+"what": "TIP120 Darlington transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "TIP31C NPN power transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "2N3904 NPN transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "2N3906 PNP transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "S8050 NPN transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "S8550 PNP transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "BD139 NPN medium power transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "BC557 PNP transistor",
+"connects": [
+"B",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "ULN2803A Darlington transistor array",
+"connects": [
+"IN1",
+"OUT1",
+"GND",
+"COM"
+],
+"group": "switching"
+},
+{
+"what": "PC817 optocoupler",
+"connects": [
+"A",
+"K",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "4N35 optocoupler",
+"connects": [
+"A",
+"K",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "6N137 high-speed optocoupler",
+"connects": [
+"A",
+"K",
+"VCC",
+"VO",
+"GND"
+],
+"group": "switching"
+},
+{
+"what": "6N138 optocoupler (MIDI input)",
+"connects": [
+"A",
+"K",
+"VCC",
+"VO",
+"GND"
+],
+"group": "switching"
+},
+{
+"what": "H11AA1 AC input optocoupler",
+"connects": [
+"A1",
+"A2",
+"C",
+"E"
+],
+"group": "switching"
+},
+{
+"what": "MOC3021 triac driver optocoupler",
+"connects": [
+"A",
+"K",
+"MT1",
+"MT2"
+],
+"group": "switching"
+},
+{
+"what": "BTA16-600B triac",
+"connects": [
+"MT1",
+"MT2",
+"G"
+],
+"group": "switching"
+},
+{
+"what": "PAM8403 stereo class-D amplifier module",
+"connects": [
+"5V",
+"GND",
+"L",
+"R",
+"L+",
+"L-"
+],
+"group": "audio"
+},
+{
+"what": "Adafruit 2130 PAM8302 mono amplifier",
+"connects": [
+"VIN",
+"GND",
+"A+",
+"A-",
+"SPK+",
+"SPK-"
+],
+"group": "audio"
+},
+{
+"what": "TPA3116D2 2x50W amplifier board",
+"connects": [
+"VCC",
+"GND",
+"L",
+"R",
+"L+",
+"L-"
+],
+"group": "audio"
+},
+{
+"what": "LM386 audio amplifier module",
+"connects": [
+"VCC",
+"GND",
+"IN",
+"OUT"
+],
+"group": "audio"
+},
+{
+"what": "PCM5102A I2S DAC module",
+"connects": [
+"VIN",
+"GND",
+"BCK",
+"LRCK",
+"DIN"
+],
+"group": "audio"
+},
+{
+"what": "VS1053 MP3 decoder module with SD card",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"XCS",
+"XDCS",
+"DREQ"
+],
+"group": "audio"
+},
+{
+"what": "ISD1820 voice recorder module",
+"connects": [
+"VCC",
+"GND",
+"REC",
+"P-E",
+"SP+"
+],
+"group": "audio"
+},
+{
+"what": "HC-05 Bluetooth serial module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "HC-06 Bluetooth serial module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "HM-10 BLE module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "NRF24L01+ 2.4GHz transceiver module",
+"connects": [
+"VCC",
+"GND",
+"CE",
+"CSN",
+"SCK",
+"MOSI",
+"MISO",
+"IRQ"
+],
+"group": "communication"
+},
+{
+"what": "Ebyte E32-433T20D LoRa UART module",
+"connects": [
+"VCC",
+"GND",
+"TXD",
+"RXD",
+"M0",
+"M1",
+"AUX"
+],
+"group": "communication"
+},
+{
+"what": "Ebyte E22-900T22D LoRa UART module",
+"connects": [
+"VCC",
+"GND",
+"TXD",
+"RXD",
+"M0",
+"M1",
+"AUX"
+],
+"group": "communication"
+},
+{
+"what": "Ai-Thinker Ra-02 SX1278 LoRa module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"RST",
+"DIO0"
+],
+"group": "communication"
+},
+{
+"what": "RFM69HCW 433/868/915 MHz radio",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"G0",
+"RST"
+],
+"group": "communication"
+},
+{
+"what": "REYAX RYLR998 LoRa UART module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "HC-12 433MHz wireless serial module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX",
+"SET"
+],
+"group": "communication"
+},
+{
+"what": "FS1000A 433MHz RF transmitter and XY-MK-5V receiver kit",
+"connects": [
+"VCC",
+"GND",
+"DATA"
+],
+"group": "communication"
+},
+{
+"what": "CC1101 433MHz transceiver module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"GDO0"
+],
+"group": "communication"
+},
+{
+"what": "SIM800L GSM GPRS module",
+"connects": [
+"VCC",
+"GND",
+"TXD",
+"RXD",
+"RST"
+],
+"group": "communication"
+},
+{
+"what": "SIM7000G NB-IoT and GPS module",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "ESP-01 ESP8266 WiFi module (AT firmware)",
+"connects": [
+"3V3",
+"GND",
+"TX",
+"RX",
+"EN"
+],
+"group": "communication"
+},
+{
+"what": "W5500 Ethernet module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"RST",
+"INT"
+],
+"group": "communication"
+},
+{
+"what": "ENC28J60 Ethernet module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"RST",
+"INT"
+],
+"group": "communication"
+},
+{
+"what": "MCP2515 CAN bus module with TJA1050",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"INT",
+"CANH",
+"CANL"
+],
+"group": "communication"
+},
+{
+"what": "SN65HVD230 CAN transceiver module",
+"connects": [
+"3V3",
+"GND",
+"CTX",
+"CRX",
+"CANH",
+"CANL"
+],
+"group": "communication"
+},
+{
+"what": "MAX485 RS485 module",
+"connects": [
+"VCC",
+"GND",
+"DI",
+"RO",
+"DE",
+"RE",
+"A",
+"B"
+],
+"group": "communication"
+},
+{
+"what": "MAX3232 RS232 to TTL module",
+"connects": [
+"VCC",
+"GND",
+"TXD",
+"RXD"
+],
+"group": "communication"
+},
+{
+"what": "FT232RL USB to serial adapter",
+"connects": [
+"VCC",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "MAX3421E USB host module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS",
+"INT",
+"RST"
+],
+"group": "communication"
+},
+{
+"what": "Holybro SiK telemetry radio V3",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX"
+],
+"group": "communication"
+},
+{
+"what": "Caddx Ratel2 FPV camera",
+"connects": [
+"5V",
+"GND",
+"VIDEO"
+],
+"group": "communication"
+},
+{
+"what": "AKK FX2 5.8GHz FPV video transmitter",
+"connects": [
+"VIN",
+"GND",
+"VIDEO"
+],
+"group": "communication"
+},
+{
+"what": "503450 LiPo battery 1000 mAh 3.7V",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "102050 LiPo battery 1000 mAh 3.7V",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "Samsung 40T 21700 Li-ion cell",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "CR2032 lithium coin cell",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "LiFePO4 32700 cell 3.2V",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "4S 14.8V 1500 mAh LiPo battery pack",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "12V 7Ah sealed lead acid battery",
+"connects": [
+"+",
+"-"
+],
+"group": "power"
+},
+{
+"what": "IP5306 power bank charge and boost module",
+"connects": [
+"BAT+",
+"BAT-",
+"OUT+",
+"OUT-",
+"IN+"
+],
+"group": "power"
+},
+{
+"what": "MCP73831 LiPo charger breakout",
+"connects": [
+"VIN",
+"GND",
+"BAT"
+],
+"group": "power"
+},
+{
+"what": "CN3791 MPPT solar charger module",
+"connects": [
+"SOLAR+",
+"SOLAR-",
+"BAT+",
+"BAT-"
+],
+"group": "power"
+},
+{
+"what": "Adafruit 4755 BQ24074 solar LiPo charger",
+"connects": [
+"VIN",
+"GND",
+"BAT",
+"LOAD"
+],
+"group": "power"
+},
+{
+"what": "HX-3S-FL25A 3S BMS board",
+"connects": [
+"B+",
+"B-",
+"P+",
+"P-",
+"B1",
+"B2"
+],
+"group": "power"
+},
+{
+"what": "TP5100 2S Li-ion charger module",
+"connects": [
+"VIN+",
+"VIN-",
+"BAT+",
+"BAT-"
+],
+"group": "power"
+},
+{
+"what": "XL4015 5A buck converter module",
+"connects": [
+"IN+",
+"IN-",
+"OUT+",
+"OUT-"
+],
+"group": "power"
+},
+{
+"what": "XL6009 boost converter module",
+"connects": [
+"IN+",
+"IN-",
+"OUT+",
+"OUT-"
+],
+"group": "power"
+},
+{
+"what": "Mini360 MP2307 buck converter",
+"connects": [
+"IN+",
+"IN-",
+"OUT+",
+"OUT-"
+],
+"group": "power"
+},
+{
+"what": "LM7805 5V linear regulator",
+"connects": [
+"IN",
+"GND",
+"OUT"
+],
+"group": "power"
+},
+{
+"what": "LM317 adjustable regulator",
+"connects": [
+"ADJ",
+"IN",
+"OUT"
+],
+"group": "power"
+},
+{
+"what": "Pololu S9V11F5 5V step-up/step-down regulator",
+"connects": [
+"VIN",
+"GND",
+"VOUT"
+],
+"group": "power"
+},
+{
+"what": "Pololu D24V5F5 5V step-down regulator",
+"connects": [
+"VIN",
+"GND",
+"VOUT"
+],
+"group": "power"
+},
+{
+"what": "ZY12PDN USB-C PD trigger board",
+"connects": [
+"VOUT+",
+"VOUT-"
+],
+"group": "power"
+},
+{
+"what": "HT7333 3.3V LDO regulator",
+"connects": [
+"VIN",
+"GND",
+"VOUT"
+],
+"group": "power"
+},
+{
+"what": "MCP1700-3302E 3.3V LDO regulator",
+"connects": [
+"VIN",
+"GND",
+"VOUT"
+],
+"group": "power"
+},
+{
+"what": "AP2112K-3.3 LDO regulator",
+"connects": [
+"VIN",
+"GND",
+"EN",
+"VOUT"
+],
+"group": "power"
+},
+{
+"what": "LD1117V33 3.3V regulator",
+"connects": [
+"IN",
+"GND",
+"OUT"
+],
+"group": "power"
+},
+{
+"what": "Hi-Link HLK-PM01 AC to 5V power module",
+"connects": [
+"AC",
+"AC",
+"+VO",
+"-VO"
+],
+"group": "power"
+},
+{
+"what": "Mean Well LRS-50-12 power supply",
+"connects": [
+"L",
+"N",
+"+V",
+"-V"
+],
+"group": "power"
+},
+{
+"what": "1N5819 Schottky diode",
+"connects": [
+"A",
+"K"
+],
+"group": "power"
+},
+{
+"what": "1N4148 signal diode",
+"connects": [
+"A",
+"K"
+],
+"group": "power"
+},
+{
+"what": "1N4733A 5.1V Zener diode",
+"connects": [
+"A",
+"K"
+],
+"group": "power"
+},
+{
+"what": "1N4728A 3.3V Zener diode",
+"connects": [
+"A",
+"K"
+],
+"group": "power"
+},
+{
+"what": "PJ-002A DC barrel jack 5.5x2.1 mm",
+"connects": [
+"PIN",
+"SLEEVE"
+],
+"group": "power"
+},
+{
+"what": "SCT-013-030 non-invasive current transformer 30A",
+"connects": [
+"OUT1",
+"OUT2"
+],
+"group": "power"
+},
+{
+"what": "PZEM-004T v3 AC energy meter module",
+"connects": [
+"5V",
+"GND",
+"TX",
+"RX"
+],
+"group": "power"
+},
+{
+"what": "ZMPT101B AC voltage sensor module",
+"connects": [
+"VCC",
+"GND",
+"OUT"
+],
+"group": "power"
+},
+{
+"what": "FZ0430 0-25V voltage sensor module",
+"connects": [
+"VCC",
+"GND",
+"S"
+],
+"group": "power"
+},
+{
+"what": "INA226 current and power monitor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "power"
+},
+{
+"what": "INA3221 3-channel current monitor module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "power"
+},
+{
+"what": "INA260 current and power sensor breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "power"
+},
+{
+"what": "74HC595 shift register",
+"connects": [
+"VCC",
+"GND",
+"DS",
+"SHCP",
+"STCP",
+"Q0"
+],
+"group": "ic_logic"
+},
+{
+"what": "74HC165 parallel-in shift register",
+"connects": [
+"VCC",
+"GND",
+"SH/LD",
+"CLK",
+"QH"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4051 8-channel analog multiplexer",
+"connects": [
+"VDD",
+"VSS",
+"A",
+"B",
+"C",
+"COM"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD74HC4067 16-channel multiplexer breakout",
+"connects": [
+"VCC",
+"GND",
+"S0",
+"S1",
+"SIG",
+"EN"
+],
+"group": "ic_logic"
+},
+{
+"what": "MCP23017 16-bit I/O expander",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "ADS1115 16-bit ADC module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "ADS1015 12-bit ADC breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "MCP3008 8-channel 10-bit ADC",
+"connects": [
+"VDD",
+"VREF",
+"AGND",
+"CLK",
+"DOUT",
+"DIN",
+"CS"
+],
+"group": "ic_logic"
+},
+{
+"what": "MCP4725 12-bit DAC breakout",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "DS1307 RTC module (Tiny RTC)",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "PCF8563 RTC module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "W25Q128 SPI flash memory module",
+"connects": [
+"VCC",
+"GND",
+"SCK",
+"MOSI",
+"MISO",
+"CS"
+],
+"group": "ic_logic"
+},
+{
+"what": "AT24C256 I2C EEPROM module",
+"connects": [
+"VCC",
+"GND",
+"SDA",
+"SCL"
+],
+"group": "ic_logic"
+},
+{
+"what": "TXS0108E 8-channel level shifter module",
+"connects": [
+"VA",
+"VB",
+"GND",
+"OE",
+"A1",
+"B1"
+],
+"group": "ic_logic"
+},
+{
+"what": "TXB0104 4-channel level shifter breakout",
+"connects": [
+"VA",
+"VB",
+"GND",
+"OE",
+"A1",
+"B1"
+],
+"group": "ic_logic"
+},
+{
+"what": "74AHCT125 quad level shifter",
+"connects": [
+"VCC",
+"GND",
+"1A",
+"1Y",
+"1OE"
+],
+"group": "ic_logic"
+},
+{
+"what": "LM324 quad op-amp",
+"connects": [
+"VCC",
+"GND",
+"IN+",
+"IN-",
+"OUT"
+],
+"group": "ic_logic"
+},
+{
+"what": "TL072 dual JFET op-amp",
+"connects": [
+"VCC+",
+"VCC-",
+"IN+",
+"IN-",
+"OUT"
+],
+"group": "ic_logic"
+},
+{
+"what": "NE5532 dual low-noise op-amp",
+"connects": [
+"VCC+",
+"VCC-",
+"IN+",
+"IN-",
+"OUT"
+],
+"group": "ic_logic"
+},
+{
+"what": "LM311 comparator",
+"connects": [
+"VCC+",
+"GND",
+"IN+",
+"IN-",
+"OUT"
+],
+"group": "ic_logic"
+},
+{
+"what": "LM339 quad comparator",
+"connects": [
+"VCC",
+"GND",
+"IN+",
+"IN-",
+"OUT"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4060 14-stage ripple counter with oscillator",
+"connects": [
+"VDD",
+"VSS",
+"RS",
+"RTC",
+"CTC",
+"Q4"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4026 decade counter with 7-segment output",
+"connects": [
+"VDD",
+"VSS",
+"CLK",
+"RST",
+"a",
+"b"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4511 BCD to 7-segment decoder",
+"connects": [
+"VDD",
+"VSS",
+"A",
+"B",
+"a",
+"b"
+],
+"group": "ic_logic"
+},
+{
+"what": "74HC00 quad NAND gate",
+"connects": [
+"VCC",
+"GND",
+"1A",
+"1B",
+"1Y"
+],
+"group": "ic_logic"
+},
+{
+"what": "74HC08 quad AND gate",
+"connects": [
+"VCC",
+"GND",
+"1A",
+"1B",
+"1Y"
+],
+"group": "ic_logic"
+},
+{
+"what": "74HC04 hex inverter",
+"connects": [
+"VCC",
+"GND",
+"1A",
+"1Y"
+],
+"group": "ic_logic"
+},
+{
+"what": "74HC74 dual D flip-flop",
+"connects": [
+"VCC",
+"GND",
+"1D",
+"1CLK",
+"1Q"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4069 hex inverter",
+"connects": [
+"VDD",
+"VSS",
+"1A",
+"1Y"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD40106 hex Schmitt trigger inverter",
+"connects": [
+"VDD",
+"VSS",
+"1A",
+"1Y"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4011 quad NAND gate",
+"connects": [
+"VDD",
+"VSS",
+"A",
+"B",
+"J"
+],
+"group": "ic_logic"
+},
+{
+"what": "CD4093 quad Schmitt NAND gate",
+"connects": [
+"VDD",
+"VSS",
+"A",
+"B",
+"J"
+],
+"group": "ic_logic"
+},
+{
+"what": "NE556 dual timer",
+"connects": [
+"VCC",
+"GND",
+"TRIG",
+"THRES",
+"OUT",
+"DISCH"
+],
+"group": "ic_logic"
+},
+{
+"what": "LJ12A3-4-Z/BX inductive proximity sensor (NPN)",
+"connects": [
+"BROWN",
+"BLUE",
+"BLACK"
+],
+"group": "maker_tools"
+},
+{
+"what": "BLTouch V3.1 auto bed leveling sensor",
+"connects": [
+"5V",
+"GND",
+"SIG",
+"ZMIN",
+"GND2"
+],
+"group": "maker_tools"
+},
+{
+"what": "100k NTC 3950 thermistor (3D printer)",
+"connects": [
+"1",
+"2"
+],
+"group": "maker_tools"
+},
+{
+"what": "PT4115 LED driver module",
+"connects": [
+"VIN",
+"GND",
+"DIM",
+"LED+",
+"LED-"
+],
+"group": "maker_tools"
+}
+]

@@ -15,7 +15,7 @@ from app.catalog import Catalog, get_catalog
 from app.models import (
     Bom, BoardPin, Bus, Component, ComponentPin, Connection, Constraints, PinRef, PowerConnection, Via, Wiring,
 )
-from app.wiring_validator import LOGIC_5V
+from app.wiring_validator import LOGIC_5V, companion_board, main_board
 
 WIRE_COLORS = {
     "power": "red", "ground": "black",
@@ -206,6 +206,64 @@ class _Allocator:
                 self.notes.append("The battery needs a boost converter to feed the board's 5V pin.")
         return ext5
 
+    # --- flight controller (Pixhawk-style sockets) -------------------------------------------------
+    def plan_flight(self) -> bool:
+        """Battery -> power module -> ESCs, the module's 6-pin cable on POWER1, ESC signals on MAIN1..,
+        motors on their ESC, GPS + compass on GPS1, a CRSF receiver on TELEM2. True on a flight controller
+        (its supply is planned here, never through the generic battery chain)."""
+        if "flight_controller" not in self.board_comp.provides:
+            return False
+        pm = next(iter(self.others(provides="inline_power")), None)
+        battery = next(iter(self.others(provides="battery")), None)
+        if pm:
+            self.wire((pm, "5V"), self.board("POWER1_5V"), "power", note="6-pin cable to POWER1")
+            self.wire((pm, "CURRENT"), self.board("POWER1_CURRENT"), "analog_out")
+            self.wire((pm, "VOLTAGE"), self.board("POWER1_VOLTAGE"), "analog_out")
+            self.wire((pm, "GND"), self.board("GND"), "ground")
+            self.used |= {"POWER1_CURRENT", "POWER1_VOLTAGE"}
+            self.pin_map.update(BATT_CURR_PIN="POWER1_CURRENT", BATT_VOLT_PIN="POWER1_VOLTAGE")
+            if battery:
+                self.wire((battery, "BAT+"), (pm, "IN+"), "power", note="XT60")
+                self.wire((battery, "BAT-"), (pm, "IN-"), "ground", note="XT60")
+        elif battery:
+            self.notes.append("Add a power module between the battery and the ESCs to power the flight controller.")
+        plus, minus = ((pm, "OUT+"), (pm, "OUT-")) if pm else ((battery, "BAT+"), (battery, "BAT-")) if battery \
+            else (None, None)
+        motors = [i for i, c in self.parts.items() if i != self.board_iid and c.category == "actuator"
+                  and {p.name for p in c.pins} == {"A", "B", "C"}]
+        outputs = [p.name for p in self.po.pins if p.name.startswith("MAIN")]
+        for k, esc in enumerate(self.others(provides="brushless_esc")):
+            if plus:
+                self.wire(plus, (esc, "BAT+"), "power")
+                self.wire(minus, (esc, "BAT-"), "ground")
+            if k < len(outputs):
+                self.used.add(outputs[k])
+                self.wire((esc, "SIG"), self.board(outputs[k]), "pwm_in", note=f"Motor {k + 1}")
+                self.wire((esc, "GND"), self.board("GND"), "ground")
+                self.pin_map[f"MOTOR{k + 1}"] = outputs[k]
+            if k < len(motors):
+                for ph in ("A", "B", "C"):
+                    self.wire((esc, ph), (motors[k], ph), "power", note="Swap two phases to reverse rotation")
+        for iid, c in self.parts.items():
+            if iid == self.board_iid:
+                continue
+            if "location" in c.measures and c.pin("TX") and self.po.pin("GPS1_RX") and "GPS1_RX" not in self.used:
+                self.wire((iid, "TX"), self.board("GPS1_RX"), "uart_tx")
+                self.wire((iid, "RX"), self.board("GPS1_TX"), "uart_rx")
+                if c.pin("SDA"):
+                    self.wire((iid, "SDA"), self.board("GPS1_SDA"), "i2c_sda", note="Compass")
+                    self.wire((iid, "SCL"), self.board("GPS1_SCL"), "i2c_scl", note="Compass")
+                self.used |= {"GPS1_RX", "GPS1_TX", "GPS1_SDA", "GPS1_SCL"}
+                self.pin_map["GPS"] = "SERIAL3 (GPS1)"
+            elif "rc_receiver" in c.provides and self.po.pin("TELEM2_RX") and "TELEM2_RX" not in self.used:
+                self.wire((iid, "TX"), self.board("TELEM2_RX"), "uart_tx")
+                self.wire((iid, "RX"), self.board("TELEM2_TX"), "uart_rx")
+                self.used |= {"TELEM2_RX", "TELEM2_TX"}
+                self.pin_map["RC_INPUT"] = "SERIAL2 (TELEM2), SERIAL2_PROTOCOL = 23"
+        self.notes.append("Flash ArduPilot (or PX4) and set the frame, ESC protocol and radio in Mission Planner "
+                          "or QGroundControl; no custom firmware is needed.")
+        return True
+
     # --- loads (pumps, motors, speakers) ----------------------------------------------------------
     def plan_loads(self, ext5):
         drivers = [i for i in self.others(provides="motor_driver")]
@@ -279,7 +337,7 @@ class _Allocator:
         return None
 
     def allocate(self) -> Wiring:
-        ext5 = self.plan_power_sources()
+        ext5 = None if self.plan_flight() else self.plan_power_sources()
         self.plan_loads(ext5)
         buses = self.plan_buses()
 
@@ -379,7 +437,7 @@ class _Allocator:
         bc_iface = {bc.instance_id: bc.interface for bc in self.bom.components}
 
         # I2C ------------------------------------------------------------------------------------
-        i2c = [(iid, c) for iid, c in comps if c.pin("SDA") and c.pin("SCL")
+        i2c = [(iid, c) for iid, c in comps if c.pin("SDA") and c.pin("SCL") and (iid, "SDA") not in self.done
                and bc_iface.get(iid) in ("", "i2c") and "i2c_mux" not in c.provides]
         if i2c:
             sda, scl = self.default_pin("i2c_sda_default"), self.default_pin("i2c_scl_default")
@@ -437,7 +495,7 @@ class _Allocator:
         for iid, c in comps:
             tx = next((p for p in c.pins if p.type == "uart_tx"), None)
             rx = next((p for p in c.pins if p.type == "uart_rx"), None)
-            if not (tx and rx):
+            if not (tx and rx) or (iid, tx.name) in self.done:
                 continue
             board_rx = hr.pop(0) if hr and hw else self.take(output=False)
             board_tx = hw.pop(0) if hw else self.take()
@@ -511,6 +569,10 @@ class _Allocator:
             out.append("Li-ion cells: use the protected charger, never short or puncture the cell.")
         if ids & {"relay_1ch"}:
             out.append("Relay contacts can switch mains, but mains wiring is dangerous: use low-voltage loads.")
+        if ids & {"lipo_3s_2200"}:
+            out.append("LiPo pack: charge only with a balance charger, never unattended; stop flying at ~3.5 V per cell.")
+        if "flight_controller" in self.board_comp.provides:
+            out.append("Remove the propellers whenever the battery is connected on the bench.")
         if any(c.peak_current_ma >= 1000 for c in self.parts.values() if c.category != "board"):
             out.append("High currents: use thick enough wires and keep them off the breadboard.")
         return out
@@ -520,4 +582,92 @@ def allocate_wiring(bom: Bom, catalog: Catalog | None = None, constraints: Const
     catalog = catalog or get_catalog()
     if not any(catalog.get(bc.id) and catalog.get(bc.id).category == "board" for bc in bom.components):
         return Wiring(wiring_notes=["No board in the BOM: nothing to wire."])
+    companion = companion_board(bom, catalog)
+    if companion is not None:
+        return _allocate_with_companion(bom, catalog, constraints, main_board(bom, catalog), companion)
     return _Allocator(bom, catalog, constraints).allocate()
+
+
+# --- a companion computer beside the main board (Raspberry Pi beside a Pixhawk) -----------------------
+
+def _board_pins_used(wiring: Wiring, iid: str) -> set[str]:
+    return {r.pin for c in [*wiring.connections, *wiring.power_connections] for r in (c.from_, c.to) if r.instance_id == iid}
+
+
+def _uart_pair(po, used: set[str]) -> tuple[str, str] | None:
+    """A free hardware UART (TX, RX) on a board: a named pair first (TELEM1_TX / TELEM1_RX), else any free
+    TX and RX pins (Raspberry Pi GPIO14 / GPIO15)."""
+    free = [p for p in po.pins if p.name not in used and p.name not in po.forbidden_pins]
+    tx = [p.name for p in free if "uart_tx" in p.caps]
+    rx = [p.name for p in free if "uart_rx" in p.caps]
+    for t in tx:
+        if t.replace("TX", "RX") in rx and t.replace("TX", "RX") != t:
+            return t, t.replace("TX", "RX")
+    return (tx[0], rx[0]) if tx and rx else None
+
+
+def _allocate_with_companion(bom: Bom, catalog: Catalog, constraints: Constraints | None, main: str,
+                             companion: str) -> Wiring:
+    """The main board is wired as usual; the companion gets the parts only it can serve (a CSI camera),
+    a UART link with a common ground, and its own 5V from a regulator on the main supply."""
+    parts = {bc.instance_id: catalog.get(bc.id) for bc in bom.components if bc.id in catalog}
+    main_comp, comp_comp = parts[main], parts[companion]
+    serves = {"csi": "csi" in comp_comp.provides, "camera": "camera" in comp_comp.provides}
+    lacks = {k for k, v in serves.items() if v and k not in main_comp.provides}
+    po_main, po_comp = catalog.pinout(main_comp.id), catalog.pinout(comp_comp.id)
+    # SPI parts (a LoRa radio) need SPI pins: a flight controller's sockets have none, the companion's header does.
+    def spi(po) -> bool:
+        return po.pin_matrix or bool(po.pins_with("spi_sck_default"))
+    spi_moves = not spi(po_main) and spi(po_comp)
+    side = {iid for iid, c in parts.items() if c.category != "board"
+            and (set(c.needs) & lacks or spi_moves and any(q.type.startswith("spi_") for q in c.pins))}
+    flight = "flight_controller" in main_comp.provides
+    supply = next((iid for iid, c in parts.items() if flight and "regulator_adjustable" in c.provides), None)
+    main_bom = bom.model_copy(update={"components": [c for c in bom.components
+                                                     if c.instance_id not in side | {companion, supply}]})
+    comp_bom = bom.model_copy(update={"components": [c for c in bom.components if c.instance_id in side | {companion}]})
+    w_main = _Allocator(main_bom, catalog, constraints).allocate()
+    w_comp = _Allocator(comp_bom, catalog, constraints).allocate()
+
+    link = _Allocator(bom.model_copy(update={"components": [c for c in bom.components if c.instance_id == main]}),
+                      catalog, constraints)
+    notes: list[str] = []
+    pins: dict[str, str] = {}
+    a = _uart_pair(po_main, _board_pins_used(w_main, main))
+    b = _uart_pair(po_comp, _board_pins_used(w_comp, companion))
+    if a and b:
+        link.wire((main, a[0]), (companion, b[1]), "uart_tx", note="Companion link")
+        link.wire((main, a[1]), (companion, b[0]), "uart_rx", note="Companion link")
+        pins["COMPANION_UART"] = f"{a[0]}/{a[1]}" + (" (MAVLink2: SERIALn_PROTOCOL = 2)" if flight else "")
+        if po_main.logic_v >= LOGIC_5V and po_comp.logic_v < LOGIC_5V:
+            notes.append(f"{main_comp.name} talks 5V logic: put a level shifter on the link to {comp_comp.name}.")
+    else:
+        notes.append(f"No free hardware UART for the link between {main_comp.name} and {comp_comp.name}: use USB.")
+    link.wire((main, "GND"), (companion, "GND"), "ground", note="Common ground for the link")
+
+    # The companion's own 5V: a regulator on the main supply (the power module's output or the battery).
+    rail = next((r.pin for r in po_comp.power_rails if r.accepts and r.voltage == 5.0), None)
+    src = next(((i, "OUT+", "OUT-") for i, c in parts.items() if "inline_power" in c.provides), None) \
+        or next(((i, "BAT+", "BAT-") for i, c in parts.items() if "battery" in c.provides), None)
+    if supply and rail and src:
+        reg = parts[supply]
+        vin = next(p.name for p in reg.pins if p.type == "power_in")
+        vout = next(p.name for p in reg.pins if p.type == "power_out")
+        gnds = [p.name for p in reg.pins if p.type == "ground"]
+        link.wire((src[0], src[1]), (supply, vin), "power", note="Main supply")
+        link.wire((src[0], src[2]), (supply, gnds[0]), "ground")
+        link.wire((supply, vout), (companion, rail), "power", note=f"Set to 5.1 V before connecting {comp_comp.name}")
+        link.wire((supply, gnds[-1]), (companion, "GND"), "ground")
+        notes.append(f"Set the regulator to 5.1 V with a meter before {comp_comp.name} is connected; a Raspberry "
+                     "Pi 5 can draw up to 5 A, so a 5 A BEC is the safe choice.")
+    else:
+        notes.append(f"{comp_comp.name} needs its own 5V supply (a BEC from the battery, or its USB-C adapter).")
+    return Wiring(
+        connections=w_main.connections + w_comp.connections + link.connections,
+        power_connections=w_main.power_connections + w_comp.power_connections + link.power,
+        buses=w_main.buses + w_comp.buses,
+        firmware_pin_map={**w_main.firmware_pin_map, **{f"{companion.upper()}_{k}": v for k, v in w_comp.firmware_pin_map.items()},
+                          **pins},
+        wiring_notes=list(dict.fromkeys(w_main.wiring_notes + w_comp.wiring_notes + notes)),
+        safety_warnings=list(dict.fromkeys(w_main.safety_warnings + w_comp.safety_warnings)),
+    )

@@ -183,6 +183,24 @@ def test_hobby_cases_are_well_formed(name):
                 re.compile(pattern)
 
 
+def test_board_choice_cases_name_catalog_parts():
+    cases = json.loads((ROOT / "evals" / "board_choice_cases.json").read_text(encoding="utf-8"))
+    assert len({c["id"] for c in cases}) == len(cases)
+    for case in cases:
+        c = case["checks"]
+        ids = set(c.get("board_one_of", [])) | {i for g in c.get("must_include_any", []) for i in g} | set(c.get("min_count", {}))
+        assert all(i in CAT for i in ids), (case["id"], [i for i in ids if i not in CAT])
+
+
+def test_multi_device_cases_pass_offline():
+    """Separate devices (RF pair, remote + car, node + gateway) and the one-device controls."""
+    cases = json.loads((ROOT / "evals" / "multi_device_cases.json").read_text(encoding="utf-8"))
+    assert len({c["id"] for c in cases}) == len(cases)
+    for case in cases:
+        rec = run_evals.run_case(case, pipeline.Generator(), CAT)
+        assert rec["passed"], (case["id"], rec["failed_checks"])
+
+
 def test_main_skips_llm_without_key(monkeypatch, capsys):
     import dotenv
 

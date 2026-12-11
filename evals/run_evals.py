@@ -33,7 +33,7 @@ from app import pipeline  # noqa: E402
 from app.catalog import Catalog, get_catalog  # noqa: E402
 from app.mock_llm import detect_lang  # noqa: E402
 from app.models import Constraints, RecommendResponse  # noqa: E402
-from app.wiring_validator import board_caps_reached  # noqa: E402
+from app.wiring_validator import board_caps_reached, main_board  # noqa: E402
 
 CASES = ROOT / "evals" / "cases.json"
 RESULTS = ROOT / "evals" / "results"
@@ -55,7 +55,8 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
     failed: list[str] = []
     comps = resp.bom.components
     ids = {x.id for x in comps}
-    board = next((x for x in comps if (comp := catalog.get(x.id)) and comp.category == "board"), None)
+    main = main_board(resp.bom, catalog)  # with a companion computer, the main board is the flight controller
+    board = next((x for x in comps if x.instance_id == main), None)
     arch = plan_architecture(resp, catalog)
     plain = arch == "mcu_less" and "mcu_less" in c.get("architecture_one_of", [])  # an accepted plan without a board
 
@@ -79,6 +80,11 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
         got = sum(x.quantity for x in comps if x.id == part_id)
         if got and got < n:  # absent parts are must_include_any's job
             failed.append(f"min_count: {part_id} x{got}, want {n}")
+    n_dev = len(resp.bom.devices)  # separate units (RF transmitter + receiver, remote + car)
+    if n_dev < c.get("min_devices", 0):
+        failed.append(f"min_devices: got {n_dev}")
+    if "max_devices" in c and n_dev > c["max_devices"]:
+        failed.append(f"max_devices: got {n_dev}")
     banned = sorted(ids & set(c.get("must_not_include", [])))
     if banned:
         failed.append(f"must_not_include: {banned}")

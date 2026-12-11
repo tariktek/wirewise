@@ -14,6 +14,8 @@ import { Modal } from './components/Modal';
 import { SpecQuestions } from './components/SpecQuestions';
 import { PartsApproval } from './components/PartsApproval';
 import { PartsDialog } from './components/PartsDialog';
+import { Feedback } from './components/Feedback';
+import { catalogToken, getSite, loadSite, tokenKey, useSite } from './api/site';
 import { DICTS, LangContext, errorText, initialLang, logText, saveLang } from './i18n';
 import type { Lang } from './i18n';
 
@@ -36,7 +38,11 @@ export default function App() {
   useEffect(() => saveLang(lang), [lang]);
   const i18n = useMemo(() => ({ lang, L, setLang }), [lang, L]);
   const { state, busy, start, answer, approveParts, replan, cancel, printed, restore, boot } = useRunStore();
-  const [description, setDescription] = useState(L.example), [constraints, setConstraints] = useState<Constraints>({ wireless: 'wifi' });
+  // `?demo=1`, or a site switched to DEMO_ONLY after its test period: the recording plays, no model runs.
+  const site = useSite();
+  const demoMode = demo || site.demoOnly;
+  const [token, setToken] = useState(catalogToken);
+  const [description, setDescription] = useState(L.example), [constraints, setConstraints] = useState<Constraints>({});
   const [depth, setDepth] = useState('detailed'), [catalog, setCatalog] = useState<CatalogPart[]>([]);
   const [mock, setMock] = useState(false), [serviceError, setServiceError] = useState(false), [model, setModel] = useState<string | null>(null);
   // The landing page sits on the monitor; "Try the demo" pulls the camera back to the desk while the
@@ -60,12 +66,13 @@ export default function App() {
       fetch('/api/catalog', { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
       fetch('/api/health', { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
     ]).then(([parts, health]) => { setCatalog(parts); setMock(health.mock); setModel(health.model); }).catch(() => { if (!abort.signal.aborted) setServiceError(true); });
+    loadSite(abort.signal).catch(() => { /* limits are shown when the server says them */ });
     return () => abort.abort();
   }, []);
   useEffect(() => {
     if (!state.result || previousResult.current === state.result) return;
     previousResult.current = state.result;
-    const run: SavedRun = { id: crypto.randomUUID(), date: new Date().toISOString(), description: state.description, result: state.result };
+    const run: SavedRun = { id: crypto.randomUUID(), date: new Date().toISOString(), description: state.description, result: state.result, runId: getSite().runId ?? undefined };
     setCurrentRun(run);
     setProjects(old => [run, ...old].slice(0, 15));
   }, [state.result, state.description]);
@@ -111,7 +118,7 @@ export default function App() {
     lastRun.current = { constraints, depth };
     const approve = [...(askFirst ? ['spec' as const] : []), ...(approveFirst ? ['bom' as const] : [])];
     // The recording matches the page language (the mock planner answers in the language it is given).
-    void start(description.trim(), constraints, depth, demo ? (lang === 'en' ? '/demo-events.en.json' : '/demo-events.json') : null, approve);
+    void start(description.trim(), constraints, depth, demoMode ? (lang === 'en' ? '/demo-events.en.json' : '/demo-events.json') : null, approve);
   };
   const applyParts = (bom: Bom | null) => {
     const mode = partsOpen; setPartsOpen(null);
@@ -129,14 +136,15 @@ export default function App() {
     {intro !== 'done' && <Intro state={intro} mode={deskMode} catalog={catalog} onStart={() => setIntro('leaving')} />}
     <div className="brand" aria-label="Wirewise">wirewise<span>{L.brandSub}</span></div>
     <div className="lang-toggle" role="group" aria-label={L.lang.label}>{(['en', 'tr'] as const).map(code => <button key={code} type="button" lang={code} aria-pressed={lang === code} title={DICTS[code].lang[code]} onClick={() => changeLang(code)}>{code.toUpperCase()}</button>)}</div>
-    <StatusPill phase={state.phase} demo={demo} mock={mock} />
+    <StatusPill phase={state.phase} demo={demoMode} mock={mock} />
     <main className="stage">
-      <PromptPanel description={description} onDescription={setDescription} constraints={constraints} onConstraints={setConstraints} busy={busy} waiting={state.phase === 'asking' || state.phase === 'approving'} onSubmit={submit} onCancel={cancel} demo={demo} notice={state.phase === 'idle' || state.phase === 'error'}>
+      <PromptPanel description={description} onDescription={setDescription} constraints={constraints} onConstraints={setConstraints} busy={busy} waiting={state.phase === 'asking' || state.phase === 'approving'} onSubmit={submit} onCancel={cancel} demo={demoMode} notice={state.phase === 'idle' || state.phase === 'error'} plansLeft={site.plansLeft} collect={site.collect}>
         {state.phase === 'asking' && pending?.stage === 'spec' && <SpecQuestions key={pending.thread_id} spec={pending.spec} onAnswer={answer} onCancel={cancel} />}
         {state.phase === 'approving' && pending?.stage === 'bom' && <PartsApproval key={pending.thread_id} bom={pending.plan.bom} onApprove={() => approveParts(null)} onOpen={() => setPartsOpen('approve')} onCancel={cancel} />}
         <AgentSteps phase={state.phase} completed={state.completed} agent={state.agent} bom={state.bom} wiring={state.wiring} validation={state.validation} />
-        {(state.error || serviceError) && <p role="alert" className="error-message">{state.error ? errorText(L, state.error) : L.serviceError}</p>}
-        {state.phase === 'ready' && <div className="out-actions"><button className="openbtn show" id="openBtn" type="button" onClick={openSheet}>{L.output.open}</button>{!demo && <button className="openbtn show" id="editParts" type="button" onClick={() => setPartsOpen('edit')}>{L.parts.edit}</button>}</div>}
+        {(state.error || serviceError) && <p role="alert" className="error-message">{state.error ? errorText(L, state.error) : L.serviceError}{state.error && ['visitorLimit', 'dailyBudget', 'demoOnly'].includes(state.error.code) && <> <a href="?demo=1">{L.site.watchDemo}</a></>}</p>}
+        {state.phase === 'ready' && <div className="out-actions"><button className="openbtn show" id="openBtn" type="button" onClick={openSheet}>{L.output.open}</button>{!demoMode && <button className="openbtn show" id="editParts" type="button" onClick={() => setPartsOpen('edit')}>{L.parts.edit}</button>}</div>}
+        {state.phase === 'ready' && !demoMode && site.collect && currentRun?.runId && <Feedback key={currentRun.runId} runId={currentRun.runId} />}
         <details className="activity"><summary>{L.output.activity} <span>{state.logs.length}</span></summary><ol>{state.logs.map((line, i) => <li key={i} data-level={line.level}>{logText(L, line)}</li>)}</ol></details>
       </PromptPanel>
       <PreviewPanel bom={state.bom} wiring={state.wiring} validation={state.validation} result={state.result} catalog={catalog} />
@@ -156,7 +164,9 @@ export default function App() {
         <label htmlFor="ask-first">{L.settings.ask}</label><select id="ask-first" value={askFirst ? 'ask' : 'skip'} onChange={event => setAskFirst(event.target.value === 'ask')}><option value="ask">{L.settings.askOn}</option><option value="skip">{L.settings.askOff}</option></select>
         <label htmlFor="approve-parts">{L.settings.approveParts}</label><select id="approve-parts" value={approveFirst ? 'approve' : 'skip'} onChange={event => setApproveFirst(event.target.value === 'approve')}><option value="approve">{L.settings.approveOn}</option><option value="skip">{L.settings.approveOff}</option></select>
         <label htmlFor="board">{L.settings.board}</label><select id="board" value={constraints.board ?? ''} onChange={event => setConstraints({ ...constraints, board: event.target.value || undefined })}><option value="">{L.settings.boardAuto}</option><option value="none">{L.settings.boardNone}</option>{catalog.filter(part => part.category === 'board').map(part => <option key={part.id} value={part.id}>{part.name}</option>)}</select>
-        <p className="sub">{demo ? L.settings.demo : mock ? L.settings.mock : L.settings.live}</p>
+        <label htmlFor="catalog-token">{L.site.token}</label><input id="catalog-token" type="password" autoComplete="off" value={token} onChange={event => { setToken(event.target.value); try { if (event.target.value) localStorage.setItem(tokenKey, event.target.value); else localStorage.removeItem(tokenKey); } catch { /* private mode */ } }} />
+        <p className="sub">{L.site.tokenHint}</p>
+        <p className="sub">{demoMode ? L.settings.demo : mock ? L.settings.mock : L.settings.live}</p>
       </div>}
     </Modal>}
     {partsOpen && partsBom && <PartsDialog mode={partsOpen} bom={partsBom} catalog={catalog} onApply={applyParts} onClose={() => setPartsOpen(null)} onCatalog={catalogChange} />}

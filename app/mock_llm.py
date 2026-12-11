@@ -10,7 +10,10 @@ import re
 import unicodedata
 
 from app.catalog import Catalog, get_catalog
-from app.models import Alternative, Bom, BomComponent, Constraints, Feature, ProductSpec, Research, spec_constraints
+from collections.abc import Callable
+
+from app.models import (Alternative, Bom, BomComponent, Constraints, Device, Feature, ProductSpec, Research,
+                        spec_constraints)
 
 TR_CHARS = set("çğıöşü")
 TR_WORDS = {"ve", "bir", "için", "istiyorum", "olan", "ile", "bu", "gibi", "eden", "zaman", "yapmak", "sistem"}
@@ -31,7 +34,8 @@ def _norm(text: str) -> str:
 
 # Phrases whose words would match the wrong rule, rewritten before matching (text is already _norm'ed):
 # "gaz pedalı" is a throttle, not gas; a steering wheel is not a robot car's wheel.
-_REWRITE = (("steering wheel", "steering"), ("racing wheel", "steering"), ("direksiyon simid", "direksiyon"))
+_REWRITE = (("steering wheel", "steering"), ("racing wheel", "steering"), ("direksiyon simid", "direksiyon"),
+            ("black pill", "blackpill"), ("blue pill", "bluepill"))  # "pill" is not "pil" (battery)
 _THROTTLE = re.compile(r"(?<![a-z])ga[sz](?=[^.]{0,25}pedal)")  # "gaz ve fren pedallari", "gas and brake pedals"
 
 
@@ -39,6 +43,11 @@ def _rewrite(text: str) -> str:
     for old, new in _REWRITE:
         text = text.replace(old, new)
     return _THROTTLE.sub("throttle", text)
+
+
+# Aircraft and autopilot words: a flight controller (ArduPilot/PX4), not a general-purpose board.
+DRONE_WORDS = ("drone", "dron", "quadcopter", "quadkopter", "multicopter", "multirotor", "ardupilot", "pixhawk", "px4",
+               "flight controller", "ucus kontrol", "autopilot", "otopilot")
 
 
 def _has(text: str, words: tuple[str, ...]) -> bool:
@@ -88,6 +97,12 @@ RULES: list[tuple[tuple[str, ...], list[tuple[str, str]], str, str]] = [
      [("relay_1ch", "gpio")], "Switches an external load", "Harici bir yükü açıp kapatır"),
     (("servo", "lock", "kilit", "feeder", "besleyici", "barrier", "bariyer", "valve", "vana"),
      [("sg90_servo", "pwm")], "Moves a mechanism", "Bir mekanizmayı hareket ettirir"),
+    (DRONE_WORDS,
+     [("holybro_pm02_v3", "power"), ("lipo_3s_2200", "power"), ("esc_30a_blheli", "pwm"), ("esc_30a_blheli", "pwm"),
+      ("esc_30a_blheli", "pwm"), ("esc_30a_blheli", "pwm"), ("brushless_2212_920kv", "power"),
+      ("brushless_2212_920kv", "power"), ("brushless_2212_920kv", "power"), ("brushless_2212_920kv", "power"),
+      ("holybro_m10_gps", "uart"), ("elrs_receiver", "uart")],
+     "Flies the aircraft", "Hava aracını uçurur"),
     (("robot", "rc car", "toy car", "araba", "wheel", "tekerlek", "dc motor"),
      [("tb6612fng", "gpio"), ("dc_motor_tt", "power"), ("dc_motor_tt", "power")],
      "Drives the wheels", "Tekerlekleri sürer"),
@@ -120,13 +135,20 @@ INSTANCE_NAMES = {
     "water_pump_5v": "pump", "hc_sr04": "ultrasonic", "hc_sr501": "pir", "dc_motor_tt": "motor",
     "voltage_divider": "div", "resistor_4k7_pullup": "r_pullup", "resistor_330r": "r_series",
     "capacitor_1000uf": "cap", "diode_1n4007": "diode", "adapter_5v_2a": "psu", "battery_18650": "bat",
-    "tp4056_charger": "charger", "mt3608_boost": "boost", "solar_panel_6v": "solar", "pi_camera_v3": "cam",
+    "lm2596_buck": "buck", "tp4056_charger": "charger", "mt3608_boost": "boost", "solar_panel_6v": "solar", "pi_camera_v3": "cam",
     "ov2640": "cam", "soil_moisture_cap": "soil", "ds18b20_waterproof": "temp", "relay_1ch": "relay",
     "ws2812b_strip": "strip", "max98357a": "amp", "speaker_4ohm_3w": "speaker", "inmp441": "mic",
     "ssd1306_oled": "oled", "epaper_29": "epaper", "rfm95w_lora": "lora", "sim7600_lte": "lte",
     "neo6m_gps": "gps", "tb6612fng": "driver", "sg90_servo": "servo", "led_5mm": "led", "push_button": "button",
-    "joystick_ky023": "joystick",
+    "joystick_ky023": "joystick", "holybro_pm02_v3": "pm", "lipo_3s_2200": "lipo", "esc_30a_blheli": "esc",
+    "holybro_m10_gps": "gps", "elrs_receiver": "rx", "brushless_2212_920kv": "motor",
 }
+# A drone that also sees or thinks: a companion computer (Raspberry Pi) beside the flight controller.
+COMPANION_WORDS = ("raspberry", "companion", "yardimci bilgisayar", "camera", "kamera", "vision", "goruntu isle",
+                   "object detect", "nesne tani", "face recogn", "yuz tani", "yapay zeka", "artificial intel", "opencv")
+FLIGHT_PARTS = {"holybro_pm02_v3", "lipo_3s_2200", "esc_30a_blheli", "brushless_2212_920kv", "holybro_m10_gps",
+                "elrs_receiver"}
+REPEATED_PARTS = {"dc_motor_tt", "esc_30a_blheli", "brushless_2212_920kv"}  # one instance per motor
 
 WIFI_WORDS = ("wifi", "wi-fi", "phone", "telefon", "internet", "notif", "bildirim", "app", "uygulama", "cloud",
               "bulut", "online", "web", "stream", "yayin", "remote", "uzaktan", "home assistant", "mqtt", "telegram")
@@ -175,6 +197,8 @@ TEXT = {
 def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: Catalog) -> str:
     if constraints.board and constraints.board in catalog.pinouts:
         return constraints.board
+    if _has(t, DRONE_WORDS):
+        return "pixhawk_6c"
     if _has(t, ("pico",)):  # before "raspberry": "Raspberry Pi Pico W" is a Pico, not a Pi 5
         return "pico_w"
     if _has(t, ("esp32-s3", "esp32 s3", "esp32s3")):
@@ -183,6 +207,10 @@ def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: 
         return "raspberry_pi_5"
     if _has(t, ("camera", "kamera", "photo", "fotograf", "video")):
         return "esp32_cam"
+    if _has(t, ("black pill", "blackpill", "f411")):
+        return "blackpill_f411"
+    if _has(t, ("blue pill", "bluepill", "f103")):
+        return "bluepill_f103"
     if _has(t, ("stm32", "nucleo")):
         return "nucleo_f401re"
     if _has(t, ("arduino nano", "nano")):
@@ -198,7 +226,10 @@ def _pick_board(t: str, part_ids: list[str], constraints: Constraints, catalog: 
     return "esp32_devkitc"
 
 
-def mock_bom(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None) -> Bom:
+def mock_bom(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None,
+             keep: Callable[[str], bool] | None = None,
+             extra_parts: tuple[tuple[str, str, str], ...] = ()) -> Bom:
+    """The keyword BOM. `keep` and `extra_parts` cut one device out of a project of separate devices."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
     lang = detect_lang(description)
@@ -211,7 +242,7 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
             for pid, iface in parts:
                 if pid == "relay_1ch" and any(p[0] == "relay_1ch" for p in picked):
                     continue
-                if pid != "dc_motor_tt" and any(p[0] == pid for p in picked):
+                if pid not in REPEATED_PARTS and any(p[0] == pid for p in picked):
                     continue
                 picked.append((pid, iface, role_en if lang == "en" else role_tr))
     # Temperature words also match "water temperature": keep one sensor for one need.
@@ -223,6 +254,9 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
     if "soil_moisture_cap" in ids and "bme280" in ids and not _has(
             t, ("weather", "hava", "pressure", "basinc", "temperature", "sicaklik", "air humid", "hava nem")):
         picked = [p for p in picked if p[0] != "bme280"]
+    if keep is not None:
+        picked = [p for p in picked if keep(p[0])]
+    picked += [p for p in extra_parts if p[0] in REPEATED_PARTS or not any(q[0] == p[0] for q in picked)]
 
     board = _pick_board(t, [p[0] for p in picked], constraints, catalog)
     if board == "esp32_cam":
@@ -231,6 +265,19 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
         picked.insert(0, ("pi_camera_v3", "csi", "Captures images" if lang == "en" else "Görüntü yakalar"))
     board_c = catalog.get(board)
     po = catalog.pinout(board)
+    flight = "flight_controller" in board_c.provides
+    companion = flight and _has(t, COMPANION_WORDS)
+    if flight:  # the autopilot's GPS has a compass on the GPS1 socket; a bare NEO-6M is not needed
+        if any(p[0] == "holybro_m10_gps" for p in picked):
+            picked = [p for p in picked if p[0] != "neo6m_gps"]
+        if companion:  # a Raspberry Pi beside the flight controller sees with the camera; its own 5V supply
+            if _has(t, ("camera", "kamera", "vision", "goruntu", "face", "yuz", "object", "nesne")):
+                picked.append(("pi_camera_v3", "csi", "Captures images for the companion computer" if lang == "en"
+                               else "Yardımcı bilgisayar için görüntü yakalar"))
+            picked.append(("lm2596_buck", "power", "Feeds the companion computer 5V from the LiPo" if lang == "en"
+                           else "Yardımcı bilgisayarı LiPo'dan 5V ile besler"))
+    else:  # flight-controller parts only make sense on a flight controller
+        picked = [p for p in picked if p[0] not in FLIGHT_PARTS]
 
     connectivity: list[str] = []
     wants_wifi = constraints.wireless == "wifi" or _has(t, WIFI_WORDS) or board == "esp32_cam"
@@ -254,8 +301,8 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
             extras.append(("resistor_4k7_pullup", "power", tx["helper_pull"]))
 
     battery = constraints.battery_powered or _has(t, BATTERY_WORDS) or any(p[0] == "dc_motor_tt" for p in picked)
-    if constraints.battery_powered is False:
-        battery = False
+    if constraints.battery_powered is False or flight:
+        battery = False  # an aircraft's LiPo and power module are already picked
     heavy = any(catalog.get(p[0]).peak_current_ma > 300 or "external_5v_supply" in catalog.get(p[0]).needs
                 for p in picked)
     power_plan = [tx["power_usb"]]
@@ -267,13 +314,20 @@ def mock_bom(description: str, constraints: Constraints | None = None, catalog: 
         if _has(t, SOLAR_WORDS):
             extras.append(("solar_panel_6v", "power", tx["solar"]))
         power_plan = [tx["power_bat"]]
-    elif heavy:
+    elif heavy and not flight:
         extras.append(("adapter_5v_2a", "power", tx["psu"]))
         power_plan.append(tx["power_ext"])
 
     # BOM ---------------------------------------------------------------------------------------
     comps = [BomComponent(instance_id="board", id=board, quantity=1, role=tx["board_role"],
                           interface="power", why=tx["board_why"])]
+    if companion:
+        comps.append(BomComponent(
+            instance_id="companion", id="raspberry_pi_5", quantity=1, interface="uart",
+            role="Companion computer: image processing, talks MAVLink to the flight controller" if lang == "en"
+            else "Yardımcı bilgisayar: görüntü işler, uçuş kartıyla MAVLink konuşur",
+            why="The flight controller flies; a Linux board does the vision work beside it." if lang == "en"
+            else "Uçuş kartı uçurur; yanındaki Linux kart görüntü işini yapar."))
     counts: dict[str, int] = {}
     for pid, iface, role in picked + extras:
         counts[pid] = counts.get(pid, 0) + 1
@@ -334,6 +388,8 @@ def mock_architecture(description: str, constraints: Constraints, requested: str
 
     if constraints.board and constraints.board not in ("auto", "none"):
         return "mcu", ""
+    if constraints.board != "none" and constraints.wireless not in (None, "none"):
+        return "mcu", ""  # a wireless link needs a microcontroller
     requested = requested or ("mcu_less" if constraints.board == "none" else architecture_hint(description)[0])
     if requested == "mcu":
         return "mcu", ""
@@ -437,6 +493,7 @@ def mock_spec(description: str, constraints: Constraints | None = None, catalog:
         power=power,
         assumptions=bom.assumptions,
         clarifying_questions=bom.clarifying_questions,
+        devices=mock_devices(description),
     )
 
 
@@ -456,11 +513,113 @@ def mock_bom_for_spec(description: str, spec: ProductSpec | None, constraints: C
         q = ("Which circuit should this be? The offline planner has no reference circuit for it."
              if lang == "en" else "Bu hangi devre olmalı? Çevrimdışı planlayıcıda bunun için referans devre yok.")
         return Bom(project_summary=spec.summary, components=[], clarifying_questions=[q])
+    if len(spec.devices) >= 2:
+        return mock_multi_bom(description, spec.devices, spec_constraints(constraints, spec), catalog, constraints)
     base = mock_spec(description, constraints, catalog, "mcu")
     added = [x for x in spec.inputs + spec.outputs if x not in base.inputs + base.outputs]
     added += [a.answer for a in spec.answers if a.answer.strip()]
     text = " ".join([description, *added])
     return mock_bom(text, spec_constraints(constraints, spec), catalog)
+
+
+# ---------------------------------------------------------------------------------------------
+# Separate devices (an RF transmitter and its receiver, a remote and its car, a sensor node and its gateway)
+# ---------------------------------------------------------------------------------------------
+
+# (kind, words of the first unit, words of the second unit). Both ends must be named.
+_DEVICE_PAIRS = [
+    ("radio", ("verici", "transmitter", "sender", "gonderici"), ("alici", "receiver")),
+    ("remote", ("kumanda", "remote control", "remote-control", "uzaktan kontrol"),
+     ("araba", "car", "arac", "robot", "tekne", "boat", "tank", "rover")),
+    ("node", ("node", "dugum", "sensor istasyon", "sensor station"), ("gateway", "ag gecidi", "ag gecid")),
+]
+_DEVICE_NAMES = {
+    "radio": (("tx", "Transmitter", "Verici"), ("rx", "Receiver", "Alıcı")),
+    "remote": (("remote", "Remote control", "Kumanda"), ("vehicle", "Vehicle", "Araç")),
+    "node": (("node", "Sensor node", "Sensör düğümü"), ("gateway", "Gateway", "Ağ geçidi")),
+}
+_DEVICE_PURPOSE = {
+    "en": ("Reads the inputs and sends them by radio.", "Receives the radio messages and drives the outputs."),
+    "tr": ("Girişleri okur ve telsizle gönderir.", "Telsiz mesajlarını alır ve çıkışları sürer."),
+}
+# Parts a person handles: they stay on the first unit (the remote, the transmitter).
+_HAND_INPUTS = {"joystick_ky023", "push_button", "potentiometer_10k"}
+
+
+def _picked_ids(t: str) -> list[str]:
+    return [pid for words, parts, _, _ in RULES if _has(t, words) for pid, _ in parts]
+
+
+def _device_kind(description: str) -> str:
+    t = _rewrite(_norm(description))
+    if _has(t, DRONE_WORDS):
+        return ""  # an aircraft's RC transmitter is bought ready-made: one device
+    return next((kind for kind, a, b in _DEVICE_PAIRS if _has(t, a) and _has(t, b)), "")
+
+
+def mock_devices(description: str) -> list[Device]:
+    """The separate units a request names at both ends; [] for one device."""
+    kind = _device_kind(description)
+    if not kind:
+        return []
+    lang = detect_lang(description)
+    return [Device(id=i, name=en if lang == "en" else tr, purpose=_DEVICE_PURPOSE[lang][n])
+            for n, (i, en, tr) in enumerate(_DEVICE_NAMES[kind])]
+
+
+def mock_multi_bom(description: str, devices: list[Device], constraints: Constraints | None = None,
+                   catalog: Catalog | None = None, form: Constraints | None = None) -> Bom:
+    """One keyword BOM per device: the first unit gets the inputs, the second the outputs (on a remote-
+    controlled vehicle the sensors ride on the vehicle), each its own board, power and the same radio.
+    `form` is the form's own constraints: a handheld remote runs on a battery unless the form says no."""
+    catalog = catalog or get_catalog()
+    constraints = constraints or Constraints()
+    lang = detect_lang(description)
+    t = _rewrite(_norm(description))
+    kind = _device_kind(description) or "radio"
+    radio: tuple[str, str, str] | None = None
+    if _has(t, ("nrf24", "nrf 24", "2.4 ghz", "2,4 ghz")) and catalog.get("nrf24l01_module") is not None:
+        radio = ("nrf24l01_module", "spi", "2.4 GHz radio link" if lang == "en" else "2,4 GHz telsiz bağlantı")
+    elif _has(t, ("lora", "rf", "433", "868", "915", "long range", "uzun menzil")):
+        radio = ("rfm95w_lora", "spi", "Radio link" if lang == "en" else "Telsiz bağlantı")
+
+    def side(pid: str) -> int:
+        comp = catalog.get(pid)
+        if comp is None or comp.category == "communication":
+            return -1  # both
+        if pid in _HAND_INPUTS or (comp.category == "sensor" and kind != "remote"):
+            return 0
+        return 1
+
+    comps: list[BomComponent] = []
+    summaries, plans = [], []
+    for n, dev in enumerate(devices):
+        first = n == 0 or n < len(devices) - 1  # extra units (more nodes) are built like the first
+        extras = (radio,) if radio else ()
+        if first and kind == "remote" and not _has(t, ("joystick", "button", "buton", "dugme", "potans")):
+            extras += (("joystick_ky023", "adc", "Steers the vehicle" if lang == "en" else "Aracı yönlendirir"),)
+        if not first and kind == "remote" and not any(
+                (cc := catalog.get(p)) and cc.category == "actuator" for p in _picked_ids(t)):
+            extras += (("tb6612fng", "gpio", "Drives the wheel motors" if lang == "en" else "Tekerlek motorlarını sürer"),
+                       ("dc_motor_tt", "power", "Wheel motor" if lang == "en" else "Tekerlek motoru"),
+                       ("dc_motor_tt", "power", "Wheel motor" if lang == "en" else "Tekerlek motoru"))
+        # The spec's power is the whole project's: each device decides its own from the form and its parts.
+        own = (form or Constraints()).battery_powered
+        handheld = first and kind == "remote" and own is not False
+        dc = constraints.model_copy(update={"battery_powered": True if handheld else own})
+        sub = mock_bom(description, dc, catalog, keep=lambda pid, s=0 if first else 1: side(pid) in (-1, s),
+                       extra_parts=extras)
+        for c in sub.components:
+            iid = f"board_{dev.id}" if c.instance_id == "board" else f"{dev.id}_{c.instance_id}"
+            comps.append(c.model_copy(update={"instance_id": iid, "device": dev.id}))
+        summaries.append(f"{dev.name}: {len(sub.components)}")
+        plans.append(f"{dev.name}: {sub.power_plan}")
+    head = "Separate devices" if lang == "en" else "Ayrı cihazlar"
+    note = ("Each device has its own board and power; they talk by radio, with no wire between them."
+            if lang == "en" else "Her cihazın kendi kartı ve gücü var; aralarında kablo yok, telsizle haberleşirler.")
+    return Bom(project_summary=f"{head} ({', '.join(summaries)})", assumptions=[note], components=comps,
+               power_plan=" ".join(plans), devices=list(devices),
+               connectivity=["lora"] if radio and radio[0] == "rfm95w_lora" else [])
 
 
 def mock_research(spec: ProductSpec | None) -> Research:

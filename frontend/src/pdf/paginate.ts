@@ -1,5 +1,5 @@
 import type { Result } from '../api/types';
-import { connections, validationStats } from '../api/types';
+import { connections, deviceName, devicesOf, validationStats } from '../api/types';
 import type { Dict } from '../i18n';
 import { wireColor } from '../scene/projectModel';
 import type { SchematicImage } from '../scene/schematic';
@@ -15,7 +15,8 @@ const chunks = (text: string, length = 650) => {
 const HIDDEN_REVIEW_SKIPS = ['offline', 'allocator', 'no_board']; // nothing to report for these
 
 /** Measure actual DOM rows at print size. Tables repeat their headings on each page. */
-export function paginateReport(result: Result, description: string, date: string, outputId: string, schematic: SchematicImage, L: Dict): HTMLElement[] {
+/** `schematics`: one image, or one per device of a plan of separate devices (`title` is the device name). */
+export function paginateReport(result: Result, description: string, date: string, outputId: string, schematics: { image: SchematicImage; title: string }[], L: Dict): HTMLElement[] {
   const R = L.report;
   const measure = el('div', '', 'sheet-measure'); document.body.append(measure);
   const pages: HTMLElement[] = []; let body!: HTMLElement;
@@ -26,20 +27,22 @@ export function paginateReport(result: Result, description: string, date: string
     const footer = el('div', '', 'foot'); footer.append(el('span', R.footer), el('span', '', 'page-number'));
     page.append(top, body, footer); measure.append(page); pages.push(page); return page;
   };
+  // Keep the complete schematic(s) ahead of all parts and connection tables, one page each.
+  for (const { image: schematic, title } of schematics) {
+    newPage();
+    const schematicTitle = el('div', '', 'report-schematic-heading');
+    schematicTitle.append(el('h2', title ? `${R.schematic} · ${title}` : R.schematic), el('p', result.bom.project_summary, 'report-schematic-title'));
+    body.append(schematicTitle);
+    const figure = el('figure', '', 'report-schematic');
+    const image = el('img', '', 'report-schematic-image'); image.src = schematic.src; image.alt = title ? `${R.schematicAlt} · ${title}` : R.schematicAlt;
+    figure.append(image); body.append(figure);
+    const availableHeight = body.clientHeight - schematicTitle.getBoundingClientRect().height - 14;
+    figure.style.height = `${availableHeight}px`;
+    const scale = Math.min(body.clientWidth / schematic.width, availableHeight / schematic.height);
+    image.style.width = `${schematic.width * scale}px`; image.style.height = `${schematic.height * scale}px`;
+  }
   newPage();
-  // Keep the complete schematic ahead of all parts and connection tables.
-  const schematicTitle = el('div', '', 'report-schematic-heading');
-  schematicTitle.append(el('h2', R.schematic), el('p', result.bom.project_summary, 'report-schematic-title'));
-  body.append(schematicTitle);
-  const figure = el('figure', '', 'report-schematic');
-  const image = el('img', '', 'report-schematic-image'); image.src = schematic.src; image.alt = R.schematicAlt;
-  figure.append(image); body.append(figure);
-  const availableHeight = body.clientHeight - schematicTitle.getBoundingClientRect().height - 14;
-  figure.style.height = `${availableHeight}px`;
-  const scale = Math.min(body.clientWidth / schematic.width, availableHeight / schematic.height);
-  image.style.width = `${schematic.width * scale}px`; image.style.height = `${schematic.height * scale}px`;
-  newPage();
-  const summaryPage = pages[1];
+  const summaryPage = pages[pages.length - 1];
   const overflows = () => body.scrollHeight > body.clientHeight + 1;
   const append = (node: HTMLElement) => {
     body.append(node);
@@ -83,7 +86,8 @@ export function paginateReport(result: Result, description: string, date: string
     if (!rows.length) { const row = el('tr'), cell = el('td', R.none); cell.colSpan = columns.length; row.append(cell); tbody.append(row); }
   };
   // Parts learned from the web stay marked until a person checks them against the datasheet.
-  const partName = (part: Result['bom']['components'][number]) => (part.name ?? part.id) + (part.learned ? ` (${part.verified ? R.learnedChecked : R.learned})` : '');
+  const unitNames = Object.fromEntries(devicesOf(result.bom).map(device => [device.id, deviceName(device)]));
+  const partName = (part: Result['bom']['components'][number]) => (part.device && unitNames[part.device] ? `[${unitNames[part.device]}] ` : '') + (part.name ?? part.id) + (part.learned ? ` (${part.verified ? R.learnedChecked : R.learned})` : '');
   table(R.partsTable, R.partCols, result.bom.components.map((part, i) => [String(i + 1), partName(part), String(part.quantity), part.role]), 'parts-table');
   const names = Object.fromEntries(result.bom.components.map(part => [part.instance_id, part.name ?? part.id]));
   table(R.wiresTable, R.wireCols, connections(result.wiring).map(wire => {

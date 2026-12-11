@@ -115,6 +115,48 @@
     "notes": "STM32 Cortex-M4 with onboard ST-LINK debugger; Arduino headers. No wireless."
   },
   {
+    "id": "blackpill_f411",
+    "name": "WeAct Black Pill STM32F411CEU6",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "pwm", "usb"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 30,
+    "peak_current_ma": 100,
+    "provides": ["usb", "native_usb"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "Small, cheap STM32 Cortex-M4 (100 MHz, 512 KB flash) with USB-C: real-time control, many timers for PWM/encoders, Arduino (stm32duino) or STM32Cube. Breadboard friendly. No wireless. Program over USB-C (DFU) or an ST-LINK."
+  },
+  {
+    "id": "bluepill_f103",
+    "name": "Blue Pill STM32F103C8T6",
+    "category": "board",
+    "interfaces": ["i2c", "spi", "uart", "adc", "pwm", "usb"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 30,
+    "peak_current_ma": 100,
+    "provides": ["usb"],
+    "price_tier": "low",
+    "pins": [],
+    "notes": "Classic low-cost STM32 Cortex-M3 (72 MHz, 64 KB flash). Needs an ST-LINK or USB-serial adapter to program; USB often fails (wrong D+ pull-up) and many boards carry clone chips. Prefer the Black Pill for new designs unless the user asks for a Blue Pill."
+  },
+  {
+    "id": "pixhawk_6c",
+    "name": "Holybro Pixhawk 6C Flight Controller (ArduPilot / PX4)",
+    "category": "board",
+    "interfaces": ["uart", "i2c", "pwm", "can", "usb"],
+    "supply_v": [4.9, 5.5],
+    "logic_v": 3.3,
+    "typ_current_ma": 250,
+    "peak_current_ma": 500,
+    "provides": ["flight_controller", "imu", "barometer", "usb", "sd_card"],
+    "price_tier": "high",
+    "pins": [],
+    "notes": "Autopilot for drones, planes, rovers and boats: runs ArduPilot (Copter, Plane, Rover) or PX4 with stabilisation, GPS missions, return-to-home and failsafes. No custom code: flash the firmware and set parameters in Mission Planner or QGroundControl. Power it from a power module on POWER1 (not from the servo rail). Each motor needs an ESC on a MAIN output; GPS + compass on GPS1; receiver on RC IN (SBUS/PPM) or TELEM2 (CRSF/ELRS)."
+  },
+  {
     "id": "dht22",
     "name": "DHT22 / AM2302 Temperature & Humidity Sensor (3-pin module)",
     "category": "sensor",
@@ -1637,5 +1679,120 @@
       {"name": "-", "type": "load_minus"}
     ],
     "notes": "Beeps on its own when powered (built-in oscillator): switch it with a transistor or a 555 output, no tone signal needed. Polarised. Rated 5 V; check the label of the exact part (12 V types exist)."
+  },
+  {
+    "id": "esc_30a_blheli",
+    "name": "30A Brushless ESC (BLHeli_S, 2-4S, opto, servo-lead signal)",
+    "category": "actuator",
+    "interfaces": ["pwm"],
+    "supply_v": [7.0, 16.8],
+    "logic_v": 3.3,
+    "typ_current_ma": 20,
+    "peak_current_ma": 30000,
+    "provides": ["brushless_esc"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "BAT+", "type": "power_in", "voltage": [7.0, 16.8], "max_current_ma": 30000, "note": "Thick red lead, from the battery or power module output"},
+      {"name": "BAT-", "type": "ground", "note": "Thick black lead"},
+      {"name": "SIG", "type": "pwm_in", "note": "Servo-lead signal (white/yellow): PWM, OneShot or DShot from the flight controller; 3.3V works"},
+      {"name": "GND", "type": "ground", "note": "Servo-lead ground (black/brown): to the flight controller GND next to the signal"},
+      {"name": "A", "type": "passive", "note": "Motor phase wire"},
+      {"name": "B", "type": "passive", "note": "Motor phase wire"},
+      {"name": "C", "type": "passive", "note": "Motor phase wire"}
+    ],
+    "notes": "Drives one three-phase brushless motor (e.g. 2212 920-1000KV on 3S). One ESC per motor. Opto type: no BEC, so it does not power the flight controller; use a power module. Swap any two motor wires to reverse rotation. Calibrate or set the protocol (DShot) in the autopilot. Check the label: some 30A ESCs have a 5V BEC on the red servo wire, which must not meet another 5V supply."
+  },
+  {
+    "id": "brushless_2212_920kv",
+    "name": "2212 920KV Brushless Outrunner Motor (450-class quadcopter)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [7.4, 12.6],
+    "typ_current_ma": 4000,
+    "peak_current_ma": 15000,
+    "needs": ["driver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "A", "type": "passive", "note": "Phase wire, to one ESC motor output"},
+      {"name": "B", "type": "passive", "note": "Phase wire, to one ESC motor output"},
+      {"name": "C", "type": "passive", "note": "Phase wire, to one ESC motor output"}
+    ],
+    "notes": "Three-phase motor with no driver of its own: it runs only from a brushless ESC (one ESC per motor, 20-30 A), never straight from a battery or a GPIO. 3S LiPo with 10-inch props on an F450/450-class frame; hover draw is a few amps per motor (typ_current is a rough hover figure), full throttle well over 10 A. Swap any two phase wires to reverse rotation; half the motors spin clockwise. Buy CW and CCW props to match."
+  },
+  {
+    "id": "lipo_3s_2200",
+    "name": "3S LiPo Battery 2200 mAh 25C (11.1 V, XT60)",
+    "category": "power",
+    "supply_v": [9.9, 12.6],
+    "capacity_mah": 2200,
+    "provides": ["battery"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "BAT+", "type": "power_out", "voltage": [9.9, 12.6], "max_current_ma": 55000, "note": "XT60 + (red); 25C rating = 55 A"},
+      {"name": "BAT-", "type": "ground", "note": "XT60 - (black)"}
+    ],
+    "notes": "Standard pack for 450-class quadcopters and RC cars: 12.6 V full, 11.1 V nominal, land at about 3.5 V per cell. Charge only with a LiPo balance charger (balance lead), never a TP4056. Store at about 3.8 V per cell, never puncture or charge unattended. Set the autopilot's low-battery failsafe."
+  },
+  {
+    "id": "holybro_pm02_v3",
+    "name": "Holybro PM02 V3 Analog Power Module (2-12S, 5.2V 3A)",
+    "category": "power",
+    "supply_v": [6.0, 50.4],
+    "provides": ["inline_power", "current_sensor"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "IN+", "type": "power_in", "voltage": [6.0, 50.4], "note": "XT60 in from the battery"},
+      {"name": "IN-", "type": "ground", "note": "XT60 in from the battery"},
+      {"name": "OUT+", "type": "passive", "note": "XT60 out to the ESCs / distribution board: battery voltage, measured"},
+      {"name": "OUT-", "type": "passive", "note": "XT60 out, ground"},
+      {"name": "5V", "type": "power_out", "voltage": [5.2], "max_current_ma": 3000, "note": "6-pin cable to Pixhawk POWER1 pins 1-2"},
+      {"name": "CURRENT", "type": "analog_out", "output_v": 3.3, "note": "6-pin cable to POWER1 pin 3"},
+      {"name": "VOLTAGE", "type": "analog_out", "output_v": 3.3, "note": "6-pin cable to POWER1 pin 4"},
+      {"name": "GND", "type": "ground", "note": "6-pin cable to POWER1 pins 5-6"}
+    ],
+    "notes": "Sits between the battery and the ESCs: powers the flight controller with a clean 5.2 V and lets the autopilot read battery voltage and current. 60 A continuous through the board (XT60 plug rated 30 A continuous). The 6-pin cable plugs straight into Pixhawk POWER1. No power distribution: split OUT to the ESCs with a PDB or harness."
+  },
+  {
+    "id": "holybro_m10_gps",
+    "name": "Holybro M10 GPS (u-blox M10 + IST8310 compass)",
+    "category": "sensor",
+    "measures": ["location", "heading"],
+    "interfaces": ["uart", "i2c"],
+    "i2c_addresses": ["0x0C", "0x0D", "0x0E", "0x0F"],
+    "supply_v": [4.7, 5.2],
+    "logic_v": 3.3,
+    "typ_current_ma": 150,
+    "peak_current_ma": 200,
+    "needs": ["uart", "i2c"],
+    "price_tier": "medium",
+    "pins": [
+      {"name": "VCC", "type": "power_in", "voltage": [4.7, 5.2]},
+      {"name": "GND", "type": "ground"},
+      {"name": "TX", "type": "uart_tx", "output_v": 3.3},
+      {"name": "RX", "type": "uart_rx"},
+      {"name": "SCL", "type": "i2c_scl", "note": "IST8310 compass"},
+      {"name": "SDA", "type": "i2c_sda", "note": "IST8310 compass"}
+    ],
+    "notes": "GPS + compass puck for autopilots; its 10-pin JST-GH cable plugs straight into Pixhawk GPS1 (V1 also carries the safety switch and buzzer). Mount it on a mast away from the battery leads and ESCs (magnetic noise). Needs open sky; first fix can take a minute."
+  },
+  {
+    "id": "elrs_receiver",
+    "name": "ExpressLRS 2.4 GHz Receiver (e.g. RadioMaster RP2)",
+    "category": "communication",
+    "interfaces": ["uart"],
+    "supply_v": [5.0],
+    "logic_v": 3.3,
+    "typ_current_ma": 50,
+    "peak_current_ma": 100,
+    "needs": ["uart"],
+    "provides": ["rc_receiver"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "5V", "type": "power_in", "voltage": [5.0]},
+      {"name": "GND", "type": "ground"},
+      {"name": "TX", "type": "uart_tx", "output_v": 3.3, "note": "CRSF out, to the flight controller's UART RX"},
+      {"name": "RX", "type": "uart_rx", "note": "CRSF in (telemetry), from the flight controller's UART TX"}
+    ],
+    "notes": "Long-range, low-latency RC link; needs an ExpressLRS transmitter (radio with ELRS module) on the same major version and binding phrase. Speaks CRSF over a full UART: on a Pixhawk use TELEM2 with SERIAL2_PROTOCOL = 23 (RCIN), not the RC IN pin."
   }
 ]

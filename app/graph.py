@@ -52,7 +52,7 @@ from pydantic import ValidationError
 from app import prompts
 from app.catalog import Catalog
 from app.chat_models import TRUNCATED, ChatTool, LLMError, Reply
-from app import topology
+from app import devices, topology
 from app.mock_llm import detect_lang, mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
     Bom, Constraints, PartLookup, PartRequest, ProductSpec, Research, Review, StepMeta, TopologyHit, ValidationIssue,
@@ -62,7 +62,7 @@ from app.research import Searcher, SearchError, check_research, drop_unknown_sou
 from app.sourcing import MAX_PART_REQUESTS, find_part
 from app.pin_allocator import allocate_wiring
 from app.validator import unrequested_parts, validate_bom
-from app.wiring_validator import validate_wiring
+from app.wiring_validator import companion_board, validate_wiring
 
 
 class PlanState(TypedDict, total=False):
@@ -215,7 +215,19 @@ def _bom(state: PlanState) -> Bom:
 
 
 def _board_id(bom: Bom, catalog: Catalog) -> str | None:
-    return next((c.id for c in bom.components if (comp := catalog.get(c.id)) and comp.category == "board"), None)
+    return next(iter(_board_ids(bom, catalog)), None)
+
+
+def _board_ids(bom: Bom, catalog: Catalog) -> list[str]:
+    """Catalog ids of the BOM's boards (one per device in a plan of separate devices)."""
+    return list(dict.fromkeys(c.id for c in bom.components if (comp := catalog.get(c.id)) and comp.category == "board"))
+
+
+def tidy_bom(state: PlanState, bom: Bom) -> None:
+    """The devices are the spec's (the user approved them): the parts designer only assigns parts to them."""
+    spec = _spec(state)
+    if spec is not None and len(spec.devices) >= 2 and not bom.devices:
+        bom.devices = list(spec.devices)
 
 
 def architecture(state: PlanState, catalog: Catalog) -> str:
@@ -270,6 +282,11 @@ def spec_errors(state: PlanState, spec: ProductSpec) -> list[ValidationIssue]:
 
 def _offline_wiring(state: PlanState, deps: Deps) -> Wiring:
     bom = _bom(state)
+    if devices.is_multi(bom):
+        names = devices.device_names(bom)
+        return devices.merge_wirings([
+            (names[d.id], allocate_wiring(devices.split_bom(bom, d.id), deps.catalog, _constraints(state)))
+            for d in bom.devices])
     if _board_id(bom, deps.catalog) is not None:
         return allocate_wiring(bom, deps.catalog, _constraints(state))
     spec = _spec(state)
@@ -309,7 +326,7 @@ def wiring_complexity(bom: Bom, catalog: Catalog) -> tuple[int, int]:
     parts = pins = 0
     for c in bom.components:
         comp = catalog.get(c.id)
-        if c.instance_id == "board" or comp is None:
+        if comp is None or comp.category == "board":
             continue
         parts += c.quantity
         pins += c.quantity * sum(1 for p in comp.pins if p.required)
@@ -317,14 +334,15 @@ def wiring_complexity(bom: Bom, catalog: Catalog) -> tuple[int, int]:
 
 
 def wiring_is_hard(bom: Bom, catalog: Catalog) -> bool:
+    """Many parts or pins, or two boards wired to each other (a companion computer beside the main board)."""
     parts, pins = wiring_complexity(bom, catalog)
-    return parts >= HARD_PARTS or pins >= HARD_PINS
+    return parts >= HARD_PARTS or pins >= HARD_PINS or companion_board(bom, catalog) is not None
 
 
 def _wiring_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
     bom = _bom(state)
     bom_json = _compact_bom(bom)
-    context = deps.catalog.wiring_context(_board_id(bom, deps.catalog), [c.id for c in bom.components])
+    context = deps.catalog.wiring_context(_board_ids(bom, deps.catalog), [c.id for c in bom.components])
     return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state), state.get("description", ""),
                                                         _topology_json(state))
 
@@ -355,10 +373,22 @@ RESEARCH_STEP = Step(
     tidy=lambda s, r: drop_unknown_sources(r, s.get("research_hits") or []),
 )
 
+def _catalog_focus(s: PlanState) -> str:
+    """What the parts designer is looking for: the request, the approved spec and the researched features.
+    Picks the catalog parts it sees in full (Catalog.prompt_summary)."""
+    spec, research = _spec(s), _research(s)
+    parts = [s.get("description", ""), _form(s).model_dump_json(exclude_none=True)]
+    if spec is not None:
+        parts.append(spec.model_dump_json())
+    if research is not None:
+        parts.append(research.model_dump_json())
+    return " ".join(parts)
+
+
 BOM_STEP = Step(
     name="bom", tool=prompts.SUBMIT_BOM, llm=lambda d: d.bom_llm, offline_model="mock",
     offline=lambda s, d: mock_bom_for_spec(s["description"], _spec(s), _form(s), d.catalog),
-    conversation=lambda s, d: (prompts.bom_system(d.catalog.prompt_summary()),
+    conversation=lambda s, d: (prompts.bom_system(d.catalog.prompt_summary(_catalog_focus(s))),
                                prompts.bom_user(s["description"], _form(s), _spec(s), _research(s), _topology_json(s))),
     parse=parse_bom,
     # Before the part finder has run (and when it can), an electrical part may not be parked in
@@ -366,6 +396,7 @@ BOM_STEP = Step(
     errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s), architecture(s, d.catalog)).errors
     + (unrequested_parts(bom) if d.searcher is not None and not s.get("parts_done") else []),
     escalate=True,
+    tidy=tidy_bom,
 )
 
 WIRING_STEP = Step(
@@ -656,12 +687,14 @@ def bom_approval(state: PlanState) -> dict:
 
 def topology_search(deps: Deps) -> Callable[[PlanState], dict]:
     """Find circuit topologies without a microcontroller for the request, and the architecture the user
-    asked for: the form's board ("none" = no microcontroller, a named board = one) or a word in the text."""
+    asked for: the form's board ("none" = no microcontroller, a named board = one), a wireless link from
+    the form (a plain circuit has none), or a word in the text."""
     def node(state: PlanState) -> dict:
-        board = (state.get("constraints") or {}).get("board") or ""
+        constraints = state.get("constraints") or {}
+        board = constraints.get("board") or ""
         if board == "none":
             requested, reason = "mcu_less", "form"
-        elif board and board != "auto":
+        elif (board and board != "auto") or constraints.get("wireless") not in (None, "", "none"):
             requested, reason = "mcu", "form"
         else:
             requested, reason = topology.architecture_hint(state.get("description", ""))

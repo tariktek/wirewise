@@ -21,8 +21,8 @@ frontend/test-results/
 frontend/playwright-report/
 frontend/pytest-tmp*/
 
-# Parts the part finder learned on this machine (unverified, web-sourced; see PLAN.md decisions log)
-catalog/learned/
-
 # Office lock files (an open Excel workbook)
 ~$*
+
+# The site's counters and run log when run outside Docker (DATA_DIR defaults to ./data)
+data/

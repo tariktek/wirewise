@@ -1,0 +1,1624 @@
+{
+ "AHT20 temperature and humidity sensor module": {
+  "status": "found",
+  "id": "aht20_module",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-aht20?view=all",
+   "https://wiki.dfrobot.com/sen0527/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DHT11 temperature and humidity sensor module (3-pin)": {
+  "status": "found",
+  "id": "dht11_module",
+  "urls": [
+   "https://docs.sunfounder.com/projects/umsk/en/latest/01_components_basic/19-component_dht11.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BMP280 barometric pressure and temperature sensor module": {
+  "status": "found",
+  "id": "bmp280_module",
+  "urls": [
+   "https://components101.com/sensors/gy-bmp280-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LCD1602 I2C character display module (PCF8574 backpack)": {
+  "status": "found",
+  "id": "lcd1602_i2c",
+  "urls": [
+   "https://docs.sunfounder.com/projects/sf-components/en/latest/component_i2c_lcd.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HC-05 Bluetooth serial module": {
+  "status": "found",
+  "id": "hc05_bluetooth",
+  "urls": [
+   "https://components101.com/wireless/hc-05-bluetooth-module",
+   "https://hackaday.io/project/198237-hc-05-bluetooth-module-interfacing-with-arduino"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MG996R high torque servo": {
+  "status": "found",
+  "id": "mg996r_servo",
+  "urls": [
+   "https://components101.com/motors/mg996r-servo-motor-datasheet",
+   "https://docs.cirkitdesigner.com/component/e61b7fe1-8e19-40c4-b9c9-8567ebf53fb1/servo-mg996r"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "NRF24L01+ 2.4GHz transceiver module": {
+  "status": "found",
+  "id": "nrf24l01_module",
+  "urls": [
+   "https://lastminuteengineers.com/nrf24l01-arduino-wireless-communication/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "L298N dual H-bridge motor driver module": {
+  "status": "found",
+  "id": "l298n_driver",
+  "urls": [
+   "https://docs.sunfounder.com/projects/sf-components/en/latest/component_l298n_module.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MG90S metal gear micro servo": {
+  "status": "found",
+  "id": "mg90s_servo",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/b9eb5d17-203d-4c26-846f-d97946ad3009/servo-mg90s"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX7219 8x8 LED dot matrix module": {
+  "status": "found",
+  "id": "max7219_matrix",
+  "urls": [
+   "https://lastminuteengineers.com/max7219-dot-matrix-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HC-06 Bluetooth serial module": {
+  "status": "found",
+  "id": "hc06_bluetooth",
+  "urls": [
+   "https://components101.com/wireless/hc-06-bluetooth-module-pinout-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX6675 K-type thermocouple amplifier module": {
+  "status": "found",
+  "id": "max6675_thermocouple",
+  "urls": [
+   "https://lastminuteengineers.com/max6675-thermocouple-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ADS1115 16-bit ADC module": {
+  "status": "found",
+  "id": "ads1115_adc",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/e1e4566b-3aaf-4f0b-a709-e59de4eedbe3/ads1115",
+   "https://learn.adafruit.com/adafruit-4-channel-adc-breakouts/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "PAM8403 stereo class-D amplifier module": {
+  "status": "found",
+  "id": "pam8403_amplifier",
+  "urls": [
+   "https://components101.com/modules/pam8403-stereo-audio-amplifier-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "IRF520 MOSFET driver module": {
+  "status": "found",
+  "id": "irf520_mosfet_module",
+  "urls": [
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/irf520-mosfet-driver-module-arduino-raspberry-pi-esp32-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "AHT10 temperature and humidity sensor module": {
+  "status": "found",
+  "id": "aht10_module",
+  "urls": [
+   "https://components101.com/sensor/aht10-digital-temperature-and-humidity-measurement-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SHT40 temperature and humidity sensor breakout": {
+  "status": "found",
+  "id": "sht40_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor/pinouts",
+   "https://learn.adafruit.com/adafruit-sht40-temperature-humidity-sensor"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SHTC3 temperature and humidity sensor breakout": {
+  "status": "found",
+  "id": "shtc3_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-sensirion-shtc3-temperature-humidity-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Si7021 temperature and humidity sensor breakout": {
+  "status": "found",
+  "id": "si7021_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-si7021-temperature-plus-humidity-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HTU21D temperature and humidity sensor breakout": {
+  "status": "found",
+  "id": "htu21d_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-htu21d-f-temperature-humidity-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BME680 gas, pressure, humidity and temperature sensor breakout": {
+  "status": "found",
+  "id": "bme680_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-bme680-humidity-temperature-barometic-pressure-voc-gas/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DPS310 barometric pressure sensor breakout": {
+  "status": "found",
+  "id": "dps310_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-dps310-precision-barometric-pressure-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LPS22HB barometric pressure sensor breakout": {
+  "status": "found",
+  "id": "lps22_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-lps25-pressure-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BME688 gas sensor breakout with AI": {
+  "status": "found",
+  "id": "bme688_breakout",
+  "urls": [
+   "https://docs.soldered.com/bme688/hardware/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MS5611 GY-63 barometric pressure sensor module": {
+  "status": "found",
+  "id": "ms5611_gy63",
+  "urls": [
+   "https://lastminuteengineers.com/ms5611-barometric-pressure-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LM35 analog temperature sensor (TO-92)": {
+  "status": "found",
+  "id": "lm35_to92",
+  "urls": [
+   "https://lastminuteengineers.com/lm35-temperature-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TMP36 analog temperature sensor (TO-92)": {
+  "status": "found",
+  "id": "tmp36_to92",
+  "urls": [
+   "https://lastminuteengineers.com/tmp36-temperature-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX31855 K-type thermocouple amplifier breakout": {
+  "status": "found",
+  "id": "max31855_breakout",
+  "urls": [
+   "https://learn.adafruit.com/thermocouple?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX31865 PT100 RTD amplifier breakout": {
+  "status": "found",
+  "id": "max31865_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-max31865-rtd-pt100-amplifier/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MLX90614 infrared thermometer module (GY-906)": {
+  "status": "found",
+  "id": "mlx90614_gy906",
+  "urls": [
+   "https://lastminuteengineers.com/mlx90614-ir-temperature-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "AMG8833 8x8 thermal camera sensor breakout": {
+  "status": "found",
+  "id": "amg8833_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-amg8833-8x8-thermal-camera-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MLX90640 32x24 thermal camera breakout": {
+  "status": "found",
+  "id": "mlx90640_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-mlx90640-ir-thermal-camera/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "CCS811 eCO2 and TVOC air quality sensor breakout": {
+  "status": "found",
+  "id": "ccs811_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-ccs811-air-quality-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SGP30 air quality sensor breakout (TVOC, eCO2)": {
+  "status": "found",
+  "id": "sgp30_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-sgp30-gas-tvoc-eco2-mox-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SGP40 VOC index sensor breakout": {
+  "status": "found",
+  "id": "sgp40_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-sgp40/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ENS160 air quality sensor breakout": {
+  "status": "found",
+  "id": "ens160_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-ens160-mox-gas-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MH-Z19B NDIR CO2 sensor": {
+  "status": "found",
+  "id": "mh_z19b_co2",
+  "urls": [
+   "https://www.espboards.dev/sensors/mh-z19/",
+   "https://www.electroniclinic.com/mh-z19b-ndir-co2-sensor-with-arduino-mhz19b/",
+   "https://www.winsen-sensor.com/sensors/co2-sensor/mh-z19b.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SenseAir S8 NDIR CO2 sensor": {
+  "status": "found",
+  "id": "senseair_s8_co2",
+  "urls": [
+   "https://espeasy.readthedocs.io/en/latest/Plugin/P052_S8.html",
+   "https://wiki.liutyi.info/display/ARDUINO/Senseair+S8+LP"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-135 air quality gas sensor module": {
+  "status": "found",
+  "id": "mq135_module",
+  "urls": [
+   "https://components101.com/sensors/mq135-gas-sensor-for-air-quality",
+   "https://microcontrollerslab.com/interfacing-mq-135-gas-sensor-arduino/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-7 carbon monoxide sensor module": {
+  "status": "found",
+  "id": "mq7_module",
+  "urls": [
+   "https://envistiamall.com/blogs/learn/mq-7-carbon-monoxide-co-gas-sensor-detector-module-user-guide",
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/mq-7-co-gas-sensor-module-arduino-esp32-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-3 alcohol gas sensor module": {
+  "status": "found",
+  "id": "mq3_module",
+  "urls": [
+   "https://lastminuteengineers.com/mq3-alcohol-sensor-arduino-tutorial/",
+   "https://components101.com/sensors/mq-3-alcohol-gas-sensor"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-4 methane gas sensor module": {
+  "status": "found",
+  "id": "mq4_module",
+  "urls": [
+   "https://microcontrollerslab.com/mq4-methane-gas-sensor-pinout-interfacing-with-arduino-features/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-5 LPG gas sensor module": {
+  "status": "found",
+  "id": "mq5_module",
+  "urls": [
+   "https://envistiamall.com/blogs/learn/mq-5-methane-lpg-natural-gas-sensor-detector-module-user-guide"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-9 CO and flammable gas sensor module": {
+  "status": "found",
+  "id": "mq9_module",
+  "urls": [
+   "https://envistiamall.com/blogs/learn/mq-9-co-methane-lpg-gas-sensor-detector-module-user-guide"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MQ-8 hydrogen gas sensor module": {
+  "status": "found",
+  "id": "mq8_module",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/8459b867-4e8b-4665-845d-f65716eafc6b/mq-8"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Grove Multichannel Gas Sensor V2 (101020820)": {
+  "status": "found",
+  "id": "grove_multichannel_gas_v2",
+  "urls": [
+   "https://wiki.seeedstudio.com/Grove-Multichannel-Gas-Sensor-V2/",
+   "https://wiki.seeedstudio.com/Grove_System/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Nova Fitness SDS011 laser dust sensor": {
+  "status": "found",
+  "id": "sds011_pm_sensor",
+  "urls": [
+   "https://components101.com/sensors/nova-pm-sensor-sds011-pinout-features-working-applications-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "IRF540N N-channel MOSFET": {
+  "status": "found",
+  "id": "irf540n_mosfet",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/ff2ebaea-9c9f-4028-b3cc-e925165406a2/irf540npbf"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "IRF3205 N-channel MOSFET": {
+  "status": "found",
+  "id": "irf3205_mosfet",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/7ac2748b-aeb8-4075-a9cd-506c2c0d0ecf/mosfet-irf3205"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "IRL540N logic-level N-channel MOSFET": {
+  "status": "failed",
+  "reason": "No fetchable HTML page gives the IRL540N lead assignment (only ratings pages; IRF540N pages are a different part and the datasheets are PDFs).",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "2N7000 N-channel MOSFET": {
+  "status": "found",
+  "id": "2n7000_mosfet",
+  "urls": [
+   "https://components101.com/mosfets/2n7000-n-channel-mosfet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BS170 N-channel MOSFET": {
+  "status": "found",
+  "id": "bs170_mosfet",
+  "urls": [
+   "https://components101.com/mosfets/bs170-n-channel-mosfet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TIP120 Darlington transistor": {
+  "status": "found",
+  "id": "tip120_darlington",
+  "urls": [
+   "https://components101.com/transistors/tip120-pinout-datasheet-equivalent"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TIP31C NPN power transistor": {
+  "status": "found",
+  "id": "tip31c_npn",
+  "urls": [
+   "https://components101.com/transistors/tip31c-pinout-equivalent-circuit-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "2N3904 NPN transistor": {
+  "status": "found",
+  "id": "2n3904_npn",
+  "urls": [
+   "https://components101.com/transistors/2n3904-pinout-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "2N3906 PNP transistor": {
+  "status": "found",
+  "id": "2n3906_pnp",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/6a58bc80-ed8b-418e-bcdb-f4649f704b95/2n3906"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "S8050 NPN transistor": {
+  "status": "found",
+  "id": "s8050_npn",
+  "urls": [
+   "https://components101.com/transistors/s8050-transistor-pinout-equivalent-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "S8550 PNP transistor": {
+  "status": "found",
+  "id": "s8550_pnp",
+  "urls": [
+   "https://components101.com/transistors/s8850-pinout-equivalent-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BD139 NPN medium power transistor": {
+  "status": "found",
+  "id": "bd139_npn",
+  "urls": [
+   "https://components101.com/transistors/bd139-pinout-equivalent-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BC557 PNP transistor": {
+  "status": "found",
+  "id": "bc557_pnp",
+  "urls": [
+   "https://components101.com/transistors/bc557-transistor-pinout-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ULN2803A Darlington transistor array": {
+  "status": "found",
+  "id": "uln2803a_darlington_array",
+  "urls": [
+   "https://components101.com/ics/uln2803a-darlington-transistor-arrays"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "PC817 optocoupler": {
+  "status": "found",
+  "id": "pc817_optocoupler",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/82b898f0-0335-4260-aba0-6d1c81dc7989/pc817"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "4N35 optocoupler": {
+  "status": "found",
+  "id": "4n35_optocoupler",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/930e5e83-f1e2-43b6-8b36-eae84426d5b7/optocoupler-4n35"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "6N137 high-speed optocoupler": {
+  "status": "found",
+  "id": "6n137_optocoupler",
+  "urls": [
+   "https://components101.com/ics/6n137-high-speed-optocoupler"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "6N138 optocoupler (MIDI input)": {
+  "status": "failed",
+  "reason": "The only fetchable pin tables (cirkitdesigner) give a pinout that contradicts the 6N138 datasheet (anode on pin 1, Vcc on 7, GND on 8); futurlec returned 503 and datasheets are PDFs.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "H11AA1 AC input optocoupler": {
+  "status": "failed",
+  "reason": "The only fetched pin table (cirkitdesigner H11AA1M) describes a single DC LED (Anode/Cathode) and NC pin 6, which is wrong for this AC-input part with two antiparallel LEDs and a base pin; no other HTML page with its pinout could be fetched.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MOC3021 triac driver optocoupler": {
+  "status": "found",
+  "id": "moc3021_triac_driver",
+  "urls": [
+   "https://components101.com/ics/moc3021-triac-driven-optoisolator-pinout-equivalent-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BTA16-600B triac": {
+  "status": "failed",
+  "reason": "Mains-only part (every terminal on 230 V): Wirewise plans low-voltage wiring only",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "4-channel 5V relay module with optocouplers (JQC-3FF-S-Z)": {
+  "status": "failed",
+  "reason": "Skipped: the pages name the contact terminals only once (COM, NO, NC for every relay), so COM1/NO1... are not quoted; only the header pins (GND, IN1-IN4, VCC, JD-VCC) are named per channel.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "8-channel 5V relay module (Songle relays, ULN2803 driven)": {
+  "status": "failed",
+  "reason": "Skipped: multi-channel relay board whose contact terminals (COM, NO, NC) are named only once by the pages, same as the 4-channel module.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Omron G3MB-202P solid state relay module": {
+  "status": "found",
+  "id": "g3mb_202p_ssr_module_1ch",
+  "urls": [
+   "https://protosupplies.com/product/solid-state-relay-module-5v-x-1/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Fotek SSR-40DA solid state relay": {
+  "status": "failed",
+  "reason": "Pages contradict each other on the terminal numbers: the fetched pin tables put the DC input on 1/2 and the AC load on 3/4, while the part itself (and a seller listing that could not be fetched) marks 3(+)/4(-) as input and 1/2 as load. No fetched page gives the correct numbering, so it is not learn",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "D4184 MOSFET switch module": {
+  "status": "found",
+  "id": "d4184_mosfet_module",
+  "urls": [
+   "https://protosupplies.com/product/d4184-mosfet-control-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LJ12A3-4-Z/BX inductive proximity sensor (NPN)": {
+  "status": "found",
+  "id": "lj12a3_4_z_bx_npn_proximity",
+  "urls": [
+   "https://www.direnc.net/enduktif-npn-proximity-sensor-lj12a3-4-zbx-en",
+   "https://industrialmonitordirect.com/blogs/knowledgebase/wiring-lj12a3-4-zbx-proximity-sensor-to-12v-relay-output"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BLTouch V3.1 auto bed leveling sensor": {
+  "status": "found",
+  "id": "bltouch_v3_1",
+  "urls": [
+   "https://docs.duet3d.com/User_manual/Connecting_hardware/Z_probe_BLTouch",
+   "https://github.com/kad/Marlin/wiki/Leveling-sensors"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "100k NTC 3950 thermistor (3D printer)": {
+  "status": "found",
+  "id": "ntc_thermistor_100k_b3950",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/b1f87b2f-a7e4-4cff-b17d-67508bbb1197/thermistor-ntc-100k"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "PT4115 LED driver module": {
+  "status": "found",
+  "id": "pt4115_led_driver_module",
+  "urls": [
+   "https://www.makerguides.com/dim-high-power-led-with-arduino-and-ld24ajta-mini/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SH1106 1.3 inch 128x64 OLED module (I2C)": {
+  "status": "found",
+  "id": "sh1106_oled_13",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/b1461a23-290b-4654-96ec-c2954e62b24b/diyuser-13-oled-sh1106"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SSD1309 2.42 inch 128x64 OLED module": {
+  "status": "found",
+  "id": "ssd1309_oled_242",
+  "urls": [
+   "https://arduinogetstarted.com/tutorials/arduino-ssd1309-oled-display"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SSD1351 1.5 inch RGB OLED breakout": {
+  "status": "found",
+  "id": "ssd1351_oled_15",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-1-5-color-oled-breakout-board?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SSD1331 0.95 inch RGB OLED module": {
+  "status": "found",
+  "id": "ssd1331_oled_095",
+  "urls": [
+   "https://www.waveshare.com/wiki/0.95inch_RGB_OLED_(A)",
+   "https://docs.cirkitdesigner.com/component/d73a88b0-1ba0-45bb-ad15-49944a6a3f2b/ssd1331-7-pin-095-oled"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "PCF8574 8-bit I/O expander module": {
+  "status": "found",
+  "id": "pcf8574_expander",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-pcf8574?view=all",
+   "https://components101.com/ics/pcf8574-ic-pinout-datasheet-equivalent-schematic-address-table-specs"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LCD2004 I2C character display module (PCF8574 backpack)": {
+  "status": "found",
+  "id": "lcd2004_i2c",
+  "urls": [
+   "https://arduinogetstarted.com/tutorials/arduino-lcd-20x4"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HD44780 16x2 character LCD (parallel)": {
+  "status": "found",
+  "id": "lcd1602_parallel",
+  "urls": [
+   "https://www.circuitstate.com/pinouts/16x2-character-lcd-pinout-diagram-and-pin-reference/",
+   "https://lastminuteengineers.com/arduino-1602-character-lcd-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Nokia 5110 PCD8544 LCD module": {
+  "status": "found",
+  "id": "nokia5110_lcd",
+  "urls": [
+   "https://randomnerdtutorials.com/complete-guide-for-nokia-5110-lcd-with-arduino/",
+   "https://components101.com/displays/nokia-5110-lcd"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ST7735 1.8 inch 128x160 TFT module": {
+  "status": "found",
+  "id": "st7735_tft_18",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/a19bc92b-78b8-4e78-bb35-5d161e550e51/tft-18-st7735"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ST7789 1.3 inch 240x240 IPS TFT module": {
+  "status": "found",
+  "id": "st7789_ips_13",
+  "urls": [
+   "https://protosupplies.com/product/ips-lcd-1-3-240x240-rgb-display-st7789/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ILI9341 2.8 inch TFT with XPT2046 touch (SPI)": {
+  "status": "found",
+  "id": "ili9341_tft_28_touch",
+  "urls": [
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/2-8-spi-tft-lcd-touch-screen-module-240x320-ili9341-for-arduino-manual",
+   "https://www.pjrc.com/store/display_ili9341_touch.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ILI9488 3.5 inch TFT module (SPI)": {
+  "status": "found",
+  "id": "ili9488_tft_35",
+  "urls": [
+   "https://www.lcdwiki.com/3.5inch_SPI_Module_ILI9488_SKU:MSP3520"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "GC9A01 1.28 inch round TFT module": {
+  "status": "found",
+  "id": "gc9a01_round_128",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/7eb0d448-543f-4c43-b726-0c5cd28b48d0/gc9a01-display"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TM1638 LED and key module (8 digits, 8 keys)": {
+  "status": "found",
+  "id": "tm1638_led_key",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/ec724fea-5651-4112-b3e5-4c0bb7c0e7fb/tm1638-8-digit-led-display-module-with-8-buttons"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HT16K33 14-segment alphanumeric display backpack (Adafruit 1911)": {
+  "status": "found",
+  "id": "ht16k33_alnum_backpack",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-led-backpack/0-54-alphanumeric?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Waveshare 1.54 inch e-Paper module (SSD1681)": {
+  "status": "found",
+  "id": "epaper_154_waveshare",
+  "urls": [
+   "https://www.waveshare.com/wiki/1.54inch_e-Paper_Module_Manual",
+   "https://components101.com/module/1.54inch-e-paper-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Waveshare 7.5 inch e-Paper HAT (800x480)": {
+  "status": "found",
+  "id": "epaper_75_hat_waveshare",
+  "urls": [
+   "https://www.waveshare.com/7.5inch-e-paper-hat.htm"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SK6812 RGBW addressable LED strip": {
+  "status": "found",
+  "id": "sk6812_rgbw_strip",
+  "urls": [
+   "https://thepihut.com/products/flexible-rgbw-led-strip-neopixel-ws2812-sk6812-compatible-60-led-metre",
+   "https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "APA102 addressable LED strip": {
+  "status": "found",
+  "id": "apa102_strip",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/18fd4f0d-4698-8318-7c6b-0e81d9d72c11/apa102-led-strip",
+   "https://learn.adafruit.com/adafruit-dotstar-leds/power-and-connections"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "P10 32x16 single-color LED panel (HUB12)": {
+  "status": "found",
+  "id": "p10_led_panel_32x16",
+  "urls": [
+   "https://circuitdigest.com/microcontroller-projects/digital-notice-board-using-p10-led-matrix-display-and-arduino"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "64x32 RGB LED matrix panel P4 (HUB75)": {
+  "status": "found",
+  "id": "rgb_matrix_64x32_hub75",
+  "urls": [
+   "https://www.waveshare.com/wiki/RGB-Matrix-P3-64x32"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "5161AS single-digit 7-segment display (common cathode)": {
+  "status": "found",
+  "id": "seg7_5161as",
+  "urls": [
+   "https://components101.com/displays/7-segment-display-pinout-working-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "5641AS 4-digit 7-segment display (common cathode)": {
+  "status": "found",
+  "id": "seg7_5641as",
+  "urls": [
+   "https://github.com/adrian200223/Simple5641AS"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Nextion NX4832T035 3.5 inch HMI touch display": {
+  "status": "found",
+  "id": "nextion_nx4832t035",
+  "urls": [
+   "https://nextion.tech/faq-items/connecting-nextion-control-device/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ST7920 128x64 graphic LCD (12864)": {
+  "status": "found",
+  "id": "st7920_lcd_12864",
+  "urls": [
+   "https://controllerstech.com/st7920-arduino-tutorial-u8g2-wiring-guide/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Adafruit 2130 PAM8302 mono amplifier": {
+  "status": "found",
+  "id": "pam8302_amp_adafruit",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-pam8302-mono-2-5w-class-d-audio-amplifier?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TPA3116D2 2x50W amplifier board": {
+  "status": "failed",
+  "reason": "No page gives the board's printed terminal labels: the two Cirkit Designer pages contradict each other (IN+/IN-/OUT+L vs L_IN/R_IN/L_OUT+) and call their tables generic; Parts Express and Silicon Chip describe only the connectors (3-pin input socket, 2-way terminal blocks), not their labels.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LM386 audio amplifier module": {
+  "status": "found",
+  "id": "lm386_amp_module",
+  "urls": [
+   "https://tinkersphere.com/audio/1457-lm386-audio-amplifier-module.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "PCM5102A I2S DAC module": {
+  "status": "found",
+  "id": "pcm5102a_dac",
+  "urls": [
+   "https://www.makerguides.com/playing-audio-with-esp32-and-pcm5102/",
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/pcm5102-i2s-stereo-dac-presoldered-module-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "VS1053 MP3 decoder module with SD card": {
+  "status": "found",
+  "id": "vs1053_codec_sd",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-vs1053-mp3-aac-ogg-midi-wav-play-and-record-codec-tutorial?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ISD1820 voice recorder module": {
+  "status": "found",
+  "id": "isd1820_recorder",
+  "urls": [
+   "https://components101.com/modules/isd1820-record-and-playback-module",
+   "https://www.wellpcb.com/blog/pcb-projects/Isd1820/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MG995 servo": {
+  "status": "found",
+  "id": "mg995_servo",
+  "urls": [
+   "https://components101.com/motors/mg995-servo-motor",
+   "https://protosupplies.com/product/servo-motor-mg995/",
+   "https://microcontrollerslab.com/mg995-servo-motor-pinout-interfacing-with-arduino-features-examples/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DS3218 20 kg digital servo": {
+  "status": "failed",
+  "reason": "Supply (4.8-6.8V) and stall current are on saved pages, but no fetchable page names the wires; the only wire legend (manuals.plus) returns HTTP 403.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "FS90R continuous rotation micro servo": {
+  "status": "found",
+  "id": "fs90r_servo",
+  "urls": [
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/fs90r-micro-servo-continuous-rotation-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DS04-NFC continuous rotation servo": {
+  "status": "failed",
+  "reason": "Saved pages give 4.8-6V and <1000mA but no wire colours or pin names; the only datasheet (Kjell) is a PDF.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "N20 6V micro gear motor with magnetic encoder": {
+  "status": "found",
+  "id": "n20_6v_encoder_motor",
+  "urls": [
+   "https://www.adafruit.com/product/4638",
+   "https://www.canadarobotix.com/products/2843"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "JGA25-370 12V gear motor with encoder": {
+  "status": "found",
+  "id": "jga25_370_12v_encoder_motor",
+  "urls": [
+   "https://rcdrone.top/products/jga25-370-dc-gear-motor-with-encoder"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RF-300 solar DC motor": {
+  "status": "found",
+  "id": "rf300_solar_motor",
+  "urls": [
+   "https://shop.miniscience.com/RF300CA14270"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RS-550 12V brushed DC motor": {
+  "status": "found",
+  "id": "rs550_dc_motor_12v",
+  "urls": [
+   "https://andymark.com/products/550-dc-motor-rs-550vc-7527f"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RS-385 12V brushed DC motor": {
+  "status": "failed",
+  "reason": "Only a 12-36V / 100 W listing (funduino) was fetchable; no page gives a stall or maximum current for the RS-385, which a two-terminal load needs.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "NEMA 23 23HS22-2804S stepper motor": {
+  "status": "found",
+  "id": "nema23_23hs22_2804s",
+  "urls": [
+   "https://www.oyostepper.com/goods-73-Nema-23-Stepper-Motor-Bipolar-18-deg-126Nm-1784ozin-28A-25V-57x57x56mm-4-Wires.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "NEMA 17 17HS08-1004S pancake stepper motor": {
+  "status": "found",
+  "id": "nema17_17hs08_1004s",
+  "urls": [
+   "https://www.oyostepper.com/goods-31-Nema-17-Stepper-Motor-Bipolar-18-deg-13Ncm-184ozin-1A-35V-42x42x20mm-4-Wires.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Emax ECO II 2306 2400KV brushless motor": {
+  "status": "failed",
+  "reason": "Saved pages give 3-6S and KV but no current rating, and its three phase wires are not named on any page (unlabelled wires); the curated 2212 motor already covers the role.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RC 540 27T brushed motor": {
+  "status": "failed",
+  "reason": "Only Tamiya 27T data was fetchable (7.2-8.4V, 7.9A at best efficiency); no page gives a stall or maximum current, which a two-terminal load needs. Most RC shops return HTTP 403.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Hobbywing QuicRun 1060 brushed ESC": {
+  "status": "failed",
+  "reason": "Pages name the battery leads (red/black) and motor leads (yellow/blue) and give 60A/360A, 2-3S, but no fetchable page names the three wires of the receiver lead (signal, BEC +, ground); they are only in the PDF manual.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DRV8825 stepper motor driver module": {
+  "status": "found",
+  "id": "drv8825_stepper_driver",
+  "urls": [
+   "https://lastminuteengineers.com/drv8825-stepper-motor-driver-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TMC2209 silent stepper driver module": {
+  "status": "found",
+  "id": "tmc2209_stepper_driver",
+  "urls": [
+   "https://microcontrollerslab.com/tmc2209-stepper-motor-driver-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TMC2208 silent stepper driver module": {
+  "status": "found",
+  "id": "tmc2208_stepper_driver",
+  "urls": [
+   "https://learn.watterott.com/silentstepstick/pinconfig/tmc2208/",
+   "https://fysetc.github.io/TMC2208/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "TB6600 stepper motor driver": {
+  "status": "found",
+  "id": "tb6600_stepper_driver",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/b9523b3d-c6fc-42e4-ac64-e272c9a44f64/stepper-driver-tb6600"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DM542 digital stepper driver": {
+  "status": "found",
+  "id": "dm542_stepper_driver",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/a983c991-713f-484b-831b-474b7749fcd1/dm542",
+   "https://docs.cirkitdesigner.com/component/1d46d17c-eb84-4128-99f5-232a8b171b5f/dm542"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "L293D quadruple half-H driver IC": {
+  "status": "found",
+  "id": "l293d_driver_ic",
+  "urls": [
+   "https://components101.com/ics/l293d-pinout-features-datasheet",
+   "https://www.ti.com/document-viewer/L293/datasheet/pin_configuration_and_functions"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "L9110S dual motor driver module": {
+  "status": "found",
+  "id": "l9110s_motor_driver",
+  "urls": [
+   "https://makerlab.ph/products/l9110s-dual-channel-h-bridge-motor-driver-module",
+   "https://components101.com/ics/l9110-bi-directional-motor-driver"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DRV8833 dual motor driver module": {
+  "status": "found",
+  "id": "drv8833_motor_driver",
+  "urls": [
+   "https://www.pololu.com/product/2130"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DRV8871 brushed DC motor driver breakout": {
+  "status": "found",
+  "id": "drv8871_motor_driver",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-drv8871-brushed-dc-motor-driver-breakout?view=all",
+   "https://www.ti.com/document-viewer/DRV8871/datasheet/pin-configuration-and-functions-slvscy85577"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MX1508 dual DC motor driver module": {
+  "status": "failed",
+  "reason": "SKIPPED: the reliable page (components101) names the power pins (+, -) and IN1-IN4 but each motor's two screw terminals only once ('Motor A', 'Motor B'), so the two terminals cannot be named without faking; the only page with OUTA+/OUTA- is a cirkitdesigner page that contradicts it.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "VNH2SP30 monster moto motor driver": {
+  "status": "found",
+  "id": "vnh2sp30_motor_module",
+  "urls": [
+   "https://protosupplies.com/product/vnh2sp30-single-monster-motor-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Cytron MD10C 13A motor driver": {
+  "status": "failed",
+  "reason": "Only cirkitdesigner pages name the pins and they disagree with each other and with the board (VM/MOTOR+/VCC output vs VIN/Vcc input/current-limit pot; the board prints POWER+/POWER-, MA/MB); Cytron's product page is 403 and the manual is a PDF.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Cytron MDD10A dual 10A motor driver": {
+  "status": "failed",
+  "reason": "Only a cirkitdesigner page was fetchable; it calls the supply terminals VM/GND while the board prints POWER+/POWER-, so the power pins cannot be quoted correctly. Cytron/core-electronics pages are 403, the manual is a PDF.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "R385 12V diaphragm water pump": {
+  "status": "failed",
+  "reason": "No page gives a stall or maximum current (only the working current), which a driver must be sized on",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "JT-180 mini submersible pump (3-6V)": {
+  "status": "failed",
+  "reason": "KNOWN: the curated catalog already has this pump as water_pump_5v (Mini Submersible Water Pump 3-6V DC); nothing to learn.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DFRobot DFR0523 Gravity digital peristaltic pump": {
+  "status": "found",
+  "id": "dfr0523_peristaltic_pump",
+  "urls": [
+   "https://wiki.dfrobot.com/dfr0523"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "370 12V mini air pump": {
+  "status": "failed",
+  "reason": "No page gives a stall or maximum current (only the working current), which a driver must be sized on",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "JF-0530B push-pull solenoid": {
+  "status": "found",
+  "id": "jf0530b_solenoid_12v",
+  "urls": [
+   "https://www.otronic.nl/en/solenoid-12v-push-and-pull-300ma-jf-0530b"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MPU-9250 9-axis IMU module": {
+  "status": "found",
+  "id": "mpu9250_module",
+  "urls": [
+   "https://components101.com/sensors/MPU9250-9-dof-mems-sensor-module-datasheet-pinout-features-working",
+   "https://protosupplies.com/product/mpu-9250-3-axis-accel-gryo-mag-sensor-module/",
+   "https://mischianti.org/tdk-invensense-mpu-9250-module-high-resolution-pinout-datasheet-schema-and-specs/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ICM-20948 9-axis IMU breakout": {
+  "status": "found",
+  "id": "icm20948_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-tdk-invensense-icm-20948-9-dof-imu/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BNO055 absolute orientation sensor breakout": {
+  "status": "found",
+  "id": "bno055_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-bno055-absolute-orientation-sensor/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BNO085 9-DoF orientation IMU breakout": {
+  "status": "found",
+  "id": "bno085_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-9-dof-orientation-imu-fusion-breakout-bno085/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LSM6DS3 6-axis IMU breakout": {
+  "status": "found",
+  "id": "lsm6ds3trc_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-lsm6ds3tr-c-6-dof-accel-gyro-imu/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LSM6DSOX 6-axis IMU breakout": {
+  "status": "found",
+  "id": "lsm6dsox_breakout",
+  "urls": [
+   "https://learn.adafruit.com/lsm6dsox-and-ism330dhc-6-dof-imu/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LIS3DH triple-axis accelerometer breakout": {
+  "status": "found",
+  "id": "lis3dh_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-lis3dh-triple-axis-accelerometer-breakout/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ADXL335 analog triple-axis accelerometer module": {
+  "status": "found",
+  "id": "adxl335_gy61",
+  "urls": [
+   "https://peppe8o.com/accelerometer-with-arduino-uno-adxl335-gy-61-wiring-and-code/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MMA8452Q triple-axis accelerometer breakout": {
+  "status": "found",
+  "id": "mma8452q_breakout",
+  "urls": [
+   "https://learn.sparkfun.com/tutorials/mma8452q-accelerometer-breakout-hookup-guide/all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BMI160 6-axis IMU module": {
+  "status": "found",
+  "id": "bmi160_module",
+  "urls": [
+   "https://how2electronics.com/interfacing-bmi160-accelerometer-gyroscope-with-arduino/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "QMC5883L GY-271 3-axis compass module": {
+  "status": "found",
+  "id": "qmc5883l_gy271",
+  "urls": [
+   "https://kunkune.co.uk/blog/how-to-interface-the-gy-271qmc5883l-compass-magnetometer-with-arduino/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HMC5883L 3-axis magnetometer module": {
+  "status": "found",
+  "id": "hmc5883l_gy271",
+  "urls": [
+   "https://components101.com/ics/hmc5883l-magnetometer-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "LIS3MDL triple-axis magnetometer breakout": {
+  "status": "found",
+  "id": "lis3mdl_breakout",
+  "urls": [
+   "https://learn.adafruit.com/lis3mdl-triple-axis-magnetometer/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "NEO-M8N GPS module (GY-GPSV3)": {
+  "status": "found",
+  "id": "neo_m8n_gps",
+  "urls": [
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/gps-module-neo-m8n-antenna-battery-arduino-esp32-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Beitian BN-880 GPS and compass module": {
+  "status": "found",
+  "id": "bn880_gps_compass",
+  "urls": [
+   "https://www.unmannedtechshop.co.uk/blogs/knowledge-base/bn-880-gps-wiring-pixhawk-ardupilot-setup-guide"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ATGM336H GPS module": {
+  "status": "found",
+  "id": "atgm336h_gps",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/5be545c7-1e98-4600-bb1b-fd5915b63f47/atgm336h"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Quectel L76K GPS module": {
+  "status": "found",
+  "id": "l76k_gps",
+  "urls": [
+   "https://www.waveshare.com/wiki/L76K_GPS_Module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SparkFun NEO-M9N GPS breakout": {
+  "status": "found",
+  "id": "sparkfun_neo_m9n",
+  "urls": [
+   "https://learn.sparkfun.com/tutorials/sparkfun-gps-neo-m9n-hookup-guide/all",
+   "https://docs.cirkitdesigner.com/component/c8fcec7b-b0fb-4861-9cb8-8a954fdf3850/sparkfun-neo-m9n-gnss-breakou"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "BN-220 GPS module": {
+  "status": "found",
+  "id": "bn220_gps",
+  "urls": [
+   "https://makerselectronics.com/product/bn-220-gps-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SparkFun ZED-F9P RTK GPS breakout": {
+  "status": "found",
+  "id": "sparkfun_zed_f9p",
+  "urls": [
+   "https://learn.sparkfun.com/tutorials/gps-rtk2-hookup-guide/all",
+   "https://docs.cirkitdesigner.com/component/00659e29-8469-2438-8684-fe8a0be56f47/sparkfun-qwiic-gps-rtk2-ublox-zed-f9p"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "US-100 ultrasonic distance sensor (UART/GPIO)": {
+  "status": "found",
+  "id": "us100_ultrasonic",
+  "urls": [
+   "https://www.adafruit.com/product/4019",
+   "https://protosupplies.com/product/us-100-ultrasonic-range-finder-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DFRobot SEN0311 A02YYUW waterproof ultrasonic sensor": {
+  "status": "found",
+  "id": "a02yyuw_ultrasonic",
+  "urls": [
+   "https://wiki.dfrobot.com/sen0311/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MB1010 LV-MaxSonar-EZ1 ultrasonic range finder": {
+  "status": "failed",
+  "reason": "The pin table (GND, +5, TX, RX, AN, PW, BW) is only in MaxBotix PDF datasheets and images; the fetched HTML pages (maxbotix.com product page, Pololu, Adafruit, maxbotix datasheet page) give no pin names.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "VL53L1X time-of-flight distance sensor module": {
+  "status": "found",
+  "id": "vl53l1x_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-vl53l1x/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "VL6180X time-of-flight proximity sensor breakout": {
+  "status": "found",
+  "id": "vl6180x_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-vl6180x-time-of-flight-micro-lidar-distance-sensor-breakout/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Garmin LIDAR-Lite v3 laser range finder": {
+  "status": "found",
+  "id": "lidar_lite_v3",
+  "urls": [
+   "https://learn.sparkfun.com/tutorials/lidar-lite-v3-hookup-guide/all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Sharp GP2Y0A21YK0F IR distance sensor (10-80 cm)": {
+  "status": "found",
+  "id": "sharp_gp2y0a21",
+  "urls": [
+   "https://www.makerguides.com/sharp-gp2y0a21yk0f-ir-distance-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Sharp GP2Y0A02YK0F IR distance sensor (20-150 cm)": {
+  "status": "found",
+  "id": "sharp_gp2y0a02",
+  "urls": [
+   "https://www.pololu.com/product/1137",
+   "https://www.luisllamas.es/en/arduino-sharp-gp2y0a02yk0f-distance-sensor/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RCWL-0516 microwave radar motion sensor": {
+  "status": "found",
+  "id": "rcwl0516_radar",
+  "urls": [
+   "https://lastminuteengineers.com/rcwl0516-microwave-radar-motion-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HLK-LD2410 24GHz mmWave human presence sensor": {
+  "status": "found",
+  "id": "hlk_ld2410",
+  "urls": [
+   "https://how2electronics.com/ld2410-sensor-with-esp32-human-presence-detection/",
+   "https://wiki.dfrobot.com/sen0557/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HLK-LD2450 24GHz mmWave tracking sensor": {
+  "status": "found",
+  "id": "hlk_ld2450",
+  "urls": [
+   "https://www.espboards.dev/sensors/ld2450/",
+   "https://shillehtek.com/blogs/shillehtek-product-manuals/hlk-ld2450-24ghz-mmwave-radar-human-body-tracking-sensor-module-manual"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "AM312 mini PIR motion sensor": {
+  "status": "found",
+  "id": "am312_pir",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/1858f009-b8d3-4ff0-8344-eac2228b12fb/sensor-am312"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HM-10 BLE module": {
+  "status": "found",
+  "id": "hm10_ble_module",
+  "urls": [
+   "https://www.martyncurrey.com/hm-10-bluetooth-4ble-modules/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Ebyte E32-433T20D LoRa UART module": {
+  "status": "found",
+  "id": "ebyte_e32_433t20d",
+  "urls": [
+   "https://mischianti.org/ebyte-lora-e32-micropython-specifications-overview-and-first-use-1/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Ebyte E22-900T22D LoRa UART module": {
+  "status": "found",
+  "id": "ebyte_e22_900t22d",
+  "urls": [
+   "https://mischianti.org/ebyte-lora-e22-device-for-arduino-esp32-or-esp8266-specs-and-basic-usage-1/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Ai-Thinker Ra-02 SX1278 LoRa module": {
+  "status": "found",
+  "id": "ra02_sx1278_lora",
+  "urls": [
+   "https://www.circuitstate.com/tutorials/interfacing-ra-01-ra-02-sx1278-lora-modules-with-esp32-using-arduino/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "RFM69HCW 433/868/915 MHz radio": {
+  "status": "found",
+  "id": "rfm69hcw_breakout",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-rfm69hcw-and-rfm96-rfm95-rfm98-lora-packet-padio-breakouts/pinouts"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "REYAX RYLR998 LoRa UART module": {
+  "status": "found",
+  "id": "reyax_rylr998",
+  "urls": [
+   "https://www.circuits-diy.com/how-to-use-lora-rylr998-modules-with-arduino",
+   "https://github.com/pu2clr/RYLR998"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "HC-12 433MHz wireless serial module": {
+  "status": "found",
+  "id": "hc12_433_serial",
+  "urls": [
+   "https://www.bastelgarage.ch/hc-12-si4438-433mhz-radio-module-uart"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "FS1000A 433MHz RF transmitter and XY-MK-5V receiver kit": {
+  "status": "failed",
+  "reason": "Skipped: the kit is two separate boards (FS1000A transmitter, XY-MK-5V receiver) that each print VCC, DATA and GND, so one catalog part cannot hold both with unique quoted pin names. Pages are saved (lastminuteengineers: TX VCC 3.5V-12V, RX needs 5V); learn the transmitter and receiver as two parts ",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "CC1101 433MHz transceiver module": {
+  "status": "found",
+  "id": "cc1101_433_module",
+  "urls": [
+   "https://zaitronics.com.au/blogs/guides/cc1101-guide-instruction-manual",
+   "https://docs.cirkitdesigner.com/component/c132ba5f-b3e5-4906-a71e-12913dd93300/cc1101-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SIM800L GSM GPRS module": {
+  "status": "found",
+  "id": "sim800l_gsm",
+  "urls": [
+   "https://components101.com/wireless/sim800l-gsm-module-pinout-datasheet-equivalent-circuit-specs"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SIM7000G NB-IoT and GPS module": {
+  "status": "failed",
+  "reason": "Only the Botletics Arduino shield was found; its pins are named after Uno pins (D10/D11/D6), which would mislead the wiring step",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ESP-01 ESP8266 WiFi module (AT firmware)": {
+  "status": "found",
+  "id": "esp01_esp8266_at",
+  "urls": [
+   "https://mischianti.org/esp-01-esp8266-high-resolution-pinout-and-specs/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "W5500 Ethernet module": {
+  "status": "found",
+  "id": "w5500_ethernet_module",
+  "urls": [
+   "https://components101.com/modules/w5500-ethernet-module-pinout-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ENC28J60 Ethernet module": {
+  "status": "found",
+  "id": "enc28j60_ethernet_module",
+  "urls": [
+   "https://components101.com/modules/enc28j60-ethernet-module",
+   "https://docs.cirkitdesigner.com/component/9fe8025e-ea0c-3216-d091-689ef40d64d1/enc28j60-ethernet-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MCP2515 CAN bus module with TJA1050": {
+  "status": "found",
+  "id": "mcp2515_tja1050_can",
+  "urls": [
+   "https://lastminuteengineers.com/mcp2515-can-module-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SN65HVD230 CAN transceiver module": {
+  "status": "found",
+  "id": "sn65hvd230_can_module",
+  "urls": [
+   "https://openlcb.github.io/OpenLCB_Technical_Introduction/05-can/02-hardware-wiring.html",
+   "https://github.com/DarrylMcoder/arduino-CAN"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX485 RS485 module": {
+  "status": "found",
+  "id": "max485_rs485_module",
+  "urls": [
+   "https://protosupplies.com/product/max485-ttl-to-rs-485-interface-module/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX3232 RS232 to TTL module": {
+  "status": "found",
+  "id": "max3232_rs232_ttl_module",
+  "urls": [
+   "https://components101.com/modules/max3232-rs232-to-ttl-serial-port-converter-module"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "FT232RL USB to serial adapter": {
+  "status": "found",
+  "id": "ft232_usb_uart_mini",
+  "urls": [
+   "https://www.waveshare.com/wiki/FT232_USB_UART_Board_(mini)"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX3421E USB host module": {
+  "status": "failed",
+  "reason": "The common mini USB Host Shield 2.0 has no consistent published pinout: the two fetched pages disagree on the power pin (RAW from 5V vs a 5V pin) and on the logic level (3.3V only vs on-board level shifters), which decides whether a 5V Arduino damages it. Full-size MAX3421E boards are Arduino shield",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Holybro SiK telemetry radio V3": {
+  "status": "failed",
+  "reason": "Holybro's docs give the radio's 6-pin JST-GH connector, 5V input and 3.3V TTL serial, but the connector pin order and labels are only in a picture (Dimension & Pinout page); no fetched page names the pins in text, and PX4/ArduPilot pages only say to plug the supplied cable into TELEM1.",
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Caddx Ratel2 FPV camera": {
+  "status": "found",
+  "id": "caddx_ratel2_camera",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/75160c55-8d53-4fd4-a9f1-5057f4a5af53/camera-caddx-ratel-2-1200tvl-with-osd",
+   "https://www.team-blacksheep.com/products/prod:caddx_ratel_2_r"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "AKK FX2 5.8GHz FPV video transmitter": {
+  "status": "found",
+  "id": "akk_fx2_dominator_vtx",
+  "urls": [
+   "https://www.firstquadcopter.com/reviews/akk-fx2-dominator-review/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX30100 pulse oximeter and heart rate sensor module": {
+  "status": "found",
+  "id": "max30100_module",
+  "urls": [
+   "https://lastminuteengineers.com/max30100-pulse-oximeter-heart-rate-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "SparkFun SEN-11574 Pulse Sensor (optical heart rate)": {
+  "status": "found",
+  "id": "pulse_sensor_sen11574",
+  "urls": [
+   "https://microcontrollerslab.com/pulse-sensor-arduino-tutorial/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "AD8232 ECG heart monitor module": {
+  "status": "found",
+  "id": "ad8232_ecg_module",
+  "urls": [
+   "https://learn.sparkfun.com/tutorials/ad8232-heart-rate-monitor-hookup-guide/all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Grove GSR sensor (101020052)": {
+  "status": "found",
+  "id": "grove_gsr_sensor",
+  "urls": [
+   "https://wiki.seeedstudio.com/Grove-GSR_Sensor/",
+   "https://docs.cirkitdesigner.com/component/3d8abd2d-4f0e-4d84-93c7-3449f3029a6e/grove-gsr-sensor-electrical-resistance-of-the-skin"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "MAX17048 LiPo fuel gauge breakout": {
+  "status": "found",
+  "id": "max17048_fuel_gauge",
+  "urls": [
+   "https://learn.adafruit.com/adafruit-max17048-lipoly-liion-fuel-gauge-and-battery-monitor?view=all"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "1027 coin vibration motor (10 mm)": {
+  "status": "found",
+  "id": "coin_vibration_motor_1027",
+  "urls": [
+   "https://protosupplies.com/product/3v-dc-1027-flat-vibration-motor/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "OV7670 camera module (no FIFO)": {
+  "status": "found",
+  "id": "ov7670_camera_nofifo",
+  "urls": [
+   "https://docs.cirkitdesigner.com/component/c16a0f0c-223a-4f42-b403-bab08edc3d33/0v7670-camera-module-no-fifo",
+   "https://docs.zephyrproject.org/latest/boards/shields/dvp_20pin_ov7670/doc/index.html",
+   "https://components101.com/modules/cmos-ov7670-camera-module-pinout-features-datasheet"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "ArduCAM Mini 2MP Plus SPI camera (B0067)": {
+  "status": "found",
+  "id": "arducam_mini_2mp_plus",
+  "urls": [
+   "https://docs.arducam.com/Arduino-SPI-camera/Legacy-SPI-camera/Hardware/Arducam-Shield-Mini-2MP-Plus/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Raspberry Pi Camera Module 2 (IMX219)": {
+  "status": "found",
+  "id": "pi_camera_v2",
+  "urls": [
+   "https://www.sparkfun.com/raspberry-pi-camera-module-v2.html"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "Pixy2 CMUcam5 smart vision sensor": {
+  "status": "found",
+  "id": "pixy2_vision_sensor",
+  "urls": [
+   "https://github-wiki-see.page/m/WefaaRobotics/Smorphi/wiki/Exercise-17",
+   "https://docs.pixycam.com/wiki/doku.php?id=wiki:v2:porting_guide"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ },
+ "DFRobot SEN0305 HuskyLens AI vision sensor": {
+  "status": "found",
+  "id": "huskylens_sen0305",
+  "urls": [
+   "https://wiki.dfrobot.com/sen0305/"
+  ],
+  "model": "claude-opus-5-5 (Claude Code session, no API)"
+ }
+}

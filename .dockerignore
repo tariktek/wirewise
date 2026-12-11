@@ -22,9 +22,6 @@ frontend/tests
 frontend/pytest-tmp*
 frontend/*.log
 
-# Parts learned on a developer's machine are unverified: a server learns its own (WIREWISE_LEARNED_DIR).
-catalog/learned
-
 tests
 evals
 *.md

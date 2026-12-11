@@ -16,10 +16,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     # Parts the part finder learns are kept on the /data volume, so a redeploy does not lose them.
     WIREWISE_LEARNED_DIR=/data/learned \
-    # Behind a hosting platform's proxy: take the visitor's address from X-Forwarded-For, so the rate
-    # limit counts visitors, not the proxy. Set it to the proxy's address if the container is reachable
-    # directly. Catalog edits never trust it (they need CATALOG_EDIT_TOKEN on a server).
-    FORWARDED_ALLOW_IPS=* \
+    # Usage counters (usage.json) and, with COLLECT_RUNS=1, the run log (runs.jsonl) live here too.
+    DATA_DIR=/data \
+    # The visitor's address is read by the app (TRUST_PROXY=platform or cloudflare, see .env.example),
+    # never from the left of X-Forwarded-For, which a visitor can write themselves.
     PORT=8000
 WORKDIR /app
 COPY requirements.txt .
@@ -35,4 +35,4 @@ VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
   CMD python -c "import os,urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/api/health', timeout=4)"
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"$PORT\" --workers 1 --no-proxy-headers"]

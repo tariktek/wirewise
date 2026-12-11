@@ -33,8 +33,11 @@ def plan_job(description: str, board: str | None = None, edit=None, style: str =
     data = resp.model_dump(mode="json", by_alias=True)
     if edit:
         edit(data)
-    board_id = next(c["id"] for c in data["bom"]["components"] if CAT.get(c["id"]) and CAT.get(c["id"]).category == "board")
-    return {"resp": data, "pinout": CAT.pinout(board_id).model_dump(mode="json"), "catalog": CATALOG, "style": style}
+    boards = [c for c in data["bom"]["components"] if CAT.get(c["id"]) and CAT.get(c["id"]).category == "board"]
+    board_id = next((c["id"] for c in boards if c["instance_id"] == data.get("layout_hub")), boards[0]["id"])
+    others = {c["id"]: CAT.pinout(c["id"]).model_dump(mode="json") for c in boards if c["id"] != board_id}
+    return {"resp": data, "pinout": CAT.pinout(board_id).model_dump(mode="json"), "catalog": CATALOG, "style": style,
+            "boards": others}
 
 
 def codes(issues) -> list[str]:
@@ -206,3 +209,42 @@ def test_reference_circuits_draw_cleanly(style):
     for job, o in zip(jobs, out):
         w = job["resp"]["wiring"]
         assert o["wires"] == len(w["connections"]) + len(w["power_connections"])
+
+
+@pytest.mark.parametrize("style", ["schematic", "wiring"])
+def test_flight_controller_and_stm32_plans_draw_cleanly(style):
+    texts = ["GPS'li, eve dönebilen bir quadcopter drone", "Black Pill ile servo ve OLED ekran",
+             "STM32 Blue Pill ile hareket sensörü ve LED"]
+    out = run([plan_job(t, style=style) for t in texts])
+    assert [o["issues"] for o in out] == [[]] * len(texts)
+
+
+@pytest.mark.parametrize("style", ["schematic", "wiring"])
+def test_each_device_of_a_two_device_plan_draws_cleanly(style):
+    """The page draws one device at a time around its own board (frontend `deviceResult`)."""
+    from app import devices
+
+    resp = pipeline.recommend("remote control car with nrf24 and a joystick", generator=pipeline.Generator(), catalog=CAT)
+    jobs = []
+    for dev in resp.bom.devices:
+        bom = devices.split_bom(resp.bom, dev.id)
+        part = resp.model_copy(update={"bom": bom, "wiring": devices.split_wiring(resp.bom, resp.wiring, dev.id),
+                                       "layout_hub": f"board_{dev.id}"})
+        board_id = next(c.id for c in bom.components if c.instance_id == f"board_{dev.id}")
+        jobs.append({"resp": part.model_dump(mode="json", by_alias=True), "style": style, "catalog": CATALOG,
+                     "pinout": CAT.pinout(board_id).model_dump(mode="json")})
+    out = run(jobs)
+    assert len(out) == 2 and [o["issues"] for o in out] == [[], []]
+    for job, o in zip(jobs, out):
+        w = job["resp"]["wiring"]
+        assert o["wires"] == len(w["connections"]) + len(w["power_connections"]) > 0
+
+
+@pytest.mark.parametrize("style", ["schematic", "wiring"])
+def test_flight_controller_with_a_companion_computer_draws_cleanly(style):
+    """The Pixhawk stays in the middle; the Raspberry Pi is a box with the pins the wiring uses."""
+    job = plan_job("Kamerayla nesne tanıyan, GPS'li bir quadcopter drone; Raspberry Pi görüntüyü işlesin", style=style)
+    assert job["pinout"]["board_id"] == "pixhawk_6c" and set(job["boards"]) == {"raspberry_pi_5"}
+    out = run([job])[0]
+    w = job["resp"]["wiring"]
+    assert out["issues"] == [] and out["wires"] == len(w["connections"]) + len(w["power_connections"])

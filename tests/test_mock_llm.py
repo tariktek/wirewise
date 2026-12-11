@@ -25,3 +25,29 @@ def test_gas_leak_still_finds_the_gas_sensor():
 
 def test_paddle_shifters_are_buttons():
     assert "push_button" in ids(WHEEL_TR)
+
+
+def test_drone_gets_a_flight_controller_not_an_esp32():
+    for text in ("GPS'li, eve dönebilen bir quadcopter drone yapmak istiyorum", "An ArduPilot quadcopter",
+                 "A drone with a camera"):
+        parts = ids(text)
+        assert parts[0] == "pixhawk_6c", text
+        assert parts.count("esc_30a_blheli") == 4 and parts.count("brushless_2212_920kv") == 4
+        assert {"holybro_pm02_v3", "lipo_3s_2200", "holybro_m10_gps", "elrs_receiver"} <= set(parts)
+        assert not {"battery_18650", "tp4056_charger", "adapter_5v_2a", "neo6m_gps"} & set(parts)
+
+
+def test_robot_car_keeps_a_microcontroller():
+    parts = ids("Engelden kaçan iki motorlu robot araba")
+    assert parts[0] != "pixhawk_6c" and "esc_30a_blheli" not in parts
+
+
+def test_stm32_boards_by_name():
+    assert ids("Black Pill ile servo kontrolü")[0] == "blackpill_f411"
+    assert ids("STM32 Blue Pill LED blink")[0] == "bluepill_f103"
+    assert ids("STM32 Nucleo ile sıcaklık")[0] == "nucleo_f401re"
+
+
+def test_black_pill_is_not_a_battery():
+    assert "battery_18650" not in ids("Black Pill ile servo ve OLED ekran")
+    assert "battery_18650" in ids("Pil ile çalışan servo")

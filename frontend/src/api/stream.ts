@@ -1,15 +1,25 @@
 import type { Bom, CatalogPart, Constraints, ErrorInfo, ProductSpec, Result, StreamEvent } from './types';
+import { catalogToken, readRunHeaders, updateSite } from './site';
 
 /** A failure the page words in the user's language (see `errorText` in i18n.ts). */
 export class DeskError extends Error {
   constructor(readonly info: ErrorInfo) { super(info.detail ?? info.code); }
 }
 
+// The site's own limits (app/usage.py) answer 429/503 with a code the page words itself.
+const SITE_CODES: Record<string, ErrorInfo['code']> = { visitor_limit: 'visitorLimit', daily_budget: 'dailyBudget', busy: 'busy', demo_only: 'demoOnly' };
+
 async function failure(response: Response, url: string): Promise<DeskError> {
   if (response.status === 404 && url.includes('/resume')) return new DeskError({ code: 'expired' });
+  const error = await response.json().catch(() => null);
+  const site = SITE_CODES[error?.detail?.code ?? ''];
+  if (site) {
+    if (site === 'visitorLimit') updateSite({ plansLeft: 0 });
+    if (site === 'demoOnly') updateSite({ demoOnly: true });
+    return new DeskError({ code: site });
+  }
   if (response.status === 429) return new DeskError({ code: 'rateLimited' });
   if (response.status >= 500) return new DeskError({ code: 'generation' }); // details stay in the server log
-  const error = await response.json().catch(() => null);
   // FastAPI details are English server messages (rate limit, unknown board, …): shown as they are.
   return new DeskError(typeof error?.detail === 'string' ? { code: 'server', detail: error.detail } : { code: 'status', detail: String(response.status) });
 }
@@ -22,6 +32,7 @@ async function streamEvents(url: string, body: unknown, signal: AbortSignal, onE
     body: JSON.stringify(body),
   });
   if (!response.ok) throw await failure(response, url);
+  readRunHeaders(response);
   if (!response.body) throw new DeskError({ code: 'noStream' });
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -67,13 +78,16 @@ export async function replanWiring(bom: Bom, constraints: Constraints, depth: st
   const url = '/api/wiring';
   const response = await fetch(url, { method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bom, constraints, depth }) });
   if (!response.ok) throw await failure(response, url);
+  readRunHeaders(response);
   return response.json();
 }
 
 /** A person checks a learned part against its datasheet, or deletes it (localhost or CATALOG_EDIT_TOKEN). */
 export async function editLearned(id: string, action: { verified: boolean } | 'forget'): Promise<CatalogPart> {
   const url = `/api/learned/${encodeURIComponent(id)}${action === 'forget' ? '' : '/verify'}`;
-  const response = await fetch(url, action === 'forget' ? { method: 'DELETE' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action) });
+  const token = catalogToken();
+  const auth: Record<string, string> = token ? { 'X-Catalog-Token': token } : {};
+  const response = await fetch(url, action === 'forget' ? { method: 'DELETE', headers: auth } : { method: 'POST', headers: { 'Content-Type': 'application/json', ...auth }, body: JSON.stringify(action) });
   if (!response.ok) throw await failure(response, url);
   return response.json();
 }

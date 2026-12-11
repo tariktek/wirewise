@@ -183,7 +183,8 @@ Each board has a full pinout, describing **physical header position** (for drawi
 
 **Boards (each needs a full pinout file):** ESP32-DevKitC, ESP32-S3-DevKitC-1, ESP32-CAM (AI-Thinker),
 Raspberry Pi Pico W, Arduino Uno R4 WiFi, Arduino Nano (ATmega328P), Raspberry Pi 5 (40-pin header),
-STM32 Nucleo-F401RE (Arduino headers only is fine for v1)
+STM32 Nucleo-F401RE (Arduino headers only is fine for v1), WeAct Black Pill STM32F411, Blue Pill STM32F103,
+Holybro Pixhawk 6C flight controller (layout `connectors`: its sockets, grouped, pin 1 first)
 
 **Sensors:** DHT22, BME280, SHT31, DS18B20 (waterproof), BH1750, HC-SR04, VL53L0X, MPU6050, ADXL345,
 HC-SR501 (PIR), MQ-2, capacitive soil moisture sensor v1.2, INA219, NEO-6M GPS, INMP441 (I2S mic),
@@ -300,6 +301,7 @@ response: BOM + wiring + validation results + meta
   "components": [
     {
       "instance_id": "string — unique per unit, e.g. 'temp1', 'relay_pump'",
+      "device": "string — plan of separate devices: the device this part is built into; '' otherwise",
       "id": "string — MUST be a catalog id",
       "quantity": "integer >= 1 (use separate instances if units are wired differently)",
       "role": "string — what it does in this project",
@@ -339,7 +341,8 @@ response: BOM + wiring + validation results + meta
   "safety_warnings": ["string — e.g. mains voltage on relay, Li-ion handling"]
 }
 ```
-- The board is always `instance_id: "board"`.
+- The board is always `instance_id: "board"`. In a plan of separate devices (§6.1) each device's board
+  is `board_<device id>`.
 - Power rails are referenced as board pins (`3V3`, `5V`, `GND`) or as pins of a power component.
 - Helper parts (resistors, level shifter, diode, capacitor) are real instances in the BOM and appear
   in connections, so the drawing shows them.
@@ -402,7 +405,7 @@ Pure Python, LLM-independent, fully unit-tested. Every result has `level` (error
 | `NO_SUPPLY` | error | `mcu_less` plan with no part that has a `power_out` pin |
 | `VALUE_MISSING` | error | Parametric part (`value_unit`) without a `value` |
 | `VALUE_INVALID` | error | `value` is not a resistance / capacitance in the part's unit |
-| `MULTIPLE_BOARDS` | warning | More than one board |
+| `MULTIPLE_BOARDS` | warning | More than one board, other than one companion computer (§7.1) beside the main board |
 | `LOGIC_LEVEL_MISMATCH` | warning | Part drives 5V logic, board is 3.3V and not 5V-tolerant, no level shifter/divider in BOM |
 | `I2C_ADDRESS_CONFLICT` | warning | More I2C devices sharing an address pool than available addresses, and no TCA9548A |
 | `INSUFFICIENT_ADC` | error | Required analog channels > board ADC count |
@@ -411,6 +414,23 @@ Pure Python, LLM-independent, fully unit-tested. Every result has `level` (error
 | `HIGH_CURRENT_LOAD` | warning | A load with peak current > 300 mA and no external supply part |
 | `POWER_BUDGET` | warning | Total typical current > 500 mA while powered from USB |
 | `BATTERY_RUNTIME` | info | Rough runtime estimate (capacity / average current) if a battery is present |
+
+### 6.1 Separate devices (`app/devices.py`)
+
+Some projects are two or more units with no wire between them: an RF transmitter and its receiver, a
+remote and the car it drives, a LoRa sensor node and its gateway. The spec writer lists them in
+`ProductSpec.devices` (`id`, `name`, `purpose`; [] for one device); code copies them into `Bom.devices`
+and the parts designer sets each part's `device`. With two or more devices, `validate_bom` and
+`validate_wiring` run every rule above (and §7) on each device alone (`split_bom`, `split_wiring`), and
+each finding's message starts with `[device name]`. Rules across devices:
+
+| Code | Level | Rule |
+|---|---|---|
+| `DEVICE_UNKNOWN` | error | A part's `device` is not one of the plan's devices |
+| `CROSS_DEVICE_WIRE` | error | A connection runs between two devices (they talk by radio) |
+| `RADIO_UNPAIRED` | warning | A device shares no kind of radio with any other device (LoRa, nRF24, 433 MHz, Bluetooth Classic, WiFi/BLE boards; cellular pairs with any radio) |
+
+`NO_BOARD` is then per device. The diagram, the PDF and the Wokwi export draw one device at a time.
 
 ## 7. Wiring Validator (`app/wiring_validator.py`)
 
@@ -429,14 +449,15 @@ Same output format as the BOM validator.
 | `NON_DEFAULT_BUS_PIN` | info | Bus on non-default pins (valid on pin-matrix boards, but needs explicit init in firmware) |
 | `BUS_SPLIT` | warning | I2C devices spread over different SDA/SCL pairs without a reason |
 | `SIGNAL_TYPE_MISMATCH` | error | Incompatible pin types connected (e.g. `uart_tx` → `uart_tx`, `i2c_sda` → `i2c_scl`) |
-| `UART_NOT_CROSSED` | error | UART TX not connected to the other side's RX |
+| `UART_NOT_CROSSED` | error | UART TX not connected to the other side's RX (also between two boards: TELEM1_TX to the companion's TX) |
 | `VOLTAGE_MISMATCH` | error | Component `power_in` connected to a rail outside its `voltage` range |
-| `UNSAFE_LOGIC_LEVEL` | error | A pin with `output_v` 5.0 connected directly to a non-5V-tolerant 3.3V board pin (no level shifter/divider in `via` or in the path) |
+| `UNSAFE_LOGIC_LEVEL` | error | A pin with `output_v` 5.0 connected directly to a non-5V-tolerant 3.3V board pin (no level shifter/divider in `via` or in the path); also a 5V board's driving pin straight into a 3.3V companion |
 | `MISSING_GROUND` | error | A powered component has no GND connection |
 | `MISSING_POWER` | error | A component with `power_in` pins has none connected |
 | `UNCONNECTED_REQUIRED_PIN` | error | A `required` pin is not connected |
-| `FLOATING_GROUND` | error | External supply GND not tied to board GND; without a board, a part's ground not back on its supply's ground |
-| `RAIL_OVERCURRENT` | warning | Sum of currents on a board rail exceeds its `max_current_ma` |
+| `FLOATING_GROUND` | error | External supply GND not tied to board GND; without a board, a part's ground not back on its supply's ground; a companion wired to the main board without a common GND |
+| `RAIL_OVERCURRENT` | warning | Sum of currents on a board rail exceeds its `max_current_ma` (a companion board fed from it counts as a load) |
+| `COMPANION_POWER` | warning | A companion computer whose power input reaches no supply of its own (only the main board's rail, or nothing) |
 | `MISSING_PULLUP` | warning | One-wire / I2C line without pull-up (neither on module nor as a resistor instance) |
 | `LED_NO_RESISTOR` | error | A bare LED (`provides: bare_led`) with no resistor in its path (LEDs in series share one) |
 | `LED_OVERCURRENT` | error | (V − 2.0 V) / R above the LED's `peak_current_ma` |
@@ -446,6 +467,19 @@ Same output format as the BOM validator.
 | `FLYBACK_MISSING` | warning | No board: a motor, pump, solenoid or relay coil switched by a transistor/MOSFET without a diode |
 | `TIMING_555` | info | 555 astable frequency and duty, or monostable time, from the parts around it |
 | `TIMING_555_R1` | warning | 555 astable R1 below 1 kΩ |
+
+### 7.1 A companion computer (second board in one device)
+
+One device may hold a second board: a companion computer (a board with `provides` `linux`, e.g. the
+Raspberry Pi 5) beside the main board (microcontroller or flight controller). `wiring_validator.main_board`
+picks the main board (the first board that is not a companion); instance ids: `board` and `companion`.
+Every board pin is checked against its own board's pinout (`_Ctx.boards`). A wire between the two boards
+joins signal to signal, rail to rail, ground to ground; a UART link must cross; the boards share GND.
+The BOM rules count ADC channels, UARTs (minus one at each end for the link) and interfaces (CSI) over
+both boards. Offline, `pin_allocator` wires the main board as usual, puts parts only the companion can
+serve (CSI camera, SPI parts when the main board has no SPI) on the companion, links a free UART pair and
+GND, and feeds the companion's 5V from a regulator on the power module's output or the battery. The
+diagram draws the companion as a part box with the pins the wiring uses (`render(..., boards)`).
 
 ## 8. Wiring Diagram (`static/diagram.js`)
 
@@ -483,11 +517,13 @@ is generated from it (power off first; GND first; then power; then signals; chec
 
 ## 9. Exporters (`app/exporters.py`)
 
-- **Markdown report:** summary, BOM table, connection table, power plan, notes, warnings.
+- **Markdown report:** summary, BOM table, connection table, power plan, notes, warnings. A plan of
+  separate devices lists the devices and adds a Device column to the BOM.
 - **JSON:** the full response.
 - **Wokwi `diagram.json`** (stretch goal inside v1): only for parts Wokwi supports
   (e.g. ESP32 DevKit, Pico, Uno, DHT22, HC-SR04, servo, SSD1306, LEDs, pushbuttons, potentiometer).
   Unsupported parts are skipped and listed in the export result. This lets the user simulate the circuit.
+  A plan of separate devices exports one device (`?device=<id>`, default the first).
 
 ## 10. API (`app/main.py`)
 
@@ -500,7 +536,10 @@ is generated from it (power off first; GND first; then power; then signals; chec
 | POST | `/api/wiring` | Body: a BOM → runs only Step 2 (used when the user edits the BOM in the UI) |
 | POST | `/api/validate` | Body: BOM and/or wiring → validation only (no LLM) |
 | POST | `/api/export/{format}` | `markdown` / `wokwi` / `json` |
-| GET | `/api/health` | `{"status": "ok", "mock": bool, "model": "..."}` |
+| GET | `/api/health` | `{"status": "ok", "mock": bool, "model": "..."}` (+ `"demo_only": true` with `DEMO_ONLY=1`) |
+| GET | `/api/usage` | `{"plans_left": n or null, "limit": n or null, "demo_only": bool, "collect": bool}`; sets the visitor cookie |
+| POST | `/api/feedback` | `{"run_id", "vote": "up"/"down", "comment"}` on a finished plan of the same visitor (204; 404 when not collecting) |
+| GET | `/privacy` | Privacy page (en/tr) |
 
 `/api/recommend` response:
 ```json
@@ -522,6 +561,13 @@ is generated from it (power off first; GND first; then power; then signals; chec
 }
 ```
 Input limits: `description` 10–3000 characters. Simple in-memory per-IP rate limit (~10 requests/minute).
+
+**Public-site limits (`app/usage.py`, off unless set).** Plan endpoints (`/api/recommend*`, `/api/plan`,
+`/api/wiring`) count against `PLANS_PER_VISITOR_PER_DAY` / `PLANS_PER_IP_PER_DAY`, `DAILY_BUDGET_USD` and
+`MAX_CONCURRENT_PLANS`; a resume takes a slot but is not counted; a failed plan is given back. Over a limit:
+429 `{"detail": {"code": "visitor_limit" | "daily_budget" | "busy", "message": "..."}}`; `DEMO_ONLY=1`: 503
+`demo_only`. Plan responses carry `X-Run-Id` and `X-Plans-Left`. With `COLLECT_RUNS=1` each plan and vote is
+appended to `runs.jsonl` with a hashed visitor id (no raw address).
 
 ## 11. Frontend (`static/index.html`)
 

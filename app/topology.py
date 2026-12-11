@@ -105,6 +105,9 @@ _MCU_WORDS = [
     "addressable", "adreslenebilir", "ws2812", "neopixel", "rgb", "pattern", "desen", "effect", "efekt",
     "animation", "animasyon", "melody", "melodi", "music", "muzik", "voice", "speech", "camera", "kamera",
     "robot", "mode", "modlar", "modu", "morse", "mors", "serial monitor", "seri monitor", "serial port", "seri port",
+    "drone", "dron", "quadcopter", "multicopter", "multirotor", "ucak", "airplane", "ardupilot", "pixhawk", "px4",
+    "betaflight", "flight controller", "ucus kontrol", "autopilot", "otopilot", "rover", "blackpill", "black pill",
+    "bluepill", "blue pill",
 ]
 # Words that ask for a circuit without one ("without Arduino" wins over "Arduino").
 _NO_MCU_WORDS = [

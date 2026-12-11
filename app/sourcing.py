@@ -229,6 +229,8 @@ def to_component(args: dict, req: PartRequest, pages: list[dict], catalog: Catal
         pin = {"name": pin_name(p["name"]), "type": p["type"], "required": bool(p.get("required", True))}
         if p.get("voltage"):
             pin["voltage"] = list(p["voltage"])
+        if p.get("alt_types"):
+            pin["alt_types"] = [t for t in p["alt_types"] if t != p["type"]]
         if p.get("type") == "power_out" and p.get("max_current_ma"):
             pin["max_current_ma"] = float(p["max_current_ma"])
         if p.get("needs_pullup"):

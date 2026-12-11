@@ -100,27 +100,36 @@ with `DAILY_BUDGET_USD=5` the worst case is $10. Suggested Console limit: $15. H
 under a few dollars; a domain is about $12-15 a year.
 
 Code (Claude):
-- [ ] Usage limits in `app/usage.py`: `PLANS_PER_VISITOR_PER_DAY=3`, `DAILY_BUDGET_USD`, `MAX_CONCURRENT_PLANS`.
+- [x] Usage limits in `app/usage.py`: `PLANS_PER_VISITOR_PER_DAY=3`, `DAILY_BUDGET_USD`, `MAX_CONCURRENT_PLANS`.
   A plan counts when it starts (`/api/plan`, `/api/recommend*`, `/api/wiring`); resume does not; a
   `generation_failed` plan is given back. Visitor = salted hash of the IP plus a signed cookie (no raw IP
   stored); counters in `/data/usage.json`, reset at midnight (Europe/Istanbul). Over the limit: 429 with
   `code` (`visitor_limit`, `daily_budget`, `busy`), worded in en/tr; the page shows plans left today and
   offers the demo. Tests for each limit.
-- [ ] Data collection (the point of the 2 days): each plan appended to `/data/runs.jsonl` (description,
+- [x] Data collection (the point of the 2 days): each plan appended to `/data/runs.jsonl` (description,
   language, settings, the spec answers, parts, wiring, check results, repair rounds, time, cost, hashed
   visitor id); a 👍/👎 + optional comment on the result; a line by the send button saying the text and
   results are kept to improve the project (KVKK); a script that exports the runs to Excel
   (reuse `evals/export_xlsx.py`). Today nothing a visitor types is stored, on purpose.
-- [ ] `DEMO_ONLY=1`: after the 2 days the site stays up and only replays the demo, with no model calls,
+- [x] `DEMO_ONLY=1`: after the 2 days the site stays up and only replays the demo, with no model calls,
   so the LinkedIn link keeps working.
+- Done 2026-12-11 (tests in `tests/test_usage.py`): limits as above, plus `PLANS_PER_IP_PER_DAY` (default
+  4 x the visitor limit, so clearing cookies does not reset the day but people behind one router still
+  get plans); counters and runs on `DATA_DIR`; `/api/usage` (plans left, demo-only, collecting) and
+  `/api/feedback`; runs export `evals/export_runs.py`; privacy page `/privacy` (en/tr) linked under the
+  send button with the GitHub repo; favicon and a 1200x630 `og.png` (the desk with the wordmark on the
+  monitor); `PUBLIC_URL` fills the share tags. The image no longer runs uvicorn with `--proxy-headers`
+  and `FORWARDED_ALLOW_IPS=*`: that took the left of `X-Forwarded-For`, which a visitor can forge. The
+  WiFi chip is no longer on by default, and a wireless link from the form now means a board (a plain
+  circuit has none).
 - [ ] Optional bot check: Cloudflare Turnstile on plan start (`TURNSTILE_SECRET`; off when unset).
-- [ ] Admin: a catalog token field in Settings (kept in this browser) so the owner can check or delete
+- [x] Admin: a catalog token field in Settings (kept in this browser) so the owner can check or delete
   learned parts on the live site; today the page never sends `X-Catalog-Token`.
-- [ ] Share preview: Open Graph / Twitter tags with absolute URLs on the chosen domain, a 1200×630
+- [x] Share preview: Open Graph / Twitter tags with absolute URLs on the chosen domain, a 1200×630
   preview image and a favicon (LinkedIn card; check with LinkedIn Post Inspector).
-- [ ] Privacy note page (what is sent to Anthropic / Tavily, what the 2-day run keeps and for how long,
+- [x] Privacy note page (what is sent to Anthropic / Tavily, what the 2-day run keeps and for how long,
   no raw IPs) and a footer link to it and the GitHub repo.
-- [ ] Visitor address behind Cloudflare: read `CF-Connecting-IP` and trust only the platform's proxy and
+- [x] Visitor address behind Cloudflare: read `CF-Connecting-IP` and trust only the platform's proxy and
   Cloudflare's ranges, so the per-visitor limit cannot be dodged with a forged header.
 - [ ] Rename if the user picks a new name: wordmark, `<title>`, i18n `pageTitle`, README (the repo
   name can stay; GitHub redirects).
@@ -426,12 +435,20 @@ the decisions log).
 - [ ] Live A/B on `evals/architecture_cases.json` (needs the user's OK for the API cost)
 
 ## Decisions log
+- 2026-12-12: Separate devices are a `device` field per part, not one BOM per device: the graph, the
+  checkpoint, the approval pauses and the API stay one plan. Each device is checked with the unchanged
+  one-board rules. In a multi-device plan the board instance is `board_<device>`; code finds boards by
+  category. The devices come from the spec writer (the user approves them), not from the parts designer.
 - 2026-12-11: No embeddings or vector store for the topology base: 30–50 short records are searched
   with BM25 in pure Python (deterministic, testable, no new dependency). No separate architect agent:
   the spec writer already reads the request first and the user already approves its spec. Records in
   `draft` are still offered; only `rejected` ones are left out. A topology names only curated parts;
   learned ones go in its `part_requests` so a fresh install can still build it.
-- 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and
+- 2026-12-12: **Reversed the 2026-12-08 decision** (user: "they can all be in one folder"): `catalog/learned/` is
+  committed and copied into the image, so the seeded parts reach the public site. A server with an empty
+  `WIREWISE_LEARNED_DIR` starts from it; one whose volume already holds learned parts keeps its own file.
+  The parts stay `verified: false`; `tests/test_learn_part.py` checks the committed file.
+- 2026-12-08 (reversed 2026-12-12): Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and
   unverified, and change with every plan. Each install learns its own. A part a person has checked
   (marked verified) is promoted by hand into `catalog/components.json`, with pins and notes, so the
   repo catalog stays hand-checked.
@@ -619,6 +636,120 @@ the decisions log).
   the cost uses each model's price. Also: a second resume of a running plan is refused (409), and
   the page runs one plan at a time (a double click on "approve" had run the same plan twice).
 
+## Boards for drones, rovers and STM32 (2026-12-11)
+User: "drone or car projects get an ESP32; there is no STM32 series or ArduPilot-style board".
+- [x] Boards: `blackpill_f411`, `bluepill_f103` (dual_row), `pixhawk_6c` (new layout type `connectors`:
+      sockets grouped, pin 1 first; the diagram draws it like two header rows).
+- [x] Flight parts (curated): `esc_30a_blheli`, `brushless_2212_920kv`, `lipo_3s_2200`, `holybro_pm02_v3`
+      (`provides` inline_power: the validator joins IN+/OUT+ and IN-/OUT- into one net), `holybro_m10_gps`,
+      `elrs_receiver`.
+- [x] Validator: a dedicated socket pin (UART, motor output, I2C) takes its own signal without being a
+      GPIO (`DEDICATED_CAPS`). Battery runtime under an hour is given in minutes.
+- [x] Prompts: aircraft and GPS-mission rovers get a flight controller (ArduPilot/PX4), simple robot cars
+      keep a microcontroller; "STM32" means Black Pill or Nucleo. Wiring rules for the sockets.
+- [x] Mock: drone words pick the Pixhawk and a full quad BOM; `pin_allocator.plan_flight` wires it
+      socket by socket (zero errors). "Black Pill" no longer matches the Turkish "pil" (battery).
+- [x] `evals/board_choice_cases.json` (8 cases, `--cases`): mock passes 7/8; the GPS rover case needs the
+      LLM (the mock has no rover rule). Live run not done yet.
+- [ ] A person checks the three new pinouts against the boards (pin 1 end of the Black/Blue Pill
+      headers, Pixhawk I2C pull-ups).
+
+## Catalog growth before go-live (2026-12-11)
+User: "162 parts will be too few on a public site; grow it so the model does not improvise".
+- [x] The parts designer no longer gets the whole catalog in full: `Catalog.prompt_summary(focus)` gives the
+      boards, the curated supplies/helpers/ICs and the 60 parts that fit the request (BM25 over names,
+      measures and notes, with a Turkish->English glossary) in full, and every other part as one `id: name`
+      line. 153 parts: ~22.5k -> ~8-15k tokens; 1000 parts would have been ~150k. `graph._catalog_focus`
+      builds the query from the request, form, spec and research.
+- [x] Seed list `catalog/seed/parts.json`: 367 common maker parts in 13 groups (environment, motion and
+      position, input, health, vision, displays, actuators and drivers, switching, audio, radio and buses,
+      power, logic ICs, maker tools). Names only, no pins. Tested: every seed passes the request screen and
+      none shadows another by model number (dropped A3144 = KY-003, renamed a few).
+- [x] `scripts/seed_catalog.py`: runs the part finder over the list (same quote checks as in a plan),
+      resumable (`catalog/seed/progress.json`), `--dry-run` counts requests, stops at the search limit.
+      Full run: at most 734 web searches and 367-1101 model requests.
+- [x] `scripts/learn_part.py`: the same learning without API cost (user: "do it here, I don't want to pay
+      for Haiku"). In a Claude Code session: web search, `fetch` saves the pages as text, `grep` shows the
+      pin lines, Claude writes the `submit_part` answers with exact quotes, `learn` runs `check_part` and
+      learns only what passes (`source.model` = the session model). Same progress file. Tested in
+      `tests/test_learn_part.py`.
+- [ ] Learn the seed list in batches with `learn_part.py`. Batch 1 (2026-12-11), all from HTML pin tables:
+      AHT20, DHT11, GY-BMP280, LCD1602 I2C, HC-05, L298N, MG996R, nRF24L01+. Batch 2: MG90S, MAX7219
+      matrix, HC-06, MAX6675, ADS1115, PAM8403, IRF520 module (15/367). L298N's 5V pin is stored as an
+      optional logic supply input: no page rates the 78M05 output current. `tests/test_learn_part.py` also
+      checks the committed learned file (sourced, no board, no curated id, ground with a supply, I2C address).
+- [ ] Wave of 6 parallel subagents (2026-12-11/12; each one `check`s its answers, then a single `learn`
+      run): environment 32/32, switching + maker tools 23/30, displays + audio 30/31, actuators 21/32
+      learned, motion 31/32, radio + health + vision 31/34. Left out: parts whose pins or stall current no
+      fetchable page gives, contradicting pages, mains-only parts (BTA16 triac; MOC3021 keeps its LED side
+      only), pumps with only a working current, the SIM7000G (only an Arduino shield with Uno pin names),
+      the FS1000A kit (two boards: learn as two parts). Catalog: 335 parts (102 curated + 233 learned);
+      206 of 367 seeds tried. Left for a second wave: input (34), power (39), logic ICs (33), the rest of
+      environment and motion and actuators.
+- [ ] `known_part` false matches from chip names in a learned part's name: "PCF8574 expander" matched
+      the LCD1602 backpack, "Ra-02 SX1278" matched the Ebyte E32. Fixed by renaming those two; a rule is
+      needed (e.g. ignore model tokens a part only uses or contains, or require the same category).
+- [x] `catalog/learned/` is committed and in the image (2026-12-12 decision): the seeded parts reach the
+      public site.
+- [ ] At go-live: decide how parts seeded after the first start reach a server whose volume already has
+      its own learned file (merge new ids on start, without bringing back parts a person deleted).
+- [ ] The live part finder learned a board (Raspberry Pi Zero 2 W, typed `ic`): removed by hand on
+      2026-12-12. `check_part` refuses only `category == "board"`; it needs a board check that does not
+      also refuse board accessories (a Pi power supply, a Pi camera).
+- [ ] Multi-channel boards (4/8-channel relay modules) have one COM/NO/NC per relay, but pages name them
+      once ("COM (Common)"), so `COM1`..`COM4` fail the quote check. Needs a rule (e.g. a channel suffix
+      allowed when the page states the channel count) before those seeds can be learned.
+- [ ] (Optional) the API path `seed_catalog.py` for what is left, with the user's OK (live LLM + Tavily).
+- [ ] A person checks the most used learned parts (`/api/learned`, `verified`).
+
+## More than one board (user request 2026-12-12)
+The drone + Raspberry Pi plan had 37 errors, ~33 from one cause: Wirewise assumed one board per plan.
+The user pointed out that RF projects need two processors too (transmitter + receiver). Two needs, two fixes:
+separate devices (no wire between them) first, a second board inside one device (flight controller +
+companion computer) second.
+
+**Phase 0 — drone report fixes**
+- [x] Dual-role pins: `ComponentPin.alt_types` (TF-Luna `RXD/SDA` is uart_rx or i2c_sda); the wiring
+      validator takes the role the wiring gives it (`_pick_role`). `SUBMIT_PART`, `to_component`, the
+      learned TF-Luna entry and `WIRING_RULES` know it.
+- [x] `BUS_SPLIT` false alarm on boards with several default I2C sockets (Pixhawk GPS1 + I2C).
+- [x] Wiring messages name the real board instance, not a hard-coded `board`.
+
+**Phase 1 — separate devices**
+- [x] `Device`, `ProductSpec.devices`, `Bom.devices`, `BomComponent.device`; boards `board_<device>`.
+- [x] `app/devices.py`: per-device dispatch in `validate_bom` / `validate_wiring` (findings prefixed
+      `[device]`), `DEVICE_UNKNOWN`, `CROSS_DEVICE_WIRE`, `RADIO_UNPAIRED`; tests in `tests/test_devices.py`.
+- [x] Prompts: spec writer fills `devices`; parts designer one board, power and matching radio per device,
+      every part's `device`; wiring rules (every board's pinout under `"boards"`, no wire between devices).
+- [x] Graph: `tidy_bom` copies the spec's devices into the BOM; `Catalog.wiring_context` takes several
+      boards; `wiring_complexity` skips boards by category; offline wiring per device (`merge_wirings`).
+- [x] Offline: `mock_devices` / `mock_multi_bom` (transmitter/receiver, remote + vehicle, node + gateway;
+      not for aircraft, whose RC transmitter is bought). Remote on a battery, vehicle gets motors.
+- [x] Exports: Markdown Devices section + Device column; Wokwi one device (`?device=`).
+- [x] Frontend: device tabs above the schematic (`deviceResult`), one schematic page per device in the
+      PDF, device name on each part row; i18n `schematic.devices`.
+- [x] `evals/multi_device_cases.json` (6 cases, incl. two one-device controls): mock 6/6.
+- [ ] Live check with the user's OK (spec writer must fill `devices`; wiring of two devices may hit the
+      output limit: measure, then count devices in `wiring_is_hard` if needed).
+- [ ] Desk UI: group the parts dialog and the parts approval list by device.
+
+**Phase 2 — a second board inside one device (flight controller + companion)**
+- [x] `wiring_validator._Ctx.boards` (each pin checked against its own board's pinout); board-to-board links:
+      matching roles, crossed UART, common GND (`FLOATING_GROUND`), 5V board into a 3.3V companion
+      (`UNSAFE_LOGIC_LEVEL`); `COMPANION_POWER`; a companion on the main board's rail counts in `RAIL_OVERCURRENT`.
+- [x] `validator`: a companion is a board with `provides` `linux` (no new catalog tag needed); no
+      `MULTIPLE_BOARDS` for main + one companion; ADC / UART (minus the link) / CSI over both boards.
+- [x] Prompt rules (instance "companion", TELEM1 ↔ Pi UART, own 5V BEC, camera on the companion).
+- [x] Offline: mock adds a Pi 5 + Pi camera + LM2596 to a drone that sees (camera, vision, Raspberry);
+      `pin_allocator._allocate_with_companion` (CSI and SPI parts on the companion, UART link, GND, BEC
+      from the power module). `wiring_is_hard` is true with a companion (strong model, when set).
+- [x] Diagram: the main board (`layout_hub` = `main_board`) in the middle, the companion as a part box
+      (`render(..., boards)`); the page fetches its pinout. Layout tests in both styles.
+- [x] Eval `m07_quad_companion_tr`; tests in `tests/test_companion.py` (16).
+- [ ] Live check of a drone + Pi plan with the user's OK (the PDF that started this had 37 errors).
+- [ ] LM2596 is 3 A; a Pi 5 under load wants 5 A. The curated catalog has no 5 A BEC yet (the learned
+      `pololu_d24v50f5_buck_5v_5a` fits): add a curated one or prefer the learned part in the mock.
+
 ## Pinout verification (2026-12-07)
 Header order of every board was checked against an official source; fixes are already applied.
 
@@ -632,5 +763,8 @@ Header order of every board was checked against an official source; fixes are al
 | Arduino Nano | A000005 full pinout PDF | All 30 match; 3V3 max 50 mA, 20 mA per I/O, VIN 7-12V, A6/A7 analog only |
 | Raspberry Pi 5 | raspberrypi.com GPIO docs + pinout.xyz | All 40 match. Added: 16 mA per pin, 50 mA total; 27W (5.1V 5A) PSU |
 | Nucleo-F401RE | ST UM1724 Rev 17, Fig. 17 and §7.5/§7.10 | All Arduino pins match. **Fixed:** CN5 pin 8 is `AVDD` (no AREF). Confirmed: D0/D1 disconnected by default, USB 300 mA, VIN 7-12V |
+| WeAct Black Pill F411 (2026-12-11) | stm32-base.org header table (V2.0); stm32duino BLACKPILL_F411CE variant + PeripheralPins (ADC, TIM, I2C, UART) | Pin order sourced; **which end is pin 1 is not stated** (drawn from the USB-C end). LED PC13 (sink), KEY PA0, AP7343 300 mA. FT pins not read (datasheet PDF not extractable): board treated as 3.3V-only |
+| Blue Pill F103 (2026-12-11) | stm32-base.org header table; stm32duino PILL_F103Cx variant + PeripheralPins | Same caveat on pin 1. PWM marked only on default (no AFIO remap) timer pins. D+ pull-up 10k/4.7k, 5V pin wired straight to USB |
+| Holybro Pixhawk 6C (2026-12-11) | docs.holybro.com Pixhawk 6C pinout tables; ardupilot.org Pixhawk6C page (SERIAL map, BATT_* defaults, DShot) | POWER1, TELEM1/2, GPS1/2, I2C, RC IN, MAIN, AUX drawn connector by connector (layout `connectors`). Not found: total 5V budget beyond the 1.5 A limits, whether the I2C ports have pull-ups (MISSING_PULLUP still warns on the GPS compass) |
 
 Still approximate (no official figure): 3V3 rail limits on ESP32 boards, Pico W, Uno R4 WiFi and Pi 5.

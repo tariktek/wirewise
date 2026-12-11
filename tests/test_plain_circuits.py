@@ -384,3 +384,12 @@ def test_desk_stream_logs_topologies_and_architecture(client):
     assert logs["topologies"]["topologies"][0] == "led_blink_555"
     assert logs["architecture"]["architecture"] == "mcu_less"
     assert logs["architecture"]["topology"] == "led_blink_555"
+
+
+def test_wireless_from_the_form_means_a_board(client):
+    assert mock_architecture("LED yanıp sönsün", Constraints(wireless="wifi")) == ("mcu", "")
+    r = client.post("/api/recommend", json={"description": "A night light that turns on when it gets dark",
+                                            "constraints": {"wireless": "wifi"}})
+    assert r.json()["spec"]["architecture"] == "mcu"
+    r = client.post("/api/recommend", json={"description": "A night light that turns on when it gets dark"})
+    assert r.json()["spec"]["architecture"] == "mcu_less"

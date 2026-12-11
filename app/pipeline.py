@@ -28,7 +28,7 @@ from app.models import (
 )
 from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
 from app.validator import validate_bom
-from app.wiring_validator import validate_wiring
+from app.wiring_validator import main_board, validate_wiring
 
 OFFLINE_MODELS = {"mock", "pin_allocator"}
 
@@ -122,7 +122,7 @@ def layout_hub(bom: Bom, catalog: Catalog) -> str | None:
         if comp is None:
             continue
         if comp.category == "board":
-            return c.instance_id
+            return main_board(bom, catalog)  # with a companion computer, the main board stays in the middle
         if not comp.pins:
             continue
         k = (len(comp.pins), comp.category == "ic", comp.category == "power")

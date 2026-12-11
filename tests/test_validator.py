@@ -249,6 +249,13 @@ def test_battery_runtime_info():
     assert "~26 h" in issue(r, "BATTERY_RUNTIME").message
 
 
+def test_short_flight_runtime_is_in_minutes():
+    r = validate_bom(bom("pixhawk_6c", "holybro_pm02_v3", "lipo_3s_2200", *["esc_30a_blheli"] * 4,
+                         *["brushless_2212_920kv"] * 4))
+    msg = issue(r, "BATTERY_RUNTIME").message
+    assert " min " in msg and "Deep sleep" not in msg
+
+
 def test_no_battery_no_runtime():
     assert codes(validate_bom(bom("esp32_devkitc", "bme280")), "info") == []
 

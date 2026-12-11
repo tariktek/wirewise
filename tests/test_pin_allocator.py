@@ -48,6 +48,10 @@ DESIGNS = {
     "vibration_gas": bom("esp32_devkitc", "mq2", "voltage_divider", "adxl345", connectivity=["wifi"]),
     "two_tof_with_mux": bom("esp32_devkitc", "vl53l0x", "vl53l0x", "tca9548a"),
     "pico_servo": bom("pico_w", "sg90_servo", "hc_sr501", "adapter_5v_2a"),
+    "blackpill_servo_oled": bom("blackpill_f411", "sg90_servo", "ssd1306_oled", "adapter_5v_2a"),
+    "bluepill_gps_led": bom("bluepill_f103", "neo6m_gps", "led_5mm", "resistor_330r"),
+    "quadcopter": bom("pixhawk_6c", "holybro_pm02_v3", "lipo_3s_2200", *["esc_30a_blheli"] * 4,
+                      *["brushless_2212_920kv"] * 4, "holybro_m10_gps", "elrs_receiver"),
 }
 
 
@@ -157,3 +161,19 @@ def test_switches_avoid_input_only_pins():
     for key in (("joystick_ky0231", "SW"), ("push_button1", "1")):
         assert "input_only" not in po.pin(pins[key]).caps
     assert {"adc1"} <= set(po.pin(pins[("joystick_ky0231", "VRx")]).caps)  # ADC1 while WiFi is on
+
+
+def test_quadcopter_goes_socket_by_socket():
+    w = allocate_wiring(DESIGNS["quadcopter"])
+    pm = pins_of(w, "holybro_pm02_v31")
+    assert pm["5V"] == ["board.POWER1_5V"] and pm["CURRENT"] == ["board.POWER1_CURRENT"]
+    assert pm["IN+"] == ["lipo_3s_22001.BAT+"]
+    for k in range(1, 5):
+        esc = pins_of(w, f"esc_30a_blheli{k}")
+        assert esc["SIG"] == [f"board.MAIN{k}"] and esc["BAT+"] == ["holybro_pm02_v31.OUT+"]
+        assert esc["A"] == [f"brushless_2212_920kv{k}.A"]
+    assert pins_of(w, "holybro_m10_gps1")["TX"] == ["board.GPS1_RX"]
+    assert pins_of(w, "elrs_receiver1")["TX"] == ["board.TELEM2_RX"]
+    # the battery never reaches the board directly, and no generic battery chain is planned
+    assert not any(c.to.instance_id == "board" and c.from_.instance_id == "lipo_3s_22001"
+                   for c in w.connections + w.power_connections)

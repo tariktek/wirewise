@@ -109,10 +109,12 @@ def test_pinout_rails_and_forbidden(catalog, board_id):
         assert all({"power", "ground"} & set(p.caps) for p in pins)
     for name in po.forbidden_pins:
         assert po.pin(name) is not None, f"forbidden pin {name} not on header"
-    # Every board offers at least one GPIO and a default I2C pair.
+    # Every board offers at least one GPIO and a default I2C pair (a flight controller has one per socket).
     assert po.pins_with("gpio")
-    assert len(po.pins_with("i2c_sda_default")) == 1
-    assert len(po.pins_with("i2c_scl_default")) == 1
+    sda, scl = po.pins_with("i2c_sda_default"), po.pins_with("i2c_scl_default")
+    assert len(sda) == len(scl) >= 1
+    if po.layout.type != "connectors":
+        assert len(sda) == 1
 
 
 def test_known_pinout_facts(catalog):
