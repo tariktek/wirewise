@@ -6,6 +6,10 @@ materials** and a **pin-by-pin wiring plan** with an interactive wiring diagram.
 Claude picks the parts and wires them. Plain Python code then checks every answer against a parts
 catalog of real pinouts and sends any errors back to the model to fix.
 
+Not every idea needs a microcontroller. "Make an LED blink" or "a night light that turns on in the dark"
+gets a plain circuit (555 timer, comparator, CMOS logic, transistor) from a library of 30 circuit
+topologies; a board with code is chosen only when the job needs one (WiFi, a display, an app, patterns).
+
 ![Maker Desk after a greenhouse project: the agents' steps on the left and on the monitor, the 3D preview on the right, the printed report in the printer](docs/screenshot.png)
 
 ## Quick start
@@ -55,19 +59,20 @@ sets the reasoning effort.
 
 ```mermaid
 flowchart LR
-  U[Project description<br>+ constraints] --> S0[Step 0: Claude writes a product spec<br>tool submit_spec]
+  U[Project description<br>+ constraints] --> T[Circuit library search<br>plain circuits without a board]
+  T --> S0[Step 0: Claude writes a product spec<br>and picks board or plain circuit<br>tool submit_spec]
   S0 -. optional .-> A[You review and edit it]
   S0 --> W
   A --> W[Web research: Tavily search<br>+ Claude lists must-have features<br>tool submit_research]
   W --> S1[Step 1: Claude picks parts<br>tool submit_bom]
-  S1 --> V1{BOM validator<br>13 rules}
+  S1 --> V1{BOM validator<br>19 checks}
   V1 -- errors --> S1
   V1 -- ok --> RV1[Claude reviews the parts<br>vs request, spec, features]
   RV1 -- major issue --> S1
   RV1 -. optional .-> A2[You approve or edit the parts]
   RV1 --> S2
   A2 --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
-  S2 --> V2{Wiring validator<br>21 rules}
+  S2 --> V2{Wiring validator<br>33 checks}
   V2 -- errors --> S2
   V2 -- ok --> RV2[Claude reviews the wiring]
   RV2 -- major issue --> S2

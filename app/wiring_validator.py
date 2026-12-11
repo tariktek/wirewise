@@ -9,6 +9,7 @@ Two kinds of nets are built from the wiring:
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -16,6 +17,7 @@ from app.catalog import Catalog, get_catalog
 from app.models import (
     Bom, BoardPin, BoardPinout, Component, ComponentPin, Constraints, ValidationIssue, ValidationResult, Wiring,
 )
+from app.units import fmt, parse_value
 
 Node = tuple[str, str]  # (instance_id, pin name)
 
@@ -25,10 +27,10 @@ LEVEL_FIX = {"level_shift", "voltage_divider"}
 
 SHAREABLE = {"i2c_sda", "i2c_scl", "spi_mosi", "spi_miso", "spi_sck", "onewire", "i2s_bclk", "i2s_ws"}
 BOARD_DRIVES = {"digital_in", "pwm_in", "uart_rx", "spi_mosi", "spi_sck", "spi_cs", "i2s_bclk", "i2s_ws",
-                "i2s_data_in", "i2c_sda", "i2c_scl", "onewire", "digital_io"}
+                "i2s_data_in", "i2c_sda", "i2c_scl", "onewire", "digital_io", "analog_in"}
 POWER_TYPES = {"power_in", "power_out", "ground", "load_plus", "load_minus"}
 NEUTRAL_TYPES = {"passive"}
-SIGNAL_TYPES = {"digital_in", "digital_out", "digital_io", "analog_out", "pwm_in", "i2c_sda", "i2c_scl",
+SIGNAL_TYPES = {"digital_in", "digital_out", "digital_io", "analog_out", "analog_in", "pwm_in", "i2c_sda", "i2c_scl",
                 "spi_mosi", "spi_miso", "spi_sck", "spi_cs", "uart_tx", "uart_rx", "onewire", "i2s_bclk",
                 "i2s_ws", "i2s_data_in", "i2s_data_out", "csi"}
 
@@ -40,9 +42,12 @@ _PAIRS = [
     ("power_out", "power_in"), ("power_out", "load_plus"), ("power_in", "load_plus"),
     ("load_plus", "load_minus"), ("load_minus", "ground"), ("load_minus", "power_in"),
     ("digital_in", "power_in"), ("digital_in", "power_out"), ("digital_in", "ground"),  # tied inputs
+    # Comparator / op-amp / 555 inputs: read a signal, a node of the same circuit or a rail.
+    ("analog_in", "analog_out"), ("analog_in", "digital_out"), ("analog_in", "digital_io"),
+    ("analog_in", "power_out"), ("analog_in", "power_in"), ("analog_in", "ground"),
 ]
 COMPATIBLE = {frozenset(p) for p in _PAIRS} | {
-    frozenset({t}) for t in SHAREABLE | {"csi", "digital_io", "digital_in", "ground", "power_in",
+    frozenset({t}) for t in SHAREABLE | {"csi", "digital_io", "digital_in", "analog_in", "ground", "power_in",
                                          "load_plus", "load_minus"}
 }
 
@@ -427,6 +432,9 @@ def _edge_types_ok(ctx: _Ctx, a: Node, b: Node) -> bool:
         return True
     if "not_connected" in (ta, tb):
         return False
+    if {ta, tb} & {"load_plus", "load_minus"} and "digital_out" in (ta, tb):
+        out = ctx.comp_pin(a) if ta == "digital_out" else ctx.comp_pin(b)
+        return bool(out.max_current_ma)  # an output rated to drive a load (555 OUT: 200 mA); load checked by OUTPUT_OVERLOAD
     ties = {ctx.comp_pin(a).tie_to, ctx.comp_pin(b).tie_to}
     if "GND" in ties and "ground" in (ta, tb) or "VCC" in ties and {"power_in", "power_out"} & {ta, tb}:
         return True
@@ -613,6 +621,7 @@ def _power_ground_required(ctx: _Ctx):
 
 def _floating_ground(ctx: _Ctx):
     if not ctx.board_iid:
+        _return_path(ctx)
         return
     g = _UF()
     for e in ctx.edges:
@@ -733,17 +742,265 @@ def _shorted_part(ctx: _Ctx):
                 break
 
 
+# ---------------------------------------------------------------------------------------------
+# Circuit rules (plans without a microcontroller, and LEDs everywhere)
+# ---------------------------------------------------------------------------------------------
+
+V_F_LED = 2.0  # forward voltage assumed for the current check: the lowest common colour gives the most current
+INDUCTIVE = re.compile(r"motor|pump|fan|solenoid|valve|lock|relay")
+
+
+def _is_resistor(comp: Component) -> bool:
+    return (comp.value_unit == "ohm" or "resistor" in comp.id
+            or bool({"series_resistor", "pullup", "variable_resistor"} & set(comp.provides)))
+
+
+def _resistance(ctx: _Ctx, iid: str) -> float | None:
+    comp = ctx.parts[iid]
+    bc = next((c for c in ctx.bom.components if c.instance_id == iid), None)
+    text = (bc.value if bc and bc.value else "") or comp.value or ""
+    return parse_value(text, "ohm") if text else None
+
+
+def _is_ground_net(ctx: _Ctx, net: set[Node]) -> bool:
+    return any(ctx.ptype(n) == "ground" or ctx.board_role(n) == "ground" and ctx.is_board(n) for n in net)
+
+
+def _net_voltage(ctx: _Ctx, net: set[Node]) -> float | None:
+    """The highest voltage a net is driven to: a supply in it, an output of a part (its own supply), or a
+    board signal pin (the board's logic level)."""
+    best = None
+    for _, v in ctx.sources(net):
+        best = max(best or 0, max(v))
+    for n in net:
+        if ctx.is_board(n) and ctx.board_role(n) == "signal" and ctx.pinout:
+            best = max(best or 0, ctx.pinout.logic_v)
+        p = ctx.comp_pin(n)
+        if p and p.type in ("digital_out", "analog_out", "digital_io") and not p.needs_pullup:
+            for q in ctx.parts[n[0]].pins:
+                if q.type == "power_in" and (n[0], q.name) in ctx.connected:
+                    for _, v in ctx.sources(ctx.net((n[0], q.name))):
+                        best = max(best or 0, max(v))
+    return best
+
+
+def _led_resistor(ctx: _Ctx):
+    """A bare LED needs a current-limiting resistor in its path (LED_NO_RESISTOR); with the resistor's value
+    and the driving voltage known, its current must stay within the LED's rating (LED_OVERCURRENT)."""
+    leds = [iid for iid, c in ctx.parts.items() if "bare_led" in c.provides]
+    if not leds:
+        return
+    # Nets joined through LEDs (LEDs in series share one resistor).
+    chain = _UF()
+    for iid in leds:
+        a, k = (iid, "A"), (iid, "K")
+        if a in ctx.connected and k in ctx.connected:
+            chain.union(ctx.elec.find(a), ctx.elec.find(k))
+    for iid in leds:
+        a, k = (iid, "A"), (iid, "K")
+        if a not in ctx.connected or k not in ctx.connected:
+            continue
+        group = chain.find(ctx.elec.find(a))
+        nets = [g for root, g in ctx.elec_groups.items() if chain.find(root) == group]
+        limited = any(m[0] != iid and m[0] in ctx.parts and _is_resistor(ctx.parts[m[0]]) for g in nets for m in g)
+        limited = limited or any(_is_resistor(ctx.parts[v]) for g in nets for v in ctx.net_vias(g))
+        if not limited:
+            ctx.issues.append(_issue("error", "LED_NO_RESISTOR",
+                                     f"{ctx.parts[iid].name} ({iid}) has no current-limiting resistor in its path: "
+                                     "add one in series (R = (V - Vf) / I, about 10 mA).", [a, k]))
+            continue
+        # Current: one resistor straight on a pin of this LED, the other side of the path at ground.
+        for mine, other in ((a, k), (k, a)):
+            res = [m for m in ctx.net(mine) if m[0] != iid and m[0] in ctx.parts and _is_resistor(ctx.parts[m[0]])
+                   and len(ctx.parts[m[0]].pins) == 2]
+            if len(res) != 1:
+                continue
+            r_node = res[0]
+            ohms = _resistance(ctx, r_node[0])
+            far = next((ctx.net((r_node[0], p.name)) for p in ctx.parts[r_node[0]].pins if p.name != r_node[1]), set())
+            if ohms is None or not far or not ((r_node[0], next(p.name for p in ctx.parts[r_node[0]].pins
+                                                                   if p.name != r_node[1])) in ctx.connected):
+                continue
+            far_v, other_v = _net_voltage(ctx, far), _net_voltage(ctx, ctx.net(other))
+            if far_v and _is_ground_net(ctx, ctx.net(other)):
+                volts = far_v
+            elif other_v and _is_ground_net(ctx, far):
+                volts = other_v
+            else:
+                continue
+            ma = (volts - V_F_LED) / ohms * 1000 if ohms > 0 else float("inf")
+            limit = ctx.parts[iid].peak_current_ma or 20
+            if ma > limit:
+                best = (volts - V_F_LED) / (limit / 2 / 1000)
+                ctx.issues.append(_issue("error", "LED_OVERCURRENT",
+                                         f"{iid} gets about {ma:.0f} mA through {r_node[0]} ({fmt(ohms, 'ohm')}) from "
+                                         f"{volts:g} V, above its {limit:g} mA rating; use about {fmt(best, 'ohm')} "
+                                         "or more.", [a, r_node], [iid, r_node[0]]))
+            break
+
+
+def _output_drive(ctx: _Ctx):
+    """An output wired straight to a load (555 OUT to a buzzer) must be rated for the load's current."""
+    for e in ctx.edges:
+        for out, load in ((e.a, e.b), (e.b, e.a)):
+            po, pl = ctx.comp_pin(out), ctx.comp_pin(load)
+            if not (po and pl and po.type == "digital_out" and po.max_current_ma and pl.type in ("load_plus", "load_minus")):
+                continue
+            need = ctx.parts[load[0]].peak_current_ma
+            if need > po.max_current_ma:
+                ctx.issues.append(_issue("error", "OUTPUT_OVERLOAD",
+                                         f"{_fmt(out)} can drive {po.max_current_ma:g} mA but {_fmt(load)} draws up to "
+                                         f"{need:g} mA: switch it with a transistor, MOSFET or relay.", [out, load]))
+
+
+def _open_collector(ctx: _Ctx):
+    """Open-collector outputs (LM393) only pull down: something must pull the line up (resistor, the load
+    itself from +, or a board input with its pull-up)."""
+    if ctx.board_iid:
+        return  # boards enable internal pull-ups in firmware
+    for n in sorted(ctx.connected):
+        p = ctx.comp_pin(n)
+        if not p or p.type != "digital_out" or not p.needs_pullup:
+            continue
+        net = ctx.net(n)
+        ok = any(m[0] != n[0] and (ctx.ptype(m) in ("passive", "load_minus", "load_plus")
+                                   or "pullup" in ctx.parts[m[0]].provides) for m in net)
+        ok = ok or any(_is_resistor(ctx.parts[v]) for v in ctx.net_vias(net))
+        if not ok:
+            ctx.issues.append(_issue("warning", "OPEN_COLLECTOR_NO_PULLUP",
+                                     f"{_fmt(n)} is an open-collector output with nothing pulling it up: add a "
+                                     "10k resistor to the supply, or connect the load from + into it.", [n]))
+
+
+def _unused_cmos_inputs(ctx: _Ctx):
+    """CMOS logic inputs must never float: unused gates and flip-flops are tied to GND or VCC."""
+    for iid, comp in ctx.parts.items():
+        if "cmos_inputs" not in comp.provides or not any((iid, p.name) in ctx.connected for p in comp.pins):
+            continue
+        floating = [p.name for p in comp.pins if p.type == "digital_in" and (iid, p.name) not in ctx.connected]
+        if floating:
+            ctx.issues.append(_issue("warning", "UNUSED_CMOS_INPUT",
+                                     f"{comp.name} ({iid}) inputs {', '.join(floating)} are not connected: tie each "
+                                     "unused input to GND (or VCC) so the chip does not oscillate or draw extra current.",
+                                     [(iid, x) for x in floating]))
+
+
+def _return_path(ctx: _Ctx):
+    """Without a board: a part powered from a supply needs its ground back on that supply's ground."""
+    g = _UF()
+    for e in ctx.edges:
+        g.union(e.a, e.b)
+    for iid, comp in ctx.parts.items():
+        gp = [(iid, p.name) for p in comp.pins if p.type == "ground"]
+        for x in gp[1:]:
+            g.union(gp[0], x)
+    for iid, comp in ctx.parts.items():
+        grounds = [(iid, p.name) for p in comp.pins if p.type == "ground"]
+        if not grounds or not any(x in ctx.connected for x in grounds):
+            continue
+        for p in comp.pins:
+            if p.type != "power_in" or (iid, p.name) not in ctx.connected:
+                continue
+            for src, _ in ctx.sources(ctx.net((iid, p.name))):
+                sg = [(src[0], q.name) for q in ctx.parts[src[0]].pins if q.type == "ground"]
+                if src[0] != iid and sg and not any(g.find(x) == g.find(y) for x in grounds for y in sg):
+                    ctx.issues.append(_issue("error", "FLOATING_GROUND",
+                                             f"{comp.name} ({iid}) is powered from {_fmt(src)} but its ground does not "
+                                             f"return to {src[0]}'s ground: wire {_fmt(grounds[0])} to {_fmt(sg[0])}.",
+                                             [grounds[0], sg[0]]))
+
+
+def _flyback(ctx: _Ctx):
+    """A motor, pump, solenoid or relay coil switched by a transistor needs a diode across it."""
+    if ctx.board_iid:
+        return  # board designs drive these through modules; the BOM rules and reviewers cover them
+    for iid, comp in ctx.parts.items():
+        loads = [p for p in comp.pins if p.type in ("load_plus", "load_minus")]
+        if "driver" not in comp.needs or not INDUCTIVE.search(comp.id) or len(loads) != 2:
+            continue
+        ends = [(iid, p.name) for p in loads]
+        if not all(x in ctx.connected for x in ends):
+            continue
+        nets = [ctx.net(x) for x in ends]
+        switched = any("low_side_switch" in ctx.parts[m[0]].provides or "mosfet" in ctx.parts[m[0]].id
+                       for net in nets for m in net if m[0] != iid)
+        if not switched:
+            continue
+        protected = any(set(ctx.parts[m[0]].provides) & {"flyback_diode", "motor_driver"} for net in nets for m in net
+                        if m[0] != iid)
+        diode = any(any(m[0] == d[0] for m in nets[1]) for d in nets[0]
+                    if d[0] != iid and "diode" in ctx.parts[d[0]].id)
+        if not (protected or diode):
+            ctx.issues.append(_issue("warning", "FLYBACK_MISSING",
+                                     f"{comp.name} ({iid}) is switched by a transistor without a diode across it: "
+                                     "add a 1N4007 (or Schottky) with its cathode to the + side.", ends))
+
+
+def _caps_between(ctx: _Ctx, n1: set[Node], n2: set[Node], kind: str) -> list[float]:
+    """Values of two-pin resistors (kind 'ohm') or capacitors ('F') with one end in each net."""
+    out = []
+    for iid, comp in ctx.parts.items():
+        if len(comp.pins) != 2 or (kind == "ohm" and not _is_resistor(comp)) or \
+                (kind == "F" and not (comp.value_unit == "F" or "capacitor" in comp.id)):
+            continue
+        x, y = ((iid, p.name) for p in comp.pins)
+        if (x in n1 and y in n2) or (x in n2 and y in n1):
+            bc = next((c for c in ctx.bom.components if c.instance_id == iid), None)
+            v = parse_value((bc.value if bc and bc.value else comp.value) or "", kind)
+            if v:
+                out.append(v)
+    return out
+
+
+def _timing_555(ctx: _Ctx):
+    """Work out a 555's frequency (astable) or pulse length (monostable) from the parts around it."""
+    for iid, comp in ctx.parts.items():
+        if "timer_555" not in comp.provides:
+            continue
+        pin = {p: (iid, p) for p in ("VCC", "GND", "TRIG", "THRES", "DISCH")}
+        if not all(n in ctx.connected for n in pin.values()):
+            continue
+        vcc, gnd, thr, dis, trg = (ctx.net(pin[k]) for k in ("VCC", "GND", "THRES", "DISCH", "TRIG"))
+        c = _caps_between(ctx, thr, gnd, "F")
+        if not c:
+            continue
+        if pin["TRIG"] in thr and pin["DISCH"] not in thr:
+            r1, r2 = _caps_between(ctx, vcc, dis, "ohm"), _caps_between(ctx, dis, thr, "ohm")
+            if not (r1 and r2):
+                continue
+            f = 1.44 / ((r1[0] + 2 * r2[0]) * c[0])
+            duty = (r1[0] + r2[0]) / (r1[0] + 2 * r2[0]) * 100
+            ctx.issues.append(_issue("info", "TIMING_555",
+                                     f"{iid} astable: about {f:.3g} Hz (period {1 / f:.3g} s, high {duty:.0f}% of it) "
+                                     f"from R1 {fmt(r1[0], 'ohm')}, R2 {fmt(r2[0], 'ohm')}, C {fmt(c[0], 'F')}; "
+                                     "capacitor tolerance makes it approximate.", [pin["THRES"]]))
+            if r1[0] < 1000:
+                ctx.issues.append(_issue("warning", "TIMING_555_R1",
+                                         f"{iid}: R1 ({fmt(r1[0], 'ohm')}) below 1k overloads DISCH; use 1k or more.",
+                                         [pin["DISCH"]]))
+        elif pin["DISCH"] in thr and pin["TRIG"] not in thr:
+            r = _caps_between(ctx, vcc, thr, "ohm")
+            if r:
+                t = 1.1 * r[0] * c[0]
+                ctx.issues.append(_issue("info", "TIMING_555",
+                                         f"{iid} monostable: output stays on about {t:.3g} s after each trigger "
+                                         f"(R {fmt(r[0], 'ohm')}, C {fmt(c[0], 'F')}).", [pin["THRES"]]))
+
+
 RULES = [
     _self_connection, _shorted_part, _via_not_helper, _forbidden, _pin_conflict, _input_only, _capability, _adc2_wifi, _strapping, _non_default_bus, _bus_split,
     _signal_types, _uart_crossed, _voltage, _unsafe_logic, _power_ground_required, _floating_ground,
-    _rail_current, _pullups,
+    _rail_current, _pullups, _led_resistor, _output_drive, _open_collector, _unused_cmos_inputs, _flyback,
+    _timing_555,
 ]
 
 
 def validate_wiring(bom: Bom, wiring: Wiring, catalog: Catalog | None = None,
                     constraints: Constraints | None = None) -> ValidationResult:
+    """All rules run with or without a board: the board rules find no board pins in a plain circuit,
+    and the circuit rules (LEDs, 555, comparators, CMOS inputs, ground return) apply to both."""
     ctx = _Ctx(bom, wiring, catalog or get_catalog(), constraints)
-    if ctx.board_iid:
+    if ctx.board_iid or wiring.connections or wiring.power_connections:
         for rule in RULES:
             rule(ctx)
     return ValidationResult.from_issues(ctx.issues)

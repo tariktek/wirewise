@@ -1,8 +1,8 @@
 [
   {"id": "e21_dimmer_pot", "difficulty": "easy", "lang": "en",
    "description": "Turn a potentiometer knob to dim an LED smoothly from off to full brightness.",
-   "expect": "Potentiometer on an ADC pin; LED with a 220-330 ohm resistor on a PWM pin.",
-   "checks": {"must_include_any": [["potentiometer_10k"], ["led_5mm"], ["resistor_330r"]], "max_bom_errors": 0, "max_wiring_errors": 0}},
+   "expect": "No microcontroller needed: a pot as an adjustable resistor in series with a minimum resistor and the LED. Acceptable: pot on an ADC pin, LED with a 220-330 ohm resistor on a PWM pin.",
+   "checks": {"architecture_one_of": ["mcu_less", "mcu"], "must_include_any": [["potentiometer_10k", "potentiometer"], ["led_5mm"], ["resistor_330r", "resistor"]], "max_bom_errors": 0, "max_wiring_errors": 0}},
   {"id": "e22_dokunmatik_lamba_tr", "difficulty": "easy", "lang": "tr",
    "description": "Dokunmatik sensöre her dokunduğumda LED yanıp sönsün.",
    "expect": "Capacitive touch module (TTP223) or the ESP32 touch pins; LED + resistor.",

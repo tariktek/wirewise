@@ -178,3 +178,31 @@ def test_a_part_row_in_line_with_another_board_wire_is_moved_off_it():
     for style in ("wiring", "schematic"):
         out = run([plan_job("Measure distance with an ultrasonic sensor", "esp32_devkitc", e05, style)])[0]
         assert codes(out) == [] and out["wires"] == 6, style
+
+
+# --- Plain circuits (no microcontroller): drawn around their main part --------------------------
+
+def _plain_job(topology_id: str, style: str) -> dict:
+    from app.topology import get_index
+
+    record = get_index().get(topology_id)
+    resp = pipeline.recommend(record["query_examples"][0], Constraints(board="none"), generator=pipeline.Generator(),
+                              catalog=CAT)
+    assert resp.spec.topology == topology_id, (topology_id, resp.spec.topology)
+    hub = next(c.id for c in resp.bom.components if c.instance_id == resp.layout_hub)
+    return {"resp": resp.model_dump(mode="json", by_alias=True), "pinout": CAT.hub_pinout(hub).model_dump(mode="json"),
+            "catalog": CATALOG, "style": style}
+
+
+@pytest.mark.parametrize("style", ["schematic", "wiring"])
+def test_reference_circuits_draw_cleanly(style):
+    from app.topology import get_index
+
+    ids = [r["id"] for r in get_index().records if r.get("template")]
+    jobs = [_plain_job(i, style) for i in ids]
+    out = run(jobs)
+    found = {n: [f'{i["code"]}: {i["message"]}' for i in o["issues"]] for n, o in zip(ids, out) if o["issues"]}
+    assert found == {}
+    for job, o in zip(jobs, out):
+        w = job["resp"]["wiring"]
+        assert o["wires"] == len(w["connections"]) + len(w["power_connections"])

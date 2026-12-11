@@ -364,10 +364,10 @@ def test_events_follow_the_graph():
     gen = pipeline.Generator(bom_llm=chat, max_repair_rounds=2)
     events = list(pipeline.recommend_events("Weather station", Constraints(), generator=gen, catalog=CAT))
     nodes = [e["node"] for e in events if e["type"] == "progress"]
-    assert nodes == ["spec_designer", "spec_checks", "research_search", "research_designer", "research_checks",
+    assert nodes == ["topology_search", "spec_designer", "spec_checks", "research_search", "research_designer", "research_checks",
                      "bom_designer", "bom_checks", "bom_designer", "bom_checks", "bom_reviewer", "wiring_designer",
                      "wiring_checks", "wiring_reviewer"]
-    first_check = events[6]
+    first_check = events[7]
     assert first_check["codes"] == ["UNKNOWN_COMPONENT"] and first_check["retry"] is True
     assert events[-1]["type"] == "result" and events[-1]["data"]["bom"]["components"][1]["id"] == "bme280"
     assert "Weather" not in json.dumps(events[:-1])  # progress events never echo the user's text

@@ -20,7 +20,9 @@ async function loadDiagram() {
 }
 
 export async function renderSchematic(host: HTMLElement, result: Result, catalog: CatalogPart[], date: string, L: Dict, signal: AbortSignal) {
-  const board = result.bom.components.find(part => part.instance_id === 'board' || part.category === 'board');
+  // The board, or for a plain circuit without one the part the diagram draws in the middle.
+  const board = result.bom.components.find(part => part.category === 'board')
+    ?? result.bom.components.find(part => part.instance_id === (result.layout_hub ?? 'board'));
   if (!board) throw new Error('No board in this plan');
   const [pinout, , latestCatalog] = await Promise.all([
     fetch(`/api/pinout/${encodeURIComponent(board.id)}`, { signal }).then(r => { if (!r.ok) throw new Error('Pinout unavailable'); return r.json(); }),

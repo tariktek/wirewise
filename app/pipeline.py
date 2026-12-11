@@ -14,6 +14,7 @@ Their graph state lives in an in-memory checkpointer under a random thread_id fo
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 import uuid
@@ -22,7 +23,7 @@ from typing import Any, Iterator
 
 from app.catalog import Catalog, get_catalog
 from app.models import (
-    Bom, Constraints, Depth, Meta, PartLookup, ProductSpec, RecommendResponse, Research, Review, StepMeta,
+    Bom, Constraints, Depth, Meta, PartLookup, ProductSpec, RecommendResponse, Research, Review, StepMeta, TopologyHit,
     ValidationResult, WebSource, Wiring, spec_constraints,
 )
 from app.settings import Settings, _env  # noqa: F401  (re-exported: pipeline.Settings is the public name)
@@ -89,6 +90,8 @@ def enrich(bom: Bom, catalog: Catalog) -> Bom:
         comp = catalog.get(c.id)
         if comp:
             c.name, c.category = comp.name, comp.category
+            if comp.value_unit and c.value:  # a generic resistor or capacitor: show this unit's value
+                c.name = f"{re.sub(r'\s*\(.*\)', '', comp.name)} {c.value}"
             if comp.source is not None:
                 c.learned, c.source_url = True, (comp.source.urls or [None])[0]
                 c.verified = comp.source.verified
@@ -110,20 +113,41 @@ def _cost(steps: dict[str, StepMeta]) -> float:
     return round(sum(step_cost(s) for s in steps.values()), 6)
 
 
+def layout_hub(bom: Bom, catalog: Catalog) -> str | None:
+    """The instance a diagram draws in the middle: the board; without one, the part with the most pins
+    (the main IC), the supply winning a tie."""
+    best, key = None, None
+    for c in bom.components:
+        comp = catalog.get(c.id)
+        if comp is None:
+            continue
+        if comp.category == "board":
+            return c.instance_id
+        if not comp.pins:
+            continue
+        k = (len(comp.pins), comp.category == "ic", comp.category == "power")
+        if key is None or k > key:
+            best, key = c.instance_id, k
+    return best
+
+
 def build_response(bom: Bom, wiring: Wiring, steps: dict[str, StepMeta], constraints: Constraints,
                    catalog: Catalog, started: float, spec: ProductSpec | None = None,
                    elapsed_ms: int = 0, research: Research | None = None,
                    reviews: dict[str, Review] | None = None) -> RecommendResponse:
     enrich(bom, catalog)
     constraints = spec_constraints(constraints, spec)  # the same constraints the graph's checks used
+    has_board = any((comp := catalog.get(c.id)) and comp.category == "board" for c in bom.components)
+    arch = spec.architecture if spec is not None else ("mcu" if has_board else "mcu_less")
     return RecommendResponse(
+        layout_hub=layout_hub(bom, catalog),
         spec=spec,
         research=research,
         reviews=reviews or {},
         bom=bom,
         wiring=wiring,
         validation={
-            "bom": validate_bom(bom, catalog, constraints),
+            "bom": validate_bom(bom, catalog, constraints, arch),
             "wiring": validate_wiring(bom, wiring, catalog, constraints),
         },
         meta=Meta(steps=steps, total_latency_ms=elapsed_ms + _ms(started), est_cost_usd=_cost(steps)),
@@ -168,6 +192,7 @@ def _response(state: dict, catalog: Catalog, started: float, elapsed_ms: int = 0
                           steps, Constraints(**state.get("constraints", {})), catalog, started, spec, elapsed_ms,
                           research, reviews)
     resp.sourcing = sourcing
+    resp.topologies = [TopologyHit.model_validate(h) for h in state.get("topology_hits") or []]
     resp.meta.depth = state.get("depth") or "detailed"
     return resp
 
@@ -205,6 +230,12 @@ def progress_event(node: str, update: dict) -> dict:
             ev["strong_error"] = meta["strong_error"]
         ev.update(model=meta.get("last_model") or meta.get("model"), input_tokens=meta.get("input_tokens", 0),
                   output_tokens=meta.get("output_tokens", 0), latency_ms=meta.get("latency_ms", 0))
+    if node == "topology_search":
+        ev["topologies"] = [h["id"] for h in update.get("topology_hits") or []]
+        ev["requested"] = update.get("arch_requested", "")
+    if node == "spec_checks" and update.get("spec") and not update.get("spec_feedback"):
+        ev["architecture"] = update["spec"].get("architecture", "mcu")
+        ev["topology"] = update["spec"].get("topology", "")
     if node == "research_search":
         ev["hits"] = len(update.get("research_hits") or [])
         ev["skipped"] = update.get("research_skipped", "")

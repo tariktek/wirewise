@@ -1,0 +1,2312 @@
+[
+ {
+  "id": "led_resistor",
+  "title": "LED with a series resistor",
+  "function": "constant_led",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "light an LED",
+   "make an LED glow",
+   "simple LED circuit",
+   "LED yansın",
+   "bir LED yakmak istiyorum",
+   "pille LED yakma",
+   "basit led devresi"
+  ],
+  "keywords": [
+   "led",
+   "light",
+   "glow",
+   "lamp",
+   "yak",
+   "yansin",
+   "isik",
+   "lamba"
+  ],
+  "blocks": [
+   "dc_supply",
+   "output_load"
+  ],
+  "parts": [
+   "battery_9v",
+   "resistor",
+   "led_5mm"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "led_colour",
+   "led_current_ma"
+  ],
+  "formula": "R = (V_supply - V_f) / I_led; V_f ~2 V red/green/yellow, ~3 V blue/white; I_led ~10 mA",
+  "design": "Supply + -> resistor -> LED anode; LED cathode -> supply -. One resistor per LED.",
+  "constraints": [
+   "I_led <= 20 mA for a 5 mm LED",
+   "Resistor power P = I^2 * R well below 0.25 W"
+  ],
+  "avoid_when": [
+   "the light must change by itself over time (use a 555 or an MCU)"
+  ],
+  "mcu_when": [
+   "the user wants patterns, colours set by an app or remote control"
+  ],
+  "checks": [
+   "LED_NO_RESISTOR",
+   "LED_OVERCURRENT"
+  ],
+  "source": {
+   "url": "https://learn.sparkfun.com/tutorials/voltage-dividers",
+   "section": "SparkFun: Voltage dividers"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "r_led",
+     "id": "resistor",
+     "role": {
+      "en": "Limits the LED current",
+      "tr": "LED akımını sınırlar"
+     },
+     "value": "680"
+    },
+    {
+     "instance_id": "led",
+     "id": "led_5mm",
+     "role": {
+      "en": "Indicator light",
+      "tr": "Gösterge ışığı"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > r_led.1 power",
+    "r_led.2 > led.A signal",
+    "led.K > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery feeds the LED through a 680 ohm resistor (about 10 mA).",
+    "tr": "9 V pil LED'i 680 ohm direnç üzerinden besler (yaklaşık 10 mA)."
+   }
+  }
+ },
+ {
+  "id": "button_led",
+  "title": "Push button switches an LED",
+  "function": "button_controlled_led",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "LED lights while I press a button",
+   "button turns on a light",
+   "butona basınca LED yansın",
+   "düğmeyle lamba yakma",
+   "basınca yanan ışık"
+  ],
+  "keywords": [
+   "button",
+   "press",
+   "switch",
+   "buton",
+   "dugme",
+   "bas",
+   "anahtar",
+   "basinca"
+  ],
+  "blocks": [
+   "input_switch",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "battery_9v",
+   "push_button",
+   "resistor",
+   "led_5mm"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "momentary_or_toggle"
+  ],
+  "formula": "R = (V_supply - V_f) / I_led",
+  "design": "Supply + -> button -> resistor -> LED anode; cathode -> supply -. The button carries the LED current directly; no pull-up is needed.",
+  "constraints": [
+   "The switch rating must exceed the load current"
+  ],
+  "avoid_when": [
+   "press once to turn on and once to turn off (use a toggle switch or the flip-flop topology)"
+  ],
+  "mcu_when": [
+   "several buttons combine into codes, timing or menus"
+  ],
+  "checks": [
+   "LED_NO_RESISTOR",
+   "LED_OVERCURRENT"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "btn",
+     "id": "push_button",
+     "role": {
+      "en": "Turns the light on while pressed",
+      "tr": "Basılıyken ışığı yakar"
+     }
+    },
+    {
+     "instance_id": "r_led",
+     "id": "resistor",
+     "role": {
+      "en": "Limits the LED current",
+      "tr": "LED akımını sınırlar"
+     },
+     "value": "680"
+    },
+    {
+     "instance_id": "led",
+     "id": "led_5mm",
+     "role": {
+      "en": "Indicator light",
+      "tr": "Gösterge ışığı"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > btn.1 power",
+    "btn.2 > r_led.1 signal",
+    "r_led.2 > led.A signal",
+    "led.K > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; the button closes the LED circuit.",
+    "tr": "9 V pil; buton LED devresini kapatır."
+   }
+  }
+ },
+ {
+  "id": "led_dimmer_pot",
+  "title": "LED brightness set by a potentiometer",
+  "function": "manual_brightness",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "adjust the brightness of an LED with a knob",
+   "dimmable LED",
+   "LED parlaklığını potla ayarlamak",
+   "ışık şiddeti ayarlı led",
+   "dimmer devresi"
+  ],
+  "keywords": [
+   "brightness",
+   "dim",
+   "dimmer",
+   "knob",
+   "parlaklik",
+   "ayarli",
+   "kisma",
+   "potansiyometre"
+  ],
+  "blocks": [
+   "input_analog",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "battery_9v",
+   "potentiometer",
+   "resistor",
+   "led_5mm"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "load_current"
+  ],
+  "formula": "I_max = (V_supply - V_f) / R_min; I_min = (V_supply - V_f) / (R_min + R_pot)",
+  "design": "Potentiometer as an adjustable resistor (end 1 and wiper) in series with a fixed minimum resistor and the LED. For larger loads (LED strip, lamp) use a ready PWM dimmer module instead.",
+  "constraints": [
+   "A series fixed resistor keeps the current safe at the pot's zero end",
+   "Pot dissipation stays small only for LED-level currents"
+  ],
+  "avoid_when": [
+   "the load draws more than ~50 mA (use a PWM module or a MOSFET with a 555 PWM)"
+  ],
+  "mcu_when": [
+   "brightness must follow a schedule, a sensor curve or an app"
+  ],
+  "checks": [
+   "LED_NO_RESISTOR",
+   "LED_OVERCURRENT"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "pot",
+     "id": "potentiometer",
+     "role": {
+      "en": "Brightness knob",
+      "tr": "Parlaklık ayar düğmesi"
+     },
+     "value": "10k"
+    },
+    {
+     "instance_id": "r_min",
+     "id": "resistor",
+     "role": {
+      "en": "Minimum resistance, keeps the LED safe",
+      "tr": "LED'i koruyan en düşük direnç"
+     },
+     "value": "470"
+    },
+    {
+     "instance_id": "led",
+     "id": "led_5mm",
+     "role": {
+      "en": "Indicator light",
+      "tr": "Gösterge ışığı"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > pot.1 power",
+    "pot.W > r_min.1 signal",
+    "r_min.2 > led.A signal",
+    "led.K > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; the pot sets the LED current between about 0.7 and 15 mA.",
+    "tr": "9 V pil; pot LED akımını yaklaşık 0,7-15 mA arasında ayarlar."
+   }
+  }
+ },
+ {
+  "id": "dark_sensor_led",
+  "title": "Night light: LDR divider switches a transistor",
+  "function": "dark_detection",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "LED turns on when it gets dark",
+   "automatic night light",
+   "karanlık olunca yanan LED",
+   "gece lambası",
+   "hava kararınca ışık yansın",
+   "ldr ile karanlık sensörü"
+  ],
+  "keywords": [
+   "dark",
+   "night",
+   "dusk",
+   "ldr",
+   "light sensor",
+   "karanlik",
+   "gece",
+   "karar",
+   "aksam",
+   "isik sensor"
+  ],
+  "blocks": [
+   "sensor_divider",
+   "transistor_switch",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "battery_9v",
+   "ldr_5mm",
+   "resistor",
+   "bc547",
+   "led_5mm"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "threshold_lux"
+  ],
+  "formula": "V_base = V_supply * R_ldr / (R_top + R_ldr); turns on near V_base ~0.65 V",
+  "design": "Fixed resistor from + to the transistor base, LDR from the base to -. In light the LDR pulls the base low (off); in the dark its resistance rises and the base current turns the BC547 on. LED + resistor from + into the collector, emitter to -. For a sharp, adjustable threshold use the comparator version (LDR + LM393 + trimmer).",
+  "constraints": [
+   "R_top close to the LDR's resistance at the wanted darkness (10k-47k)",
+   "Switching is gradual: add a comparator or Schmitt trigger for a clean on/off"
+  ],
+  "avoid_when": [
+   "a sharp, repeatable switching point is needed",
+   "the light must turn on at a set time of day"
+  ],
+  "mcu_when": [
+   "it must log light levels, report them or follow a clock"
+  ],
+  "checks": [
+   "LED_NO_RESISTOR",
+   "LED_OVERCURRENT"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "ldr",
+     "id": "ldr_5mm",
+     "role": {
+      "en": "Senses darkness",
+      "tr": "Karanlığı algılar"
+     }
+    },
+    {
+     "instance_id": "r_top",
+     "id": "resistor",
+     "role": {
+      "en": "Upper divider resistor, sets the darkness level",
+      "tr": "Bölücü üst direnci, karanlık eşiğini belirler"
+     },
+     "value": "10k"
+    },
+    {
+     "instance_id": "q1",
+     "id": "bc547",
+     "role": {
+      "en": "Switches the LED on",
+      "tr": "LED'i anahtarlar"
+     }
+    },
+    {
+     "instance_id": "r_led",
+     "id": "resistor",
+     "role": {
+      "en": "Limits the LED current",
+      "tr": "LED akımını sınırlar"
+     },
+     "value": "680"
+    },
+    {
+     "instance_id": "led",
+     "id": "led_5mm",
+     "role": {
+      "en": "Indicator light",
+      "tr": "Gösterge ışığı"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > r_top.1 power",
+    "r_top.2 > q1.B signal",
+    "ldr.1 > q1.B signal",
+    "ldr.2 > bat.BAT- ground",
+    "q1.E > bat.BAT- ground",
+    "bat.BAT+ > r_led.1 power",
+    "r_led.2 > led.A signal",
+    "led.K > q1.C signal"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; only the LDR divider (under 1 mA) runs in daylight.",
+    "tr": "9 V pil; gündüz yalnızca LDR bölücüsü (1 mA'den az) akım çeker."
+   }
+  }
+ },
+ {
+  "id": "temperature_threshold",
+  "title": "Temperature switch: NTC divider + comparator",
+  "function": "temperature_threshold",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "turn on a fan when it gets hot",
+   "overheat warning light",
+   "sıcaklık eşiği geçince fan çalışsın",
+   "aşırı ısınma uyarısı",
+   "termostat devresi mikrodenetleyicisiz"
+  ],
+  "keywords": [
+   "temperature",
+   "hot",
+   "heat",
+   "overheat",
+   "thermostat",
+   "ntc",
+   "sicak",
+   "isinma",
+   "termostat",
+   "sicaklik esigi"
+  ],
+  "blocks": [
+   "sensor_divider",
+   "comparator",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "resistor",
+   "potentiometer",
+   "lm393",
+   "relay_1ch",
+   "led_5mm"
+  ],
+  "part_requests": [
+   "10k NTC thermistor, B 3950"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "set_point_c",
+   "hysteresis_c",
+   "load"
+  ],
+  "formula": "R_ntc(T) = R25 * exp(B * (1/T - 1/298.15)); hysteresis ~ V_supply * R_in / R_feedback",
+  "design": "NTC and a fixed resistor form a divider; a trimmer across the supply sets the reference. The LM393 compares them; its open-collector output pulls an LED or a relay module input low. A large resistor from OUT to IN+ adds hysteresis so the output does not chatter near the set point.",
+  "constraints": [
+   "Keep both comparator inputs below V_supply - 1.5 V",
+   "Pull-up or load on the open-collector output"
+  ],
+  "avoid_when": [
+   "the temperature must be shown as a number or logged",
+   "several set points or a schedule"
+  ],
+  "mcu_when": [
+   "a readout, logging, remote alerts or PID control is needed"
+  ],
+  "checks": [
+   "OPEN_COLLECTOR_NO_PULLUP",
+   "LED_NO_RESISTOR"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/LM393",
+   "section": "TI LM393 datasheet: comparator with hysteresis"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "moisture_threshold",
+  "title": "Moisture / conductivity alarm with a comparator",
+  "function": "moisture_threshold",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "warn me when the soil is dry",
+   "water leak alarm",
+   "toprak kuruyunca uyarı versin",
+   "su kaçağı alarmı",
+   "yağmur yağınca öten devre"
+  ],
+  "keywords": [
+   "moisture",
+   "soil",
+   "dry",
+   "leak",
+   "water",
+   "rain",
+   "nem",
+   "toprak",
+   "kuru",
+   "kacak",
+   "su",
+   "yagmur"
+  ],
+  "blocks": [
+   "sensor_divider",
+   "comparator",
+   "output_load"
+  ],
+  "parts": [
+   "resistor",
+   "potentiometer",
+   "lm393",
+   "led_5mm",
+   "buzzer_active_5v"
+  ],
+  "part_requests": [
+   "YL-69 soil moisture probe with LM393 module"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "threshold"
+  ],
+  "formula": "V_probe = V_supply * R_fixed / (R_fixed + R_probe)",
+  "design": "A resistive probe (two bare wires or a probe module) in a divider; an LM393 with a trimmer reference drives an LED or buzzer. Bare probes corrode under DC: power them only briefly or use a capacitive sensor with an MCU for permanent use.",
+  "constraints": [
+   "Comparator inputs within the common-mode range",
+   "Probe corrosion limits lifetime"
+  ],
+  "avoid_when": [
+   "exact moisture values or watering schedules are needed"
+  ],
+  "mcu_when": [
+   "it must water on a schedule, report readings or run for months unattended"
+  ],
+  "checks": [
+   "OPEN_COLLECTOR_NO_PULLUP"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/LM393",
+   "section": "TI LM393 datasheet: comparator"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "magnet_buzzer",
+  "title": "Reed switch or Hall sensor triggers an alarm",
+  "function": "magnetic_detection",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "beep when a magnet comes close",
+   "door sensor alarm",
+   "mıknatıs yaklaşınca ötsün",
+   "kapı mıknatıslı alarm",
+   "reed switch ile alarm"
+  ],
+  "keywords": [
+   "magnet",
+   "reed",
+   "hall",
+   "door",
+   "miknatis",
+   "kapi",
+   "manyetik"
+  ],
+  "blocks": [
+   "input_switch",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "reed_switch",
+   "buzzer_active_5v",
+   "battery_pack_4xaa"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "alarm_on_close_or_open"
+  ],
+  "formula": "",
+  "design": "A normally open reed switch in series with an active buzzer closes the circuit when the magnet is near. For 'alarm when the door opens' use a normally closed reed (or a door contact with NC output), or invert with a transistor. A digital Hall sensor module (KY-003) works the same way but needs power and gives a logic output.",
+  "constraints": [
+   "Reed contact rating (typically 0.5 A) above the load current"
+  ],
+  "avoid_when": [
+   "the alarm must latch, be armed with a code or send a message"
+  ],
+  "mcu_when": [
+   "arming/disarming, logging or phone alerts are wanted"
+  ],
+  "checks": [],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_pack_4xaa",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "reed",
+     "id": "reed_switch",
+     "role": {
+      "en": "Closes when the magnet is near",
+      "tr": "Mıknatıs yaklaşınca kapanır"
+     }
+    },
+    {
+     "instance_id": "bz",
+     "id": "buzzer_active_5v",
+     "role": {
+      "en": "Sounds the alarm",
+      "tr": "Alarm sesi verir"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > reed.1 power",
+    "reed.2 > bz.+ power",
+    "bz.- > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "4 x AA (4.8-6 V); no current flows until the magnet closes the reed.",
+    "tr": "4 x AA (4,8-6 V); mıknatıs reed'i kapatana kadar akım çekilmez."
+   }
+  }
+ },
+ {
+  "id": "vibration_alarm",
+  "title": "Vibration switch triggers a buzzer",
+  "function": "vibration_alarm",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "alarm when something is shaken",
+   "bike theft vibration alarm",
+   "titreşim olunca alarm çalsın",
+   "sarsıntı alarmı",
+   "dokunulunca öten devre"
+  ],
+  "keywords": [
+   "vibration",
+   "shake",
+   "knock",
+   "tilt",
+   "titresim",
+   "sarsinti",
+   "salla",
+   "egim"
+  ],
+  "blocks": [
+   "input_switch",
+   "timer",
+   "output_load"
+  ],
+  "parts": [
+   "ne555",
+   "resistor",
+   "capacitor_electrolytic",
+   "buzzer_active_5v",
+   "battery_9v"
+  ],
+  "part_requests": [
+   "SW-420 vibration sensor switch"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "alarm_seconds"
+  ],
+  "formula": "T = 1.1 * R * C",
+  "design": "A vibration switch gives short pulses; a 555 monostable stretches each pulse to a few seconds of buzzer sound (vibration switch pulls TRIG low, R + C set the time).",
+  "constraints": [
+   "TRIG idles high through a pull-up; the switch pulls it low"
+  ],
+  "avoid_when": [
+   "the alarm must be armed/disarmed or report to a phone"
+  ],
+  "mcu_when": [
+   "arming logic or notifications are wanted"
+  ],
+  "checks": [
+   "TIMING_555"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/NE555",
+   "section": "TI NE555 datasheet: monostable operation"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "sound_threshold",
+  "title": "Clap / sound switch: microphone preamp + comparator",
+  "function": "sound_threshold",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "turn a light on when I clap",
+   "sound activated LED",
+   "alkışlayınca yanan lamba",
+   "sese duyarlı led",
+   "gürültü olunca uyarı"
+  ],
+  "keywords": [
+   "clap",
+   "sound",
+   "noise",
+   "microphone",
+   "alkis",
+   "ses",
+   "gurultu",
+   "mikrofon"
+  ],
+  "blocks": [
+   "sensor",
+   "amplifier",
+   "comparator",
+   "output_load"
+  ],
+  "parts": [
+   "lm358",
+   "lm393",
+   "resistor",
+   "capacitor_ceramic",
+   "led_5mm"
+  ],
+  "part_requests": [
+   "KY-038 microphone sound sensor module"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "sensitivity"
+  ],
+  "formula": "Gain = 1 + R_f / R_g (non-inverting)",
+  "design": "An electret microphone (biased by a resistor) feeds an op-amp gain stage; a comparator turns the amplified peaks into pulses; a flip-flop toggles the load on each clap. A ready microphone module with a comparator output (KY-038) replaces the first two stages.",
+  "constraints": [
+   "Bias the op-amp at mid-supply",
+   "Common-mode range within VCC - 1.5 V"
+  ],
+  "avoid_when": [
+   "clap patterns or voice commands must be recognised"
+  ],
+  "mcu_when": [
+   "patterns, voice or audio processing are needed"
+  ],
+  "checks": [],
+  "source": {
+   "url": "https://www.ti.com/lit/slyy137",
+   "section": "TI Analog Engineer's Circuit Cookbook: Amplifiers"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "battery_monitor",
+  "title": "Low-battery indicator: comparator + reference",
+  "function": "battery_voltage_indicator",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "warn when the battery is low",
+   "battery level LED",
+   "pil zayıflayınca LED yansın",
+   "batarya seviye göstergesi",
+   "düşük pil uyarısı"
+  ],
+  "keywords": [
+   "battery",
+   "low",
+   "level",
+   "voltage",
+   "pil",
+   "batarya",
+   "zayif",
+   "seviye",
+   "dusuk"
+  ],
+  "blocks": [
+   "divider",
+   "reference",
+   "comparator",
+   "output_load"
+  ],
+  "parts": [
+   "lm393",
+   "resistor",
+   "potentiometer",
+   "led_5mm"
+  ],
+  "part_requests": [
+   "TL431 adjustable shunt voltage reference TO-92"
+  ],
+  "required_inputs": [
+   "battery_type",
+   "threshold_v"
+  ],
+  "formula": "V_div = V_bat * R2 / (R1 + R2)",
+  "design": "A divider scales the battery voltage; a reference (Zener or TL431, or a trimmer from a regulated rail) sets the threshold; the LM393 lights a warning LED below it. Several comparators with stepped references make a bar graph.",
+  "constraints": [
+   "A reference that does not follow the battery (Zener/TL431)",
+   "Divider current small for battery life"
+  ],
+  "avoid_when": [
+   "a percentage or remaining time must be shown"
+  ],
+  "mcu_when": [
+   "a numeric readout or logging is needed"
+  ],
+  "checks": [
+   "OPEN_COLLECTOR_NO_PULLUP",
+   "LED_NO_RESISTOR"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/LM393",
+   "section": "TI LM393 datasheet: comparator"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "led_blink_555",
+  "title": "Blinking LED: 555 astable",
+  "function": "periodic_led_blinking",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "blink an LED",
+   "flashing light",
+   "LED yanıp sönsün",
+   "flaşör devresi",
+   "yanıp sönen ışık",
+   "led blink devresi"
+  ],
+  "keywords": [
+   "blink",
+   "flash",
+   "flashing",
+   "flasher",
+   "yanip",
+   "sonsun",
+   "sonen",
+   "flasor"
+  ],
+  "blocks": [
+   "timer",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "ne555",
+   "resistor",
+   "capacitor_electrolytic",
+   "capacitor_ceramic",
+   "led_5mm",
+   "battery_9v"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "frequency_hz",
+   "duty"
+  ],
+  "formula": "f_hz = 1.44 / ((R1 + 2*R2) * C); duty = (R1 + R2) / (R1 + 2*R2)",
+  "design": "555 astable: R1 from VCC to DISCH, R2 from DISCH to THRES, THRES joined to TRIG, C from TRIG to GND, 10 nF from CONT to GND, RESET to VCC. OUT drives the LED through its resistor.",
+  "constraints": [
+   "R1 >= 1k",
+   "Electrolytic C tolerance +/-20%: timing is approximate"
+  ],
+  "avoid_when": [
+   "precise timing",
+   "complex sequences",
+   "the rate must be changed by software"
+  ],
+  "mcu_when": [
+   "patterns, many LEDs with different rhythms, or remote control are wanted"
+  ],
+  "checks": [
+   "TIMING_555",
+   "LED_NO_RESISTOR",
+   "LED_OVERCURRENT"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/NE555",
+   "section": "TI NE555 datasheet: astable operation"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "u1",
+     "id": "ne555",
+     "role": {
+      "en": "Oscillator that sets the rhythm",
+      "tr": "Ritmi belirleyen osilatör"
+     }
+    },
+    {
+     "instance_id": "r1",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R1 (VCC to DISCH)",
+      "tr": "Zamanlama direnci R1 (VCC - DISCH)"
+     },
+     "value": "1k"
+    },
+    {
+     "instance_id": "r2",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R2 (DISCH to THRES)",
+      "tr": "Zamanlama direnci R2 (DISCH - THRES)"
+     },
+     "value": "68k"
+    },
+    {
+     "instance_id": "c1",
+     "id": "capacitor_electrolytic",
+     "role": {
+      "en": "Timing capacitor",
+      "tr": "Zamanlama kondansatörü"
+     },
+     "value": "10uF"
+    },
+    {
+     "instance_id": "c2",
+     "id": "capacitor_ceramic",
+     "role": {
+      "en": "Steadies the control voltage",
+      "tr": "Kontrol gerilimini sabitler"
+     },
+     "value": "10nF"
+    },
+    {
+     "instance_id": "r_led",
+     "id": "resistor",
+     "role": {
+      "en": "Limits the LED current",
+      "tr": "LED akımını sınırlar"
+     },
+     "value": "680"
+    },
+    {
+     "instance_id": "led",
+     "id": "led_5mm",
+     "role": {
+      "en": "Indicator light",
+      "tr": "Gösterge ışığı"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > u1.VCC power",
+    "u1.GND > bat.BAT- ground",
+    "u1.RESET > bat.BAT+ power",
+    "bat.BAT+ > r1.1 power",
+    "r1.2 > u1.DISCH timing",
+    "u1.DISCH > r2.1 timing",
+    "r2.2 > u1.THRES timing",
+    "u1.THRES > u1.TRIG timing",
+    "u1.TRIG > c1.+ timing",
+    "c1.- > bat.BAT- ground",
+    "u1.CONT > c2.1 analog",
+    "c2.2 > bat.BAT- ground",
+    "u1.OUT > r_led.1 signal",
+    "r_led.2 > led.A signal",
+    "led.K > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; the 555 draws a few mA plus the LED's ~10 mA while it is on.",
+    "tr": "9 V pil; 555 birkaç mA, LED yanarken yaklaşık 10 mA çeker."
+   }
+  }
+ },
+ {
+  "id": "one_shot_555",
+  "title": "One-shot timer: 555 monostable",
+  "function": "single_timed_pulse",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "light stays on for 10 seconds after a button press",
+   "timer that turns off by itself",
+   "butona basınca 10 saniye yansın",
+   "zaman ayarlı söndürme",
+   "merdiven otomatiği"
+  ],
+  "keywords": [
+   "seconds",
+   "timer",
+   "for a while",
+   "delay off",
+   "saniye",
+   "sure",
+   "zamanlayici",
+   "otomatik sonen",
+   "bir sure"
+  ],
+  "blocks": [
+   "input_switch",
+   "timer",
+   "output_load"
+  ],
+  "parts": [
+   "ne555",
+   "resistor",
+   "capacitor_electrolytic",
+   "push_button",
+   "led_5mm",
+   "battery_9v"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "duration_s"
+  ],
+  "formula": "T = 1.1 * R * C",
+  "design": "555 monostable: R from VCC to THRES and DISCH (joined), C from THRES to GND, TRIG held high by a 10k pull-up and pulled low by the button. OUT stays high for T. Drive larger loads through a transistor or relay module.",
+  "constraints": [
+   "T up to a few minutes; longer times drift with capacitor leakage"
+  ],
+  "avoid_when": [
+   "hours-long or clock-based timing"
+  ],
+  "mcu_when": [
+   "the time must be set digitally or follow a clock"
+  ],
+  "checks": [
+   "TIMING_555"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/NE555",
+   "section": "TI NE555 datasheet: monostable operation"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "power_on_delay",
+  "title": "Power-on delay: RC + Schmitt trigger",
+  "function": "power_on_delay",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "turn on a load a few seconds after power-up",
+   "soft start delay",
+   "enerji verildikten sonra gecikmeli çalışsın",
+   "açılış gecikmesi"
+  ],
+  "keywords": [
+   "delay",
+   "after power",
+   "gecikme",
+   "gecikmeli",
+   "acilis"
+  ],
+  "blocks": [
+   "rc",
+   "schmitt",
+   "output_load"
+  ],
+  "parts": [
+   "sn74hc14",
+   "resistor",
+   "capacitor_electrolytic"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "delay_s"
+  ],
+  "formula": "t ~ R * C * ln(V_supply / (V_supply - V_T+))",
+  "design": "An RC network charges after power-up; a 74HC14 Schmitt inverter (or two in series) turns the slow ramp into a clean edge that enables the load through a transistor or relay module.",
+  "constraints": [
+   "74HC14 runs from 2-6 V only",
+   "A diode across R lets C discharge quickly at power-off"
+  ],
+  "avoid_when": [
+   "the delay must be exact or adjustable digitally"
+  ],
+  "mcu_when": [
+   "sequencing of several rails or logic"
+  ],
+  "checks": [],
+  "source": {
+   "url": "https://www.ti.com/product/SN74HC14",
+   "section": "TI SN74HC14 datasheet: Schmitt-trigger inputs"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "tone_oscillator",
+  "title": "Tone / beep generator: 555 or Schmitt oscillator",
+  "function": "square_wave_tone",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "make a beeping tone",
+   "square wave generator",
+   "kare dalga üreteci",
+   "ses çıkaran devre",
+   "bip sesi çıkarsın",
+   "buzzer ile kesik kesik ses"
+  ],
+  "keywords": [
+   "tone",
+   "beep",
+   "beeping",
+   "square wave",
+   "frequency",
+   "bip",
+   "kare dalga",
+   "frekans",
+   "ton",
+   "kesik",
+   "otsun"
+  ],
+  "blocks": [
+   "timer",
+   "output_load"
+  ],
+  "parts": [
+   "ne555",
+   "resistor",
+   "capacitor_electrolytic",
+   "capacitor_ceramic",
+   "buzzer_active_5v",
+   "battery_9v"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "frequency_hz"
+  ],
+  "formula": "f_hz = 1.44 / ((R1 + 2*R2) * C)",
+  "design": "A 555 astable at audio frequency drives a speaker through a capacitor, or a piezo directly. For an on/off beep pattern, a slow 555 astable switches an active buzzer (it makes its own tone). One 74HC14 gate with R from Y to A and C from A to GND also oscillates.",
+  "constraints": [
+   "Speaker loads need a series capacitor and resistor or a transistor",
+   "Active buzzer voltage within its rating"
+  ],
+  "avoid_when": [
+   "melodies or variable sounds"
+  ],
+  "mcu_when": [
+   "music, melodies or speech are wanted"
+  ],
+  "checks": [
+   "TIMING_555"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/NE555",
+   "section": "TI NE555 datasheet: astable operation"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "u1",
+     "id": "ne555",
+     "role": {
+      "en": "Oscillator that switches the buzzer on and off",
+      "tr": "Buzzer'ı açıp kapatan osilatör"
+     }
+    },
+    {
+     "instance_id": "r1",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R1 (VCC to DISCH)",
+      "tr": "Zamanlama direnci R1 (VCC - DISCH)"
+     },
+     "value": "1k"
+    },
+    {
+     "instance_id": "r2",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R2 (DISCH to THRES)",
+      "tr": "Zamanlama direnci R2 (DISCH - THRES)"
+     },
+     "value": "150k"
+    },
+    {
+     "instance_id": "c1",
+     "id": "capacitor_electrolytic",
+     "role": {
+      "en": "Timing capacitor",
+      "tr": "Zamanlama kondansatörü"
+     },
+     "value": "4.7uF"
+    },
+    {
+     "instance_id": "c2",
+     "id": "capacitor_ceramic",
+     "role": {
+      "en": "Steadies the control voltage",
+      "tr": "Kontrol gerilimini sabitler"
+     },
+     "value": "10nF"
+    },
+    {
+     "instance_id": "bz",
+     "id": "buzzer_active_5v",
+     "role": {
+      "en": "Beeps",
+      "tr": "Bip sesi verir"
+     }
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > u1.VCC power",
+    "u1.GND > bat.BAT- ground",
+    "u1.RESET > bat.BAT+ power",
+    "bat.BAT+ > r1.1 power",
+    "r1.2 > u1.DISCH timing",
+    "u1.DISCH > r2.1 timing",
+    "r2.2 > u1.THRES timing",
+    "u1.THRES > u1.TRIG timing",
+    "u1.TRIG > c1.+ timing",
+    "c1.- > bat.BAT- ground",
+    "u1.CONT > c2.1 analog",
+    "c2.2 > bat.BAT- ground",
+    "u1.OUT > bz.+ signal",
+    "bz.- > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; the 555 output (about 7-8 V high) powers the buzzer directly.",
+    "tr": "9 V pil; 555 çıkışı (yüksekte yaklaşık 7-8 V) buzzer'ı doğrudan besler."
+   }
+  }
+ },
+ {
+  "id": "pwm_555",
+  "title": "Adjustable PWM: 555 with diodes and a pot, or a ready PWM module",
+  "function": "adjustable_pwm",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "control a DC motor speed with a knob",
+   "LED strip dimmer",
+   "motor hızını potla ayarla",
+   "12V led şerit dimmer",
+   "pwm devresi"
+  ],
+  "keywords": [
+   "pwm",
+   "speed",
+   "dimmer",
+   "strip",
+   "hiz",
+   "serit",
+   "ayarli"
+  ],
+  "blocks": [
+   "timer",
+   "mosfet_switch",
+   "output_load"
+  ],
+  "parts": [
+   "ne555",
+   "potentiometer",
+   "resistor",
+   "capacitor_ceramic",
+   "diode_1n4007"
+  ],
+  "part_requests": [
+   "1N4148 small-signal diode",
+   "IRLZ44N logic-level N-channel MOSFET (TO-220)"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "load_current",
+   "frequency_hz"
+  ],
+  "formula": "f_hz ~ 1.44 / (R_pot_total * C); duty = R_charge / R_pot_total",
+  "design": "555 astable with the pot's two halves steering charge and discharge through two diodes sets the duty cycle at a fixed frequency; OUT drives a logic-level MOSFET gate (100 ohm series, 10k to GND), the MOSFET switches the load's negative side. A ready PWM dimmer module is the simpler buy for strips and motors.",
+  "constraints": [
+   "Flyback diode across motors",
+   "MOSFET must be logic-level and sized for the load current"
+  ],
+  "avoid_when": [
+   "closed-loop speed control or remote control"
+  ],
+  "mcu_when": [
+   "speed must follow sensors, schedules or an app"
+  ],
+  "checks": [
+   "TIMING_555"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/NE555",
+   "section": "TI NE555 datasheet: astable operation"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "dc_motor_switch",
+  "title": "DC motor on/off: switch, MOSFET + flyback diode",
+  "function": "dc_motor_switching",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "turn a small motor on with a switch",
+   "run a fan from a battery",
+   "küçük motoru anahtarla çalıştır",
+   "fan çalıştırma devresi",
+   "dc motor açma kapama"
+  ],
+  "keywords": [
+   "motor",
+   "fan",
+   "pump",
+   "pompa",
+   "calistir"
+  ],
+  "blocks": [
+   "switch",
+   "output_load",
+   "dc_supply"
+  ],
+  "parts": [
+   "dc_motor_tt",
+   "battery_pack_4xaa",
+   "diode_1n4007",
+   "resistor"
+  ],
+  "part_requests": [
+   "IRLZ44N logic-level N-channel MOSFET (TO-220)"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "stall_current"
+  ],
+  "formula": "",
+  "design": "A switch rated for the stall current in series with the motor is enough for on/off. Switched by a signal: logic-level MOSFET on the low side (gate resistor, gate pull-down), flyback diode across the motor (cathode to +).",
+  "constraints": [
+   "Switch/MOSFET rating above the stall current",
+   "Flyback diode across inductive loads"
+  ],
+  "avoid_when": [
+   "direction or speed must change (use an H-bridge or PWM module)"
+  ],
+  "mcu_when": [
+   "direction, speed profiles or remote control"
+  ],
+  "checks": [
+   "FLYBACK_MISSING"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "relay_driver",
+  "title": "Relay driven by a transistor with a flyback diode",
+  "function": "relay_driving",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "switch a 12V lamp with a relay",
+   "relay control without arduino",
+   "röle ile lamba yakma",
+   "röleyi transistörle sür"
+  ],
+  "keywords": [
+   "relay",
+   "role",
+   "rolesi",
+   "contactor"
+  ],
+  "blocks": [
+   "transistor_switch",
+   "relay",
+   "dc_supply"
+  ],
+  "parts": [
+   "relay_1ch",
+   "bc547",
+   "resistor",
+   "diode_1n4007"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "coil_voltage",
+   "coil_current",
+   "contact_load"
+  ],
+  "formula": "I_base > I_coil / 20; R_base = (V_signal - 0.7) / I_base",
+  "design": "A bare relay coil sits between + and the BC547 collector, emitter to -, base through 1k-4.7k from the control signal, 1N4007 across the coil (cathode to +). A relay module already has the transistor and diode: feed its IN from the control signal.",
+  "constraints": [
+   "Flyback diode is mandatory on a bare coil",
+   "Mains loads are out of scope"
+  ],
+  "avoid_when": [
+   "the relay must follow schedules or remote commands"
+  ],
+  "mcu_when": [
+   "schedules, remote or app control"
+  ],
+  "checks": [
+   "FLYBACK_MISSING"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "buzzer_driver",
+  "title": "Active buzzer switched by a transistor",
+  "function": "buzzer_driving",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "sound a buzzer from a sensor output",
+   "buzzer driver circuit",
+   "buzzer'ı transistörle çalıştır",
+   "uyarı sesi devresi"
+  ],
+  "keywords": [
+   "buzzer",
+   "alarm",
+   "siren",
+   "uyari"
+  ],
+  "blocks": [
+   "transistor_switch",
+   "output_load"
+  ],
+  "parts": [
+   "buzzer_active_5v",
+   "bc547",
+   "resistor"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "buzzer_current"
+  ],
+  "formula": "",
+  "design": "Active buzzer from + into the BC547 collector, emitter to -, base through 1k-10k from the control signal (comparator, 555, switch). A 555 output can drive a small buzzer directly.",
+  "constraints": [
+   "Buzzer voltage rating matches the supply"
+  ],
+  "avoid_when": [
+   "melodies"
+  ],
+  "mcu_when": [
+   "melodies or programmable alarm patterns"
+  ],
+  "checks": [],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "button_debounce",
+  "title": "Button debounce: RC + Schmitt trigger",
+  "function": "button_debounce",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "clean button signal for a counter",
+   "debounce a switch without code",
+   "buton arkı/sıçraması önleme",
+   "buton debounce devresi"
+  ],
+  "keywords": [
+   "debounce",
+   "bounce",
+   "sicrama",
+   "ark"
+  ],
+  "blocks": [
+   "input_switch",
+   "rc",
+   "schmitt"
+  ],
+  "parts": [
+   "sn74hc14",
+   "resistor",
+   "capacitor_ceramic",
+   "push_button"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "debounce_ms"
+  ],
+  "formula": "tau = R * C (5-20 ms is typical)",
+  "design": "Pull-up resistor (10k) to VCC, button to GND, a series resistor and capacitor (e.g. 10k + 1 uF) form an RC filter into a 74HC14 input; the Schmitt output is clean. Tie unused 74HC14 inputs to GND.",
+  "constraints": [
+   "2-6 V supply for 74HC14",
+   "Unused CMOS inputs tied"
+  ],
+  "avoid_when": [],
+  "mcu_when": [
+   "the button needs long-press, double-click or menus"
+  ],
+  "checks": [
+   "UNUSED_CMOS_INPUT"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/SN74HC14",
+   "section": "TI SN74HC14 datasheet: Schmitt trigger"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "toggle_latch",
+  "title": "Push-on / push-off: D flip-flop toggle or SR latch",
+  "function": "state_storage",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "press once to turn on, press again to turn off",
+   "toggle switch from a push button",
+   "bir basışta açılsın bir basışta kapansın",
+   "butonla aç kapa devresi",
+   "mandal devresi"
+  ],
+  "keywords": [
+   "toggle",
+   "latch",
+   "remember",
+   "push on",
+   "ac kapa",
+   "mandal",
+   "hafiza",
+   "bir bas"
+  ],
+  "blocks": [
+   "input_switch",
+   "schmitt",
+   "flip_flop",
+   "output_load"
+  ],
+  "parts": [
+   "cd4013b",
+   "sn74hc14",
+   "resistor",
+   "capacitor_ceramic",
+   "push_button",
+   "led_5mm"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v"
+  ],
+  "formula": "",
+  "design": "CD4013B with D1 wired to nQ1 toggles on each clean CLK1 edge; debounce the button with RC + 74HC14 (or RC + a 4093 gate) first. Tie S1, R1 and all inputs of the second flip-flop to VSS. Q1 drives an LED (1k+) or a transistor/relay module.",
+  "constraints": [
+   "Clock edge must be clean (Schmitt-trigger debounce)",
+   "Unused CMOS inputs tied"
+  ],
+  "avoid_when": [
+   "many states or modes"
+  ],
+  "mcu_when": [
+   "more than on/off (modes, menus)"
+  ],
+  "checks": [
+   "UNUSED_CMOS_INPUT"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/CD4013B",
+   "section": "TI CD4013B datasheet: toggle flip-flop"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "led_chaser",
+  "title": "LED chaser: 555 clock + CD4017 decade counter",
+  "function": "led_sequencing",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "running lights",
+   "LEDs light one after another",
+   "kayan ışık devresi",
+   "sırayla yanan ledler",
+   "yürüyen led",
+   "4017 led"
+  ],
+  "keywords": [
+   "chaser",
+   "running",
+   "sequence",
+   "one after another",
+   "knight rider",
+   "kayan",
+   "sirayla",
+   "yuruyen",
+   "sira",
+   "4017"
+  ],
+  "blocks": [
+   "timer",
+   "counter",
+   "output_load"
+  ],
+  "parts": [
+   "ne555",
+   "cd4017b",
+   "resistor",
+   "capacitor_electrolytic",
+   "capacitor_ceramic",
+   "led_5mm",
+   "battery_9v"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "steps",
+   "speed_hz"
+  ],
+  "formula": "f_hz = 1.44 / ((R1 + 2*R2) * C)",
+  "design": "555 astable clocks the CD4017 (OUT to CLK). Each Q output drives one LED; only one is on at a time, so all cathodes can share one resistor to GND. INH to GND; RST to GND for 10 steps or to Q(n) to repeat after n steps.",
+  "constraints": [
+   "CMOS outputs give a few mA: 1k or more",
+   "INH and RST never float"
+  ],
+  "avoid_when": [
+   "patterns other than a simple sequence",
+   "addressable RGB effects"
+  ],
+  "mcu_when": [
+   "arbitrary patterns, colours or effects (WS2812 strips) are wanted"
+  ],
+  "checks": [
+   "TIMING_555",
+   "LED_NO_RESISTOR"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/CD4017B",
+   "section": "TI CD4017B datasheet: decade counter"
+  },
+  "review_status": "draft",
+  "template": {
+   "bom": [
+    {
+     "instance_id": "bat",
+     "id": "battery_9v",
+     "role": {
+      "en": "Power source",
+      "tr": "Güç kaynağı"
+     }
+    },
+    {
+     "instance_id": "u1",
+     "id": "ne555",
+     "role": {
+      "en": "Clock for the counter",
+      "tr": "Sayaç için saat"
+     }
+    },
+    {
+     "instance_id": "r1",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R1 (VCC to DISCH)",
+      "tr": "Zamanlama direnci R1 (VCC - DISCH)"
+     },
+     "value": "1k"
+    },
+    {
+     "instance_id": "r2",
+     "id": "resistor",
+     "role": {
+      "en": "Timing resistor R2 (DISCH to THRES)",
+      "tr": "Zamanlama direnci R2 (DISCH - THRES)"
+     },
+     "value": "68k"
+    },
+    {
+     "instance_id": "c1",
+     "id": "capacitor_electrolytic",
+     "role": {
+      "en": "Timing capacitor",
+      "tr": "Zamanlama kondansatörü"
+     },
+     "value": "4.7uF"
+    },
+    {
+     "instance_id": "c2",
+     "id": "capacitor_ceramic",
+     "role": {
+      "en": "Steadies the control voltage",
+      "tr": "Kontrol gerilimini sabitler"
+     },
+     "value": "10nF"
+    },
+    {
+     "instance_id": "u2",
+     "id": "cd4017b",
+     "role": {
+      "en": "Lights the outputs one by one",
+      "tr": "Çıkışları sırayla yakar"
+     }
+    },
+    {
+     "instance_id": "led1",
+     "id": "led_5mm",
+     "role": {
+      "en": "Light 1",
+      "tr": "1. ışık"
+     }
+    },
+    {
+     "instance_id": "led2",
+     "id": "led_5mm",
+     "role": {
+      "en": "Light 2",
+      "tr": "2. ışık"
+     }
+    },
+    {
+     "instance_id": "led3",
+     "id": "led_5mm",
+     "role": {
+      "en": "Light 3",
+      "tr": "3. ışık"
+     }
+    },
+    {
+     "instance_id": "led4",
+     "id": "led_5mm",
+     "role": {
+      "en": "Light 4",
+      "tr": "4. ışık"
+     }
+    },
+    {
+     "instance_id": "led5",
+     "id": "led_5mm",
+     "role": {
+      "en": "Light 5",
+      "tr": "5. ışık"
+     }
+    },
+    {
+     "instance_id": "r_led",
+     "id": "resistor",
+     "role": {
+      "en": "Shared LED resistor (one LED is on at a time)",
+      "tr": "Ortak LED direnci (aynı anda tek LED yanar)"
+     },
+     "value": "1k"
+    }
+   ],
+   "wires": [
+    "bat.BAT+ > u1.VCC power",
+    "u1.GND > bat.BAT- ground",
+    "u1.RESET > bat.BAT+ power",
+    "bat.BAT+ > r1.1 power",
+    "r1.2 > u1.DISCH timing",
+    "u1.DISCH > r2.1 timing",
+    "r2.2 > u1.THRES timing",
+    "u1.THRES > u1.TRIG timing",
+    "u1.TRIG > c1.+ timing",
+    "c1.- > bat.BAT- ground",
+    "u1.CONT > c2.1 analog",
+    "c2.2 > bat.BAT- ground",
+    "u1.OUT > u2.CLK clock",
+    "bat.BAT+ > u2.VDD power",
+    "u2.VSS > bat.BAT- ground",
+    "u2.INH > bat.BAT- ground",
+    "u2.RST > u2.Q5 signal",
+    "u2.Q0 > led1.A signal",
+    "u2.Q1 > led2.A signal",
+    "u2.Q2 > led3.A signal",
+    "u2.Q3 > led4.A signal",
+    "u2.Q4 > led5.A signal",
+    "led1.K > r_led.1 signal",
+    "led2.K > r_led.1 signal",
+    "led3.K > r_led.1 signal",
+    "led4.K > r_led.1 signal",
+    "led5.K > r_led.1 signal",
+    "r_led.2 > bat.BAT- ground"
+   ],
+   "power_plan": {
+    "en": "A 9 V battery; one LED (~7 mA) plus a few mA for the chips.",
+    "tr": "9 V pil; tek LED (~7 mA) ve entegreler için birkaç mA."
+   }
+  }
+ },
+ {
+  "id": "binary_counter",
+  "title": "Binary counter IC",
+  "function": "binary_counting",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "count button presses in binary on LEDs",
+   "binary counter with LEDs",
+   "ikili sayıcı ledlerle",
+   "basışları sayan devre"
+  ],
+  "keywords": [
+   "count",
+   "counter",
+   "binary",
+   "sayici",
+   "ikili",
+   "sayac"
+  ],
+  "blocks": [
+   "input_switch",
+   "counter",
+   "output_load"
+  ],
+  "parts": [
+   "sn74hc14",
+   "resistor",
+   "capacitor_ceramic",
+   "push_button",
+   "led_5mm"
+  ],
+  "part_requests": [
+   "CD4040B 12-stage binary ripple counter DIP-16"
+  ],
+  "required_inputs": [
+   "supply_v",
+   "bits"
+  ],
+  "formula": "",
+  "design": "A ripple counter (CD4040B, 12 stages, or 74HC393) clocked by a debounced button or a 555; each Q output drives an LED through 1k+. Reset to GND (or a reset button with a pull-down).",
+  "constraints": [
+   "Debounced clock",
+   "RESET must not float"
+  ],
+  "avoid_when": [
+   "decimal display of the count",
+   "the count must be stored or sent"
+  ],
+  "mcu_when": [
+   "a decimal readout, storage or limits are needed"
+  ],
+  "checks": [
+   "UNUSED_CMOS_INPUT"
+  ],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "voltage_divider",
+  "title": "Voltage scaling with a resistor divider",
+  "function": "voltage_scaling",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "scale 12V down to measure it",
+   "voltage divider calculation",
+   "gerilim bölücü",
+   "12V'u ölçmek için düşür"
+  ],
+  "keywords": [
+   "divider",
+   "scale",
+   "bolucu",
+   "olcek"
+  ],
+  "blocks": [
+   "divider"
+  ],
+  "parts": [
+   "resistor"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "v_in",
+   "v_out",
+   "load_impedance"
+  ],
+  "formula": "V_out = V_in * R2 / (R1 + R2) (unloaded); the load's input resistance appears in parallel with R2",
+  "design": "Two resistors in series across the source; the midpoint feeds a high-impedance input (comparator, op-amp, ADC). Never use a divider to power a load: use a regulator.",
+  "constraints": [
+   "Load impedance >> R2",
+   "Not a power supply"
+  ],
+  "avoid_when": [
+   "the output must supply current (use an LDO or buck module)"
+  ],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://learn.sparkfun.com/tutorials/voltage-dividers",
+   "section": "SparkFun: Voltage dividers"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "rc_low_pass",
+  "title": "RC low-pass filter",
+  "function": "low_pass_filter",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "smooth a noisy signal",
+   "low pass filter",
+   "alçak geçiren filtre",
+   "sinyali yumuşat"
+  ],
+  "keywords": [
+   "low pass",
+   "smooth",
+   "filter",
+   "alcak geciren",
+   "filtre",
+   "yumusat"
+  ],
+  "blocks": [
+   "rc"
+  ],
+  "parts": [
+   "resistor",
+   "capacitor_ceramic"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "f_cutoff_hz",
+   "source_impedance",
+   "load_impedance"
+  ],
+  "formula": "f_c = 1 / (2 * pi * R * C)",
+  "design": "Series R from the source, C from the output to GND. Buffer the output with an op-amp follower when the next stage draws current.",
+  "constraints": [
+   "Source impedance adds to R",
+   "Load must be much larger than R"
+  ],
+  "avoid_when": [],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "rc_high_pass",
+  "title": "RC high-pass filter / AC coupling",
+  "function": "high_pass_filter",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "block DC and pass the audio",
+   "high pass filter",
+   "yüksek geçiren filtre",
+   "dc engelleme kondansatörü"
+  ],
+  "keywords": [
+   "high pass",
+   "ac coupling",
+   "block dc",
+   "yuksek geciren",
+   "dc engel"
+  ],
+  "blocks": [
+   "rc"
+  ],
+  "parts": [
+   "resistor",
+   "capacitor_ceramic"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "f_cutoff_hz",
+   "bias_v"
+  ],
+  "formula": "f_c = 1 / (2 * pi * R * C)",
+  "design": "Series C from the source, R from the output to GND (or to a bias voltage at mid-supply for single-supply op-amps).",
+  "constraints": [
+   "Bias the output when the next stage is single-supply"
+  ],
+  "avoid_when": [],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "op_amp_buffer",
+  "title": "Op-amp voltage follower (buffer)",
+  "function": "signal_buffering",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "buffer a sensor signal",
+   "voltage follower",
+   "op amp tampon devresi",
+   "sinyal tamponlama"
+  ],
+  "keywords": [
+   "buffer",
+   "follower",
+   "tampon",
+   "izleyici"
+  ],
+  "blocks": [
+   "amplifier"
+  ],
+  "parts": [
+   "lm358"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "signal_range"
+  ],
+  "formula": "V_out = V_in",
+  "design": "Output wired to IN-, signal into IN+. The output copies the input but can drive a load. LM358 is not rail-to-rail: inputs and output stay below VCC - 1.5 V.",
+  "constraints": [
+   "Signal within the common-mode range"
+  ],
+  "avoid_when": [
+   "the signal reaches the top rail (pick a rail-to-rail op-amp)"
+  ],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://www.ti.com/lit/slyy137",
+   "section": "TI Analog Engineer's Circuit Cookbook: Amplifiers"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "op_amp_amplifier",
+  "title": "Op-amp amplifier (inverting / non-inverting)",
+  "function": "signal_amplification",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "amplify a small sensor signal",
+   "microphone amplifier",
+   "sinyal yükseltme",
+   "op amp yükselteç devresi"
+  ],
+  "keywords": [
+   "amplify",
+   "gain",
+   "amplifier",
+   "preamp",
+   "yukselt",
+   "kazanc",
+   "yukseltec"
+  ],
+  "blocks": [
+   "amplifier"
+  ],
+  "parts": [
+   "lm358",
+   "resistor",
+   "capacitor_ceramic"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "gain",
+   "bandwidth"
+  ],
+  "formula": "G = 1 + R_f / R_g (non-inverting); G = -R_f / R_in (inverting)",
+  "design": "Non-inverting: signal into IN+, R_g from IN- to GND (or to the bias), R_f from OUT to IN-. Single supply: bias the input at mid-supply and AC-couple audio.",
+  "constraints": [
+   "Gain-bandwidth ~1 MHz for LM358",
+   "Output swing stops ~1.5 V below VCC"
+  ],
+  "avoid_when": [
+   "the amplified signal must be processed or recorded"
+  ],
+  "mcu_when": [
+   "the signal must be measured, logged or analysed"
+  ],
+  "checks": [],
+  "source": {
+   "url": "https://www.ti.com/lit/slyy137",
+   "section": "TI Analog Engineer's Circuit Cookbook: Amplifiers"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "comparator_hysteresis",
+  "title": "Comparator with hysteresis (Schmitt comparator)",
+  "function": "threshold_with_hysteresis",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "switch cleanly at a threshold",
+   "comparator with hysteresis",
+   "histerezisli karşılaştırıcı",
+   "eşik devresi",
+   "titreşimsiz açma kapama"
+  ],
+  "keywords": [
+   "threshold",
+   "hysteresis",
+   "comparator",
+   "esik",
+   "histerezis",
+   "karsilastirici"
+  ],
+  "blocks": [
+   "comparator"
+  ],
+  "parts": [
+   "lm393",
+   "resistor",
+   "potentiometer"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "supply_v",
+   "threshold_v",
+   "hysteresis_v"
+  ],
+  "formula": "Delta_V ~ V_supply * R_in / R_feedback",
+  "design": "Reference on IN- (divider or trimmer), signal into IN+ through R_in, R_feedback from OUT to IN+, pull-up from OUT to VCC. The feedback shifts the threshold by the hysteresis band.",
+  "constraints": [
+   "Open-collector output needs a pull-up",
+   "Inputs within the common-mode range"
+  ],
+  "avoid_when": [],
+  "mcu_when": [
+   "several thresholds that change at runtime"
+  ],
+  "checks": [
+   "OPEN_COLLECTOR_NO_PULLUP"
+  ],
+  "source": {
+   "url": "https://www.ti.com/product/LM393",
+   "section": "TI LM393 datasheet: comparator with hysteresis"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "level_shift",
+  "title": "Logic level conversion: divider or level shifter",
+  "function": "level_conversion",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "connect a 5V signal to a 3.3V input",
+   "logic level shifter",
+   "5V sinyali 3.3V'a düşür",
+   "seviye dönüştürücü"
+  ],
+  "keywords": [
+   "level",
+   "3.3v",
+   "seviye",
+   "donustur",
+   "lojik"
+  ],
+  "blocks": [
+   "divider",
+   "level_shifter"
+  ],
+  "parts": [
+   "voltage_divider",
+   "level_shifter_bss138"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "v_high",
+   "v_low",
+   "direction",
+   "speed"
+  ],
+  "formula": "V_out = V_in * R2 / (R1 + R2)",
+  "design": "One-way 5 V -> 3.3 V: a divider (e.g. 1k/2k). Two-way or fast buses (I2C): a BSS138 level-shifter board. Never feed 5 V logic straight into a 3.3 V-only input.",
+  "constraints": [
+   "Compare V_OH/V_OL of the driver with V_IH/V_IL of the receiver"
+  ],
+  "avoid_when": [],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://learn.sparkfun.com/tutorials/logic-levels",
+   "section": "SparkFun: Logic levels"
+  },
+  "review_status": "draft"
+ },
+ {
+  "id": "dc_supply_module",
+  "title": "DC supply conversion with a verified buck or LDO module",
+  "function": "dc_power_conversion",
+  "architecture": "mcu_less",
+  "requires_firmware": false,
+  "query_examples": [
+   "get 5V from a 12V battery",
+   "power a 5V circuit from 9V",
+   "12V'tan 5V elde etme",
+   "voltaj düşürücü devre",
+   "regülatör"
+  ],
+  "keywords": [
+   "step down",
+   "regulator",
+   "buck",
+   "ldo",
+   "regulator",
+   "voltaj dusurucu",
+   "besleme"
+  ],
+  "blocks": [
+   "dc_supply"
+  ],
+  "parts": [
+   "lm2596_buck",
+   "mp1584_buck",
+   "ams1117_33"
+  ],
+  "part_requests": [],
+  "required_inputs": [
+   "v_in",
+   "v_out",
+   "load_current"
+  ],
+  "formula": "P_ldo = (V_in - V_out) * I_load",
+  "design": "Buy a ready buck module for currents above ~100 mA or large drops (set its output with the trimmer before connecting the load); an LDO for small currents and small drops. Mains-side and from-scratch switching supplies are out of scope.",
+  "constraints": [
+   "LDO heat: P = (V_in - V_out) * I",
+   "Set a buck module's output before wiring the load"
+  ],
+  "avoid_when": [
+   "mains input"
+  ],
+  "mcu_when": [],
+  "checks": [],
+  "source": {
+   "url": "https://www.ibiblio.org/kuphaldt/electricCircuits/",
+   "section": "Lessons in Electric Circuits (Kuphaldt, CC BY), Vol. VI Experiments"
+  },
+  "review_status": "draft"
+ }
+]

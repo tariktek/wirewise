@@ -86,6 +86,8 @@ Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; 
   The move never skips: each frame advances at most 1/30 s, and a GPU too slow to draw it (software
   WebGL, or under ~10 fps for two frames) shows a copy of the desk view kept at start, zoomed out from the
   screen by the compositor (`#scene[data-flight]` = `3d` or `zoom`); without WebGL the 2D still zooms out.
+- [x] Side panels lean 10° instead of 16°, with a wider far-side padding and a brighter edge: at 16° the
+  left panel's far side was squeezed and its edge vanished against the dark monitor (looked cut off).
 
 ### Go live (user decisions 2026-12-10)
 
@@ -394,7 +396,41 @@ diagram, without the code writer. Goal: that pipeline works cleanly, checked on 
       Each case has a `risk` line; Excel for review `evals/results/hobby_cases_3.xlsx`
 - [ ] Third set: the user reviews the Excel, then run it on Haiku and fix what it finds
 
+## Plain circuits without a microcontroller (user request 2026-12-11)
+Every request came back as a board design, even "make an LED blink". Simple jobs now get a plain circuit
+(555, comparator, CMOS logic, transistor); a board stays for anything that needs code. Built from a review
+of `Wirewise_RAG_Veri_Rehberi.pdf`: its topology base, real pin data, rule checks, architecture lock and
+architecture evals were taken; embeddings, chunked books and a separate architect agent were not (see
+the decisions log).
+- [x] `catalog/topologies.json`: 30 plain-circuit records in our own words (function, blocks, parts,
+      formula, design, constraints, when a board is better, source URL, `review_status`), 8 with a
+      reference circuit (BOM + wires) that passes every check
+- [x] `app/topology.py`: BM25 search with Turkish letter folding, `architecture_hint` (board / wireless /
+      display words → mcu; "without Arduino", 555, LM393 → mcu_less); new first node `topology_search`
+- [x] Spec writer is the architect: `architecture`, `topology`, `architecture_why` in the spec, approved
+      in the existing spec pause; the form's "No board" and a named board override the model;
+      UNKNOWN_TOPOLOGY and ARCHITECTURE_CONFLICT (wireless link without a board) are spec errors
+- [x] Catalog: NE555, LM393, LM358, CD4017B, 74HC14, CD4013B, BC547, LDR, 9 V battery, active buzzer,
+      parametric `resistor` / `capacitor_*` / `potentiometer` (`value_unit`, value per BOM line,
+      `app/units.py`); package pin numbers from the datasheets
+- [x] BOM rules: ARCHITECTURE_LOCK (a repair may not add a board to an mcu_less plan), NO_SUPPLY,
+      VALUE_MISSING, VALUE_INVALID. Wiring rules: LED_NO_RESISTOR, LED_OVERCURRENT, OUTPUT_OVERLOAD,
+      OPEN_COLLECTOR_NO_PULLUP, UNUSED_CMOS_INPUT, FLYBACK_MISSING, FLOATING_GROUND without a board,
+      TIMING_555 (frequency / pulse length) and TIMING_555_R1; `analog_in` pin type
+- [x] Diagram without a board: the main IC (`layout_hub`) sits in the middle with its DIP pin order
+      (`Catalog.hub_pinout`); the research step and the wiring reviewer skip (`mcu_less`, `nothing_to_wire`)
+- [x] Mock: plain circuit only when a reference circuit clearly matches; `evals/architecture_cases.json`
+      (10 analog, 10 logic, 10 embedded) with `unneeded_mcu_rate`, `missing_mcu_rate`, `wrong_topology`;
+      mock 20/30, other sets unchanged (21, 25, 15, 12); `tests/test_plain_circuits.py`
+- [ ] The user reviews the 30 topology records (all `draft`) and the new catalog parts' pin numbers
+- [ ] Live A/B on `evals/architecture_cases.json` (needs the user's OK for the API cost)
+
 ## Decisions log
+- 2026-12-11: No embeddings or vector store for the topology base: 30–50 short records are searched
+  with BM25 in pure Python (deterministic, testable, no new dependency). No separate architect agent:
+  the spec writer already reads the request first and the user already approves its spec. Records in
+  `draft` are still offered; only `rejected` ones are left out. A topology names only curated parts;
+  learned ones go in its `part_requests` so a fresh install can still build it.
 - 2026-12-08: Learned parts stay out of git (`catalog/learned/` is ignored): they are web-sourced and
   unverified, and change with every plan. Each install learns its own. A part a person has checked
   (marked verified) is promoted by hand into `catalog/components.json`, with pins and notes, so the

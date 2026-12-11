@@ -64,7 +64,9 @@ def test_desk_stream_uses_real_plan_data_without_changing_default_protocol(clien
     assert boms[-1] == result["bom"] and wirings[-1] == result["wiring"]
     assert next(e["data"] for e in events if e["type"] == "validation") == result["validation"]
     agents = [e for e in events if e["type"] == "agent"]
-    assert agents[0] == {"type": "agent", "node": "spec_designer", "status": "start"}
+    assert agents[0] == {"type": "agent", "node": "topology_search", "status": "start"}
+    assert agents[1] == {"type": "agent", "node": "topology_search", "status": "done"}
+    assert agents[2] == {"type": "agent", "node": "spec_designer", "status": "start"}
     # No UI text from the server: the page words every log line from its en/tr i18n object.
     logs = [e for e in events if e["type"] == "log"]
     assert logs and all("key" in e and "text" not in e for e in logs)
@@ -93,6 +95,8 @@ def test_desk_announces_agent_before_its_work_runs():
 
     events = pipeline.recommend_events(GREENHOUSE_EN, generator=pipeline.MockGenerator(), snapshots=True)
     # The first real graph event is the start, before the designer produces any plan data.
+    assert next(events) == {"type": "agent", "node": "topology_search", "status": "start"}
+    assert next(events)["node"] == "topology_search"  # its (pure Python) result
     assert next(events) == {"type": "agent", "node": "spec_designer", "status": "start"}
     following = next(events)
     assert following["type"] == "progress" and following["node"] == "spec_designer"
@@ -233,7 +237,7 @@ def test_recommend_stream_sends_progress_then_result(client):
     r = client.post("/api/recommend/stream", json={"description": GREENHOUSE_EN, "constraints": {}})
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/event-stream")
     events = [json.loads(line[6:]) for line in r.text.splitlines() if line.startswith("data: ")]
-    assert [e["node"] for e in events[:-1]] == ["spec_designer", "spec_checks", "research_search", "research_designer",
+    assert [e["node"] for e in events[:-1]] == ["topology_search", "spec_designer", "spec_checks", "research_search", "research_designer",
                                                 "research_checks", "bom_designer", "bom_checks", "bom_reviewer", "wiring_designer",
                                                 "wiring_checks", "wiring_reviewer"]
     assert events[-1]["type"] == "result" and events[-1]["data"]["wiring"]["connections"]
@@ -247,7 +251,7 @@ def sse(r) -> list[dict]:
 def test_plan_pauses_for_spec_and_resumes_with_edits(client):
     events = sse(client.post("/api/plan", json={"description": GREENHOUSE_EN, "constraints": {}}))
     pause = events[-1]
-    assert [e["node"] for e in events[:-1]] == ["spec_designer", "spec_checks"]
+    assert [e["node"] for e in events[:-1]] == ["topology_search", "spec_designer", "spec_checks"]
     assert pause["type"] == "interrupt" and pause["stage"] == "spec" and pause["thread_id"]
     assert main.pipeline.THREADS.elapsed_ms[pause["thread_id"]] >= 0
     spec = dict(pause["spec"], power="battery")  # the user switches to battery power

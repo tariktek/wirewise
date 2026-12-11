@@ -323,10 +323,95 @@ SPEC_TEXT = {
 _OUTPUT_CATEGORIES = {"actuator", "display"}
 
 
-def mock_spec(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None) -> ProductSpec:
-    """A product spec read off the keyword BOM: inputs are the sensors, outputs the actuators/displays."""
+# Offline architect: a plain circuit only when a topology with a reference circuit clearly matches.
+MOCK_TOPOLOGY_SCORE = 5.0
+
+
+def mock_architecture(description: str, constraints: Constraints, requested: str = "") -> tuple[str, str]:
+    """(architecture, topology id) the offline spec writer picks. Explicit requests win; otherwise the best
+    topology with a reference circuit, when it scores well, makes the plan mcu_less."""
+    from app.topology import architecture_hint, get_index, has_template
+
+    if constraints.board and constraints.board not in ("auto", "none"):
+        return "mcu", ""
+    requested = requested or ("mcu_less" if constraints.board == "none" else architecture_hint(description)[0])
+    if requested == "mcu":
+        return "mcu", ""
+    hits = get_index().search(description, limit=8)
+    if requested == "mcu_less":
+        hits = [h for h in hits if has_template(h.id)]
+    if not hits or not has_template(hits[0].id) or not _template_covers(description, hits[0].id):
+        return "mcu", ""
+    if requested == "mcu_less" or hits[0].score >= MOCK_TOPOLOGY_SCORE:
+        return "mcu_less", hits[0].id
+    return "mcu", ""
+
+
+# Part families a request can name (folded words) and the catalog ids that provide them. The offline
+# architect takes a reference circuit only when it has every family the request names (a doorbell is
+# button + buzzer: the button + LED circuit does not fit).
+_FAMILIES = [
+    (("buzzer", "zil", "siren", "beep", "bip", "alarm", "sesli", "oten", "otsun"), {"buzzer_active_5v"}),
+    (("button", "buton", "dugme", "basinca"), {"push_button"}),
+    (("touch", "dokun"), set()), (("knock", "vibrat", "titresim", "tilt", "egim"), set()),
+    (("ultrason", "distance", "mesafe", "motion", "hareket", "pir"), set()),
+    (("gas", "gaz", "flame", "alev", "fire", "yangin", "smoke", "duman"), set()),
+    (("temperat", "sicaklik", "termostat", "thermostat", "humid", "nem", "moisture"), set()),
+    (("clap", "alkis", "sound", "microphone", "mikrofon"), set()),
+    (("magnet", "miknatis", "hall", "reed", "door", "kapi"), {"reed_switch"}),
+    (("dark", "karanl", "karar", "night", "gece", "ldr"), {"ldr_5mm"}),
+    (("second", "saniye", "minute", "dakika", "count", "say"), {"ne555", "cd4017b"}),
+    (("motor", "fan", "pump", "pompa", "relay", "role", "vantilator"), set()),
+]
+
+
+def _template_covers(description: str, topology_id: str) -> bool:
+    from app.topology import get_index
+
+    ids = {b["id"] for b in get_index().get(topology_id)["template"]["bom"]}
+    text = _norm(description)
+    return all(ids & need for words, need in _FAMILIES if _has(text, words))
+
+
+_TOPOLOGY_TEXT = {
+    "en": {"type": "Simple circuit without a microcontroller", "why": "A plain circuit does this job: no board or code needed.",
+           "use": "Built on a breadboard by the maker who described it.", "assume": "Runs from a battery."},
+    "tr": {"type": "Mikrodenetleyicisiz basit devre", "why": "Bu iş basit bir devreyle yapılır: kart ya da kod gerekmez.",
+           "use": "Onu anlatan maker tarafından breadboard üzerinde kurulur.", "assume": "Pille çalışır."},
+}
+
+
+def _mcu_less_spec(description: str, topology_id: str, catalog: Catalog) -> ProductSpec:
+    from app.topology import template_bom
+
+    lang = detect_lang(description)
+    tt = _TOPOLOGY_TEXT[lang]
+    bom = template_bom(topology_id, lang)
+    roles = {"sensor": [], "out": []}
+    for c in bom.components:
+        comp = catalog.get(c.id)
+        if comp and comp.category == "sensor" or c.id in ("push_button", "potentiometer"):
+            roles["sensor"].append(c.role)
+        elif comp and comp.category in _OUTPUT_CATEGORIES:
+            roles["out"].append(c.role)
+    summary = " ".join(description.split())
+    return ProductSpec(
+        product_type=tt["type"], summary=summary if len(summary) <= 200 else summary[:197].rstrip() + "...",
+        use=tt["use"], inputs=list(dict.fromkeys(roles["sensor"])), outputs=list(dict.fromkeys(roles["out"])),
+        link=[], power="battery", architecture="mcu_less", topology=topology_id, architecture_why=tt["why"],
+        assumptions=[tt["assume"]],
+    )
+
+
+def mock_spec(description: str, constraints: Constraints | None = None, catalog: Catalog | None = None,
+              requested: str = "") -> ProductSpec:
+    """A product spec read off the keyword BOM: inputs are the sensors, outputs the actuators/displays.
+    A request a reference circuit covers (blink an LED, night light) gets a mcu_less spec instead."""
     catalog = catalog or get_catalog()
     constraints = constraints or Constraints()
+    arch, topology_id = mock_architecture(description, constraints, requested)
+    if arch == "mcu_less":
+        return _mcu_less_spec(description, topology_id, catalog)
     bom = mock_bom(description, constraints, catalog)
     lang = detect_lang(description)
     st = SPEC_TEXT[lang]
@@ -362,7 +447,16 @@ def mock_bom_for_spec(description: str, spec: ProductSpec | None, constraints: C
     constraints = constraints or Constraints()
     if spec is None:
         return mock_bom(description, constraints, catalog)
-    base = mock_spec(description, constraints, catalog)
+    if spec.architecture == "mcu_less":
+        from app.topology import has_template, template_bom
+
+        lang = detect_lang(description)
+        if spec.topology and has_template(spec.topology):
+            return template_bom(spec.topology, lang, spec.summary)
+        q = ("Which circuit should this be? The offline planner has no reference circuit for it."
+             if lang == "en" else "Bu hangi devre olmalı? Çevrimdışı planlayıcıda bunun için referans devre yok.")
+        return Bom(project_summary=spec.summary, components=[], clarifying_questions=[q])
+    base = mock_spec(description, constraints, catalog, "mcu")
     added = [x for x in spec.inputs + spec.outputs if x not in base.inputs + base.outputs]
     added += [a.answer for a in spec.answers if a.answer.strip()]
     text = " ".join([description, *added])

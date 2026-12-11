@@ -961,7 +961,8 @@
   }
 
   async function renderDiagram(resp) {
-    const board = boardOf(resp), host = $('#fig');
+    // A plain circuit has no board: its main part (resp.layout_hub) is drawn in the middle instead.
+    const board = boardOf(resp) || resp.bom.components.find(c => c.instance_id === resp.layout_hub), host = $('#fig');
     const box = $('#layout-issues');
     box.hidden = true;
     if (!board) { host.innerHTML = ''; state.diagram = null; return null; }

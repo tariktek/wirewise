@@ -11,13 +11,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 # ---------------------------------------------------------------------------
 
 Category = Literal[
-    "board", "sensor", "actuator", "display", "communication", "power", "passive_helper"
+    "board", "sensor", "actuator", "display", "communication", "power", "passive_helper", "ic"
 ]
 
 PinType = Literal[
     "power_in", "power_out", "ground",
     "digital_in", "digital_out", "digital_io",
-    "analog_out", "pwm_in",
+    "analog_out", "analog_in", "pwm_in",
     "i2c_sda", "i2c_scl",
     "spi_mosi", "spi_miso", "spi_sck", "spi_cs",
     "uart_tx", "uart_rx",
@@ -59,6 +59,7 @@ class ComponentPin(BaseModel):
 
     name: str
     type: PinType
+    number: int | None = Field(default=None, ge=1, description="Package pin number (DIP ICs), from the datasheet.")
     voltage: list[float] | None = Field(
         default=None, description="Accepted (power_in) or supplied (power_out) voltage: [v] or [min, max]."
     )
@@ -108,6 +109,9 @@ class Component(BaseModel):
     onboard_pullups: bool = False
     capacity_mah: float | None = None
     value: str | None = None
+    value_unit: Literal["ohm", "F"] | None = Field(
+        default=None, description="Parametric part (generic resistor, capacitor, potentiometer): each BOM "
+        "instance gives its own `value` in this unit.")
     price_tier: PriceTier
     pins: list[ComponentPin] = []
     notes: str = ""
@@ -137,6 +141,7 @@ class BoardPin(BaseModel):
     name: str
     side: str
     index: int = Field(ge=1)
+    number: int | None = Field(default=None, description="Package pin number to show, when it is not `index`.")
     caps: list[BoardCap]
     alias: str | None = Field(default=None, description="MCU port name, e.g. PA5 for Nucleo D13.")
     note: str | None = None
@@ -196,6 +201,7 @@ class BomComponent(BaseModel):
     role: str = ""
     interface: str = ""
     why: str = ""
+    value: str = Field("", description="Parametric parts only: the value of this unit, e.g. '47k', '10uF'.")
     # Filled in from the catalog by the pipeline, not by the model:
     name: str | None = None
     category: Category | None = None
@@ -238,6 +244,8 @@ class Bom(BaseModel):
 # ---------------------------------------------------------------------------
 
 Link = Literal["usb_serial", "usb_hid", "ble", "wifi", "lora", "lte"]
+# mcu: a microcontroller board runs firmware. mcu_less: a plain circuit (timer, comparator, logic, switches).
+Architecture = Literal["mcu", "mcu_less"]
 PowerSource = Literal["usb", "adapter", "battery", "battery_solar"]
 WIRELESS_LINKS = ("wifi", "ble", "lora", "lte")
 
@@ -256,6 +264,9 @@ class ProductSpec(BaseModel):
     outputs: list[str] = Field(default_factory=list, description="What it drives, shows or sends.")
     link: list[Link] = Field(default_factory=list, description="How it talks to other devices; [] = standalone.")
     power: PowerSource = "usb"
+    architecture: Architecture = Field("mcu", description="Chosen by the spec writer from the topology candidates.")
+    topology: str = Field("", description="mcu_less: the id of the chosen topology record (catalog/topologies.json).")
+    architecture_why: str = ""
     assumptions: list[str] = []
     clarifying_questions: list[str] = Field(default_factory=list, max_length=3)
     # Filled only by the user in the approval step, never by the model.
@@ -300,7 +311,8 @@ class Review(BaseModel):
     issues: list[ReviewIssue] = []
     coverage: list[FeatureCoverage] = Field(default_factory=list, description="BOM review: must-have features.")
     rounds: int = Field(0, description="How many times this reviewer sent the step back.")
-    skipped: str = Field("", description="Why no review ran: offline, allocator, checks_failed, unusable, no_board.")
+    skipped: str = Field("", description="Why no review ran: offline, allocator, checks_failed, unusable, "
+                         "nothing_to_wire.")
 
     @property
     def wants_changes(self) -> bool:
@@ -442,6 +454,14 @@ class PartLookup(BaseModel):
     reason: str = ""      # failed / skipped: why
 
 
+class TopologyHit(BaseModel):
+    """A topology record found for the request (app/topology.py)."""
+    id: str
+    title: str
+    score: float = 0
+    review_status: str = "draft"
+
+
 class Meta(BaseModel):
     depth: Depth = "detailed"
     steps: dict[str, StepMeta] = {}
@@ -489,3 +509,7 @@ class RecommendResponse(BaseModel):
     validation: dict[str, ValidationResult]
     meta: Meta
     sourcing: list[PartLookup] = Field(default_factory=list, description="Parts looked up on the web (Phase 16).")
+    topologies: list[TopologyHit] = Field(default_factory=list, description="Circuit topologies the spec writer "
+                                          "was shown (the chosen one is spec.topology).")
+    layout_hub: str | None = Field(None, description="Instance the diagram draws in the middle: the board, or "
+                                   "for a circuit without one its main part (an IC, else the supply).")

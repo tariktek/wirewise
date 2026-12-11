@@ -30,7 +30,10 @@
   // Model: instances, edges, board pins
   // ------------------------------------------------------------------------------------------
   function buildModel(resp, pinout, catalog, style = 'schematic') {
-    const boardBc = resp.bom.components.find(c => (catalog[c.id] || {}).category === 'board');
+    // The board sits in the middle; a plan without one (a plain circuit) puts its main part there instead
+    // (resp.layout_hub: the main IC or the supply), drawn from the drawing-only pinout the server gives it.
+    const boardBc = resp.bom.components.find(c => (catalog[c.id] || {}).category === 'board')
+      || resp.bom.components.find(c => c.instance_id === resp.layout_hub);
     const boardIid = boardBc ? boardBc.instance_id : 'board';
     const inst = {};
     resp.bom.components.forEach(bc => {
@@ -47,11 +50,11 @@
     const bpins = pinout.pins.map(p => {
       const conn = p.side === 'connector';
       const idx = conn ? nRows + 1 + p.index : p.index;
-      return { name: p.name, side: conn ? 'R' : sideOf[p.side], idx, num: p.index, y: BOARD_TOP + (idx - 0.5) * PITCH,
+      return { name: p.name, side: conn ? 'R' : sideOf[p.side], idx, num: p.number || p.index, y: BOARD_TOP + (idx - 0.5) * PITCH,
         caps: p.caps, note: p.note || '', alias: p.alias || '', conn };
     });
     const maxIdx = Math.max(...bpins.map(p => p.idx));
-    const board = { iid: boardIid, id: boardBc ? boardBc.id : '', name: boardBc ? (catalog[boardBc.id] || {}).name || boardBc.id : '',
+    const board = { iid: boardIid, id: boardBc ? boardBc.id : '', name: boardBc ? boardBc.name || (catalog[boardBc.id] || {}).name || boardBc.id : '',
       pins: bpins, h: BOARD_TOP + maxIdx * PITCH + 34 };
 
     const edges = [], dropped = [];
@@ -372,14 +375,15 @@
     Object.values(m.inst).forEach(c => {
       const left = c.side === 'L', room = c.w - 2 * inset - 20;
       lab(c.iid, 'iid', 'iid', clip(c.iid, Math.floor(room / (13 * EM.mono))), c.x + inset + 10, c.y + 16, 'start', 13);
-      lab(c.iid, 'cname', 'cname', clip(c.comp.name.replace(/\s*\(.*\)/, ''), Math.floor(room / (12 * EM.sans))),
+      lab(c.iid, 'cname', 'cname', clip((c.bc.name || c.comp.name).replace(/\s*\(.*\)/, ''), Math.floor(room / (12 * EM.sans))),
         c.x + inset + 10, c.y + 30, 'start', 12, 'sans');
       pinRows(c).forEach(({ p, face, row }) => {
         const onRight = (face !== 'outer') === left;  // two-sided pins are labelled on the board side
         const x = onRight ? c.x + c.w : c.x, y = c.y + BOX_HEAD + row * PIN_ROW + PIN_ROW / 2;
         lab(c.iid, `pin:${p.name}`, 'plabel', p.name, onRight ? x - pad : x + pad, y + 4, onRight ? 'end' : 'start', 11);
         if (!S) return;
-        const num = String(c.comp.pins.findIndex(q => q.name === p.name) + 1);
+        const pin = c.comp.pins.find(q => q.name === p.name);
+        const num = String((pin && pin.number) || c.comp.pins.findIndex(q => q.name === p.name) + 1);
         (face === 'both' ? [c.x, c.x + c.w] : [x]).forEach(px =>
           lab(c.iid, `pnum:${p.name}:${px}`, 'pnum', num, px === c.x ? px + STUB / 2 : px - STUB / 2, y - 3, 'middle', 9));
       });

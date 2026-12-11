@@ -31,7 +31,7 @@ const en = {
   catalog: { search: 'Search parts', placeholder: 'ESP32, sensor, relay…', count: (n: number) => plural(n, 'part', 'parts'), noPins: 'No pin data' },
   settings: {
     depth: 'Planning mode', detailed: 'Detailed · research and review', fast: 'Fast · parts and wiring checks',
-    board: 'Development board', boardAuto: 'Pick for the project',
+    board: 'Development board', boardAuto: 'Pick for the project', boardNone: 'No microcontroller (plain circuit)',
     ask: 'Extra questions', askOn: 'Ask before starting when needed', askOff: 'Go on with assumptions, no questions',
     approveParts: 'Parts approval', approveOn: 'Let me approve the parts before wiring', approveOff: 'Plan the wiring without waiting',
     demo: 'Demo mode: a recorded greenhouse project is replayed.', mock: 'Offline mode: projects are made by the local planner.', live: 'Projects are made with the model set on the server.',
@@ -47,14 +47,14 @@ const en = {
     asking: 'Waiting for your answer', approving: 'Waiting for your approval', agentWorking: (name: string) => `${name} at work…`, stopped: 'Stopped', queued: 'Up next',
   },
   nodes: {
-    spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your answers',
+    topology_search: 'Circuit library', spec_designer: 'Spec writer', spec_checks: 'Spec checks', spec_approval: 'Your answers',
     research_search: 'Web search', research_designer: 'Researcher', research_checks: 'Research checks',
     parts_finder: 'Part finder', bom_designer: 'Parts designer', bom_checks: 'Parts checks', bom_reviewer: 'Parts reviewer',
     bom_approval: 'Your parts approval', wiring_designer: 'Wiring planner', wiring_checks: 'Wiring checks', wiring_reviewer: 'Wiring reviewer',
   } as Record<string, string>,
   agent: 'Workshop agent',
-  stepLabels: { spec: 'spec', research: 'research', bom: 'parts', parts: 'part finder', wiring: 'wiring', check: 'checks', workshop: 'workshop', printer: 'printer', error: 'error' } as Record<string, string>,
-  skip: { fast_mode: 'fast mode', offline: 'offline', allocator: 'pin allocator', no_board: 'no board', checks_failed: 'checks still failing', unusable: 'no usable answer', no_search_key: 'no TAVILY_API_KEY', no_results: 'no results', search_failed: 'search failed' } as Record<string, string>,
+  stepLabels: { topology: 'circuits', spec: 'spec', research: 'research', bom: 'parts', parts: 'part finder', wiring: 'wiring', check: 'checks', workshop: 'workshop', printer: 'printer', error: 'error' } as Record<string, string>,
+  skip: { fast_mode: 'fast mode', offline: 'offline', allocator: 'pin allocator', no_board: 'no board', nothing_to_wire: 'nothing to wire', mcu_less: 'not needed for a plain circuit', checks_failed: 'checks still failing', unusable: 'no usable answer', no_search_key: 'no TAVILY_API_KEY', no_results: 'no results', search_failed: 'search failed' } as Record<string, string>,
   log: {
     idle: '$ maker — workshop ready', run: '$ maker run',
     boot: '$ maker boot', bootReady: '✓ workshop ready',
@@ -73,6 +73,9 @@ const en = {
     approvedBom: (edited: boolean): string => edited ? 'Your edited list was approved' : 'Approved',
     finder: (found: string[], failed: string[]) => [found.length ? `found: ${found.join(', ')}` : '', failed.length ? `not found: ${failed.join('; ')}` : ''].filter(Boolean).join(' · ') || 'Nothing to look up',
     searched: (n: number) => plural(n, 'web result', 'web results'),
+    topologies: (ids: string[], requested: string) => (requested === 'mcu' ? 'A microcontroller was asked for' : ids.length ? `Circuits without a microcontroller: ${ids.join(', ')}` : 'No plain circuit fits')
+      + (requested === 'mcu_less' ? ' · no microcontroller was asked for' : ''),
+    architecture: (arch: string, topology: string) => arch === 'mcu_less' ? `Plain circuit, no microcontroller (${topology})` : 'Microcontroller design',
     checked: 'Checks passed',
     reviewed: (major: number, minor: number) => major || minor ? `Review: ${major} major, ${minor} minor` : 'Review done',
     ready: 'Ready',
@@ -89,7 +92,9 @@ const en = {
   },
   ask: {
     titleOne: 'One question before I start', titleMany: (n: number) => `${n} questions before I start`,
-    understood: 'What I understood:', answer: 'Your answer', assumptions: (n: number) => `My assumptions (${n})`,
+    understood: 'What I understood:', approach: 'Approach:',
+    archs: { mcu: 'Microcontroller board with code', mcu_less: 'Plain circuit, no microcontroller or code' } as Record<string, string>,
+    answer: 'Your answer', assumptions: (n: number) => `My assumptions (${n})`,
     go: 'Answer and go on', skip: 'Go on without answering', cancel: 'Cancel',
   },
   approve: {
@@ -149,7 +154,7 @@ const en = {
     relay: 'External load / mains warning: check the voltage and current of the load on relay connections. Never use a breadboard at mains voltage; it needs proper insulation and expert help.',
     safety: 'This output is for planning. Check the part datasheets before you wire anything.',
     agents: '5 · What the agents did',
-    spec: 'Product spec (spec writer)', specRows: { product_type: 'Product type', use: 'How it is used', environment: 'Environment', inputs: 'Inputs', outputs: 'Outputs', link: 'Connection', power: 'Power', answers: 'Your answers' },
+    spec: 'Product spec (spec writer)', specRows: { product_type: 'Product type', use: 'How it is used', environment: 'Environment', inputs: 'Inputs', outputs: 'Outputs', link: 'Connection', power: 'Power', architecture: 'Approach', answers: 'Your answers' },
     standalone: 'none, works on its own',
     links: { usb_serial: 'USB cable to a computer', usb_hid: 'USB keyboard / mouse / gamepad', ble: 'Bluetooth LE', wifi: 'WiFi', lora: 'LoRa', lte: 'LTE (cellular)' } as Record<string, string>,
     powers: { usb: 'USB', adapter: 'Wall adapter', battery: 'Battery', battery_solar: 'Battery + solar panel' } as Record<string, string>,
@@ -163,6 +168,11 @@ const en = {
   },
   colors: { red: 'Red', black: 'Black', purple: 'Purple', green: 'Green', teal: 'Teal', blue: 'Blue', yellow: 'Yellow', orange: 'Orange', white: 'White' } as Record<string, string>,
   codes: {
+    ARCHITECTURE_LOCK: 'Board added to a plain circuit', NO_SUPPLY: 'No power source', VALUE_MISSING: 'Part value missing',
+    VALUE_INVALID: 'Unreadable part value', UNKNOWN_TOPOLOGY: 'Unknown circuit type', ARCHITECTURE_CONFLICT: 'Wireless link needs a microcontroller',
+    LED_NO_RESISTOR: 'LED without a resistor', LED_OVERCURRENT: 'Too much LED current', OUTPUT_OVERLOAD: 'Output overloaded',
+    OPEN_COLLECTOR_NO_PULLUP: 'Open-collector output without pull-up', UNUSED_CMOS_INPUT: 'Unused CMOS input floating',
+    FLYBACK_MISSING: 'Flyback diode missing', TIMING_555: '555 timing', TIMING_555_R1: '555 R1 too small',
     UNKNOWN_COMPONENT: 'Part not in the catalog', DUPLICATE_INSTANCE_ID: 'Duplicate instance id', NO_BOARD: 'No board',
     MULTIPLE_BOARDS: 'More than one board', LOGIC_LEVEL_MISMATCH: 'Logic level mismatch', I2C_ADDRESS_CONFLICT: 'I2C address conflict',
     INSUFFICIENT_ADC: 'Not enough analog inputs', MISSING_INTERFACE: 'Board lacks an interface', UART_SHORTAGE: 'Not enough UARTs',
@@ -204,7 +214,7 @@ const tr: Dict = {
   catalog: { search: 'Parça ara', placeholder: 'ESP32, sensör, röle…', count: (n: number) => trPlural(n, 'parça'), noPins: 'Pin bilgisi yok' },
   settings: {
     depth: 'Planlama modu', detailed: 'Ayrıntılı · araştırma ve inceleme', fast: 'Hızlı · parça ve bağlantı kontrolleri',
-    board: 'Geliştirme kartı', boardAuto: 'Projeye göre seçilsin',
+    board: 'Geliştirme kartı', boardAuto: 'Projeye göre seçilsin', boardNone: 'Mikrodenetleyicisiz (basit devre)',
     ask: 'Ek sorular', askOn: 'Gerekirse başlamadan önce sorsun', askOff: 'Sormadan, varsayımlarla devam etsin',
     approveParts: 'Parça onayı', approveOn: 'Kablolamadan önce parçaları onaylayayım', approveOff: 'Beklemeden kablolamaya geçsin',
     demo: 'Demo modu: kayıtlı bir sera projesi oynatılır.', mock: 'Çevrimdışı mod: projeler yerel planlayıcıyla oluşturulur.', live: 'Projeler sunucuda ayarlanmış model ile hazırlanır.',
@@ -220,14 +230,14 @@ const tr: Dict = {
     asking: 'Cevabını bekliyor', approving: 'Onayını bekliyor', agentWorking: (name: string) => `${name} çalışıyor…`, stopped: 'Durduruldu', queued: 'Sırada',
   },
   nodes: {
-    spec_designer: 'Proje analisti', spec_checks: 'Proje kontrolcüsü', spec_approval: 'Senin cevapların',
+    topology_search: 'Devre kütüphanesi', spec_designer: 'Proje analisti', spec_checks: 'Proje kontrolcüsü', spec_approval: 'Senin cevapların',
     research_search: 'Web araştırmacısı', research_designer: 'Araştırmacı', research_checks: 'Araştırma kontrolcüsü',
     parts_finder: 'Parça araştırmacısı', bom_designer: 'Parça seçici', bom_checks: 'Parça kontrolcüsü', bom_reviewer: 'Parça inceleyicisi',
     bom_approval: 'Parça onayın', wiring_designer: 'Kablolama planlayıcı', wiring_checks: 'Bağlantı kontrolcüsü', wiring_reviewer: 'Bağlantı inceleyicisi',
   },
   agent: 'Atölye ajanı',
-  stepLabels: { spec: 'proje', research: 'araştırma', bom: 'parça', parts: 'parça bulucu', wiring: 'kablolama', check: 'kontrol', workshop: 'atölye', printer: 'yazıcı', error: 'hata' },
-  skip: { fast_mode: 'hızlı mod', offline: 'çevrimdışı', allocator: 'pin dağıtıcı', no_board: 'kart yok', checks_failed: 'kontroller hâlâ hatalı', unusable: 'kullanılabilir cevap yok', no_search_key: 'TAVILY_API_KEY yok', no_results: 'sonuç yok', search_failed: 'arama başarısız' },
+  stepLabels: { topology: 'devreler', spec: 'proje', research: 'araştırma', bom: 'parça', parts: 'parça bulucu', wiring: 'kablolama', check: 'kontrol', workshop: 'atölye', printer: 'yazıcı', error: 'hata' },
+  skip: { fast_mode: 'hızlı mod', offline: 'çevrimdışı', allocator: 'pin dağıtıcı', no_board: 'kart yok', nothing_to_wire: 'bağlanacak parça yok', mcu_less: 'basit devrede gerekmez', checks_failed: 'kontroller hâlâ hatalı', unusable: 'kullanılabilir cevap yok', no_search_key: 'TAVILY_API_KEY yok', no_results: 'sonuç yok', search_failed: 'arama başarısız' },
   log: {
     idle: '$ maker — atölye hazır', run: '$ maker run',
     boot: '$ maker boot', bootReady: '✓ atölye hazır',
@@ -246,6 +256,9 @@ const tr: Dict = {
     approvedBom: (edited: boolean) => edited ? 'Düzenlediğin liste onaylandı' : 'Onaylandı',
     finder: (found: string[], failed: string[]) => [found.length ? `bulundu: ${found.join(', ')}` : '', failed.length ? `bulunamadı: ${failed.join('; ')}` : ''].filter(Boolean).join(' · ') || 'Aranacak parça yok',
     searched: (n: number) => `${n} web sonucu`,
+    topologies: (ids: string[], requested: string) => (requested === 'mcu' ? 'Mikrodenetleyici istendi' : ids.length ? `Mikrodenetleyicisiz devreler: ${ids.join(', ')}` : 'Uyan basit devre yok')
+      + (requested === 'mcu_less' ? ' · mikrodenetleyicisiz istendi' : ''),
+    architecture: (arch: string, topology: string) => arch === 'mcu_less' ? `Basit devre, mikrodenetleyici yok (${topology})` : 'Mikrodenetleyicili tasarım',
     checked: 'Kontrol tamamlandı',
     reviewed: (major: number, minor: number) => major || minor ? `İnceleme: ${major} önemli, ${minor} küçük not` : 'İnceleme tamamlandı',
     ready: 'Hazırlandı',
@@ -262,7 +275,9 @@ const tr: Dict = {
   },
   ask: {
     titleOne: 'Başlamadan önce bir sorum var', titleMany: (n: number) => `Başlamadan önce ${n} sorum var`,
-    understood: 'Anladığım:', answer: 'Cevabın', assumptions: (n: number) => `Varsayımlarım (${n})`,
+    understood: 'Anladığım:', approach: 'Yaklaşım:',
+    archs: { mcu: 'Kodlu mikrodenetleyici kartı', mcu_less: 'Mikrodenetleyicisiz, kodsuz basit devre' },
+    answer: 'Cevabın', assumptions: (n: number) => `Varsayımlarım (${n})`,
     go: 'Cevapla ve devam et', skip: 'Cevaplamadan devam et', cancel: 'Vazgeç',
   },
   approve: {
@@ -322,7 +337,7 @@ const tr: Dict = {
     relay: 'Harici yük / şebeke uyarısı: Röle bağlantılarında yükün gerilimini ve akımını kontrol edin. Şebeke geriliminde breadboard kullanmayın; uygun izolasyon ve uzman desteği gerekir.',
     safety: "Bu çıktı planlama amaçlıdır. Bağlamadan önce parçaların datasheet'lerini kontrol edin.",
     agents: '5 · Ajanların yaptıkları',
-    spec: 'Ürün tanımı (proje analisti)', specRows: { product_type: 'Ürün türü', use: 'Nasıl kullanılıyor', environment: 'Ortam', inputs: 'Girişler', outputs: 'Çıkışlar', link: 'Bağlantı', power: 'Güç', answers: 'Cevapların' },
+    spec: 'Ürün tanımı (proje analisti)', specRows: { product_type: 'Ürün türü', use: 'Nasıl kullanılıyor', environment: 'Ortam', inputs: 'Girişler', outputs: 'Çıkışlar', link: 'Bağlantı', power: 'Güç', architecture: 'Yaklaşım', answers: 'Cevapların' },
     standalone: 'yok, kendi başına çalışır',
     links: { usb_serial: 'Bilgisayara USB kablo', usb_hid: 'USB klavye / fare / oyun kolu', ble: 'Bluetooth LE', wifi: 'WiFi', lora: 'LoRa', lte: 'LTE (hücresel)' },
     powers: { usb: 'USB', adapter: 'Duvar adaptörü', battery: 'Pil', battery_solar: 'Pil + güneş paneli' },
@@ -336,6 +351,11 @@ const tr: Dict = {
   },
   colors: { red: 'Kırmızı', black: 'Siyah', purple: 'Mor', green: 'Yeşil', teal: 'Turkuaz', blue: 'Mavi', yellow: 'Sarı', orange: 'Turuncu', white: 'Beyaz' },
   codes: {
+    ARCHITECTURE_LOCK: 'Basit devreye kart eklenmiş', NO_SUPPLY: 'Güç kaynağı yok', VALUE_MISSING: 'Parça değeri eksik',
+    VALUE_INVALID: 'Okunamayan parça değeri', UNKNOWN_TOPOLOGY: 'Bilinmeyen devre türü', ARCHITECTURE_CONFLICT: 'Kablosuz bağlantı mikrodenetleyici ister',
+    LED_NO_RESISTOR: 'Dirençsiz LED', LED_OVERCURRENT: 'LED akımı fazla', OUTPUT_OVERLOAD: 'Çıkış aşırı yüklü',
+    OPEN_COLLECTOR_NO_PULLUP: 'Açık kollektör çıkışında pull-up yok', UNUSED_CMOS_INPUT: 'Boşta kalan CMOS girişi',
+    FLYBACK_MISSING: 'Flyback diyotu eksik', TIMING_555: '555 zamanlaması', TIMING_555_R1: '555 R1 çok küçük',
     UNKNOWN_COMPONENT: 'Parça katalogda yok', DUPLICATE_INSTANCE_ID: 'Tekrarlanan örnek kimliği', NO_BOARD: 'Kart yok',
     MULTIPLE_BOARDS: 'Birden fazla kart', LOGIC_LEVEL_MISMATCH: 'Mantık seviyesi uyuşmazlığı', I2C_ADDRESS_CONFLICT: 'I2C adres çakışması',
     INSUFFICIENT_ADC: 'Yetersiz analog giriş', MISSING_INTERFACE: 'Kartta arayüz eksik', UART_SHORTAGE: 'Yetersiz UART',
@@ -399,6 +419,8 @@ export function logText(L: Dict, line: LogLine): string {
     case 'approved': return step + (d.step === 'bom' ? L.log.approvedBom(!!d.edited) : L.log.approvedSpec(!!d.edited));
     case 'finder': return tag(L.stepLabels.parts) + L.log.finder((d.found as string[]) ?? [], (d.failed as string[]) ?? []);
     case 'searched': return tag(L.stepLabels.research) + L.log.searched(Number(d.hits) || 0);
+    case 'topologies': return tag(L.stepLabels.topology) + L.log.topologies((d.topologies as string[]) ?? [], String(d.requested ?? ''));
+    case 'architecture': return tag(L.stepLabels.spec) + L.log.architecture(String(d.architecture ?? 'mcu'), String(d.topology ?? ''));
     case 'checked': return step + L.log.checked;
     case 'reviewed': return step + L.log.reviewed(Number(d.major) || 0, Number(d.minor) || 0);
     case 'ready': return step + L.log.ready;

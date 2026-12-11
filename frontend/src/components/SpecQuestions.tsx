@@ -16,6 +16,7 @@ export function SpecQuestions({ spec, onAnswer, onCancel }: { spec: ProductSpec;
   return <form ref={box} className="ask" aria-labelledby="ask-title" onSubmit={event => { event.preventDefault(); onAnswer(answers); }}>
     <h2 id="ask-title">{questions.length === 1 ? L.ask.titleOne : L.ask.titleMany(questions.length)}</h2>
     {spec.summary && <p className="ask-summary"><span>{L.ask.understood}</span> {spec.summary}</p>}
+    {spec.architecture && <p className="ask-summary"><span>{L.ask.approach}</span> {L.ask.archs[spec.architecture]}{spec.architecture_why ? ` · ${spec.architecture_why}` : ''}</p>}
     {questions.map((question, i) => <div className="ask-q" key={i}>
       <label htmlFor={`answer-${i}`}>{question}</label>
       <input id={`answer-${i}`} type="text" maxLength={300} value={answers[i]} placeholder={L.ask.answer} onChange={event => setAnswers(old => old.map((value, k) => k === i ? event.target.value : value))} />

@@ -215,3 +215,12 @@ html[data-intro] #right{translate:48px 0}
 html[data-intro] #pill{translate:0 -16px}
 html[data-intro] #orn{translate:0 16px}
 @media(max-width:979px){html[data-intro] .brand{display:block;z-index:1}#intro{padding:88px 20px 40px}.intro-eyebrow{letter-spacing:.2em;font-size:11px}.intro-cta{width:100%;max-width:340px;justify-content:center}}
+/* The side panels lean toward the desk. At 16° (the prototype) the far side of each panel was
+   squeezed and its edge got lost against the dark monitor and laptop behind it: the panel looked cut
+   off. 10°, a wider far-side padding and a brighter edge keep the whole card readable. */
+@media(min-width:980px){
+  #left{transform:rotateY(10deg);padding-right:30px}
+  #right{transform:rotateY(-10deg);padding-left:26px}
+  #left,#right{border-color:rgba(255,255,255,.26)}
+  #left textarea:focus-visible{outline-offset:2px}
+}

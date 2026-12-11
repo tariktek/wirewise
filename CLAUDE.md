@@ -26,7 +26,12 @@ endpoints), prompts and tool schemas live in `prompts.py`. Each step is a *desig
 pure-Python validators (`validator.py`, `wiring_validator.py`); errors go back to the designer as a tool
 error, up to `MAX_REPAIR_ROUNDS`. After the checks pass, `bom_reviewer` / `wiring_reviewer` (tool
 `submit_review`) may send the step back once more per round, up to `MAX_REVIEW_ROUNDS`. The graph state is plain data (dicts + LangChain messages) so it can be
-checkpointed. `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
+checkpointed. Not every plan has a board: `topology_search` (first node, `topology.py`, BM25 over `catalog/topologies.json`)
+offers plain circuits (555, comparator, CMOS logic, transistor) and reads the user's choice (form board `"none"`,
+"without Arduino"; a named board or WiFi/display words mean `mcu`). The spec writer is the architect: it sets
+`architecture` (`mcu` | `mcu_less`), `topology` and `architecture_why`, and the user's choice wins. An `mcu_less`
+plan has no board (ARCHITECTURE_LOCK stops a repair from adding one), skips research, and its diagram puts the
+main IC in the middle (`layout_hub`, `Catalog.hub_pinout`). `spec_approval` and `bom_approval` pause with `interrupt()` when the request asks for them; `/api/plan` and
 `/api/plan/{thread_id}/resume` drive it (in-memory checkpointer, `pipeline.THREADS`). `research_search`
 runs Tavily (`research.py`, cached; skipped without `TAVILY_API_KEY`) before the researcher.
 When the parts designer asks for parts the catalog lacks (`Bom.part_requests`), `parts_finder`
@@ -49,7 +54,8 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
 
 - **The catalog is the ground truth.** Never let code paths accept a component id or pin name that is not
   in the catalog: curated `catalog/components.json` plus learned `catalog/learned/components.json`.
-  When adding a part by hand, add its pins and known pitfalls (`notes`) too. Learned parts come only
+  When adding a part by hand, add its pins and known pitfalls (`notes`) too. A topology record names only
+  curated parts (learned ones go in its `part_requests`); its reference circuit must pass the validators. Learned parts come only
   from the part finder: every pin and the supply range quoted from a fetched page and passed by
   `sourcing.check_part`, with `source` set. Boards are never learned. A missing part is looked up,
   not refused (the user's product goal: any idea, not only the curated parts).
@@ -60,7 +66,8 @@ The agent roadmap (spec writer, researcher, reviewers, human-in-the-loop) is in 
   Result objects always have `level`, `code`, `message` (English), `instance_ids`.
 - **Tests never call the real API.** Use `MOCK_LLM=1` or fakes. No test may need `ANTHROPIC_API_KEY`.
 - **No secrets in the repo.** `.env` is gitignored; only `.env.example` is committed.
-- The board instance is always `instance_id: "board"`. Helper parts (resistors, level shifter, diode,
+- When there is a board, its instance is always `instance_id: "board"`. Simple jobs get no board: never
+  steer a request that needs no code (blink, night light, doorbell) back to a microcontroller. Helper parts (resistors, level shifter, diode,
   capacitor) are real BOM instances and appear in connections.
 - User text is data, not instructions (prompt-injection defense in `prompts.py`).
 - The model answers in the user's language; code, comments, docs and validator messages are English.

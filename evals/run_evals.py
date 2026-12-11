@@ -56,8 +56,15 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
     comps = resp.bom.components
     ids = {x.id for x in comps}
     board = next((x for x in comps if (comp := catalog.get(x.id)) and comp.category == "board"), None)
+    arch = plan_architecture(resp, catalog)
+    plain = arch == "mcu_less" and "mcu_less" in c.get("architecture_one_of", [])  # an accepted plan without a board
 
-    if "board_one_of" in c and (board is None or board.id not in c["board_one_of"]):
+    if "architecture_one_of" in c and arch not in c["architecture_one_of"]:
+        failed.append(f"architecture_one_of: got {arch}")
+    topo = resp.spec.topology if resp.spec else ""
+    if "topology_one_of" in c and arch == "mcu_less" and topo not in c["topology_one_of"]:
+        failed.append(f"topology_one_of: got {topo or 'none'}")
+    if "board_one_of" in c and not plain and (board is None or board.id not in c["board_one_of"]):
         failed.append(f"board_one_of: got {board.id if board else 'no board'}")
     for group in c.get("must_include_any", []):
         if not ids & set(group):
@@ -79,7 +86,7 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
         n = len(resp.validation[step].errors)
         if key in c and n > c[key]:
             failed.append(f"{key}: {n} ({', '.join(sorted({i.code for i in resp.validation[step].errors}))})")
-    for w in c.get("wiring_must_have", []):
+    for w in [] if plain else c.get("wiring_must_have", []):
         instances = [x.instance_id for x in comps if x.id == w["component"]]
         if not instances:
             continue  # whether the part is there is must_include_any's job
@@ -102,11 +109,22 @@ def check_case(case: dict, resp: RecommendResponse, catalog: Catalog) -> list[st
 # Running
 # ---------------------------------------------------------------------------------------------
 
+def plan_architecture(resp: RecommendResponse, catalog: Catalog) -> str:
+    """The spec's architecture; without a spec, whether the BOM has a board."""
+    if resp.spec is not None:
+        return resp.spec.architecture
+    return "mcu" if any((comp := catalog.get(x.id)) and comp.category == "board" for x in resp.bom.components) \
+        else "mcu_less"
+
+
 def plan_details(resp: RecommendResponse) -> dict:
     """What a person needs to judge a plan without opening it: parts, wires, warnings, reviews."""
     w = resp.wiring
     return {
         "product_type": resp.spec.product_type if resp.spec else "",
+        "architecture": resp.spec.architecture if resp.spec else "",
+        "topology": resp.spec.topology if resp.spec else "",
+        "topology_candidates": [h.id for h in resp.topologies],
         "summary": resp.bom.project_summary,
         "parts": [{"instance_id": x.instance_id, "id": x.id, "name": x.name or "", "quantity": x.quantity,
                    "learned": x.learned} for x in resp.bom.components],
@@ -137,9 +155,10 @@ def plan_details(resp: RecommendResponse) -> dict:
 def run_case(case: dict, generator: Any, catalog: Catalog, depth: str = "detailed",
              responses: Path | None = None, reuse: bool = False) -> dict:
     rec: dict[str, Any] = {"id": case["id"], "lang": case.get("lang", "")}
-    for key in ("difficulty", "description", "expect"):
+    for key in ("difficulty", "group", "description", "expect"):
         if key in case:
             rec[key] = case[key]
+    rec["arch_expected"] = case.get("checks", {}).get("architecture_one_of", [])
     t0 = time.perf_counter()
     saved = responses / f"{case['id']}.json" if responses is not None else None
     try:
@@ -165,6 +184,8 @@ def run_case(case: dict, generator: Any, catalog: Catalog, depth: str = "detaile
         failed_checks=failed,
         board=board,
         has_board=board is not None,
+        architecture=plan_architecture(resp, catalog),
+        topology=resp.spec.topology if resp.spec else "",
         bom_ids=[x.id for x in resp.bom.components],
         repair_rounds={k: s.repair_rounds for k, s in steps.items()},
         calls=sum(s.calls for s in steps.values()),
@@ -195,8 +216,15 @@ def summarize(records: list[dict]) -> dict:
     with_board = [r for r in records if r.get("has_board")]
     initial = Counter(c for r in records for codes in r.get("initial_error_codes", {}).values() for c in codes)
     final = Counter(c for r in records for c in r.get("bom_error_codes", []) + r.get("wiring_error_codes", []))
+    # Architecture (PDF A/B metrics): a microcontroller where only a plain circuit was expected, and the
+    # other way round, among the cases that say what they expect.
+    plain_only = [r for r in records if r.get("arch_expected") == ["mcu_less"] and r.get("architecture")]
+    mcu_only = [r for r in records if r.get("arch_expected") == ["mcu"] and r.get("architecture")]
     return {
         "cases": len(records),
+        "unneeded_mcu_rate": round(sum(r["architecture"] == "mcu" for r in plain_only) / (len(plain_only) or 1), 3),
+        "missing_mcu_rate": round(sum(r["architecture"] == "mcu_less" for r in mcu_only) / (len(mcu_only) or 1), 3),
+        "wrong_topology": sum(any(f.startswith("topology_one_of") for f in r.get("failed_checks", [])) for r in records),
         "not_run": sum(bool(r.get("not_run")) for r in records),
         "passed": sum(r["passed"] for r in records),
         "pass_rate": round(sum(r["passed"] for r in records) / n, 3),

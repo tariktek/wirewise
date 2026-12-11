@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from app.catalog import Catalog, get_catalog
 from app.models import (Bom, BomComponent, Component, Constraints, PartRequest, ValidationIssue,
                         ValidationResult)
+from app.units import parse_value
 
 HIGH_CURRENT_MA = 300
 USB_BUDGET_MA = 500
@@ -26,10 +27,12 @@ class _Part:
 
 
 class _Ctx:
-    def __init__(self, bom: Bom, catalog: Catalog, constraints: Constraints | None):
+    def __init__(self, bom: Bom, catalog: Catalog, constraints: Constraints | None, architecture: str | None = None):
         self.bom = bom
         self.catalog = catalog
         self.constraints = constraints or Constraints()
+        # "mcu", "mcu_less" (the approved spec's choice) or None: infer it ("none" in the form = no board).
+        self.architecture = architecture or ("mcu_less" if self.constraints.board == "none" else "mcu")
         self.parts = [_Part(bc, catalog.get(bc.id)) for bc in bom.components if bc.id in catalog]
         boards = [p for p in self.parts if p.comp.category == "board"]
         self.board = boards[0] if boards else None
@@ -155,6 +158,12 @@ def _duplicate_instance_id(ctx: _Ctx) -> list[ValidationIssue]:
 
 def _boards(ctx: _Ctx) -> list[ValidationIssue]:
     boards = [p for p in ctx.parts if p.comp.category == "board"]
+    if ctx.architecture == "mcu_less":
+        # Architecture lock: a repair round may not add a microcontroller to a design approved without one.
+        return [_issue("error", "ARCHITECTURE_LOCK",
+                       f"{p.comp.name} is a microcontroller board, but the approved design has no microcontroller "
+                       "(architecture mcu_less). Remove it and build the function with the topology's parts "
+                       "(timer, comparator, logic, transistor, switch).", [p.bc.instance_id]) for p in boards]
     if not boards:
         return [_issue("error", "NO_BOARD", "The BOM has no development board.")]
     if len(boards) > 1 or boards[0].bc.quantity > 1:
@@ -317,6 +326,35 @@ def _battery_runtime(ctx: _Ctx) -> list[ValidationIssue]:
                    "Deep sleep can extend this a lot.", [p.bc.instance_id for p in batteries])]
 
 
+def _supply(ctx: _Ctx) -> list[ValidationIssue]:
+    """Without a board nothing supplies power by itself: the BOM needs a battery, adapter or other source."""
+    if ctx.architecture != "mcu_less" or not ctx.others:
+        return []
+    if any(pin.type == "power_out" for p in ctx.parts for pin in p.comp.pins):
+        return []
+    return [_issue("error", "NO_SUPPLY", "The circuit has no power source: add a battery or adapter from the "
+                   "catalog (e.g. battery_9v, battery_pack_4xaa, adapter_5v_2a).")]
+
+
+def _values(ctx: _Ctx) -> list[ValidationIssue]:
+    """Parametric parts (generic resistor, capacitor, potentiometer) need a readable value per instance."""
+    issues = []
+    for p in ctx.parts:
+        unit = p.comp.value_unit
+        if not unit:
+            continue
+        example = "'47k', '680', '4k7'" if unit == "ohm" else "'100nF', '10uF', '4.7uF'"
+        if not p.bc.value.strip():
+            issues.append(_issue("error", "VALUE_MISSING",
+                                 f"{p.bc.instance_id} ({p.comp.name}) needs its value in `value`, e.g. {example}.",
+                                 [p.bc.instance_id]))
+        elif parse_value(p.bc.value, unit) is None:
+            issues.append(_issue("error", "VALUE_INVALID",
+                                 f"{p.bc.instance_id} value '{p.bc.value}' is not a {'resistance' if unit == 'ohm' else 'capacitance'}"
+                                 f"; write it like {example}.", [p.bc.instance_id]))
+    return issues
+
+
 def _part_requests(ctx: _Ctx) -> list[ValidationIssue]:
     """Rule 13 (Phase 16): a part request must be something the part finder can look up: an electrical
     part with wires and a model number, size or rating. The designer fixes it or moves it to the missing list."""
@@ -363,12 +401,15 @@ def _quantity_needs_instances(ctx: _Ctx) -> list[ValidationIssue]:
 RULES = [
     _unknown_component, _duplicate_instance_id, _boards, _logic_level, _i2c_addresses,
     _adc, _missing_interface, _uart, _high_current, _power_budget, _battery_runtime, _part_requests,
-    _quantity_needs_instances,
+    _quantity_needs_instances, _supply, _values,
 ]
 
 
-def validate_bom(bom: Bom, catalog: Catalog | None = None, constraints: Constraints | None = None) -> ValidationResult:
-    ctx = _Ctx(bom, catalog or get_catalog(), constraints)
+def validate_bom(bom: Bom, catalog: Catalog | None = None, constraints: Constraints | None = None,
+                 architecture: str | None = None) -> ValidationResult:
+    """`architecture`: "mcu" (a board is required), "mcu_less" (a board is refused: architecture lock) or
+    None (from the form: board "none" means mcu_less, anything else mcu)."""
+    ctx = _Ctx(bom, catalog or get_catalog(), constraints, architecture)
     issues: list[ValidationIssue] = []
     for rule in RULES:
         issues.extend(rule(ctx))

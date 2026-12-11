@@ -820,7 +820,8 @@
       {"name": "A", "type": "passive", "note": "Anode (long leg)"},
       {"name": "K", "type": "passive", "note": "Cathode (short leg, flat side)"}
     ],
-    "notes": "Always needs a series resistor (220-330 ohm)."
+    "notes": "Always needs a series resistor: R = (Vsupply - Vf) / I, with Vf about 2 V (red, yellow, green) or 3 V (blue, white) and I about 10 mA (20 mA max). 330 ohm at 5 V, 680 ohm-1k at 9 V.",
+    "provides": ["bare_led"]
   },
   {
     "id": "rain_gauge_tipping_bucket",
@@ -1382,5 +1383,259 @@
     "price_tier": "low",
     "pins": [],
     "notes": "830-point breadboard with male-male and male-female jumpers. Not for high currents (>1A)."
+  },
+  {
+    "id": "ne555",
+    "name": "NE555 Timer IC (DIP-8)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [4.5, 16.0],
+    "typ_current_ma": 6,
+    "peak_current_ma": 200,
+    "provides": ["timer_555"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "GND", "type": "ground", "number": 1},
+      {"name": "TRIG", "type": "analog_in", "number": 2, "note": "Trigger: a cycle starts when it falls below 1/3 VCC"},
+      {"name": "OUT", "type": "digital_out", "number": 3, "max_current_ma": 200, "note": "Sources or sinks up to 200 mA; high level is about 1.7 V below VCC"},
+      {"name": "RESET", "type": "digital_in", "number": 4, "tie_to": "VCC", "note": "Active low: tie to VCC when not used"},
+      {"name": "CONT", "type": "analog_in", "number": 5, "required": false, "note": "Control voltage: 10 nF to GND keeps the timing steady, or leave open"},
+      {"name": "THRES", "type": "analog_in", "number": 6, "note": "Threshold: output goes low when it rises above 2/3 VCC"},
+      {"name": "DISCH", "type": "digital_out", "number": 7, "note": "Discharge: open-collector switch to GND, low while OUT is low"},
+      {"name": "VCC", "type": "power_in", "number": 8, "voltage": [4.5, 16.0]}
+    ],
+    "notes": "TI NE555 (ti.com/product/NE555), pin names from the datasheet. Astable: R1 from VCC to DISCH, R2 from DISCH to THRES+TRIG, C from THRES+TRIG to GND; f = 1.44 / ((R1 + 2*R2) * C), duty = (R1+R2)/(R1+2*R2) > 50%. Monostable: R from VCC to THRES+DISCH, C to GND, TRIG pulled up and pulsed low; T = 1.1*R*C. Keep R1 >= 1k. Put 100 nF across VCC-GND near the chip. Bipolar 555 draws a current spike on each edge: the CMOS TLC555/LMC555 suits batteries better."
+  },
+  {
+    "id": "lm393",
+    "name": "LM393 Dual Comparator IC (DIP-8)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [2.0, 36.0],
+    "typ_current_ma": 1,
+    "provides": ["comparator"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "OUT1", "type": "digital_out", "number": 1, "needs_pullup": true, "note": "Open collector: needs a pull-up (or a load from + into it)"},
+      {"name": "IN1-", "type": "analog_in", "number": 2, "note": "Inverting input"},
+      {"name": "IN1+", "type": "analog_in", "number": 3, "note": "Non-inverting input"},
+      {"name": "GND", "type": "ground", "number": 4},
+      {"name": "IN2+", "type": "analog_in", "number": 5, "required": false, "note": "Unused: tie to GND"},
+      {"name": "IN2-", "type": "analog_in", "number": 6, "required": false, "note": "Unused: tie to VCC (keeps the spare output off)"},
+      {"name": "OUT2", "type": "digital_out", "number": 7, "needs_pullup": true, "required": false, "note": "Open collector"},
+      {"name": "VCC", "type": "power_in", "number": 8, "voltage": [2.0, 36.0]}
+    ],
+    "notes": "TI LM393 (ti.com/product/LM393). Outputs are open collector: they only pull down. Add a pull-up (about 10k) to VCC, or connect the load (LED + resistor from VCC) into the output; it sinks about 6 mA guaranteed. Inputs work from 0 V up to about VCC - 1.5 V: set thresholds inside that range. Add hysteresis (a large resistor from OUT to IN+) so a slow sensor does not make the output chatter. Tie the inputs of an unused comparator to defined levels."
+  },
+  {
+    "id": "lm358",
+    "name": "LM358 Dual Op-Amp IC (DIP-8)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [3.0, 32.0],
+    "typ_current_ma": 1,
+    "provides": ["op_amp"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "OUT1", "type": "analog_out", "number": 1},
+      {"name": "IN1-", "type": "analog_in", "number": 2, "note": "Inverting input"},
+      {"name": "IN1+", "type": "analog_in", "number": 3, "note": "Non-inverting input"},
+      {"name": "GND", "type": "ground", "number": 4},
+      {"name": "IN2+", "type": "analog_in", "number": 5, "required": false, "note": "Unused: tie to a mid-level or wire as a follower"},
+      {"name": "IN2-", "type": "analog_in", "number": 6, "required": false},
+      {"name": "OUT2", "type": "analog_out", "number": 7, "required": false},
+      {"name": "VCC", "type": "power_in", "number": 8, "voltage": [3.0, 32.0]}
+    ],
+    "notes": "TI LM358 (ti.com/product/LM358). Single supply: inputs from 0 V to about VCC - 1.5 V, output from near 0 V to about VCC - 1.5 V (not rail-to-rail). Low bandwidth (about 1 MHz): fine for sensors and audio-level signals, not a comparator substitute for fast edges. Wire an unused half as a follower (OUT2 to IN2-, IN2+ to a mid-level)."
+  },
+  {
+    "id": "cd4017b",
+    "name": "CD4017B Decade Counter IC (DIP-16)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [3.0, 18.0],
+    "typ_current_ma": 1,
+    "provides": ["counter", "cmos_inputs"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "Q5", "type": "digital_out", "number": 1, "required": false},
+      {"name": "Q1", "type": "digital_out", "number": 2, "required": false},
+      {"name": "Q0", "type": "digital_out", "number": 3, "required": false},
+      {"name": "Q2", "type": "digital_out", "number": 4, "required": false},
+      {"name": "Q6", "type": "digital_out", "number": 5, "required": false},
+      {"name": "Q7", "type": "digital_out", "number": 6, "required": false},
+      {"name": "Q3", "type": "digital_out", "number": 7, "required": false},
+      {"name": "VSS", "type": "ground", "number": 8},
+      {"name": "Q8", "type": "digital_out", "number": 9, "required": false},
+      {"name": "Q4", "type": "digital_out", "number": 10, "required": false},
+      {"name": "Q9", "type": "digital_out", "number": 11, "required": false},
+      {"name": "CO", "type": "digital_out", "number": 12, "required": false, "note": "Carry out (datasheet: CARRY OUT)"},
+      {"name": "INH", "type": "digital_in", "number": 13, "tie_to": "GND", "note": "Clock inhibit (datasheet: CLOCK INHIBIT): tie to VSS to count"},
+      {"name": "CLK", "type": "digital_in", "number": 14, "note": "Clock (datasheet: CLOCK): counts on the rising edge"},
+      {"name": "RST", "type": "digital_in", "number": 15, "note": "Reset (datasheet: RESET): tie to VSS, or to Q(n) to count to n"},
+      {"name": "VDD", "type": "power_in", "number": 16, "voltage": [3.0, 18.0]}
+    ],
+    "notes": "TI CD4017B (ti.com/product/CD4017B). One of Q0-Q9 is high at a time; each rising CLK edge moves to the next. CMOS outputs give only a few mA: drive LEDs through 1k or more, or through a transistor. INH and RST must not float. Clock it from a 555 astable or a debounced button."
+  },
+  {
+    "id": "sn74hc14",
+    "name": "SN74HC14 Hex Schmitt-Trigger Inverter IC (DIP-14)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [2.0, 6.0],
+    "typ_current_ma": 0.1,
+    "provides": ["schmitt_inverter", "cmos_inputs"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1A", "type": "digital_in", "number": 1},
+      {"name": "1Y", "type": "digital_out", "number": 2, "max_current_ma": 25},
+      {"name": "2A", "type": "digital_in", "number": 3, "required": false},
+      {"name": "2Y", "type": "digital_out", "number": 4, "required": false},
+      {"name": "3A", "type": "digital_in", "number": 5, "required": false},
+      {"name": "3Y", "type": "digital_out", "number": 6, "required": false},
+      {"name": "GND", "type": "ground", "number": 7},
+      {"name": "4Y", "type": "digital_out", "number": 8, "required": false},
+      {"name": "4A", "type": "digital_in", "number": 9, "required": false},
+      {"name": "5Y", "type": "digital_out", "number": 10, "required": false},
+      {"name": "5A", "type": "digital_in", "number": 11, "required": false},
+      {"name": "6Y", "type": "digital_out", "number": 12, "required": false},
+      {"name": "6A", "type": "digital_in", "number": 13, "required": false},
+      {"name": "VCC", "type": "power_in", "number": 14, "voltage": [2.0, 6.0]}
+    ],
+    "notes": "TI SN74HC14 (ti.com/product/SN74HC14). 2-6 V only: not from a 9 V battery without a regulator. Hysteresis makes it the standard part for RC button debounce, RC delays and a one-gate RC oscillator (resistor from Y to A, capacitor from A to GND). Tie every unused input to GND or VCC."
+  },
+  {
+    "id": "cd4013b",
+    "name": "CD4013B Dual D Flip-Flop IC (DIP-14)",
+    "category": "ic",
+    "interfaces": ["gpio"],
+    "supply_v": [3.0, 18.0],
+    "typ_current_ma": 0.1,
+    "provides": ["flip_flop", "cmos_inputs"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "Q1", "type": "digital_out", "number": 1, "required": false},
+      {"name": "nQ1", "type": "digital_out", "number": 2, "required": false, "note": "Inverted Q1"},
+      {"name": "CLK1", "type": "digital_in", "number": 3, "note": "Clock: D is stored on the rising edge"},
+      {"name": "R1", "type": "digital_in", "number": 4, "note": "Reset (active high): tie to VSS when unused"},
+      {"name": "D1", "type": "digital_in", "number": 5, "note": "Data: wire to nQ1 for a toggle (push on / push off)"},
+      {"name": "S1", "type": "digital_in", "number": 6, "note": "Set (active high): tie to VSS when unused"},
+      {"name": "VSS", "type": "ground", "number": 7},
+      {"name": "S2", "type": "digital_in", "number": 8, "required": false},
+      {"name": "D2", "type": "digital_in", "number": 9, "required": false},
+      {"name": "R2", "type": "digital_in", "number": 10, "required": false},
+      {"name": "CLK2", "type": "digital_in", "number": 11, "required": false},
+      {"name": "nQ2", "type": "digital_out", "number": 12, "required": false},
+      {"name": "Q2", "type": "digital_out", "number": 13, "required": false},
+      {"name": "VDD", "type": "power_in", "number": 14, "voltage": [3.0, 18.0]}
+    ],
+    "notes": "TI CD4013B (ti.com/product/CD4013B), datasheet names Q, Q-bar, CLOCK, RESET, DATA, SET. Toggle switch from one button: D1 to nQ1, button into CLK1 through an RC debounce. Tie all inputs of the unused flip-flop (S2, D2, R2, CLK2) to VSS. Outputs give only a few mA: drive LEDs through 1k or more, a relay through a transistor."
+  },
+  {
+    "id": "bc547",
+    "name": "BC547 NPN Transistor (TO-92)",
+    "category": "passive_helper",
+    "provides": ["low_side_switch"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "C", "type": "passive", "number": 1, "note": "Collector: to the load's negative side"},
+      {"name": "B", "type": "passive", "number": 2, "note": "Base: through a resistor (1k-10k) from the driving signal"},
+      {"name": "E", "type": "passive", "number": 3, "note": "Emitter: to GND for a low-side switch"}
+    ],
+    "notes": "onsemi BC547 (TO-92, flat face toward you, leads down: C-B-E). Up to 100 mA collector current and 45 V: switches LEDs, buzzers and small relay coils. Always use a base resistor; put a flyback diode across a relay coil."
+  },
+  {
+    "id": "ldr_5mm",
+    "name": "LDR Photoresistor 5 mm (GL5528)",
+    "category": "sensor",
+    "measures": ["light"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Resistance falls with light: about 8-20 kOhm at 10 lux, about 1 MOhm in the dark (GL5528). Use it in a divider with a fixed resistor or trimmer of similar value; the midpoint voltage goes to a comparator or transistor. Slow (tens of ms): add hysteresis for a clean on/off."
+  },
+  {
+    "id": "resistor",
+    "name": "Resistor (any value, 1/4 W)",
+    "category": "passive_helper",
+    "value_unit": "ohm",
+    "provides": ["series_resistor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Generic resistor: give each BOM instance its value (e.g. '1k', '47k'). 1/4 W: check P = I^2 * R stays well under 0.25 W."
+  },
+  {
+    "id": "capacitor_ceramic",
+    "name": "Ceramic Capacitor (any value)",
+    "category": "passive_helper",
+    "value_unit": "F",
+    "provides": ["capacitor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive"},
+      {"name": "2", "type": "passive"}
+    ],
+    "notes": "Generic non-polarised capacitor (about 10 pF to 1 uF): give each instance its value (e.g. '100nF'). 100 nF across each IC's supply pins is good practice."
+  },
+  {
+    "id": "capacitor_electrolytic",
+    "name": "Electrolytic Capacitor (any value)",
+    "category": "passive_helper",
+    "value_unit": "F",
+    "provides": ["capacitor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "+", "type": "passive", "note": "Longer leg"},
+      {"name": "-", "type": "passive", "note": "Stripe side"}
+    ],
+    "notes": "Generic polarised capacitor (about 1 uF and up): give each instance its value (e.g. '10uF'). The + leg goes to the more positive node; its voltage rating must exceed the supply. Values are +/-20%: timing built on it is approximate."
+  },
+  {
+    "id": "potentiometer",
+    "name": "Potentiometer / Trimmer (any value, as an adjustable resistor or divider)",
+    "category": "passive_helper",
+    "value_unit": "ohm",
+    "provides": ["variable_resistor"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "1", "type": "passive", "number": 1, "note": "End 1"},
+      {"name": "W", "type": "passive", "number": 2, "note": "Wiper"},
+      {"name": "3", "type": "passive", "number": 3, "required": false, "note": "End 2: leave open when the pot is an adjustable resistor"}
+    ],
+    "notes": "Generic pot or trimmer for circuits without a microcontroller: a threshold set-point (ends across the supply, wiper to a comparator input) or an adjustable resistor (one end and the wiper). Give each instance its value (e.g. '10k'). For a microcontroller's analog input use potentiometer_10k."
+  },
+  {
+    "id": "battery_9v",
+    "name": "9 V Battery (PP3) with Snap Clip",
+    "category": "power",
+    "supply_v": [6.5, 9.6],
+    "capacity_mah": 500,
+    "provides": ["battery"],
+    "price_tier": "low",
+    "pins": [
+      {"name": "BAT+", "type": "power_out", "voltage": [6.5, 9.6], "max_current_ma": 100, "note": "Red lead"},
+      {"name": "BAT-", "type": "ground", "note": "Black lead"}
+    ],
+    "notes": "Alkaline PP3: about 9.6 V new, usable down to about 6.5 V, roughly 500 mAh at small loads. Good for 555, comparator and CMOS logic circuits; too weak for motors, relays held on for long, or LED strips. Not for 2-6 V parts (74HC) without a regulator."
+  },
+  {
+    "id": "buzzer_active_5v",
+    "name": "Active Buzzer 5 V (bare, e.g. TMB12A05)",
+    "category": "actuator",
+    "interfaces": ["power"],
+    "supply_v": [4.0, 8.0],
+    "typ_current_ma": 25,
+    "peak_current_ma": 30,
+    "price_tier": "low",
+    "pins": [
+      {"name": "+", "type": "load_plus", "voltage": [4.0, 8.0], "note": "Longer leg / + mark"},
+      {"name": "-", "type": "load_minus"}
+    ],
+    "notes": "Beeps on its own when powered (built-in oscillator): switch it with a transistor or a 555 output, no tone signal needed. Polarised. Rated 5 V; check the label of the exact part (12 V types exist)."
   }
 ]

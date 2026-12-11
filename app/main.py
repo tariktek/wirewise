@@ -214,7 +214,10 @@ def learned_forget(component_id: str, request: Request):
 
 @app.get("/api/pinout/{board_id}")
 def pinout(board_id: str):
-    po = get_catalog().pinout(board_id)
+    """A board's pinout, or for a plan without a board the drawing-only pinout of its middle part
+    (`layout_hub` in the plan: the main IC or the supply)."""
+    catalog = get_catalog()
+    po = catalog.pinout(board_id) or catalog.hub_pinout(board_id)
     if not po:
         raise HTTPException(404, f"No pinout for board '{board_id}'.")
     return po
@@ -222,7 +225,8 @@ def pinout(board_id: str):
 
 def _check_board(req: RecommendRequest) -> None:
     board = req.constraints.board
-    if board and board != "auto" and board not in get_catalog().pinouts:
+    # "none": the user wants a circuit without a microcontroller.
+    if board and board not in ("auto", "none") and board not in get_catalog().pinouts:
         raise HTTPException(422, f"Unknown board '{board}'.")
     if board == "auto":
         req.constraints.board = None

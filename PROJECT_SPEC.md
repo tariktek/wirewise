@@ -62,10 +62,13 @@ wirewise/
 │   ├── pin_allocator.py    # Deterministic pin assignment (mock mode + baseline)
 │   ├── validator.py        # Rule-based BOM validation
 │   ├── wiring_validator.py # Rule-based wiring validation
+│   ├── topology.py         # Plain-circuit topology base: BM25 search, architecture hint, reference circuits
+│   ├── units.py            # Parse and format part values (47k, 4k7, 100nF, 10uF)
 │   ├── exporters.py        # Markdown, Wokwi diagram.json export
 │   └── prompts.py          # System prompt texts
 ├── catalog/
 │   ├── components.json
+│   ├── topologies.json     # plain circuits without a microcontroller (§4.4)
 │   └── pinouts/
 │       ├── esp32_devkitc.json
 │       └── ...             # one file per board and per multi-pin component
@@ -118,16 +121,22 @@ wirewise/
 }
 ```
 
-`category` values: `board`, `sensor`, `actuator`, `display`, `communication`, `power`, `passive_helper`.
+`category` values: `board`, `sensor`, `actuator`, `display`, `communication`, `power`, `passive_helper`,
+`ic` (timers, comparators, logic chips).
 `needs` examples: `["i2s"]`, `["adc"]`, `["external_5v_supply"]`, `["csi"]`.
 
 **Component pin `type` values:**
 `power_in`, `power_out`, `ground`, `digital_in` (component reads it), `digital_out` (component drives it),
-`digital_io`, `analog_out` (component outputs an analog voltage), `pwm_in`, `i2c_sda`, `i2c_scl`,
+`digital_io`, `analog_out` (component outputs an analog voltage), `analog_in` (component reads an analog
+voltage: comparator, 555 TRIG/THRES), `pwm_in`, `i2c_sda`, `i2c_scl`,
 `spi_mosi`, `spi_miso`, `spi_sck`, `spi_cs`, `uart_tx`, `uart_rx`, `onewire`, `i2s_bclk`, `i2s_ws`,
 `i2s_data_in`, `i2s_data_out`, `csi`, `load_plus`, `load_minus`, `not_connected`.
 Optional pin fields: `"output_v": 5.0` (actual logic level the pin drives), `"required": false`,
-`"note": "..."`.
+`"note": "..."`, `"number": 3` (package pin number from the datasheet, shown on the diagram).
+
+**Parametric parts.** The generic `resistor`, `capacitor_ceramic`, `capacitor_electrolytic` and
+`potentiometer` carry `"value_unit": "ohm"` or `"F"`; each BOM line then gives its own `value`
+(`"47k"`, `"4k7"`, `"680"`, `"100nF"`, `"10uF"`, parsed by `app/units.py`).
 
 ### 4.2 Board pinout schema (`catalog/pinouts/<board_id>.json`)
 
@@ -204,9 +213,58 @@ Known pitfalls go into `notes`. Examples:
 - Raspberry Pi has no ADC.
 - Motor/pump loads need a flyback diode if driven via transistor; drivers/relay modules usually include one.
 
+
+### 4.4 Plain-circuit topologies (`catalog/topologies.json`)
+
+Not every request needs a microcontroller: a blinking LED, a night light or a doorbell is a plain circuit
+(555 timer, comparator, CMOS logic, transistor). The topology base holds 30 such circuits written in our
+own words, each with a source URL. The spec writer chooses the architecture from it (§5).
+
+```json
+{
+  "id": "led_blink_555",
+  "title": "Blinking LED: 555 astable",
+  "function": "periodic_led_blinking",
+  "architecture": "mcu_less", "requires_firmware": false,
+  "query_examples": ["blink an LED", "LED yanıp sönsün", "flaşör devresi"],
+  "keywords": ["blink", "flash", "flasher", "yanip", "sonsun", "flasor"],
+  "blocks": ["timer", "output_load", "dc_supply"],
+  "parts": ["ne555", "resistor", "capacitor_electrolytic", "capacitor_ceramic", "led_5mm", "battery_9v"],
+  "part_requests": [],
+  "required_inputs": ["supply_v", "frequency_hz", "duty"],
+  "formula": "f_hz = 1.44 / ((R1 + 2*R2) * C); duty = (R1 + R2) / (R1 + 2*R2)",
+  "design": "...", "constraints": ["..."], "avoid_when": ["..."],
+  "mcu_when": ["patterns, many LEDs with different rhythms, or remote control are wanted"],
+  "checks": ["TIMING_555", "LED_NO_RESISTOR", "LED_OVERCURRENT"],
+  "source": {"url": "https://www.ti.com/product/NE555", "section": "TI NE555 datasheet: astable operation"},
+  "review_status": "draft",
+  "template": {"bom": [...], "wires": ["bat.BAT+ > u1.VCC power", "..."], "power_plan": {"en": "...", "tr": "..."}}
+}
+```
+
+- `parts` names curated catalog ids only. A part only the part finder knows goes in `part_requests`, so a
+  fresh install can still build the circuit.
+- `template` (optional) is a reference circuit: BOM plus `a.pin > b.pin signal` wires. Every template must
+  pass the BOM and wiring validators with no error or warning (tested).
+- `review_status`: `draft` (written, not yet checked by a person), `reviewed`, `rejected`. Rejected
+  records are never offered.
+- Search (`app/topology.py`): BM25 over title, function, keywords and query examples, with Turkish letter
+  folding and a 5-letter stem; at most 4 candidates scoring at least 1.5. No embeddings: the base is small
+  and the search must be deterministic and testable.
+
 ## 5. Generation Pipeline (`app/pipeline.py`)
 
 Generation is done in **two steps**, each with its own tool, validator and repair loop.
+
+**Architecture first.** Before the spec writer runs, `topology_search` looks for plain circuits that fit
+the request and reads what the user asked for: the form's "No board" (`board: "none"`) or words such as
+"without Arduino" / "555" mean `mcu_less`; a named board, WiFi, Bluetooth, a display, an app or anything
+that needs code means `mcu`. The spec writer then sets `architecture` (`mcu` | `mcu_less`), `topology`
+(a candidate id) and `architecture_why`; the user's explicit choice always wins, and the user approves the
+spec in the existing spec pause. An `mcu_less` plan: no board in the BOM (ARCHITECTURE_LOCK keeps a repair
+round from adding one), a battery or adapter (NO_SUPPLY), values on parametric parts, no research step
+(`skipped: mcu_less`), and the diagram puts the main IC in the middle (`layout_hub`, DIP pin order).
+Spec errors: `UNKNOWN_TOPOLOGY` (not a candidate), `ARCHITECTURE_CONFLICT` (a wireless link needs a board).
 Splitting the steps keeps each output small, easier to validate, and easier to repair.
 
 ```
@@ -339,7 +397,11 @@ Pure Python, LLM-independent, fully unit-tested. Every result has `level` (error
 |---|---|---|
 | `UNKNOWN_COMPONENT` | error | `id` not in catalog |
 | `DUPLICATE_INSTANCE_ID` | error | Two components share an `instance_id` |
-| `NO_BOARD` | error | No `board` |
+| `NO_BOARD` | error | No `board` (architecture `mcu`) |
+| `ARCHITECTURE_LOCK` | error | A board in an `mcu_less` plan |
+| `NO_SUPPLY` | error | `mcu_less` plan with no part that has a `power_out` pin |
+| `VALUE_MISSING` | error | Parametric part (`value_unit`) without a `value` |
+| `VALUE_INVALID` | error | `value` is not a resistance / capacitance in the part's unit |
 | `MULTIPLE_BOARDS` | warning | More than one board |
 | `LOGIC_LEVEL_MISMATCH` | warning | Part drives 5V logic, board is 3.3V and not 5V-tolerant, no level shifter/divider in BOM |
 | `I2C_ADDRESS_CONFLICT` | warning | More I2C devices sharing an address pool than available addresses, and no TCA9548A |
@@ -373,9 +435,17 @@ Same output format as the BOM validator.
 | `MISSING_GROUND` | error | A powered component has no GND connection |
 | `MISSING_POWER` | error | A component with `power_in` pins has none connected |
 | `UNCONNECTED_REQUIRED_PIN` | error | A `required` pin is not connected |
-| `FLOATING_GROUND` | error | External supply GND not tied to board GND |
+| `FLOATING_GROUND` | error | External supply GND not tied to board GND; without a board, a part's ground not back on its supply's ground |
 | `RAIL_OVERCURRENT` | warning | Sum of currents on a board rail exceeds its `max_current_ma` |
 | `MISSING_PULLUP` | warning | One-wire / I2C line without pull-up (neither on module nor as a resistor instance) |
+| `LED_NO_RESISTOR` | error | A bare LED (`provides: bare_led`) with no resistor in its path (LEDs in series share one) |
+| `LED_OVERCURRENT` | error | (V − 2.0 V) / R above the LED's `peak_current_ma` |
+| `OUTPUT_OVERLOAD` | error | A `digital_out` with `max_current_ma` wired straight to a load that draws more |
+| `OPEN_COLLECTOR_NO_PULLUP` | warning | No board: a `needs_pullup` output (LM393) with nothing pulling it up |
+| `UNUSED_CMOS_INPUT` | warning | A CMOS chip (`provides: cmos_inputs`) in use with a `digital_in` left open |
+| `FLYBACK_MISSING` | warning | No board: a motor, pump, solenoid or relay coil switched by a transistor/MOSFET without a diode |
+| `TIMING_555` | info | 555 astable frequency and duty, or monostable time, from the parts around it |
+| `TIMING_555_R1` | warning | 555 astable R1 below 1 kΩ |
 
 ## 8. Wiring Diagram (`static/diagram.js`)
 
@@ -504,6 +574,11 @@ heart-rate monitor, remote LoRa sensor, e-paper calendar, aquarium temperature c
   most frequent validator error codes, average cost, average latency
 - Save results to `evals/results/<date>_<mode>.json`
 
+`architecture_cases.json`: 30 cases (10 analog, 10 logic, 10 embedded) with `group`,
+`checks.architecture_one_of` and `checks.topology_one_of`. An accepted plan without a board skips
+`board_one_of` and `wiring_must_have`. The summary adds `unneeded_mcu_rate` (a board where none was
+needed), `missing_mcu_rate` and `wrong_topology`.
+
 Target experiments (results go into the README as a table):
 (a) mock baseline, (b) repair loops off, (c) repair loops on, (d) Haiku vs Sonnet,
 (e) LLM wiring vs hybrid (LLM BOM + deterministic wiring).
@@ -518,6 +593,9 @@ Target experiments (results go into the README as a table):
 - `test_pin_allocator.py`: allocator output passes the wiring validator for every eval scenario's mock BOM.
 - `test_exporters.py`: Markdown contains all connections; Wokwi export is valid JSON and skips unsupported parts.
 - `test_api.py`: with `MOCK_LLM=1`, all endpoints; input limits.
+- `test_plain_circuits.py`: units, topology search and hint, spec architecture checks, the plain-circuit
+  BOM and wiring rules (one positive and one negative each), every reference circuit passes the validators,
+  hub diagram, `board: "none"` end to end.
 - Tests must pass **without an API key** (no test makes real API calls).
 
 ## 14. Development Phases

@@ -123,6 +123,7 @@ export function paginateReport(result: Result, description: string, date: string
       [R.specRows.inputs, (spec.inputs ?? []).join(', ')], [R.specRows.outputs, (spec.outputs ?? []).join(', ')],
       [R.specRows.link, spec.link?.length ? spec.link.map(k => R.links[k] ?? k).join(', ') : R.standalone],
       [R.specRows.power, spec.power ? R.powers[spec.power] ?? spec.power : ''],
+      [R.specRows.architecture, spec.architecture ? [L.ask.archs[spec.architecture], spec.architecture_why].filter(Boolean).join(' · ') : ''],
     ];
     rows.filter(([, value]) => value).forEach(([label, value]) => textBlock(`${label}: ${value}`));
     answers.forEach(a => textBlock(`${R.specRows.answers} · ${a.question} → ${a.answer}`, 'box'));

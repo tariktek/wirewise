@@ -109,6 +109,34 @@ class Catalog:
     def boards(self) -> list[Component]:
         return self.by_category("board")
 
+    def hub_pinout(self, component_id: str) -> BoardPinout | None:
+        """A drawing-only pinout for a part that sits in the middle of a diagram without a board (the main IC
+        of a plain circuit, or its supply). DIP parts keep the package order: pins 1..n/2 down the left,
+        n/2+1..n up the right, each labelled with its real pin number. Never used by the validators."""
+        comp = self.components.get(component_id)
+        if comp is None or not comp.pins or comp.category == "board":
+            return None
+        pins = sorted(comp.pins, key=lambda p: p.number or 0) if all(p.number for p in comp.pins) else comp.pins
+        n = len(pins)
+        left, right = pins[: (n + 1) // 2], pins[(n + 1) // 2:]
+        if all(p.number for p in comp.pins):
+            right = list(reversed(right))
+        caps = {"power_in": ["power"], "power_out": ["power"], "ground": ["ground"]}
+        out = []
+        for side, group in (("left", left), ("right", right)):
+            for k, p in enumerate(group, 1):
+                out.append({"name": p.name, "side": side, "index": k, "number": p.number,
+                            "caps": caps.get(p.type, ["gpio"]), "note": p.note})
+        rails = [{"pin": p.name, "voltage": (max(p.voltage) if p.voltage else None)}
+                 for p in comp.pins if p.type in ("power_in", "power_out")]
+        rails += [{"pin": p.name, "voltage": 0.0} for p in comp.pins if p.type == "ground"]
+        return BoardPinout.model_validate({
+            "board_id": comp.id, "logic_v": 0, "five_v_tolerant": False, "pin_matrix": False, "uart_count": 0,
+            "layout": {"type": "dual_row", "rows": ["left", "right"],
+                       "pins_per_row": {"left": len(left), "right": max(len(right), 1)}},
+            "power_rails": rails, "pins": out, "notes": [],
+        })
+
     # --- board facts derived from the pinout -------------------------------------------------
     def board_facts(self, board_id: str) -> dict:
         po = self.pinouts[board_id]
@@ -136,10 +164,11 @@ class Catalog:
             items.append(d)
         return json.dumps(items, ensure_ascii=False, separators=(",", ":"))
 
-    def wiring_context(self, board_id: str, component_ids: list[str]) -> str:
-        """Full pinouts of the chosen board and parts only, for the Step 2 prompt."""
+    def wiring_context(self, board_id: str | None, component_ids: list[str]) -> str:
+        """Full pinouts of the chosen board and parts only, for the Step 2 prompt. A plan without a board
+        (architecture mcu_less) gets the parts only."""
         data = {
-            "board": self.pinouts[board_id].model_dump(exclude_defaults=True),
+            "board": self.pinouts[board_id].model_dump(exclude_defaults=True) if board_id else None,
             "components": [
                 self.components[cid].model_dump(exclude_defaults=True, exclude={"source"})
                 for cid in dict.fromkeys(component_ids)

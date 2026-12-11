@@ -1,8 +1,8 @@
 """The planning workflow as a LangGraph state graph.
 
-    START ─► spec_designer ─► spec_checks ─┬─► [spec_approval] ─► research_search ─► ...
-                   ▲                       │     (pause)
-                   └──── errors, rounds left┘
+    START ─► topology_search ─► spec_designer ─► spec_checks ─┬─► [spec_approval] ─► research_search ─► ...
+                                       ▲                       │     (pause)
+                                       └──── errors, rounds left┘
 
     ... ─► research_designer ─► research_checks ─┬─► bom_designer ─► bom_checks ─► bom_reviewer ─┬─► ...
                      ▲                          │          ▲  ▲                 │               │
@@ -14,6 +14,11 @@
                                   │  └─ errors ────────┘               │
                                   └──────── "revise", rounds left ─────┘
 
+- `topology_search` (pure Python, app/topology.py) finds circuit topologies that need no microcontroller
+  and reads an explicit architecture from the form or the description. The spec writer is the architect:
+  it chooses `architecture` ("mcu" or "mcu_less") and, for mcu_less, a `topology`. The choice is locked:
+  the BOM checks refuse a board in a mcu_less plan (ARCHITECTURE_LOCK), the researcher is skipped
+  (reason "mcu_less") and the BOM and wiring steps get the topology record as their worked example.
 - A *designer* node asks the model for one tool call (or, offline, runs the keyword BOM / pin allocator).
 - A *checks* node parses the answer and runs the pure-Python validators. Errors go back to the
   designer as a tool error in the same conversation, up to `max_repair_rounds` times.
@@ -47,9 +52,11 @@ from pydantic import ValidationError
 from app import prompts
 from app.catalog import Catalog
 from app.chat_models import TRUNCATED, ChatTool, LLMError, Reply
-from app.mock_llm import mock_bom_for_spec, mock_research, mock_spec
+from app import topology
+from app.mock_llm import detect_lang, mock_bom_for_spec, mock_research, mock_spec
 from app.models import (
-    Bom, Constraints, PartLookup, PartRequest, ProductSpec, Research, Review, StepMeta, ValidationIssue, Wiring, spec_constraints,
+    Bom, Constraints, PartLookup, PartRequest, ProductSpec, Research, Review, StepMeta, TopologyHit, ValidationIssue,
+    Wiring, spec_constraints,
 )
 from app.research import Searcher, SearchError, check_research, drop_unknown_sources, gather
 from app.sourcing import MAX_PART_REQUESTS, find_part
@@ -63,6 +70,9 @@ class PlanState(TypedDict, total=False):
     constraints: dict
     approve: list[str]            # steps that pause for the user ("spec", "bom")
     depth: str                    # "fast" or "detailed" (models.Depth)
+    topology_hits: list[dict]     # TopologyHit per candidate shown to the spec writer
+    arch_requested: str           # "mcu" / "mcu_less" from the form or a word in the description; "" = free
+    arch_reason: str              # the form setting or the word that decided arch_requested
     # one block per step; `<step>` is "spec", "bom" or "wiring"
     spec: dict | None
     spec_reply: dict
@@ -208,6 +218,66 @@ def _board_id(bom: Bom, catalog: Catalog) -> str | None:
     return next((c.id for c in bom.components if (comp := catalog.get(c.id)) and comp.category == "board"), None)
 
 
+def architecture(state: PlanState, catalog: Catalog) -> str:
+    """The plan's architecture: the spec's choice; without a spec (wiring re-plan of an edited BOM) the
+    BOM tells: no board = mcu_less."""
+    spec = _spec(state)
+    if spec is not None:
+        return spec.architecture
+    if state.get("bom"):
+        return "mcu" if _board_id(_bom(state), catalog) else "mcu_less"
+    return "mcu"
+
+
+def _topology_json(state: PlanState) -> str:
+    spec = _spec(state)
+    return topology.record_json(spec.topology) if spec and spec.architecture == "mcu_less" and spec.topology else ""
+
+
+def _nothing_to_wire(bom: Bom, catalog: Catalog) -> bool:
+    """Only clarifying questions so far: no board and no part with pins."""
+    return _board_id(bom, catalog) is None and not any(
+        (comp := catalog.get(c.id)) and comp.pins for c in bom.components)
+
+
+def tidy_spec(state: PlanState, spec: ProductSpec) -> None:
+    """The user's explicit choice (form or description) wins over the model's; mcu keeps no topology."""
+    requested = state.get("arch_requested", "")
+    if requested:
+        spec.architecture = requested
+    if spec.architecture == "mcu":
+        spec.topology = ""
+
+
+def spec_errors(state: PlanState, spec: ProductSpec) -> list[ValidationIssue]:
+    if spec.architecture != "mcu_less":
+        return []
+    issues = []
+    shown = [h["id"] for h in state.get("topology_hits") or []]
+    if topology.get_index().get(spec.topology) is None:
+        issues.append(ValidationIssue(
+            level="error", code="UNKNOWN_TOPOLOGY",
+            message=f"architecture is mcu_less but topology '{spec.topology}' is not a candidate. Use one of "
+                    f"{shown or 'the candidates'}, or choose architecture mcu if none fits."))
+    links = [x for x in spec.link if x != "usb_serial"] or spec.link
+    if links:
+        issues.append(ValidationIssue(
+            level="error", code="ARCHITECTURE_CONFLICT",
+            message=f"link {links} needs a microcontroller: choose architecture mcu, or leave link [] for a "
+                    "circuit that works on its own."))
+    return issues
+
+
+def _offline_wiring(state: PlanState, deps: Deps) -> Wiring:
+    bom = _bom(state)
+    if _board_id(bom, deps.catalog) is not None:
+        return allocate_wiring(bom, deps.catalog, _constraints(state))
+    spec = _spec(state)
+    if spec and spec.topology and topology.has_template(spec.topology):
+        return topology.template_wiring(spec.topology, bom, detect_lang(state.get("description", "") or spec.summary))
+    return Wiring()
+
+
 @dataclass
 class Step:
     name: str                                                   # "spec", "research", "bom" or "wiring"
@@ -255,15 +325,21 @@ def _wiring_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
     bom = _bom(state)
     bom_json = _compact_bom(bom)
     context = deps.catalog.wiring_context(_board_id(bom, deps.catalog), [c.id for c in bom.components])
-    return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state), state.get("description", ""))
+    return prompts.wiring_system(), prompts.wiring_user(bom_json, context, _form(state), state.get("description", ""),
+                                                        _topology_json(state))
 
 
 SPEC_STEP = Step(
     name="spec", tool=prompts.SUBMIT_SPEC, llm=lambda d: d.spec_llm, offline_model="mock",
-    offline=lambda s, d: mock_spec(s["description"], _form(s), d.catalog),
-    conversation=lambda s, d: (prompts.spec_system(), prompts.spec_user(s["description"], _form(s))),
+    offline=lambda s, d: mock_spec(s["description"], _form(s), d.catalog, s.get("arch_requested", "")),
+    conversation=lambda s, d: (prompts.spec_system(), prompts.spec_user(
+        s["description"], _form(s),
+        topology.candidates_json([TopologyHit.model_validate(h) for h in s.get("topology_hits") or []])
+        if s.get("arch_requested") != "mcu" else "",
+        s.get("arch_requested", ""))),
     parse=parse_spec,
-    errors=lambda s, d, spec: [],  # nothing to check beyond the schema yet (reviewers come in Phase 12)
+    errors=lambda s, d, spec: spec_errors(s, spec),
+    tidy=tidy_spec,
 )
 
 RESEARCH_STEP = Step(
@@ -283,23 +359,23 @@ BOM_STEP = Step(
     name="bom", tool=prompts.SUBMIT_BOM, llm=lambda d: d.bom_llm, offline_model="mock",
     offline=lambda s, d: mock_bom_for_spec(s["description"], _spec(s), _form(s), d.catalog),
     conversation=lambda s, d: (prompts.bom_system(d.catalog.prompt_summary()),
-                               prompts.bom_user(s["description"], _form(s), _spec(s), _research(s))),
+                               prompts.bom_user(s["description"], _form(s), _spec(s), _research(s), _topology_json(s))),
     parse=parse_bom,
     # Before the part finder has run (and when it can), an electrical part may not be parked in
     # missing_from_catalog: it has to be requested so the finder looks it up.
-    errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s)).errors
+    errors=lambda s, d, bom: validate_bom(bom, d.catalog, _constraints(s), architecture(s, d.catalog)).errors
     + (unrequested_parts(bom) if d.searcher is not None and not s.get("parts_done") else []),
     escalate=True,
 )
 
 WIRING_STEP = Step(
     name="wiring", tool=prompts.SUBMIT_WIRING, llm=lambda d: d.wiring_llm, offline_model="pin_allocator",
-    offline=lambda s, d: allocate_wiring(_bom(s), d.catalog, _constraints(s)),
+    offline=_offline_wiring,
     conversation=_wiring_conversation,
     parse=parse_wiring,
     errors=lambda s, d, w: validate_wiring(_bom(s), w, d.catalog, _constraints(s)).errors,
     # Only clarifying questions so far: nothing to wire, no model call.
-    skip=lambda s, d: _board_id(_bom(s), d.catalog) is None,
+    skip=lambda s, d: _nothing_to_wire(_bom(s), d.catalog),
     skipped=lambda s: Wiring(),
     hard=lambda s, d: "complex" if wiring_is_hard(_bom(s), d.catalog) else "",
     escalate=True,
@@ -384,7 +460,10 @@ def checks(step: Step, deps: Deps) -> Callable[[PlanState], dict]:
         meta = StepMeta.model_validate(state.get(f"{n}_meta") or {})
         rnd = state.get(f"{n}_round", 0)
         if not reply:  # offline designer or skipped step: nothing to repair
-            return {f"{n}_feedback": "", f"{n}_ok": True}
+            out = {f"{n}_feedback": "", f"{n}_ok": True}
+            if n == "spec" and state.get("spec"):
+                out["spec"] = state["spec"]  # so the progress log reports the offline architect's choice too
+            return out
         best = state.get(n)
         args, error = reply.get("args"), reply.get("error", "")
         feedback, codes = "", []
@@ -433,7 +512,7 @@ def _compact_bom(bom: Bom) -> str:
 def _bom_review_conversation(state: PlanState, deps: Deps) -> tuple[str, str]:
     bom = _bom(state)
     names = ", ".join(f"{c.id} ({c.name})" for c in deps.catalog.components.values())
-    warnings = validate_bom(bom, deps.catalog, _constraints(state)).warnings
+    warnings = validate_bom(bom, deps.catalog, _constraints(state), architecture(state, deps.catalog)).warnings
     return (prompts.bom_review_system(names),
             prompts.bom_review_user(state.get("description", ""), _spec(state), _research(state), _compact_bom(bom),
                                     warnings))
@@ -458,8 +537,8 @@ def _review_skip(stage: str, state: PlanState, deps: Deps) -> str:
         return "offline"
     if stage == "wiring" and deps.wiring_llm is None:
         return "allocator"  # deterministic wiring: nothing for a model to argue with
-    if stage == "wiring" and _board_id(_bom(state), deps.catalog) is None:
-        return "no_board"
+    if stage == "wiring" and _nothing_to_wire(_bom(state), deps.catalog):
+        return "nothing_to_wire"
     if not state.get(f"{stage}_ok"):
         return "checks_failed"  # validators are the hard gate in front of every reviewer
     return ""
@@ -575,10 +654,32 @@ def bom_approval(state: PlanState) -> dict:
     return {"bom": Bom.model_validate(edited).model_dump(mode="json", by_alias=True), "bom_edited": True}
 
 
+def topology_search(deps: Deps) -> Callable[[PlanState], dict]:
+    """Find circuit topologies without a microcontroller for the request, and the architecture the user
+    asked for: the form's board ("none" = no microcontroller, a named board = one) or a word in the text."""
+    def node(state: PlanState) -> dict:
+        board = (state.get("constraints") or {}).get("board") or ""
+        if board == "none":
+            requested, reason = "mcu_less", "form"
+        elif board and board != "auto":
+            requested, reason = "mcu", "form"
+        else:
+            requested, reason = topology.architecture_hint(state.get("description", ""))
+        hits = [] if requested == "mcu" else topology.get_index().search(state.get("description", ""))
+        return {"topology_hits": [h.model_dump() for h in hits], "arch_requested": requested, "arch_reason": reason}
+
+    node.__name__ = "topology_search"
+    return node
+
+
 def research_search(deps: Deps) -> Callable[[PlanState], dict]:
     def node(state: PlanState) -> dict:
         if _fast(state):
             return {"research_hits": [], "research_skipped": "fast_mode"}
+        spec = _spec(state)
+        if spec is not None and spec.architecture == "mcu_less":
+            # A plain circuit: product research would only add features a microcontroller design has.
+            return {"research_hits": [], "research_skipped": "mcu_less"}
         if deps.research_llm is None:  # offline researcher: reads the spec, needs no search
             return {"research_hits": [], "research_skipped": ""}
         if deps.searcher is None:
@@ -617,6 +718,7 @@ def build_graph(deps: Deps, checkpointer: Any = None):
         g.add_node(f"{step.name}_designer", designer(step, deps))
         g.add_node(f"{step.name}_checks", checks(step, deps))
         g.add_edge(f"{step.name}_designer", f"{step.name}_checks")
+    g.add_node("topology_search", topology_search(deps))
     g.add_node("spec_approval", spec_approval)
     g.add_node("research_search", research_search(deps))
     g.add_node("bom_reviewer", reviewer("bom", deps))
@@ -624,8 +726,9 @@ def build_graph(deps: Deps, checkpointer: Any = None):
     g.add_node("bom_approval", bom_approval)
     g.add_node("parts_finder", parts_finder(deps))
     # A request that already carries a BOM (the user edited it) only needs the wiring.
-    g.add_conditional_edges(START, lambda s: "wiring_designer" if s.get("bom") else "spec_designer",
-                            ["spec_designer", "wiring_designer"])
+    g.add_conditional_edges(START, lambda s: "wiring_designer" if s.get("bom") else "topology_search",
+                            ["topology_search", "wiring_designer"])
+    g.add_edge("topology_search", "spec_designer")
     after_spec = lambda s: "spec_approval" if "spec" in (s.get("approve") or []) else "research_search"  # noqa: E731
     g.add_conditional_edges("spec_checks", _again(SPEC_STEP, after_spec),
                             ["spec_designer", "spec_approval", "research_search"])

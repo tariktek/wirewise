@@ -80,6 +80,12 @@ def desk_events(events: Iterator[dict], resumed: bool = False) -> Iterator[dict]
                        found=event.get("found") or [], failed=event.get("failed") or [])
         elif node == "research_search":
             yield _log("info", "searched", node=node, hits=event.get("hits", 0))
+        elif node == "topology_search":
+            yield _log("info", "topologies", node=node, topologies=event.get("topologies") or [],
+                       requested=event.get("requested", ""))
+        elif node == "spec_checks" and event.get("architecture"):
+            yield _log("ok", "architecture", step=step, node=node, architecture=event["architecture"],
+                       topology=event.get("topology", ""))
         elif node.endswith("_checks"):
             yield _log("ok", "checked", step=step, node=node)
         elif node.endswith("_reviewer"):
