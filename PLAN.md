@@ -3,6 +3,11 @@
 Phases follow [PROJECT_SPEC.md §14](PROJECT_SPEC.md). Tick items as they land; each phase ends with
 `pytest` green. Notes record decisions that are not in the spec.
 
+## Top priority: beat plain ChatGPT and Claude (2026-12-12)
+
+Plain chat answers beat Wirewise on the same prompt. Diagnosis, phases, gates and checkboxes:
+[docs/BENCHMARK_PLAN.md](docs/BENCHMARK_PLAN.md). PCB and code design wait for its Gate 3.
+
 ## Maker Desk UI — ui-redesign branch
 
 - [x] React 18 + TypeScript + Vite shell and prototype glass panels, status and ornament menu
