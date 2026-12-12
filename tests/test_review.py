@@ -1,6 +1,7 @@
 """Reviewers and approval 2 (Phase 12) with fake chat models: no network, no API key."""
 
 import json
+import time
 
 from langchain_core.messages import ToolMessage
 
@@ -127,6 +128,19 @@ def test_bom_approval_pauses_with_a_partial_plan_and_wires_the_edited_bom():
     result = events[-1]["data"]
     assert "ssd1306_oled" not in [c["id"] for c in result["bom"]["components"]] and result["wiring"]["connections"]
     assert not any("oled" in json.dumps(c) for c in result["wiring"]["connections"])
+
+
+def test_bom_approval_waits_for_a_slow_checkpoint_save(monkeypatch):
+    put = pipeline.THREADS.saver.put
+
+    def slow_put(*args, **kwargs):
+        time.sleep(0.02)
+        return put(*args, **kwargs)
+
+    monkeypatch.setattr(pipeline.THREADS.saver, "put", slow_put)
+    pause = list(pipeline.plan_events("Weather station with a BME280", Constraints(), ["bom"],
+                                      generator=pipeline.Generator(), catalog=CAT))[-1]
+    assert pause["stage"] == "bom" and pause["data"]["bom"]["components"]
 
 
 def test_both_approvals_in_one_plan():

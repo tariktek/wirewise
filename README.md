@@ -350,7 +350,7 @@ npm --prefix frontend run build
 npm --prefix frontend test                               # Chrome, mock backend on port 8765
 ```
 
-The 672 Python tests never call a real API: they use mock mode and fake clients, and need no key. Every
+The Python tests never call a real API: they use mock mode and fake clients, and need no key. Every
 validator rule has a positive and a negative test. `tests/test_layout.py` runs the diagram's layout
 checks in Node.js over every eval case and every board; it is skipped when Node is not installed.
 

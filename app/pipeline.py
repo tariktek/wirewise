@@ -268,7 +268,10 @@ def _stream(graph: Any, graph_input: Any, config: dict | None, state: dict,
     """Yield one progress event per node and keep `state` up to date. Stops at an interrupt and yields
     {"type": "interrupt", "value": ...}."""
     modes = ["updates", "tasks"] if snapshots else "updates"
-    for streamed in graph.stream(graph_input, config, stream_mode=modes):
+    # A plan with a thread is read back (`get_state`) the moment it pauses. LangGraph saves checkpoints in the
+    # background by default, so on a slow machine that read could come before the save: wait for each one.
+    durable = {"durability": "sync"} if config else {}
+    for streamed in graph.stream(graph_input, config, stream_mode=modes, **durable):
         if snapshots:
             mode, chunk = streamed
             if mode == "tasks":
