@@ -29,9 +29,9 @@ output validation, multi-step generation, agent/repair loops, evals, cost and la
 | Layer | Choice |
 |---|---|
 | Backend | Python 3.11+, FastAPI, Uvicorn |
-| LLM | Anthropic Python SDK (`anthropic`) |
+| Workflow | LangGraph state graph, LangChain chat models (`ChatAnthropic`; `ChatOpenAI` for OpenAI-compatible endpoints) |
 | Data validation | Pydantic v2 |
-| Frontend | Single page: `static/index.html` + vanilla JS + CSS (no framework) |
+| Frontend | Maker Desk: React 18 + Vite + TypeScript in `frontend/` ([UI_SPEC.md](UI_SPEC.md)); the earlier single page stays at `static/index.html` |
 | Wiring diagram | Hand-rendered **SVG** generated in JS from the wiring JSON (no external diagram library) |
 | Catalog | `catalog/components.json` + `catalog/pinouts/*.json` (no database) |
 | Tests | pytest, httpx (FastAPI TestClient) |
@@ -54,42 +54,39 @@ Language: code, comments and docs in English. The model answers in the **languag
 wirewise/
 ├── app/
 │   ├── main.py             # FastAPI app, endpoints, static files
+│   ├── settings.py         # Settings from the environment
 │   ├── models.py           # Pydantic schemas (Component, Pin, Bom, Wiring, responses...)
-│   ├── catalog.py          # Catalog + pinout loading and lookup
-│   ├── llm.py              # Claude calls, tool schemas, repair loops
-│   ├── pipeline.py         # Orchestrates: BOM -> validate -> wiring -> validate
-│   ├── mock_llm.py         # Keyword-based fake BOM (offline dev + baseline)
-│   ├── pin_allocator.py    # Deterministic pin assignment (mock mode + baseline)
+│   ├── catalog.py          # Curated + learned parts, pinouts, prompt summary (BM25 focus)
+│   ├── graph.py            # LangGraph workflow: designers, checks, reviewers, approvals
+│   ├── pipeline.py         # Runs the graph, builds the response, paused plans
+│   ├── chat_models.py      # LangChain chat models, strong-model routing
+│   ├── prompts.py          # System prompts and tool schemas
+│   ├── topology.py         # Plain-circuit library: BM25 search, architecture hint, reference circuits
+│   ├── research.py         # Tavily web search, cached
+│   ├── sourcing.py         # Part finder: learns missing parts from pinout pages
 │   ├── validator.py        # Rule-based BOM validation
 │   ├── wiring_validator.py # Rule-based wiring validation
-│   ├── topology.py         # Plain-circuit topology base: BM25 search, architecture hint, reference circuits
+│   ├── devices.py          # Checks for projects of separate devices
+│   ├── mock_llm.py         # Keyword-based spec + BOM (offline dev + baseline)
+│   ├── pin_allocator.py    # Deterministic pin assignment (mock mode + baseline)
 │   ├── units.py            # Parse and format part values (47k, 4k7, 100nF, 10uF)
-│   ├── exporters.py        # Markdown, Wokwi diagram.json export
-│   └── prompts.py          # System prompt texts
+│   ├── desk_stream.py      # Named events for the Maker Desk (?format=desk)
+│   ├── usage.py            # Public-site limits, visitor address, run log
+│   └── exporters.py        # Markdown, Wokwi diagram.json export
 ├── catalog/
-│   ├── components.json
+│   ├── components.json     # curated parts
 │   ├── topologies.json     # plain circuits without a microcontroller (§4.4)
-│   └── pinouts/
-│       ├── esp32_devkitc.json
-│       └── ...             # one file per board and per multi-pin component
-├── static/
-│   ├── index.html
-│   ├── diagram.js          # SVG wiring diagram renderer
-│   └── styles.css
-├── evals/
-│   ├── cases.json
-│   └── run_evals.py
-├── tests/
-│   ├── test_catalog.py
-│   ├── test_validator.py
-│   ├── test_wiring_validator.py
-│   ├── test_pin_allocator.py
-│   ├── test_exporters.py
-│   └── test_api.py
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+│   ├── pinouts/            # one file per board
+│   ├── learned/            # parts learned from the web, with their sources
+│   └── seed/               # list of parts to learn, and progress
+├── frontend/               # Maker Desk (React); tests/ holds the Playwright tests
+├── static/                 # diagram.js (SVG renderer), the earlier page, privacy page
+├── scripts/                # seed_catalog.py, learn_part.py
+├── evals/                  # case files, run_evals.py, Excel exports, results/
+├── tests/                  # pytest; js/ checks the diagram layout in Node
+├── docs/                   # screenshots, BENCHMARK_PLAN.md
+├── Dockerfile
+└── .github/workflows/      # tests, mock evals, builds
 ```
 
 ## 4. Component Catalog
@@ -180,6 +177,9 @@ Each board has a full pinout, describing **physical header position** (for drawi
 > `price_tier` (low/medium/high) is used instead of prices because prices change quickly.
 
 ### 4.3 Starter catalog (at least these parts)
+
+The minimum set the project started with. The catalog has grown since (102 curated and 234 learned parts on
+2026-12-12); `catalog/components.json` and `catalog/learned/components.json` are the current lists.
 
 **Boards (each needs a full pinout file):** ESP32-DevKitC, ESP32-S3-DevKitC-1, ESP32-CAM (AI-Thinker),
 Raspberry Pi Pico W, Arduino Uno R4 WiFi, Arduino Nano (ATmega328P), Raspberry Pi 5 (40-pin header),
@@ -284,13 +284,16 @@ wiring_validator.py ──(errors?)──► repair (max N rounds)
 response: BOM + wiring + validation results + meta
 ```
 
-### 5.1 LLM approach (`app/llm.py`)
-- The catalog is small (~60 parts), so for Step 1 the **whole catalog summary** (without pin details)
-  is placed in the system prompt as compact JSON. (Retrieval is a later upgrade if the catalog grows.)
+### 5.1 LLM approach (`app/graph.py`, `app/chat_models.py`)
+- The workflow is a LangGraph state graph. Around the two steps above it adds the spec writer, web research,
+  the part finder, two reviewers and the optional approval pauses; the README draws the full graph.
+- For Step 1 the system prompt carries the boards, the curated helpers and the parts that fit the request in
+  full, and every other part as one `id: name` line (`Catalog.prompt_summary(focus)`, BM25).
 - For Step 2, only the **full pinouts of the selected board and components** are sent.
-- Output is **structured output forced via tool use**:
-  `tool_choice={"type": "tool", "name": "submit_bom"}` / `"submit_wiring"`.
-- The catalog text is identical on every request, so use **prompt caching** (`cache_control` on the system block).
+- Output is **structured output via tool use** (`submit_spec`, `submit_research`, `submit_bom`,
+  `submit_wiring`, `submit_review`). The tool is asked for, not forced: Claude 5.5 models refuse a forced
+  `tool_choice`. An answer without the tool call is a repair round.
+- Use **prompt caching** (`cache_control` on the catalog system block).
 
 ### 5.2 `submit_bom` tool schema
 ```json
@@ -529,10 +532,16 @@ is generated from it (power off first; GND first; then power; then signals; chec
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/` | `static/index.html` |
+| GET | `/` | The Maker Desk build; `static/index.html` when there is no build |
 | GET | `/api/catalog` | Full catalog (filter: `?category=sensor`) |
 | GET | `/api/pinout/{board_id}` | Board pinout |
+| GET | `/api/learned` | Learned parts |
+| POST | `/api/learned/{component_id}/verify` | `{"verified": bool}`; localhost or `CATALOG_EDIT_TOKEN` |
+| DELETE | `/api/learned/{component_id}` | Delete a learned part; same permission |
 | POST | `/api/recommend` | Body: `{"description": "...", "constraints": {"wireless": "wifi", "battery_powered": true, "budget": "low", "board": "esp32_devkitc"}}` (constraints optional; `board` forces a board). Runs BOM + wiring. |
+| POST | `/api/recommend/stream` | Same body, as SSE: one event per graph node, then `result`; `?format=desk` for the desk's named events |
+| POST | `/api/plan` | Same body + `depth`, `approve: ["spec", "bom"]`; SSE, pauses at each listed stage (`interrupt` with a `thread_id`) |
+| POST | `/api/plan/{thread_id}/resume` | `{"spec"}` or `{"bom"}` (edited, or null): continues a paused plan |
 | POST | `/api/wiring` | Body: a BOM → runs only Step 2 (used when the user edits the BOM in the UI) |
 | POST | `/api/validate` | Body: BOM and/or wiring → validation only (no LLM) |
 | POST | `/api/export/{format}` | `markdown` / `wokwi` / `json` |
@@ -569,7 +578,10 @@ Input limits: `description` 10–3000 characters. Simple in-memory per-IP rate l
 `demo_only`. Plan responses carry `X-Run-Id` and `X-Plans-Left`. With `COLLECT_RUNS=1` each plan and vote is
 appended to `runs.jsonl` with a hashed visitor id (no raw address).
 
-## 11. Frontend (`static/index.html`)
+## 11. Frontend
+
+The main UI is the **Maker Desk** (`frontend/`, served at `/`), specified in [UI_SPEC.md](UI_SPEC.md). The rest
+of this section describes the earlier page, still served at `/static/index.html`.
 
 Single page, no framework, language toggle (EN / TR).
 - Large text area + "Generate" button + a few example project buttons (click fills the text area).
@@ -624,6 +636,9 @@ heart-rate monitor, remote LoRa sensor, e-paper calendar, aquarium temperature c
 `checks.architecture_one_of` and `checks.topology_one_of`. An accepted plan without a board skips
 `board_one_of` and `wiring_must_have`. The summary adds `unneeded_mcu_rate` (a board where none was
 needed), `missing_mcu_rate` and `wrong_topology`.
+
+Other case files: `board_choice_cases.json` (8: drones, rovers, STM32), `multi_device_cases.json` (7) and
+`hobby_cases.json`, `hobby_cases_2.json`, `hobby_cases_3.json` (50 each).
 
 Target experiments (results go into the README as a table):
 (a) mock baseline, (b) repair loops off, (c) repair loops on, (d) Haiku vs Sonnet,

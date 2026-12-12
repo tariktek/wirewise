@@ -9,8 +9,14 @@ catalog of real pinouts and sends any errors back to the model to fix.
 Not every idea needs a microcontroller. "Make an LED blink" or "a night light that turns on in the dark"
 gets a plain circuit (555 timer, comparator, CMOS logic, transistor) from a library of 30 circuit
 topologies; a board with code is chosen only when the job needs one (WiFi, a display, an app, patterns).
+Bigger ideas work too: a transmitter and its receiver are planned as separate devices, and a drone gets a
+flight controller (Pixhawk 6C), with a Raspberry Pi 5 beside it when it has to see.
 
-![Maker Desk after a greenhouse project: the agents' steps on the left and on the monitor, the 3D preview on the right, the printed report in the printer](docs/screenshot.png)
+![Maker Desk after the greenhouse demo: the project panel on the left, the agents' log on the monitor, the schematic preview on the right and the printed report in the printer](docs/screenshot.png)
+
+| The landing page | The printed report |
+|---|---|
+| ![Landing page: "Describe the idea. The desk wires it."](docs/landing.png) | ![First page of the A4 report: the full schematic, with a PDF download button](docs/report.png) |
 
 ## Quick start
 
@@ -30,12 +36,12 @@ With no key in `.env`, the app runs in **mock mode**. A keyword-based parts pick
 deterministic pin allocator stand in for the model, so you can try everything offline and for free.
 
 The Maker Desk interface follows [UI_SPEC.md](UI_SPEC.md) and [ui-prototype.html](ui-prototype.html):
-the workbench is rendered once, glass panels show live agent progress and a rotatable project model,
-and the printer opens a paginated A4 report with PDF download. Unknown parts have labeled generic
-models. The schematic reuses the existing pin-level SVG renderer. PCB design is a future feature.
-The desk monitor shows real agent starts, elapsed time and live results. The oscilloscope's two
-demonstration signals animate in a separate 2D layer at 20 fps, without rerendering the workbench;
-animation pauses in hidden tabs, on mobile and when reduced motion is requested.
+the workbench is rendered once, the monitor is a terminal with the agents' live log, a glass panel shows
+the schematic, and the printer opens a paginated A4 report with PDF download. The schematic reuses the
+pin-level SVG renderer. The 3D and PCB views and the firmware ("code folder") are marked as coming soon.
+The oscilloscope's two demonstration signals animate in a separate 2D layer, without rerendering the
+workbench; the animation pauses when a panel covers it, in hidden tabs, on mobile and when reduced
+motion is requested.
 
 For frontend development, run `npm --prefix frontend run dev` alongside the Python server and open
 `http://127.0.0.1:5173`. Vite proxies API and schematic requests to port 8000. Rebuild after frontend
@@ -65,20 +71,23 @@ flowchart LR
   S0 --> W
   A --> W[Web research: Tavily search<br>+ Claude lists must-have features<br>tool submit_research]
   W --> S1[Step 1: Claude picks parts<br>tool submit_bom]
-  S1 --> V1{BOM validator<br>19 checks}
+  S1 --> V1{BOM validator<br>19 rules}
   V1 -- errors --> S1
+  V1 -. parts the catalog lacks .-> F[Part finder reads pinout pages<br>code checks every quoted pin]
+  F --> S1
   V1 -- ok --> RV1[Claude reviews the parts<br>vs request, spec, features]
   RV1 -- major issue --> S1
   RV1 -. optional .-> A2[You approve or edit the parts]
   RV1 --> S2
   A2 --> S2[Step 2: Claude wires them<br>tool submit_wiring<br>+ chosen parts' pinouts]
-  S2 --> V2{Wiring validator<br>33 checks}
+  S2 --> V2{Wiring validator<br>34 rules}
   V2 -- errors --> S2
   V2 -- ok --> RV2[Claude reviews the wiring]
   RV2 -- major issue --> S2
   RV2 --> R[BOM + wiring + issues]
   R --> UI[Web page: diagram, tables,<br>power budget, exports]
-  C[(catalog/<br>58 parts, 8 board pinouts)] -.-> S1 & V1 & S2 & V2
+  C[(catalog/<br>102 curated + 234 learned parts<br>11 board pinouts)] -.-> S1 & V1 & S2 & V2
+  F -.-> C
 ```
 
 - **Spec first.** A product spec (what the device is, how it is used and powered, how it connects,
@@ -97,7 +106,14 @@ flowchart LR
   3 model requests. Detailed mode adds the web research and both reviewers: about 6–9 requests and 2
   searches. You pick one on the page, or send `depth` in the API request.
 - **The catalog is the ground truth.** Validators reject any part id or pin name that is not in
-  `catalog/`. Board pinouts follow the official header layouts.
+  `catalog/`. Board pinouts follow the official header layouts. 102 parts are curated by hand; 234 more
+  were learned from pinout pages and datasheets, every pin quoted from its source. Learned parts stay
+  marked unverified until a person checks them, and none has been checked yet.
+- **Missing parts are looked up.** When a plan needs an electrical part the catalog lacks, the part finder
+  reads its pinout page, code checks the quotes, and the parts designer can then use it.
+- **Separate devices.** A transmitter and receiver, a remote and its car or a node and its gateway are each
+  checked as their own plan, plus rules between them (no wire across devices, radios that match). One
+  device may also hold a companion computer next to its main board.
 - **Repair loop.** Validator errors go back to the model as tool errors, for up to
   `MAX_REPAIR_ROUNDS` (default 2) rounds per step.
 - **Validators** check, among other things: missing power or ground, 5V signals on 3.3V pins,
@@ -109,9 +125,11 @@ flowchart LR
 
 Code map: `app/graph.py` (the LangGraph workflow: designer and checks nodes, repair loops),
 `app/pipeline.py` (runs the graph, builds the response), `app/chat_models.py` (LangChain chat models),
-`app/prompts.py` (prompts and tool schemas), `app/validator.py` and `app/wiring_validator.py`
-(rules), `app/pin_allocator.py` (deterministic wiring), `app/research.py` (Tavily search, cache and
-checks), `app/exporters.py`, `frontend/src/` (React, Three.js, live progress and paginated PDF), and
+`app/prompts.py` (prompts and tool schemas), `app/topology.py` (plain-circuit library search),
+`app/validator.py`, `app/wiring_validator.py` and `app/devices.py` (rules), `app/pin_allocator.py`
+(deterministic wiring), `app/research.py` (Tavily search, cache and checks), `app/sourcing.py` (part
+finder), `app/desk_stream.py` (events for the desk), `app/usage.py` (public-site limits),
+`app/exporters.py`, `frontend/src/` (React, Three.js, live progress and paginated PDF), and
 `static/diagram.js` (the SVG diagram that checks its own layout).
 [PROJECT_SPEC.md](PROJECT_SPEC.md) has the backend specification; [UI_SPEC.md](UI_SPEC.md) describes the UI.
 
@@ -121,7 +139,8 @@ The workflow is a `StateGraph` built in [app/graph.py](app/graph.py). These are 
 
 ```mermaid
 flowchart TD
-  START((start)) -->|new plan| spec_designer
+  START((start)) -->|new plan| topology_search
+  topology_search --> spec_designer
   START -->|BOM edited in the page| wiring_designer
   spec_designer --> spec_checks
   spec_checks -->|errors, rounds left| spec_designer
@@ -132,6 +151,9 @@ flowchart TD
   research_checks -->|errors, rounds left| research_designer
   research_checks --> bom_designer --> bom_checks
   bom_checks -->|errors, rounds left| bom_designer
+  bom_checks -->|parts to look up| parts_finder
+  parts_finder -->|found or refused| bom_designer
+  parts_finder --> bom_reviewer
   bom_checks --> bom_reviewer
   bom_reviewer -->|major issue, rounds left| bom_designer
   bom_reviewer -->|approve has bom| bom_approval[[bom_approval<br>interrupt]]
@@ -144,6 +166,8 @@ flowchart TD
   wiring_reviewer --> END((end))
 ```
 
+- **Circuit library first.** `topology_search` offers plain circuits that fit the request and reads whether
+  the user asked for a board or for none. The spec writer then picks the architecture; the user's choice wins.
 - **One step = designer + checks.** Four steps (`spec`, `research`, `bom`, `wiring`) share two node
   factories. A *designer* makes one tool call (`submit_spec`, `submit_research`, `submit_bom`,
   `submit_wiring`); its *checks* node parses the answer into Pydantic models and runs the pure-Python
@@ -174,13 +198,14 @@ flowchart TD
 
 The Maker Desk (`/`) is a workbench where the agents do the work in front of you:
 
+- **Landing page:** "Try the demo" pulls the camera back from the monitor to the desk and opens the live
+  planner. The page opens in English; Turkish is one click away.
 - **Ask first:** describe the project (WiFi, battery and low-budget chips add constraints). When the
   spec writer needs more, its questions appear in the panel; answer them or go on with its assumptions.
-- **The monitor** draws the agent flow live: spec → research → parts → wiring → output. The working
-  agent pulses, a step sent back by the checks or a reviewer shows ↺ with its round count, skipped
-  agents are greyed, and the agent log scrolls below.
-- **Project preview:** a 3D breadboard model built from the parts list and every connection (unknown
-  parts get a labelled generic module), and the pin-level schematic with zoom and click-to-trace.
+- **The monitor** is a terminal: the running agent and its elapsed time in the title bar, then one line per
+  event, such as checks passed, repairs sent back, skipped agents and parts found on the web.
+- **Project preview:** the pin-level schematic with zoom and click-to-trace, one tab per device when the
+  project has several. The 3D and PCB views are marked "Soon".
 - **The printer** hands out an A4 report: the full schematic, the parts list, the connection table
   with wire colours, warnings and repairs, power plan, assembly order, firmware pin map and what each
   agent did. Download it as a PDF.
@@ -243,24 +268,38 @@ series on that wire.
 | Method | Path | |
 |---|---|---|
 | GET | `/api/health` | Mode (mock or live) and model |
+| GET | `/api/usage` | Plans left today, demo-only mode, whether plans are kept |
 | GET | `/api/catalog?category=` | Catalog parts |
 | GET | `/api/pinout/{board_id}` | Board pinout |
+| GET | `/api/learned` | Parts learned from the web |
+| POST | `/api/learned/{component_id}/verify` | `{verified}`: mark a learned part as checked (this machine, or `CATALOG_EDIT_TOKEN`) |
+| DELETE | `/api/learned/{component_id}` | Delete a learned part (same permission) |
 | POST | `/api/recommend` | `{description, constraints, depth}` → spec, research, reviews, BOM, wiring, validation, meta. `depth` is `fast` or `detailed` (default) |
 | POST | `/api/recommend/stream` | Same, as Server-Sent Events: one `progress` event per graph node, then `result` |
 | POST | `/api/plan` | Step by step (SSE): `{description, constraints, depth, approve: ["spec", "bom"]}` pauses at each listed stage with an `interrupt` event carrying `thread_id`, `stage` and the spec (stage `spec`) or the plan so far (`data`, stage `bom`) |
 | POST | `/api/plan/{thread_id}/resume` | `{spec}` or `{bom}` (edited, or `null` to keep it) → continues the paused plan (SSE). Paused plans expire after an hour |
 | POST | `/api/wiring` | `{bom, constraints, depth}`: re-plan the wiring for an edited BOM |
 | POST | `/api/validate` | Validate your own BOM and/or wiring |
-| POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response |
+| POST | `/api/export/{markdown,json,wokwi}` | Exports of a `/api/recommend` response (`?device=` picks one device for Wokwi) |
+| POST | `/api/feedback` | 👍/👎 on a finished plan, when the site collects runs |
+
+Add `?format=desk` to the two streaming endpoints and to the resume for the Maker Desk's named events.
 
 Interactive docs: `/docs`.
 
 ## Evals
 
-The suite has 22 scenarios: 8 in Turkish, three vague requests that should produce questions, one
-prompt injection, and one board constraint. Each case checks the board, the required and forbidden
-parts, the validator errors, key wires (for example "the DHT22 data pin reaches a GPIO"), the
-answer language and the safety warnings.
+Seven case files, 217 scenarios in English and Turkish. Each case checks the board or the absence of one,
+the required and forbidden parts, the validator errors, key wires (for example "the DHT22 data pin
+reaches a GPIO"), the answer language and the safety warnings.
+
+| File in `evals/` | Cases | What it covers |
+|---|---|---|
+| `cases.json` | 22 | The core set: vague requests, a prompt injection, a board constraint |
+| `architecture_cases.json` | 30 | Plain circuit or microcontroller? |
+| `board_choice_cases.json` | 8 | Drones, rovers and STM32 |
+| `multi_device_cases.json` | 7 | Separate devices, and a drone with a companion computer |
+| `hobby_cases.json`, `_2`, `_3` | 50 each | Hobby projects from easy to hard; the third set is hard on purpose |
 
 ```bash
 python evals/run_evals.py --mode mock                     # baseline, no API calls
@@ -268,6 +307,7 @@ python evals/run_evals.py --mode llm                      # model from .env
 python evals/run_evals.py --mode llm --no-repair          # repair loop off
 python evals/run_evals.py --mode all --delay 5            # mock + llm + hybrid; --delay for free tiers
 python evals/run_evals.py --mode llm --depth both         # fast and detailed side by side
+python evals/run_evals.py --mode mock --cases evals/architecture_cases.json
 ```
 
 Each run records the depth, the model requests per case (`calls`) and the reviewers' verdicts.
@@ -275,19 +315,32 @@ Each run records the depth, the model requests per case (`calls`) and the review
 
 Results are saved to `evals/results/`.
 
-| Run | Cases | Pass | First try | Wiring valid | Avg repair rounds | Avg latency |
-|---|---|---|---|---|---|---|
-| Mock, fast (keyword BOM + allocator) | 22 | 21 / 22 | 96% | 100% | 0 | < 0.1 s |
-| Mock, detailed | 22 | 21 / 22 | 96% | 100% | 0 | < 0.1 s |
-| gemini-2.5-flash, repair on (smoke run, before the spec step) | 4 | 4 / 4 | 75% | 100% | 0.25 | 6.2 s |
+**Claude Haiku 5.5** (detailed mode, no strong model, 2026-12-09, about $0.02 a plan):
 
-In mock mode the two depths pass the same cases: the offline researcher only restates the spec, and
-there are no reviewers offline. The difference shows in live runs, which are still to come.
+| Set | Pass | Final wiring valid |
+|---|---|---|
+| Hobby set 1, first run | 37 / 50 | 88% |
+| Hobby set 1, after fixes, failed cases run again | 47 / 50 | 94% |
+| Hobby set 2, first run | 35 / 50 | 80% |
+| Hobby set 2, same answers, after three checks were widened for valid designs | 38 / 50 | 80% |
 
-The one mock failure is a keyword miss ("soil temperature" over LoRa does not pull in a DS18B20).
-The Gemini smoke run shows the repair loop working: in the LoRa case the first wiring used an
-unknown instance id, and one repair round fixed it. Full runs comparing Claude models, repair on
-and off, and LLM against allocator wiring are still to come.
+The 47 / 50 is a development score: the fixes came from that set's own failures. Set 2, which was new at
+the time, is the fairer number. Set 3 and the architecture, board-choice and multi-device sets have not
+been run on a live model yet.
+
+**Mock mode** (keyword planner and pin allocator, no model, 2026-12-12). It is the offline baseline, so the
+harder sets are expected to fail often:
+
+| Set | Pass | Wiring valid |
+|---|---|---|
+| Core | 21 / 22 | 100% |
+| Architecture | 20 / 30 | 100% |
+| Board choice | 7 / 8 | 100% |
+| Multi-device | 7 / 7 | 100% |
+| Hobby 1 / 2 / 3 | 25 / 15 / 12 of 50 | 98% / 98% / 96% |
+
+These sets measure whether a plan passes Wirewise's own checks, not whether it is the best design. The next
+step is a blind comparison with general chat assistants: [docs/BENCHMARK_PLAN.md](docs/BENCHMARK_PLAN.md).
 
 ## Tests
 
@@ -297,7 +350,7 @@ npm --prefix frontend run build
 npm --prefix frontend test                               # Chrome, mock backend on port 8765
 ```
 
-The tests never call a real API: they use mock mode and fake clients, and need no key. Every
+The 672 Python tests never call a real API: they use mock mode and fake clients, and need no key. Every
 validator rule has a positive and a negative test. `tests/test_layout.py` runs the diagram's layout
 checks in Node.js over every eval case and every board; it is skipped when Node is not installed.
 

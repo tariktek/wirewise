@@ -3,6 +3,16 @@
 > Give Claude Code this file together with `ui-prototype.html`.
 > Start with: "Read UI_SPEC.md and ui-prototype.html. Implement Phase U1."
 
+> **Changed since this spec was written (state on 2026-12-12).** Where they differ, this list wins; the details
+> are in [PLAN.md](PLAN.md), "Maker Desk UI".
+> - The page opens on a landing page on the monitor; the camera then pulls back to the desk (`Intro.tsx`).
+> - The preview panel shows the schematic. The 3D model (§7) and PCB tabs are marked "coming soon", the panel
+>   starts closed, and the wire colour legend is gone.
+> - The monitor is a terminal with the agents' log. The left panel's step list shows only on phones.
+> - The spec writer's questions and the parts approval pause the run (`/api/plan`), which §6 does not list.
+> - The monitor and paper are drawn on all four projected corners (`scene/quad.ts`), not three.
+> - The fonts are bundled, and every string is in English and Turkish (`i18n.ts`).
+
 ## 0. What this is
 
 `ui-prototype.html` is a **working visual prototype** of the product's front end. It is the

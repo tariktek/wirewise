@@ -53,6 +53,9 @@ Plain chat answers beat Wirewise on the same prompt. Diagnosis, phases, gates an
   `.dockerignore`, GitHub Actions (pytest, mock evals, frontend build, image build).
 - [x] The notice shows only before a run; `/?demo=1` replays an English or Turkish recording to match the page.
 - [x] README: new screenshot of the desk, the Maker Desk features, the classic page at `/static/index.html`.
+- [x] Docs refresh before the move to the `maker-desk-v2` repo (2026-12-12): new desk, landing and report
+  screenshots, README counts, graph, API and eval tables, PROJECT_SPEC folders / LLM approach / API,
+  UI_SPEC list of what changed.
 - [x] New desk background from the user's updated prototype (now `ui-prototype.html`): closer camera, a laptop
   on a stand showing the code folder ("coming soon"), a 3D printer mid-print, the scope, soldering station and
   paper printer moved. The laptop and printer screens are worded in en/tr and redrawn on a language change;
@@ -733,7 +736,7 @@ companion computer) second.
 - [x] Exports: Markdown Devices section + Device column; Wokwi one device (`?device=`).
 - [x] Frontend: device tabs above the schematic (`deviceResult`), one schematic page per device in the
       PDF, device name on each part row; i18n `schematic.devices`.
-- [x] `evals/multi_device_cases.json` (6 cases, incl. two one-device controls): mock 6/6.
+- [x] `evals/multi_device_cases.json` (6 cases, incl. two one-device controls): mock 6/6 (7/7 with the companion case of Phase 2).
 - [ ] Live check with the user's OK (spec writer must fill `devices`; wiring of two devices may hit the
       output limit: measure, then count devices in `wiring_is_hard` if needed).
 - [ ] Desk UI: group the parts dialog and the parts approval list by device.
